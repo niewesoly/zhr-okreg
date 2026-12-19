@@ -113,7 +113,7 @@ Przycisk **niczego nie nadpisuje**: strona o tym samym adresie zostaje bez zmian
 ![Ustawienia czytania](img/12-czytanie-strona-glowna.png)
 
 **„Na tej stronie”** — na długich stronach (*Jak dołączyć*, *Dla instruktorek i instruktorów*) na górze treści jest blok
-**„Na tej stronie (spis sekcji)”**: lista odnośników do nagłówków **H2** strony. Na komputerze stoi w lewej kolumnie
+**„Na tej stronie (spis sekcji)”**: lista odnośników do nagłówków **H2** strony. Na komputerze stoi w prawej kolumnie
 i przewija się razem z czytelnikiem, na telefonie jest listą nad treścią. Spis tworzy się sam z nagłówków (pokazuje się,
 gdy są co najmniej dwa); w edytorze widać go po zapisaniu strony. Na innej długiej stronie: **+** → wpisz „na tej
 stronie” → wstaw blok **na samej górze** treści. Usuwasz go jak każdy blok (⋮ → Usuń).

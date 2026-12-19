@@ -4,7 +4,7 @@
 	"name": "zhr-okreg/na-tej-stronie",
 	"title": "Na tej stronie (spis sekcji)",
 	"category": "widgets",
-	"description": "Lista odnośników do nagłówków H2 tej strony. Na komputerze przyklejona w lewej kolumnie, na telefonie nad treścią. Pokazuje się, gdy strona ma co najmniej dwa nagłówki H2 (w edytorze — po zapisaniu).",
+	"description": "Lista odnośników do nagłówków H2 tej strony. Na komputerze przyklejona w prawej kolumnie, na telefonie nad treścią. Pokazuje się, gdy strona ma co najmniej dwa nagłówki H2 (w edytorze — po zapisaniu).",
 	"keywords": [ "spis treści", "nawigacja", "sekcje", "kotwice" ],
 	"textdomain": "zhr-okreg",
 	"usesContext": [ "postId" ],

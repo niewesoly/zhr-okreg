@@ -326,7 +326,8 @@ ol.is-style-kroki { counter-reset: krok; list-style: none; margin: 0; padding: 0
 .zo-pomoc__tekst > * { margin: 0; }
 .zo-pomoc__h { font-size: var(--wp--preset--font-size--heading-4); margin-bottom: 4px !important; }
 
-/* „Na tej stronie” (blok wtyczki): na telefonie lista nad treścią; od 1200 px lewa kolumna przyklejona przy przewijaniu.
+/* „Na tej stronie” (blok wtyczki): na telefonie lista nad treścią; od 1200 px prawa kolumna przyklejona przy przewijaniu
+   (makieta dolacz.html: 16rem, od 1440 px 19rem, odstęp 2,5rem).
    Bez JS i bez przesunięć: najechanie zmienia tylko kolory (obramowanie 2 px jest zawsze). */
 .zo-toc { padding: var(--wp--preset--spacing--40); border: 1px solid var(--wp--preset--color--line); border-radius: var(--wp--custom--radius--base); background: var(--wp--preset--color--white); }
 .zo-toc__t { margin: 0 0 .5rem; font: 600 var(--wp--preset--font-size--xs)/1.3 var(--wp--preset--font-family--head); letter-spacing: .06em; text-transform: uppercase; color: var(--wp--preset--color--muted); }
@@ -335,10 +336,13 @@ ol.is-style-kroki { counter-reset: krok; list-style: none; margin: 0; padding: 0
 .zo-toc a:hover, .zo-toc a:focus-visible { border-left-color: var(--wp--preset--color--moss); color: var(--wp--preset--color--moss); background: var(--wp--preset--color--n-50); }
 :where(.wp-block-post-content:has(> .zo-toc)) h2[id] { scroll-margin-top: var(--wp--preset--spacing--40); }
 @media (min-width: 1200px) {
-	.zo-page .wp-block-post-content:has(> .zo-toc) { display: grid; grid-template-columns: minmax(0, 1fr) 15rem var(--wp--preset--spacing--70) minmax(0, var(--wp--style--global--content-size)) minmax(0, 1fr); align-items: start; }
-	.zo-page .wp-block-post-content:has(> .zo-toc) > * { grid-column: 4; max-width: none; margin-inline: 0 !important; }
-	.zo-page .wp-block-post-content > .zo-toc { grid-column: 2; grid-row: 1 / span 999; position: sticky; top: var(--wp--preset--spacing--40); margin-block-start: 0; }
+	.zo-page .wp-block-post-content:has(> .zo-toc) { --zo-rail: 16rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--wp--style--global--content-size)) 2.5rem var(--zo-rail) minmax(0, 1fr); align-items: start; }
+	.zo-page .wp-block-post-content:has(> .zo-toc) > * { grid-column: 2; max-width: none; margin-inline: 0 !important; }
+	.zo-page .wp-block-post-content > .zo-toc { grid-column: 4; grid-row: 1 / span 999; position: sticky; top: var(--wp--preset--spacing--40); margin-block-start: 0; }
 	.zo-page .wp-block-post-content > .zo-toc + * { margin-block-start: 0; }
+}
+@media (min-width: 1440px) {
+	.zo-page .wp-block-post-content:has(> .zo-toc) { --zo-rail: 19rem; }
 }
 
 /* Tabele (rdzeń i blok arkusza): obramowanie, nagłówek n-50; na telefonie arkusz jako karty (styl wtyczki) */

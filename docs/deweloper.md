@@ -69,7 +69,7 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──zapis──▶ opcja `zhr_ok
 rozwija `core/pattern` i `core/block`; kotwica = `anchor`/`id` albo `sanitize_title( tekst )` (unikalna, `-2`…). Filtr
 `render_block_core/heading` dopisuje `id` nagłówkom H2 bez `id` o tym samym tekście (każda kotwica raz). Render: `<nav
 aria-label="Na tej stronie">` z `<ol>`, nic przy < 2 nagłówkach. Układ w `theme.css`: od 1200 px `post-content` z blokiem
-jest siatką (lewa kolumna 15rem, `position: sticky`), niżej lista nad treścią. Bez JS.
+jest siatką (prawa kolumna 16rem, od 1440 px 19rem, `position: sticky`), niżej lista nad treścią. Bez JS.
 
 ### Stopka
 `parts/footer.html`: kolumna danych (powiązania `logo_ciemne_url`, `adres`, `telefony_linki` — telefon biura + telefony
