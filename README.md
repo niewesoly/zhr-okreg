@@ -1,6 +1,6 @@
 # ZHR Okręg — motyw WordPress dla okręgów ZHR
 
-Wersja: 0.9.1
+Wersja: 0.9.2
 
 > Nazwa i paleta są **robocze** — do uzgodnienia z centralą ZHR przed udostępnieniem innym okręgom.
 
