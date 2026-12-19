@@ -21,6 +21,7 @@ if ( ! $zhr_dzieci ) {
 	return;
 }
 $zhr_naglowek = trim( (string) ( $attributes['naglowek'] ?? '' ) );
+$zhr_poziom   = '' !== $zhr_naglowek ? 'h3' : 'h2'; // Karty pod nagłówkiem sekcji (h2) albo same jako h2 — bez skoku h1 → h3.
 ?>
 <div <?php echo get_block_wrapper_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- funkcja rdzenia zwraca bezpieczne atrybuty. ?>>
 	<?php if ( '' !== $zhr_naglowek ) : ?>
@@ -29,7 +30,7 @@ $zhr_naglowek = trim( (string) ( $attributes['naglowek'] ?? '' ) );
 	<ul class="zo-karty">
 		<?php foreach ( $zhr_dzieci as $zhr_p ) : ?>
 			<li class="zo-karta">
-				<h3 class="zo-karta__t"><a href="<?php echo esc_url( get_permalink( $zhr_p ) ); ?>"><?php echo esc_html( get_the_title( $zhr_p ) ); ?></a></h3>
+				<<?php echo esc_attr( $zhr_poziom ); ?> class="zo-karta__t"><a href="<?php echo esc_url( get_permalink( $zhr_p ) ); ?>"><?php echo esc_html( get_the_title( $zhr_p ) ); ?></a></<?php echo esc_attr( $zhr_poziom ); ?>>
 				<?php if ( has_excerpt( $zhr_p ) ) : ?>
 					<p><?php echo esc_html( wp_strip_all_tags( get_the_excerpt( $zhr_p ) ) ); ?></p>
 				<?php endif; ?>

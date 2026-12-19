@@ -106,3 +106,27 @@ add_action(
 	},
 	1
 );
+
+// Szerokie tabele ze starej treści (klasyczny edytor, „Własny HTML”) nie poszerzają strony na telefonie: przewijanie
+// w kontenerze z nazwą i fokusem z klawiatury (WCAG 1.4.10; axe scrollable-region-focusable). Tabele bloku „Tabela” mają
+// własny układ (CSS motywu) i tu nie trafiają.
+add_filter(
+	'render_block',
+	function ( $html, $block ) {
+		if ( ! in_array( $block['blockName'], array( null, 'core/freeform', 'core/html' ), true ) || ! str_contains( (string) $html, '<table' ) ) {
+			return $html;
+		}
+		return preg_replace_callback(
+			'#<table\b.*?</table>#is',
+			function ( $m ) {
+				$podpis = preg_match( '#<caption[^>]*>(.*?)</caption>#is', $m[0], $c ) ? trim( wp_strip_all_tags( $c[1] ) ) : '';
+				/* translators: %s: podpis tabeli albo słowo „Tabela”. */
+				$etykieta = sprintf( __( '%s (przewiń w poziomie, jeśli się nie mieści)', 'zhr-okreg' ), '' !== $podpis ? $podpis : __( 'Tabela', 'zhr-okreg' ) );
+				return '<div class="zo-przewijana" role="region" tabindex="0" aria-label="' . esc_attr( $etykieta ) . '">' . $m[0] . '</div>';
+			},
+			$html
+		);
+	},
+	10,
+	2
+);

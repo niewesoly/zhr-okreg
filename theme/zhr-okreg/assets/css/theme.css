@@ -414,3 +414,6 @@ ol.is-style-kroki { counter-reset: krok; list-style: none; margin: 0; padding: 0
 	details::details-content { content-visibility: visible; display: block; }
 	.zo-tabela, .wp-block-table table { border-color: #000 !important; }
 }
+/* Szerokie tabele ze starej treści: przewijanie w kontenerze (fokus z klawiatury), strona się nie poszerza */
+.zo-przewijana { max-width: 100%; overflow-x: auto; }
+.zo-przewijana > table { margin: 0; }
