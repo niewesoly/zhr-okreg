@@ -210,7 +210,7 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 		case 'logo_ciemne_url':
 		case 'kontur_url':
 			$id = (int) ( $o[ str_replace( '_url', '', $klucz ) ] ?? 0 );
-			return $id ? (string) wp_get_attachment_image_url( $id, 'logo_ciemne_url' === $klucz ? 'medium' : 'full' ) : '';
+			return $id ? (string) wp_get_attachment_image_url( $id, 'logo_ciemne_url' === $klucz ? 'thumbnail' : 'full' ) : '';
 		default:
 			$pola = zhr_okreg_pola();
 			if ( ! isset( $pola[ $klucz ] ) ) {

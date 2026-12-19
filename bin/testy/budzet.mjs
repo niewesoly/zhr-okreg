@@ -1,0 +1,72 @@
+// Budżet wydajności (CDP, bez zależności): zimne wejście, 390 px, CPU ×4, sieć „Slow 4G”, N przebiegów, mediana.
+// Użycie: node bin/testy/budzet.mjs [--przebiegi 3] URL...   Wynik: tabela Markdown na stdout, kod 1 gdy cel przekroczony.
+// Cele: LCP ≤ 2500 ms, CLS 0 (≤ 0,001), transfer strony głównej ≤ 500 KB, JS ≤ 30 KB, 0 obcych domen, bez jQuery.
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const argv = process.argv.slice(2);
+let przebiegi = 3;
+if (argv[0] === '--przebiegi') { przebiegi = +argv[1]; argv.splice(0, 2); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const mediana = a => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+
+async function pomiar(url) {
+  const port = 9300 + Math.floor(Math.random() * 600);
+  const dir = mkdtempSync(join(tmpdir(), 'zo-budzet-'));
+  const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, 'about:blank'], { stdio: 'ignore' });
+  let ws;
+  try {
+    let wsUrl;
+    for (let i = 0; i < 80 && !wsUrl; i++) { try { wsUrl = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page')?.webSocketDebuggerUrl; } catch { /* start */ } if (!wsUrl) await sleep(150); }
+    ws = new WebSocket(wsUrl); await new Promise(r => ws.addEventListener('open', r, { once: true }));
+    let id = 0; const czeka = new Map(); let onLoad = null; const zad = new Map();
+    ws.addEventListener('message', e => {
+      const m = JSON.parse(e.data);
+      if (m.id && czeka.has(m.id)) { const p = czeka.get(m.id); czeka.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); return; }
+      if (m.method === 'Page.loadEventFired' && onLoad) onLoad();
+      if (m.method === 'Network.responseReceived') zad.set(m.params.requestId, { url: m.params.response.url, typ: m.params.type, bajty: 0 });
+      if (m.method === 'Network.loadingFinished' && zad.has(m.params.requestId)) zad.get(m.params.requestId).bajty = m.params.encodedDataLength;
+    });
+    const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; czeka.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
+    await send('Page.enable'); await send('Network.enable');
+    await send('Network.setCacheDisabled', { cacheDisabled: true });
+    await send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6 * 1024 * 1024 / 8, uploadThroughput: 750 * 1024 / 8 });
+    await send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__zo={lcp:0,cls:0,tbt:0};new PerformanceObserver(l=>{for(const e of l.getEntries())window.__zo.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)window.__zo.cls+=e.value}).observe({type:'layout-shift',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())window.__zo.tbt+=Math.max(0,e.duration-50)}).observe({type:'longtask',buffered:true});` });
+    await new Promise(r => { onLoad = r; send('Page.navigate', { url }); });
+    await sleep(3000);
+    const w = (await send('Runtime.evaluate', { expression: 'JSON.stringify(window.__zo)', returnByValue: true })).result.value;
+    const { lcp, cls, tbt } = JSON.parse(w);
+    const host = new URL(url).host;
+    const r = [...zad.values()];
+    const suma = t => Math.round(r.filter(x => !t || x.typ === t).reduce((a, x) => a + x.bajty, 0) / 1024);
+    return { lcp: Math.round(lcp), cls, tbt: Math.round(tbt), kb: suma(), js: suma('Script'), css: suma('Stylesheet'), fonty: suma('Font'), obrazy: suma('Image'), zadania: r.length, obce: r.filter(x => /^https?:/.test(x.url) && new URL(x.url).host !== host).map(x => new URL(x.url).host), jquery: r.some(x => /jquery/i.test(x.url)) };
+  } finally {
+    try { ws?.close(); } catch { /* koniec */ }
+    chrome.kill(); await sleep(300); rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+let blad = false;
+console.log('| Adres | LCP ms | CLS | TBT ms | Razem KB | JS KB | CSS KB | Fonty KB | Obrazy KB | Żądania | Obce domeny | jQuery | Cele |');
+console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+for (const url of argv) {
+  const p = [];
+  for (let i = 0; i < przebiegi; i++) p.push(await pomiar(url));
+  const m = k => mediana(p.map(x => x[k]));
+  const obce = [...new Set(p.flatMap(x => x.obce))];
+  const glowna = new URL(url).pathname === '/';
+  const odch = [];
+  if (m('lcp') > 2500) odch.push('LCP');
+  if (m('cls') > 0.001) odch.push('CLS');
+  if (glowna && m('kb') > 500) odch.push('waga');
+  if (m('js') > 30) odch.push('JS');
+  if (obce.length) odch.push('obce');
+  if (p.some(x => x.jquery)) odch.push('jQuery');
+  if (odch.length) blad = true;
+  console.log(`| ${new URL(url).pathname}${new URL(url).search} | ${m('lcp')} | ${m('cls').toFixed(3)} | ${m('tbt')} | ${m('kb')} | ${m('js')} | ${m('css')} | ${m('fonty')} | ${m('obrazy')} | ${m('zadania')} | ${obce.join(', ') || '0'} | ${p.some(x => x.jquery) ? 'tak' : 'nie'} | ${odch.length ? '✘ ' + odch.join(', ') : '✔'} |`);
+}
+process.exit(blad ? 1 : 0);

@@ -92,3 +92,17 @@ add_action(
 		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Motyw „ZHR Okręg” wymaga wtyczki „ZHR Okręg – ustawienia” (dane okręgu: adres, kontakty, KRS). Zainstaluj ją i włącz.', 'zhr-okreg' ) . '</p></div>';
 	}
 );
+
+// Wydajność: tylko pierwszy obraz treści (zdjęcie powitania) bez leniwego ładowania; reszta ładuje się przy przewinięciu.
+add_filter( 'wp_omit_loading_attr_threshold', fn() => 1 );
+
+// Wydajność: czcionki nad zgięciem (nagłówki 700, treść 400; łacińskie i polskie znaki) pobierane od razu — bez przeskoku tekstu.
+add_action(
+	'wp_head',
+	function () {
+		foreach ( array( 'poppins-latin-700-normal', 'poppins-latin-ext-700-normal', 'arimo-latin-400-normal', 'arimo-latin-ext-400-normal' ) as $f ) {
+			printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( get_theme_file_uri( "assets/fonts/$f.woff2" ) ) );
+		}
+	},
+	1
+);
