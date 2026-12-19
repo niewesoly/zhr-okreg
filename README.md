@@ -2,7 +2,7 @@
 
 Wersja: 0.9.2
 
-> Nazwa i paleta są **robocze** — do uzgodnienia z centralą ZHR przed udostępnieniem innym okręgom.
+> Slug `zhr-okreg` (katalog motywu, wtyczka `zhr-okreg-ustawienia`, prefiksy) jest **ostateczny**. Nazwa wyświetlana i paleta są **robocze** — do uzgodnienia z centralą ZHR przed udostępnieniem innym okręgom.
 
 Motyw blokowy (`theme/zhr-okreg`) i wtyczka z ustawieniami okręgu (`plugin/zhr-okreg-ustawienia`). Żadne dane konkretnego
 okręgu nie są zapisane w kodzie: nazwa i logo pochodzą z ustawień WordPressa, a adres, kontakty, KRS, adresy kalendarza
