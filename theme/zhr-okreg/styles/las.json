@@ -1,0 +1,93 @@
+{
+	"$schema": "https://schemas.wp.org/wp/6.9/theme.json",
+	"version": 3,
+	"title": "Las",
+	"settings": {
+		"color": {
+			"palette": [
+				{
+					"slug": "moss",
+					"name": "Mech (linki, przyciski na jasnym)",
+					"color": "#5a6a04"
+				},
+				{
+					"slug": "moss-dark",
+					"name": "Mech ciemny (najechanie)",
+					"color": "#3b4602"
+				},
+				{
+					"slug": "lime",
+					"name": "Limonka (akcent na ciemnym)",
+					"color": "#acc908"
+				},
+				{
+					"slug": "olive",
+					"name": "Oliwka (ciemne tło)",
+					"color": "#1f2410"
+				},
+				{
+					"slug": "olive-2",
+					"name": "Oliwka jaśniejsza",
+					"color": "#2a3016"
+				},
+				{
+					"slug": "paper",
+					"name": "Papier (tło strony)",
+					"color": "#fafbf5"
+				},
+				{
+					"slug": "n-50",
+					"name": "Tło sekcji",
+					"color": "#f4f6ec"
+				},
+				{
+					"slug": "n-100",
+					"name": "Tło jasne",
+					"color": "#e9ecdd"
+				},
+				{
+					"slug": "line",
+					"name": "Linie",
+					"color": "#d6dbc6"
+				},
+				{
+					"slug": "on-dark-muted",
+					"name": "Tekst drugorzędny na ciemnym",
+					"color": "#c9d0b8"
+				},
+				{
+					"slug": "field",
+					"name": "Obramowanie pól",
+					"color": "#7c8470"
+				},
+				{
+					"slug": "muted",
+					"name": "Tekst pomocniczy",
+					"color": "#5b6150"
+				},
+				{
+					"slug": "ink",
+					"name": "Tekst",
+					"color": "#33372b"
+				},
+				{
+					"slug": "heading",
+					"name": "Nagłówki",
+					"color": "#1c1f15"
+				},
+				{
+					"slug": "white",
+					"name": "Biały",
+					"color": "#ffffff"
+				}
+			]
+		},
+		"custom": {
+			"scrim": "rgba(31,36,16,.82)",
+			"kontur": {
+				"stroke": "rgba(172,201,8,.6)",
+				"watermarkStroke": "rgba(172,201,8,.13)"
+			}
+		}
+	}
+}

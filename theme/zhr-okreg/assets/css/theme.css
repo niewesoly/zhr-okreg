@@ -402,3 +402,5 @@ h2 { line-height: var(--wp--custom--line-height--tight); }
 	.wp-block-table table { table-layout: fixed; }
 	.wp-block-table :is(th, td) { padding: 10px 8px; overflow-wrap: break-word; hyphens: auto; }
 }
+/* Nagłówek: pozycje menu i „Dołącz” bez łamania wyrazów */
+.zo-nav .wp-block-navigation-item__content, .zo-header__join .wp-block-button__link { white-space: nowrap; }
