@@ -372,7 +372,53 @@
 				"ui": "1.3",
 				"body": "1.65"
 			},
-			"letterSpacingCaps": ".06em"
+			"letterSpacingCaps": ".06em",
+			"measure": "40rem",
+			"accent": "6px",
+			"lift": "-3px",
+			"bar": {
+				"width": "56px",
+				"height": "4px"
+			},
+			"eyebrow": {
+				"size": ".875rem",
+				"sizeSm": ".75rem",
+				"spacing": ".08em"
+			},
+			"step": {
+				"size": "48px",
+				"font": "1.25rem",
+				"indent": "64px"
+			},
+			"scrim": "rgba(31,36,16,.82)",
+			"topo": {
+				"dark": ".25",
+				"band": ".22",
+				"bandTop": "96px",
+				"bandBottom": "40px",
+				"width": "55%"
+			},
+			"hero": {
+				"minHeight": "clamp(360px, 56svh, 520px)"
+			},
+			"subhero": {
+				"minHeight": "220px",
+				"minHeightWide": "320px"
+			},
+			"kontur": {
+				"width": "362px",
+				"height": "420px",
+				"small": "120px",
+				"smallHeight": "139px",
+				"stroke": "rgba(172,201,8,.6)",
+				"watermark": "320px",
+				"watermarkSmall": "200px",
+				"watermarkStroke": "rgba(172,201,8,.13)"
+			},
+			"partners": {
+				"max": "1170px",
+				"maxSmall": "320px"
+			}
 		}
 	},
 	"styles": {
@@ -446,7 +492,9 @@
 				},
 				"border": {
 					"radius": "var(--wp--custom--radius--pill)",
-					"width": "0"
+					"width": "2px",
+					"style": "solid",
+					"color": "transparent"
 				},
 				"typography": {
 					"fontFamily": "var(--wp--preset--font-family--head)",
@@ -456,10 +504,10 @@
 				},
 				"spacing": {
 					"padding": {
-						"top": ".75rem",
-						"bottom": ".75rem",
-						"left": "1.375rem",
-						"right": "1.375rem"
+						"top": ".625rem",
+						"bottom": ".625rem",
+						"left": "1.5rem",
+						"right": "1.5rem"
 					}
 				},
 				":hover": {
@@ -513,6 +561,51 @@
 			"name": "menu-mobilne",
 			"title": "Menu na telefonie",
 			"area": "navigation-overlay"
+		},
+		{
+			"name": "naglowek-strony",
+			"title": "Nagłówek podstrony (z poziomicami)",
+			"area": "uncategorized"
+		},
+		{
+			"name": "naglowek-dokumentu",
+			"title": "Nagłówek dokumentu (bez wzoru)",
+			"area": "uncategorized"
+		},
+		{
+			"name": "pomoc",
+			"title": "Pas „Nie ma tu odpowiedzi?”",
+			"area": "uncategorized"
+		}
+	],
+	"customTemplates": [
+		{
+			"name": "page-dokument",
+			"title": "Dokument (nagłówek bez wzoru)",
+			"postTypes": [
+				"page"
+			]
+		},
+		{
+			"name": "template-about",
+			"title": "Dział (karty podstron)",
+			"postTypes": [
+				"page"
+			]
+		},
+		{
+			"name": "template-contact",
+			"title": "Kontakt (szeroka treść)",
+			"postTypes": [
+				"page"
+			]
+		},
+		{
+			"name": "page-full-width",
+			"title": "Pełna szerokość (bez nagłówka strony)",
+			"postTypes": [
+				"page"
+			]
 		}
 	]
 }

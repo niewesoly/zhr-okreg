@@ -19,7 +19,60 @@ add_action(
 	function () {
 		$rel = 'assets/css/theme.css';
 		wp_enqueue_style( 'zhr-okreg', get_theme_file_uri( $rel ), array(), (string) filemtime( get_theme_file_path( $rel ) ) );
+		$js = 'assets/js/kopiuj.js';
+		wp_enqueue_script(
+			'zhr-okreg-kopiuj',
+			get_theme_file_uri( $js ),
+			array(),
+			(string) filemtime( get_theme_file_path( $js ) ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 	}
+);
+
+// Kategoria wzorców, warianty stylu (pasy sekcji, przycisk na ciemnym tle), zajawka stron (lead w nagłówku, opis karty).
+add_action(
+	'init',
+	function () {
+		register_block_pattern_category( 'zhr-okreg', array( 'label' => __( 'ZHR Okręg', 'zhr-okreg' ) ) );
+		register_block_pattern_category( 'zhr-okreg-strony', array( 'label' => __( 'ZHR Okręg – całe strony', 'zhr-okreg' ) ) );
+		register_block_style(
+			'core/group',
+			array(
+				'name'  => 'pas-oliwka',
+				'label' => __( 'Pas oliwkowy', 'zhr-okreg' ),
+			)
+		);
+		register_block_style(
+			'core/group',
+			array(
+				'name'  => 'pas-jasny',
+				'label' => __( 'Pas jasny', 'zhr-okreg' ),
+			)
+		);
+		register_block_style(
+			'core/button',
+			array(
+				'name'  => 'na-ciemnym',
+				'label' => __( 'Na ciemnym tle', 'zhr-okreg' ),
+			)
+		);
+		add_post_type_support( 'page', 'excerpt' );
+	}
+);
+
+// Lead w nagłówku podstrony to tylko zajawka wpisana ręcznie — bez automatycznego wycinka z treści.
+add_filter(
+	'render_block_core/post-excerpt',
+	function ( $html, $block ) {
+		$klasa = (string) ( $block['attrs']['className'] ?? '' );
+		return ( str_contains( $klasa, 'zo-lead' ) && ! has_excerpt() ) ? '' : $html;
+	},
+	10,
+	2
 );
 
 // Motyw bierze dane okręgu z wtyczki „ZHR Okręg – ustawienia”; bez niej w stopce zostaną puste miejsca.
