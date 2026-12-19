@@ -131,6 +131,22 @@ try {
 	$ok( str_contains( $h, '<th scope="row">Faktury i składki</th>' ) && str_contains( $h, 'Skarbniczka Zarządu Okręgu' ), 'kontakty: sprawa bez HTML, forma żeńska' );
 	$ok( str_contains( $h, 'mailto:ozk@okreg-przykladowy.invalid' ) && str_contains( $h, 'Wszystkie inne sprawy' ) && ! str_contains( $h, 'Sekretar' ), 'kontakty: OZK, biuro, funkcja bez kontaktu pominięta' );
 
+	// SEO: Organization z własnym KRS bez parentOrganization; bez KRS — terenowa jednostka ZHR.
+	update_option(
+		ZHR_OKREG_OPCJA,
+		zhr_okreg_oczysc(
+			array(
+				'krs_wlasny' => '0000999999',
+				'nip'        => '000-000-00-00',
+			)
+		)
+	);
+	$org = zhr_okreg_organizacja();
+	$ok( 'Organization' === $org['@type'] && '0000999999' === $org['identifier'][0]['value'] && ! isset( $org['parentOrganization'] ) && '000-000-00-00' === $org['taxID'], 'SEO: własny KRS' );
+	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array() ) );
+	$org = zhr_okreg_organizacja();
+	$ok( '0000057720' === $org['parentOrganization']['identifier']['value'] && ! isset( $org['identifier'] ), 'SEO: okręg bez KRS — parentOrganization ZHR' );
+
 	// Karty podstron: kolejność menu_order, zajawka.
 	$rodzic   = wp_insert_post(
 		array(
