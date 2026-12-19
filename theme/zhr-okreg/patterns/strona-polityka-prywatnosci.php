@@ -145,5 +145,5 @@
 <p><?php esc_html_e( 'Politykę aktualizujemy, gdy na stronie zmienia się coś, co dotyczy danych – np. nowa usługa, osadzenie albo formularz.', 'zhr-okreg' ); ?></p>
 <!-- /wp:paragraph -->
 <!-- wp:html -->
-<p>Stan na: <time datetime="[RRRR-MM-DD]">[DO UZUPEŁNIENIA: data publikacji]</time></p>
+<p>Stan na: <time datetime="2000-01-01">[DO UZUPEŁNIENIA: data publikacji; popraw też datetime w kodzie bloku]</time></p>
 <!-- /wp:html -->

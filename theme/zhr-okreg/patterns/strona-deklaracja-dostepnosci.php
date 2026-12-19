@@ -23,8 +23,8 @@
 <!-- /wp:group -->
 <!-- wp:html -->
 <ul>
-<li>Data publikacji strony internetowej: <time id="a11y-data-publikacja" datetime="[RRRR-MM-DD]">[DO UZUPEŁNIENIA: data pierwszej publikacji serwisu]</time></li>
-<li>Data ostatniej istotnej aktualizacji: <time id="a11y-data-aktualizacja" datetime="[RRRR-MM-DD]">[DO UZUPEŁNIENIA: data ostatniej istotnej aktualizacji]</time></li>
+<li>Data publikacji strony internetowej: <time id="a11y-data-publikacja" datetime="2000-01-01">[DO UZUPEŁNIENIA: data pierwszej publikacji serwisu; popraw też datetime w kodzie bloku]</time></li>
+<li>Data ostatniej istotnej aktualizacji: <time id="a11y-data-aktualizacja" datetime="2000-01-01">[DO UZUPEŁNIENIA: data ostatniej istotnej aktualizacji; popraw też datetime w kodzie bloku]</time></li>
 </ul>
 <!-- /wp:html -->
 <!-- wp:heading -->
@@ -60,8 +60,8 @@
 <!-- /wp:heading -->
 <!-- wp:html -->
 <ul>
-<li>Data sporządzenia deklaracji: <time id="a11y-data-sporzadzenie" datetime="[RRRR-MM-DD]">[DO UZUPEŁNIENIA]</time></li>
-<li>Data ostatniego przeglądu deklaracji: <time id="a11y-data-przeglad" datetime="[RRRR-MM-DD]">[DO UZUPEŁNIENIA]</time></li>
+<li>Data sporządzenia deklaracji: <time id="a11y-data-sporzadzenie" datetime="2000-01-01">[DO UZUPEŁNIENIA; popraw też datetime w kodzie bloku]</time></li>
+<li>Data ostatniego przeglądu deklaracji: <time id="a11y-data-przeglad" datetime="2000-01-01">[DO UZUPEŁNIENIA; popraw też datetime w kodzie bloku]</time></li>
 </ul>
 <!-- /wp:html -->
 <!-- wp:paragraph -->
