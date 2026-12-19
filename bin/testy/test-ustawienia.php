@@ -1,0 +1,98 @@
+<?php
+/**
+ * Test wtyczki ustawień (wp eval-file). Dane fikcyjne; po teście przywraca poprzednie ustawienia.
+ * Wynik: „OK n” albo wyjątek z opisem.
+ *
+ * @package zhr-okreg-ustawienia
+ */
+
+if ( ! defined( 'WP_CLI' ) ) {
+	exit;
+}
+$poprzednie = get_option( ZHR_OKREG_OPCJA, null );
+$n          = 0;
+$ok         = static function ( $warunek, $opis ) use ( &$n ) {
+	if ( ! $warunek ) {
+		throw new RuntimeException( 'FAIL: ' . $opis );
+	}
+	++$n;
+};
+wp_set_current_user( 0 );
+try {
+	// A: okręg z własnym KRS, osobowością prawną, bez własnego OPP; role w obu formach; HTML w danych musi być zneutralizowany.
+	update_option(
+		ZHR_OKREG_OPCJA,
+		zhr_okreg_oczysc(
+			array(
+				'nazwa_pelna'      => 'Związek Harcerstwa Rzeczypospolitej – Okręg Przykładowy',
+				'adres'            => 'ul. Przykładowa 1, 00-001 Przykładowo',
+				'telefon'          => '+48 500 000 000',
+				'email'            => 'biuro@okreg-przykladowy.invalid',
+				'nip'              => '000-000-00-00',
+				'regon'            => '000000000',
+				'krs_wlasny'       => '0000 999 999',
+				'osobowosc_prawna' => '1',
+				'ozk_email'        => 'ozk@okreg-przykladowy.invalid',
+				'facebook'         => 'javascript:alert(1)',
+				'role'             => array(
+					array(
+						'funkcja' => 'przewodniczacy',
+						'forma'   => 'z',
+						'email'   => 'przewodniczaca@okreg-przykladowy.invalid',
+					),
+					array(
+						'funkcja' => 'skarbnik',
+						'forma'   => 'm',
+						'telefon' => '500 000 001',
+					),
+					array(
+						'funkcja' => 'inna',
+						'wlasna'  => 'Pełnomocniczka ds. HAL',
+						'forma'   => 'z',
+					),
+					array( 'funkcja' => 'nieznana' ),
+				),
+			)
+		)
+	);
+	$ok( '0000999999' === zhr_okreg_wartosc( 'krs' ), 'własny KRS bez spacji' );
+	$ok( '0000057720' === zhr_okreg_wartosc( 'krs_1procent' ), '1,5% na KRS ZHR bez własnego OPP' );
+	$ok( 'KRS 0000999999 · NIP 000-000-00-00 · REGON 000000000' === zhr_okreg_wartosc( 'dane_formalne' ), 'dane formalne z własnym KRS' );
+	$ok( str_starts_with( zhr_okreg_wartosc( 'administrator' ), 'Związek Harcerstwa Rzeczypospolitej – Okręg Przykładowy, ul. Przykładowa' ), 'administrator = okręg z osobowością' );
+	$ok( 'tel:+48500000000' === zhr_okreg_wartosc( 'telefon_url' ), 'tel: bez spacji' );
+	$ok( 'Przewodnicząca Zarządu Okręgu' === zhr_okreg_wartosc( 'rola_tytul', array( 'rola' => 'przewodniczacy' ) ), 'forma żeńska' );
+	$ok( 'Skarbnik Zarządu Okręgu' === zhr_okreg_wartosc( 'rola_tytul', array( 'rola' => 'skarbnik' ) ), 'forma męska' );
+	$ok( 'tel:500000001' === zhr_okreg_wartosc( 'rola_telefon_url', array( 'rola' => 'skarbnik' ) ), 'telefon roli' );
+	$ok( 'Pełnomocniczka ds. HAL' === zhr_okreg_wartosc( 'rola_tytul', array( 'rola' => sanitize_title( 'Pełnomocniczka ds. HAL' ) ) ), 'własna funkcja' );
+	$ok( 3 === count( zhr_okreg_role() ), 'nieznana funkcja odrzucona' );
+	$ok( '' === zhr_okreg_wartosc( 'facebook' ), 'adres javascript: odrzucony' );
+	$ok( str_contains( zhr_okreg_wartosc( 'ozk' ), 'mailto:ozk@okreg-przykladowy.invalid' ), 'kontakt OZK' );
+
+	// B: okręg bez własnego KRS i bez osobowości prawnej; puste pola.
+	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'adres' => '<b>ul. Testowa 2</b>' ) ) );
+	$ok( '0000057720' === zhr_okreg_wartosc( 'krs' ), 'KRS ZHR jako zapas' );
+	$ok( str_contains( zhr_okreg_wartosc( 'krs_opis' ), 'terenową jednostką organizacyjną' ), 'opis bez własnego KRS' );
+	$ok( 'KRS Związku Harcerstwa Rzeczypospolitej 0000057720' === zhr_okreg_wartosc( 'dane_formalne' ), 'dane formalne bez NIP/REGON' );
+	$ok( str_starts_with( zhr_okreg_wartosc( 'administrator' ), 'Związek Harcerstwa Rzeczypospolitej z siedzibą w Warszawie' ), 'administrator = ZHR' );
+	$ok( 'ul. Testowa 2' === zhr_okreg_wartosc( 'adres' ), 'HTML z pola usunięty' );
+	$ok( '' === zhr_okreg_wartosc( 'telefon_url' ) && '' === zhr_okreg_wartosc( 'ozk' ), 'puste pola dają pustą wartość' );
+	$pusty = '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key":"telefon_link"}}}}} --><p>[telefon]</p><!-- /wp:paragraph -->';
+	$ok( '' === trim( do_blocks( $pusty ) ), 'blok z pustym powiązaniem ukryty dla gościa' );
+	$pelny = '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key":"adres"}}}}} --><p>[adres]</p><!-- /wp:paragraph -->';
+	$ok( str_contains( do_blocks( $pelny ), 'ul. Testowa 2' ), 'blok z wartością renderuje wartość' );
+	$ok( ! str_contains( (string) wp_json_encode( zhr_okreg_ustawienia() ), '<b>' ), 'brak HTML w zapisanych danych' );
+	// C: własny KRS + własny OPP → 1,5% na KRS okręgu.
+	update_option(
+		ZHR_OKREG_OPCJA,
+		zhr_okreg_oczysc(
+			array(
+				'krs_wlasny' => '0000999999',
+				'opp_wlasny' => '1',
+			)
+		)
+	);
+	$ok( '0000999999' === zhr_okreg_wartosc( 'krs_1procent' ), '1,5% na KRS okręgu z własnym OPP' );
+} finally {
+	null === $poprzednie ? delete_option( ZHR_OKREG_OPCJA ) : update_option( ZHR_OKREG_OPCJA, $poprzednie );
+}
+echo "OK $n\n";

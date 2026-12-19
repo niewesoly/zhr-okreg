@@ -86,3 +86,5 @@ body { -webkit-font-smoothing: antialiased; }
 @media (forced-colors: active) {
 	.wp-element-button, .wp-block-button__link, .wp-block-navigation__responsive-container-open { border: 1px solid ButtonText; }
 }
+.zo-footer__logo { margin: 0; }
+.zo-footer__logo img { width: 56px; height: auto; display: block; }

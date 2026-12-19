@@ -1,0 +1,200 @@
+<?php
+/**
+ * Ekran „Ustawienia okręgu” (Settings API, bez JS) i lista kontrolna stron obowiązkowych.
+ *
+ * @package zhr-okreg-ustawienia
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+add_action(
+	'admin_init',
+	function () {
+		register_setting(
+			'zhr_okreg',
+			ZHR_OKREG_OPCJA,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => 'zhr_okreg_oczysc',
+				'default'           => array(),
+				'show_in_rest'      => false,
+			)
+		);
+	}
+);
+
+add_action(
+	'admin_menu',
+	function () {
+		add_options_page( 'Ustawienia okręgu', 'Ustawienia okręgu', 'manage_options', 'zhr-okreg', 'zhr_okreg_ekran' );
+	}
+);
+
+/**
+ * Czyści dane z formularza.
+ *
+ * @param mixed $in Dane z formularza.
+ * @return array
+ */
+function zhr_okreg_oczysc( $in ) {
+	$in  = is_array( $in ) ? $in : array();
+	$out = array();
+	foreach ( zhr_okreg_pola() as $k => $p ) {
+		$v         = trim( (string) ( $in[ $k ] ?? '' ) );
+		$out[ $k ] = match ( $p[1] ) {
+			'url'   => esc_url_raw( $v, array( 'https', 'http' ) ),
+			'email' => sanitize_email( $v ),
+			default => sanitize_text_field( $v ),
+		};
+	}
+	foreach ( array_keys( zhr_okreg_pola_tak_nie() ) as $k ) {
+		$out[ $k ] = ! empty( $in[ $k ] ) ? 1 : 0;
+	}
+	foreach ( array_keys( zhr_okreg_pola_obrazy() ) as $k ) {
+		$id        = absint( $in[ $k ] ?? 0 );
+		$out[ $k ] = ( $id && wp_attachment_is_image( $id ) ) ? $id : 0;
+	}
+	$out['role'] = array();
+	$funkcje     = zhr_okreg_funkcje();
+	foreach ( (array) ( $in['role'] ?? array() ) as $r ) {
+		$f = sanitize_key( (string) ( $r['funkcja'] ?? '' ) );
+		if ( '' === $f || ! isset( $funkcje[ $f ] ) ) {
+			continue;
+		}
+		$out['role'][] = array(
+			'funkcja' => $f,
+			'forma'   => ( 'z' === ( $r['forma'] ?? '' ) ) ? 'z' : 'm',
+			'wlasna'  => sanitize_text_field( (string) ( $r['wlasna'] ?? '' ) ),
+			'email'   => sanitize_email( (string) ( $r['email'] ?? '' ) ),
+			'telefon' => sanitize_text_field( (string) ( $r['telefon'] ?? '' ) ),
+		);
+	}
+	return $out;
+}
+
+/** Strony obowiązkowe: slug => nazwa. */
+function zhr_okreg_strony_obowiazkowe() {
+	return array(
+		'dolacz'                 => 'Jak dołączyć',
+		'kontakt'                => 'Kontakt',
+		'1-5procent'             => '1,5% podatku',
+		'bezpieczenstwo-dzieci'  => 'Bezpieczeństwo dzieci (z kontaktem OZK)',
+		'polityka-prywatnosci'   => 'Polityka prywatności',
+		'deklaracja-dostepnosci' => 'Deklaracja dostępności',
+	);
+}
+
+/**
+ * Stan strony o danym slugu (w dowolnym miejscu drzewa).
+ *
+ * @param string $slug Slug strony.
+ * @return array{0:string,1:int} [stan, ID]
+ */
+function zhr_okreg_stan_strony( $slug ) {
+	$p = get_posts(
+		array(
+			'post_type'   => 'page',
+			'name'        => $slug,
+			'post_status' => array( 'publish', 'draft', 'pending', 'private' ),
+			'numberposts' => 1,
+		)
+	);
+	if ( ! $p ) {
+		return array( 'brak', 0 );
+	}
+	return array( 'publish' === $p[0]->post_status ? 'opublikowana' : 'nieopublikowana', $p[0]->ID );
+}
+
+/** Pole formularza: etykieta + kontrolka + podpowiedź (połączona aria-describedby). */
+function zhr_okreg_pole( $k, $p, $v ) {
+	$id   = 'zhr-okreg-' . $k;
+	$name = ZHR_OKREG_OPCJA . '[' . $k . ']';
+	$help = '' !== $p[2] ? ' aria-describedby="' . esc_attr( $id . '-pomoc' ) . '"' : '';
+	echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $p[0] ) . '</label></th><td>';
+	echo '<input class="regular-text" type="' . esc_attr( $p[1] ) . '" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( (string) $v ) . '"' . $help . ( 'tel' === $p[1] ? ' autocomplete="tel"' : '' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $help zbudowany z esc_attr.
+	if ( '' !== $p[2] ) {
+		echo '<p class="description" id="' . esc_attr( $id . '-pomoc' ) . '">' . esc_html( $p[2] ) . '</p>';
+	}
+	echo '</td></tr>';
+}
+
+/** Ekran ustawień. */
+function zhr_okreg_ekran() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$o       = zhr_okreg_ustawienia();
+	$funkcje = zhr_okreg_funkcje();
+	$obrazy  = get_posts(
+		array(
+			'post_type'      => 'attachment',
+			'post_mime_type' => 'image',
+			'numberposts'    => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_numberposts -- lista wyboru obrazu; okręg ma zwykle kilkadziesiąt obrazów.
+		)
+	);
+	echo '<div class="wrap"><h1>Ustawienia okręgu</h1>';
+	echo '<p>Dane z tego ekranu pojawiają się w nagłówku, stopce i na stronach (np. Kontakt, 1,5%, polityka prywatności). Nazwę okręgu i logo ustawiasz w <a href="' . esc_url( admin_url( 'options-general.php' ) ) . '">Ustawienia → Ogólne</a> i w edytorze witryny. Wpisuj tylko adresy i telefony funkcyjne — bez prywatnych danych.</p>';
+
+	// Lista kontrolna.
+	echo '<h2>Lista kontrolna</h2><ul>';
+	foreach ( zhr_okreg_strony_obowiazkowe() as $slug => $nazwa ) {
+		list( $stan, $id ) = zhr_okreg_stan_strony( $slug );
+		$ok                = 'opublikowana' === $stan;
+		echo '<li>' . ( $ok ? '✔ ' : '✘ ' ) . esc_html( $nazwa ) . ' — ' . esc_html( $stan );
+		if ( $id ) {
+			echo ' (<a href="' . esc_url( (string) get_edit_post_link( $id ) ) . '">edytuj</a>)';
+		}
+		echo '</li>';
+	}
+	foreach ( array(
+		'email'     => 'E-mail okręgu',
+		'adres'     => 'Adres biura',
+		'ozk_email' => 'Kontakt OZK',
+	) as $k => $nazwa ) {
+		$ok = '' !== trim( (string) ( $o[ $k ] ?? '' ) );
+		echo '<li>' . ( $ok ? '✔ ' : '✘ ' ) . esc_html( $nazwa ) . ' — ' . ( $ok ? 'uzupełnione' : 'do uzupełnienia' ) . '</li>';
+	}
+	echo '</ul>';
+
+	echo '<form method="post" action="options.php">';
+	settings_fields( 'zhr_okreg' );
+	echo '<h2>Dane okręgu</h2><table class="form-table" role="presentation">';
+	foreach ( zhr_okreg_pola() as $k => $p ) {
+		zhr_okreg_pole( $k, $p, $o[ $k ] ?? '' );
+	}
+	foreach ( zhr_okreg_pola_tak_nie() as $k => $etykieta ) {
+		$id = 'zhr-okreg-' . $k;
+		echo '<tr><th scope="row">' . esc_html( 'osobowosc_prawna' === $k ? 'Osobowość prawna' : 'Status OPP' ) . '</th><td><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( ZHR_OKREG_OPCJA . '[' . $k . ']' ) . '" value="1"' . checked( ! empty( $o[ $k ] ), true, false ) . '> <label for="' . esc_attr( $id ) . '">' . esc_html( $etykieta ) . '</label></td></tr>';
+	}
+	foreach ( zhr_okreg_pola_obrazy() as $k => $etykieta ) {
+		$id = 'zhr-okreg-' . $k;
+		echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $etykieta ) . '</label></th><td><select id="' . esc_attr( $id ) . '" name="' . esc_attr( ZHR_OKREG_OPCJA . '[' . $k . ']' ) . '"><option value="0">— brak —</option>';
+		foreach ( $obrazy as $img ) {
+			echo '<option value="' . esc_attr( (string) $img->ID ) . '"' . selected( (int) ( $o[ $k ] ?? 0 ), $img->ID, false ) . '>' . esc_html( $img->post_title ) . '</option>';
+		}
+		echo '</select><p class="description">Najpierw wgraj obraz w <a href="' . esc_url( admin_url( 'upload.php' ) ) . '">Media</a>.</p></td></tr>';
+	}
+	echo '</table>';
+
+	echo '<h2>Funkcje i kontakty</h2><p>Tytuł funkcji wybierz w formie odpowiedniej dla osoby (np. Przewodnicząca / Przewodniczący). Podawaj adresy funkcyjne.</p>';
+	echo '<table class="widefat striped"><thead><tr><th scope="col">Funkcja</th><th scope="col">Forma tytułu</th><th scope="col">Inna funkcja (nazwa)</th><th scope="col">E-mail funkcyjny</th><th scope="col">Telefon funkcyjny</th></tr></thead><tbody>';
+	$role = array_values( (array) ( $o['role'] ?? array() ) );
+	for ( $i = 0; $i < ZHR_OKREG_ROLE_WIERSZE; $i++ ) {
+		$r    = $role[ $i ] ?? array();
+		$base = ZHR_OKREG_OPCJA . '[role][' . $i . ']';
+		$n    = $i + 1;
+		echo '<tr><td><select name="' . esc_attr( $base . '[funkcja]' ) . '" aria-label="' . esc_attr( "Funkcja, wiersz $n" ) . '"><option value="">—</option>';
+		foreach ( $funkcje as $fk => $formy ) {
+			$label = 'inna' === $fk ? 'Inna funkcja…' : ( $formy[0] === $formy[1] ? $formy[0] : $formy[0] . ' / ' . $formy[1] );
+			echo '<option value="' . esc_attr( $fk ) . '"' . selected( $r['funkcja'] ?? '', $fk, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select></td><td><select name="' . esc_attr( $base . '[forma]' ) . '" aria-label="' . esc_attr( "Forma tytułu, wiersz $n" ) . '">';
+		echo '<option value="m"' . selected( $r['forma'] ?? 'm', 'm', false ) . '>męska</option><option value="z"' . selected( $r['forma'] ?? '', 'z', false ) . '>żeńska</option></select></td>';
+		echo '<td><input type="text" name="' . esc_attr( $base . '[wlasna]' ) . '" value="' . esc_attr( $r['wlasna'] ?? '' ) . '" aria-label="' . esc_attr( "Inna funkcja, nazwa, wiersz $n" ) . '"></td>';
+		echo '<td><input type="email" name="' . esc_attr( $base . '[email]' ) . '" value="' . esc_attr( $r['email'] ?? '' ) . '" aria-label="' . esc_attr( "E-mail funkcyjny, wiersz $n" ) . '"></td>';
+		echo '<td><input type="tel" name="' . esc_attr( $base . '[telefon]' ) . '" value="' . esc_attr( $r['telefon'] ?? '' ) . '" aria-label="' . esc_attr( "Telefon funkcyjny, wiersz $n" ) . '"></td></tr>';
+	}
+	echo '</tbody></table>';
+	submit_button( 'Zapisz ustawienia okręgu' );
+	echo '</form></div>';
+}
