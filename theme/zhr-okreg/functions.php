@@ -173,3 +173,32 @@ add_filter(
 		return preg_replace( '#<table\b(?: class="([^"]*)")?#', '<table class="$1 zo-tabela"', $html, 1 );
 	}
 );
+
+/**
+ * Luki w treści — „[DO UZUPEŁNIENIA…]”, „[DO POTWIERDZENIA…]”, „[DO WYBORU…]” — widoczne jak w makietach: <mark class="zo-luka">.
+ * Tylko w tekście (wp_html_split: znaczniki i komentarze osobno), więc atrybuty i adresy linków zostają bez zmian;
+ * pomija tekst w script/style/textarea/title/option/svg i w istniejącym <mark>.
+ *
+ * @param string $html HTML treści.
+ * @return string
+ */
+function zhr_okreg_luki( $html ) {
+	if ( ! str_contains( (string) $html, '[DO ' ) ) {
+		return $html;
+	}
+	$pomin  = '';
+	$czesci = wp_html_split( $html );
+	foreach ( $czesci as $i => $c ) {
+		if ( '<' === ( $c[0] ?? '' ) ) {
+			if ( preg_match( '#^<(/?)(script|style|textarea|title|option|svg|mark)\b#i', $c, $m ) && ( '' === $pomin || strtolower( $m[2] ) === $pomin ) ) {
+				$pomin = '/' === $m[1] || str_ends_with( $c, '/>' ) ? '' : strtolower( $m[2] );
+			}
+			continue;
+		}
+		if ( '' === $pomin && str_contains( $c, '[DO ' ) ) {
+			$czesci[ $i ] = preg_replace( '/\[DO (?:UZUPEŁNIENIA|POTWIERDZENIA|WYBORU)\b[^\[\]]*\]/u', '<mark class="zo-luka">$0</mark>', $c );
+		}
+	}
+	return implode( '', $czesci );
+}
+add_filter( 'the_content', 'zhr_okreg_luki', 20 );

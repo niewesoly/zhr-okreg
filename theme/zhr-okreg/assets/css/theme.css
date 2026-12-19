@@ -472,3 +472,7 @@ ol.is-style-kroki { counter-reset: krok; list-style: none; margin: 0; padding: 0
 /* Szerokie tabele ze starej treści: przewijanie w kontenerze (fokus z klawiatury), strona się nie poszerza */
 .zo-przewijana { max-width: 100%; overflow-x: auto; }
 .zo-przewijana > table { margin: 0; }
+
+/* Luka w treści „[DO UZUPEŁNIENIA…]” / „[DO POTWIERDZENIA…]” (functions.php: zhr_okreg_luki) jak w makietach:
+   brąz #8a5a00 na #fff4d6 = 5,4:1; ramka bez zmiany rozmiaru tekstu wokół — wysokość wiersza bez zmian (CLS 0) */
+mark.zo-luka { padding: 0 .25em; border: 1px dashed #8a5a00; border-radius: 2px; background: #fff4d6; color: #8a5a00; font-weight: 700; -webkit-box-decoration-break: clone; box-decoration-break: clone; }

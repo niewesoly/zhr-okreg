@@ -354,6 +354,20 @@ try {
 		$ok( str_contains( $t, 'zo-tabela' ) && str_contains( $t, '<td data-label="B &amp; C">1</td>' ) && str_contains( $t, '<td data-label="D">2</td>' ) && str_contains( $t, '<th scope="row">x</th>' ), 'tabela 3 kolumny: data-label' );
 		$t = do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table></figure><!-- /wp:table -->' );
 		$ok( ! str_contains( $t, 'data-label' ), 'tabela 2 kolumny bez zmian' );
+		// Luki „[DO …]” wyróżnione tylko w tekście: w linku, nagłówku, komórce i <time> tak; w atrybutach, skrypcie, opcji, <mark> nie.
+		$l  = '<h2 id="x">Termin [DO UZUPEŁNIENIA: termin]</h2>'
+			. '<p><a href="mailto:[DO UZUPEŁNIENIA]" title="[DO POTWIERDZENIA]">[DO POTWIERDZENIA: e-mail OZK]</a> i [DO UZUPEŁNIENIA, jeśli brak] oraz [DO WYBORU: a / b] i [e-mail]</p>'
+			. '<table><tr><td data-label="[DO UZUPEŁNIENIA]">[DO UZUPEŁNIENIA]</td></tr></table>'
+			. '<time datetime="2027-01-01">[DO UZUPEŁNIENIA: data]</time><!-- [DO UZUPEŁNIENIA] -->'
+			. '<script>var a="[DO UZUPEŁNIENIA]";</script><select><option>[DO UZUPEŁNIENIA]</option></select><mark>[DO POTWIERDZENIA]</mark>';
+		$lm = zhr_okreg_luki( $l );
+		$ok( 6 === substr_count( $lm, '<mark class="zo-luka">' ) && str_contains( $lm, ' i [e-mail]' ), 'luki: 6 wyróżnień (nagłówek, link, 2 w akapicie, komórka, time; bez [e-mail])' );
+		$ok( str_contains( $lm, '<h2 id="x">Termin <mark class="zo-luka">[DO UZUPEŁNIENIA: termin]</mark></h2>' ), 'luki: nagłówek' );
+		$ok( str_contains( $lm, '<a href="mailto:[DO UZUPEŁNIENIA]" title="[DO POTWIERDZENIA]"><mark class="zo-luka">[DO POTWIERDZENIA: e-mail OZK]</mark></a>' ), 'luki: link — atrybuty bez zmian, tekst wyróżniony' );
+		$ok( str_contains( $lm, '<td data-label="[DO UZUPEŁNIENIA]"><mark class="zo-luka">[DO UZUPEŁNIENIA]</mark></td>' ), 'luki: komórka tabeli, atrybut bez zmian' );
+		$ok( str_contains( $lm, '<!-- [DO UZUPEŁNIENIA] -->' ) && str_contains( $lm, 'var a="[DO UZUPEŁNIENIA]";' ) && str_contains( $lm, '<option>[DO UZUPEŁNIENIA]</option>' ) && str_contains( $lm, '<mark>[DO POTWIERDZENIA]</mark>' ), 'luki: komentarz, skrypt, opcja, istniejący mark bez zmian' );
+		$ok( zhr_okreg_luki( $lm ) === $lm && '<p>Bez luk</p>' === zhr_okreg_luki( '<p>Bez luk</p>' ), 'luki: drugi przebieg bez zmian' );
+		$ok( str_contains( apply_filters( 'the_content', '<p>[DO UZUPEŁNIENIA]</p>' ), '<mark class="zo-luka">[DO UZUPEŁNIENIA]</mark>' ), 'luki: filtr the_content' );
 	}
 } finally {
 	remove_filter( 'pre_http_request', $filtr_http, 10 );
