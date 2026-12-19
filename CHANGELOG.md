@@ -47,7 +47,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 - Style druku. Narzędzia: `bin/testy/budzet.mjs` (budżet wydajności), `bin/testy/regresja.mjs` (regresja wizualna + axe);
   test wycieku skanuje też historię git.
 - Kontur regionu widoczny w edytorze.
+- Wydania: `bin/wydanie.sh` (wersja z `zhr-okreg.conf` → nagłówki, bramki: php -l, PHPCS, wyciek z historią, testy WP-CLI;
+  powtarzalne paczki `dist/*.zip`, `SHA256SUMS`, notka z CHANGELOG, `manifest.json`).
+- Aktualizacje z manifestu JSON przez nagłówek `Update URI` (motyw i wtyczka; adres manifestu: stała `ZHR_OKREG_MANIFEST`),
+  test `bin/testy/test-aktualizacji.php` (aktualizacja N−1 → N zachowuje szablon z edytora, ustawienia, wzorce synchronizowane).
+- `bin/zmien-slug.sh` — zmiana nazwy technicznej (slug, text domain, prefiksy, bloki, wzorce) z kontrolą, że nie zostaje stara nazwa.
+- Dokumentacja: `docs/instrukcja-administratora.md` (ze zrzutami z okręgu przykładowego), README dla deweloperów, `CONTRIBUTING.md`.
 ### Zmienione
+- Kit startowy wskazuje swoją politykę prywatności także wtedy, gdy ustawienie prywatności wskazuje domyślny szkic WordPressa.
+- Licencja czcionki Arimo potwierdzona (SIL OFL 1.1) i dopisana do `LICENSE-OFL.txt`.
 - Czcionki: podzbiory latin-ext ograniczone do Latin Extended-A (polskie znaki), preload czcionek nad zgięciem; obrazy poza
   pierwszym leniwie; logo w stopce w rozmiarze miniatury.
 - Menu w nakładce bez `aria-label` na elemencie `div` (walidator HTML).
