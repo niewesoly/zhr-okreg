@@ -8,7 +8,7 @@ i `WebSocket`), Google Chrome (testy CDP), python3.
 | Ścieżka | Zawartość |
 |---|---|
 | `zhr-okreg.conf` | slug, nazwa, slug wtyczki, text domain, prefiks, **wersja**, `UPDATE_URI` — jedno źródło dla skryptów |
-| `theme/zhr-okreg/` | `theme.json` (tokeny: kolory, kroje, skala, odstępy), `templates/`, `parts/` (nagłówek, stopka), `patterns/` (sekcje i strony startowe, kategoria „ZHR Okręg”), `styles/` (warianty: las, jezioro, wrzos, ognisko), `assets/` (CSS, JS kopiowania, czcionki, poziomice), `functions.php` |
+| `theme/zhr-okreg/` | `theme.json` (tokeny: kolory, kroje, skala, odstępy), `templates/`, `parts/` (nagłówek, stopka), `patterns/` (sekcje i strony startowe, kategoria „ZHR Okręg”), `styles/` (warianty: jezioro, wrzos, ognisko; „Las” to domyślny `theme.json`), `assets/` (CSS, JS kopiowania, czcionki, poziomice), `functions.php` |
 | `plugin/zhr-okreg-ustawienia/` | `zhr-okreg-ustawienia.php` (nagłówki, stałe `ZHR_OKREG_OPCJA`, `ZHR_OKREG_KRS_ZHR`, `require` modułów) i `inc/`: |
 | ├ `inc/dane.php` | model danych: pola (`zhr_okreg_pola()`, `_tak_nie()`, `_obrazy()`), funkcje z formą m/ż, `zhr_okreg_wartosc( $klucz, $args )` — **jedyne** miejsce, które zamienia ustawienia na tekst/HTML |
 | ├ `inc/ekran.php` | ekran Ustawienia → Ustawienia okręgu (Settings API, bez JS), sanitizacja `zhr_okreg_oczysc()`, lista kontrolna |

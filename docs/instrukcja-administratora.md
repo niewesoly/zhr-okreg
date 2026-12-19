@@ -90,7 +90,8 @@ Inna droga do logo: Wygląd → Edytor → Szablony → dowolny szablon → klik
 
 ## 5. Wariant kolorystyczny
 Wygląd → Edytor → **Style** → **Przeglądaj style**. Kafelki (nazwa pokazuje się po najechaniu myszą), po kolei:
-**Domyślne** (to samo co „Las”), **Jezioro**, **Las**, **Ognisko**, **Wrzos**. Kliknij kafelek → **Zapisz**.
+**Domyślne** (zielony „Las” — wygląd bez zmian), **Jezioro**, **Ognisko**, **Wrzos**. Kliknij kafelek → **Zapisz**.
+Nazwy kafelków pokazuje WordPress (pierwszy zawsze nazywa się „Domyślne”; tej nazwy motyw nie może zmienić).
 Zmienia się tylko kolor akcentu i pasów; kroje pisma, układ i odstępy są wspólne dla wszystkich okręgów. Każdy wariant ma
 sprawdzony kontrast (dostępność).
 ![Style](img/13-warianty-stylu.png)
