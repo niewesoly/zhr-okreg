@@ -10,3 +10,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
   status OPP, Okręgowy Zespół Kryzysowy, arkusze i kalendarz, profile, logo na ciemne tło, kontur regionu, funkcje z formą
   żeńską/męską), lista kontrolna stron obowiązkowych, źródło powiązań bloków `zhr-okreg/ustawienia` z wartościami w edytorze,
   ukrywanie bloków z pustym powiązaniem, nagłówki bezpieczeństwa, wyłączone XML-RPC i lista kont w REST dla gości.
+- Bloki dynamiczne wtyczki: „Tabela z Arkusza Google” (`zhr-okreg/arkusz`: adres edycji albo „Opublikuj w internecie” →
+  CSV, pobieranie z limitem 5 s, pamięć podręczna 1 h, ostatnia dobra kopia przy błędzie sieci, „Stan na”, link do Arkusza,
+  tabela z `caption` i `th scope`, na telefonie wiersze jako karty), „Kalendarz Google (po kliknięciu)” (`zhr-okreg/kalendarz`:
+  iframe w trybie Harmonogram dopiero po kliknięciu, link do Kalendarza Google), „Karty podstron” (`zhr-okreg/podstrony`:
+  strony podrzędne w kolejności „Kolejność”, opis z zajawki). Test `bin/testy/test-bloki.php`.
+- Wartości do powiązań: `nazwa_zhr`, `krs_1procent_etykieta`, `rola_email_link`, `rola_telefon_link`; kontur regionu
+  przekazywany motywowi jako zmienna CSS (`--zhr-okreg-kontur`) i klasa `ma-kontur` (bez konturu — bez ozdoby).
+- Wzorce motywu (kategoria „ZHR Okręg”): powitanie ze zdjęciem (bez zdjęcia oliwka z poziomicami), Na skróty (6 kafli,
+  etykieta odbiorcy, akcent 6 px, przy najechaniu tylko przesunięcie/cień/kolor), Kim jesteśmy (pas oliwkowy z konturem),
+  Kalendarz i Jak dołączyć (tekst + zdjęcie redakcji), trzy kroki, pas 1,5% (KRS z ustawień, „Kopiuj”, link do arkusza
+  kodów), karta „Do wpisania w PIT”, Kontakt („Napisz lub zadzwoń”, dane organizacji, „W jakiej sprawie piszesz?” z funkcji
+  w ustawieniach), logotypy partnerów w stopce, strona „Bezpieczeństwo dzieci”, strona główna z kompletem sekcji.
+- Szablony: `page` (nagłówek z poziomicami, okruszki, zajawka jako lead, pas „Nie ma tu odpowiedzi?”), `page-dokument`
+  (nagłówek bez wzoru), `template-about` (dział z kartami podstron), `template-contact`, `page-full-width`; `front-page`
+  pokazuje treść strony głównej złożoną z wzorców (układ sekcji zablokowany, teksty i zdjęcia do edycji).
+- Warianty stylu: Grupa „Pas oliwkowy”, „Pas jasny”; Przycisk „Na ciemnym tle” (obok „Obrysu” z rdzenia).
+### Zmienione
+- Stopka: pas logotypów partnerów (pokazuje się, gdy okręg wybierze obraz) i kontur regionu jako znak wodny.
+- Przyciski z obramowaniem 2 px (ta sama wysokość wariantu pełnego i obrysu).
