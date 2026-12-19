@@ -161,6 +161,7 @@ function zhr_okreg_utworz_strony() {
 	}
 	zhr_okreg_synchronizowany( '', true ); // Nowe wzorce synchronizowane widoczne w tym samym żądaniu.
 	$rodzice = array();
+	$nowe    = array();
 	foreach ( zhr_okreg_kit() as $slug => $s ) {
 		list( $stan, $istniejaca ) = zhr_okreg_stan_strony( $slug );
 		if ( 'brak' !== $stan ) {
@@ -195,6 +196,13 @@ function zhr_okreg_utworz_strony() {
 		}
 		$rodzice[ $slug ]  = $id;
 		$wynik['strony'][] = $s[0];
+		$nowe[]            = $slug;
+	}
+	// Okruszki jak w menu: „Jak dołączyć” i „Gromady i drużyny” pod „Dla rodziców” — adresy /dolacz/ i /jednostki/ bez zmian.
+	foreach ( array_intersect( array( 'dolacz', 'jednostki' ), $nowe ) as $slug ) {
+		if ( ! empty( $rodzice['dla-rodzicow'] ) ) {
+			update_post_meta( $rodzice[ $slug ], ZHR_OKREG_RODZIC_OKRUSZKOW, (int) $rodzice['dla-rodzicow'] );
+		}
 	}
 	// Menu główne, gdy strona nie ma własnego menu blokowego: bez niego nagłówek pokazuje listę wszystkich stron.
 	// WordPress sam zakłada menu zastępcze z samym blokiem „Lista stron” — takie menu uzupełniamy zamiast dokładać drugie.

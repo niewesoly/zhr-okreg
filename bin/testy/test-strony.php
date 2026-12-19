@@ -81,6 +81,12 @@ try {
 			clean_post_cache( $pid );
 		}
 	}
+	// Istniejąca „dolacz” na czas testu pod innym slugiem (bezpośrednio w bazie, bez wersji) — kit utworzy nową.
+	list( , $dolacz_0 ) = zhr_okreg_stan_strony( 'dolacz' );
+	if ( $dolacz_0 ) {
+		$wpdb->update( $wpdb->posts, array( 'post_name' => 'dolacz-test-kitu' ), array( 'ID' => $dolacz_0 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- test: przywracane w finally.
+		clean_post_cache( $dolacz_0 );
+	}
 	$przykladowe_ok = 3 === count( $wiersze ) && ! array_filter( array( 1, 2, 3 ), static fn( $id ) => ( 2 !== $id && wp_get_post_revisions( $id ) ) || in_array( $id, array( (int) get_option( 'page_on_front' ), (int) get_option( 'page_for_posts' ) ), true ) );
 	// Świeża instalacja WordPressa: ustawienie wskazuje domyślny szkic „Privacy Policy” — kit ma go zastąpić swoją stroną.
 	$domyslna = wp_insert_post(
@@ -164,6 +170,19 @@ try {
 		}
 	}
 
+	$rodz = get_posts(
+		array(
+			'post_type'     => 'page',
+			'post_name__in' => array( 'dla-rodzicow', 'dolacz' ),
+			'post_status'   => 'any',
+			'orderby'       => 'name',
+			'order'         => 'ASC',
+		)
+	);
+	$ok( 2 === count( $rodz ) && in_array( $rodz[1]->ID, $nowe, true ), 'okruszki: nowa „Jak dołączyć” i „Dla rodziców” są' );
+	if ( 2 === count( $rodz ) ) {
+		$ok( (int) get_post_meta( $rodz[1]->ID, ZHR_OKREG_RODZIC_OKRUSZKOW, true ) === (int) $rodz[0]->ID && 0 === (int) $rodz[1]->post_parent, 'okruszki: „Jak dołączyć” pod „Dla rodziców”, adres bez rodzica' );
+	}
 	$ok( count( array_diff( $ids( 'wp_navigation' ), $nav_0 ) ) <= 1, 'menu główne: najwyżej jedno nowe' );
 	$ok( $w1['menu'] || array_filter( $nav_0, static fn( $m ) => ! in_array( trim( get_post( $m )->post_content ), array( '', '<!-- wp:page-list /-->' ), true ) ), 'menu główne utworzone, gdy strona miała tylko menu zastępcze albo żadne' );
 
@@ -179,5 +198,9 @@ try {
 	}
 	update_option( 'wp_page_for_privacy_policy', $prywatnosc );
 	$przywroc();
+	if ( ! empty( $dolacz_0 ) ) {
+		$wpdb->update( $wpdb->posts, array( 'post_name' => 'dolacz' ), array( 'ID' => $dolacz_0 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- test: przywrócenie.
+		clean_post_cache( $dolacz_0 );
+	}
 }
 WP_CLI::success( "OK $n" );
