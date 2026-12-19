@@ -311,7 +311,7 @@ ol.is-style-kroki { counter-reset: krok; list-style: none; margin: 0; padding: 0
 .zo-okruszki [aria-current] { color: var(--wp--preset--color--on-dark-muted); }
 .zo-okruszki .wp-block-breadcrumbs__separator { color: var(--wp--preset--color--on-dark-muted); }
 @media (min-width: 1200px) {
-	.zo-subhero { min-height: var(--wp--custom--subhero--min-height-wide); }
+	.zo-subhero:not(.zo-subhero--dokument) { min-height: var(--wp--custom--subhero--min-height-wide); } /* dokument: wysokość z treści (makieta „subhero--plain”) */
 	.zo-subhero::before { left: calc(100% - var(--wp--custom--topo--width)); }
 }
 
