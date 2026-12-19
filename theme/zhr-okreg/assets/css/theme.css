@@ -393,7 +393,24 @@ ol.is-style-kroki { counter-reset: krok; list-style: none; margin: 0; padding: 0
 /* Nagłówek: pozycje menu i „Dołącz” bez łamania wyrazów */
 .zo-nav .wp-block-navigation-item__content, .zo-header__join .wp-block-button__link { white-space: nowrap; }
 /* Data aktualizacji w nagłówku podstrony (tylko gdy strona była zmieniana po publikacji) */
-.zo-subhero .zo-aktualizacja { gap: .25rem; width: fit-content; margin-block: 0 var(--wp--preset--spacing--20); background: var(--wp--preset--color--olive); font-size: var(--wp--preset--font-size--sm); color: var(--wp--preset--color--on-dark-muted); }
-.zo-aktualizacja > * { margin: 0; color: inherit; }
+.zo-subhero > .zo-aktualizacja { gap: .25rem; width: auto; max-width: var(--wp--style--global--wide-size) !important; margin-block: 0 var(--wp--preset--spacing--20); font-size: var(--wp--preset--font-size--sm); color: var(--wp--preset--color--on-dark-muted); }
+.zo-aktualizacja > * { margin: 0; color: inherit; background: var(--wp--preset--color--olive); }
 .zo-aktualizacja:not(:has(time)) { display: none; }
 .zo-kontur > * { display: none !important; } /* edytor: wybór układu pustej grupy nie zasłania ozdoby */
+
+/* Druk (dokumenty i każda strona): sama treść, czarny tekst, adresy linków, bez przycisków i wzorów */
+@media print {
+	@page { margin: 2cm 1.8cm; }
+	.zo-header-wrap, .zo-footer, .zo-pomoc, .zo-okruszki, .wp-block-navigation, .zo-kontur, .zo-partnerzy, .zo-kopiuj__przycisk, .zo-kalendarz__pokaz, .skip-link, .zo-linki-dzialow, .zo-hero .wp-block-buttons, .zo-credit { display: none !important; }
+	html, body { background: #fff !important; color: #000 !important; font-size: 11pt; }
+	.zo-subhero { min-height: 0 !important; padding: 0 0 1em !important; }
+	.zo-page, .zo-sekcja { padding-block: 0 1em !important; }
+	main :is(p, li, td, th, dd, h1, h2, h3, h4, caption, summary) { color: #000 !important; }
+	main a { color: #000 !important; text-decoration: underline; }
+	main a:is([href^="http"], [href^="/"], [href^="mailto:"], [href^="tel:"])::after { content: " (" attr(href) ")"; font-size: .85em; overflow-wrap: anywhere; }
+	main :is(h1, h2, h3) { break-after: avoid; }
+	main :is(table, figure, li, tr, .zo-karta-pit, .zo-dane, details) { break-inside: avoid; }
+	details > :not(summary) { display: block !important; }
+	details::details-content { content-visibility: visible; display: block; }
+	.zo-tabela, .wp-block-table table { border-color: #000 !important; }
+}
