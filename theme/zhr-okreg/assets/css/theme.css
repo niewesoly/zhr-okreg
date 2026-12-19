@@ -328,7 +328,8 @@ ol.is-style-kroki { counter-reset: krok; list-style: none; margin: 0; padding: 0
 @media (max-width: 767.98px) {
 	.zo-tabela { border: 0; background: transparent; }
 	.zo-tabela tr { margin-bottom: var(--wp--preset--spacing--30); border: 1px solid var(--wp--preset--color--line); border-radius: var(--wp--custom--radius--base); background: var(--wp--preset--color--white); overflow: hidden; }
-	.zo-tabela td::before { font: 600 .875rem/1.4 var(--wp--preset--font-family--head); color: var(--wp--preset--color--muted); }
+	.zo-tabela td::before { display: block; font: 600 .875rem/1.4 var(--wp--preset--font-family--head); color: var(--wp--preset--color--muted); }
+	.zo-tabela caption { display: block; }
 	.zo-tabela tr td:last-child { border-bottom: 0; }
 }
 
