@@ -182,7 +182,13 @@ function zhr_okreg_ekran() {
 	}
 	foreach ( zhr_okreg_pola_tak_nie() as $k => $etykieta ) {
 		$id = 'zhr-okreg-' . $k;
-		echo '<tr><th scope="row">' . esc_html( 'osobowosc_prawna' === $k ? 'Osobowość prawna' : 'Status OPP' ) . '</th><td><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( ZHR_OKREG_OPCJA . '[' . $k . ']' ) . '" value="1"' . checked( ! empty( $o[ $k ] ), true, false ) . '> <label for="' . esc_attr( $id ) . '">' . esc_html( $etykieta ) . '</label></td></tr>';
+		echo '<tr><th scope="row">' . esc_html(
+			array(
+				'osobowosc_prawna' => 'Osobowość prawna',
+				'opp_wlasny'       => 'Status OPP',
+				'bez_rocket'       => 'Cloudflare',
+			)[ $k ] ?? $k
+		) . '</th><td><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( ZHR_OKREG_OPCJA . '[' . $k . ']' ) . '" value="1"' . checked( 'bez_rocket' === $k ? zhr_okreg_bez_rocket_loadera() : ! empty( $o[ $k ] ), true, false ) . '> <label for="' . esc_attr( $id ) . '">' . esc_html( $etykieta ) . '</label></td></tr>';
 	}
 	foreach ( zhr_okreg_pola_obrazy() as $k => $etykieta ) {
 		$id = 'zhr-okreg-' . $k;

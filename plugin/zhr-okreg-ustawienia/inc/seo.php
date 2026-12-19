@@ -92,7 +92,7 @@ add_action(
 			return;
 		}
 		if ( is_front_page() ) {
-			echo '<script type="application/ld+json">' . wp_json_encode( zhr_okreg_organizacja(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ) . "</script>\n";
+			echo '<script type="application/ld+json"' . ( zhr_okreg_bez_rocket_loadera() ? ' data-cfasync="false"' : '' ) . '>' . wp_json_encode( zhr_okreg_organizacja(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ) . "</script>\n";
 		}
 		$tytul = is_singular() && ! is_front_page() ? single_post_title( '', false ) : get_bloginfo( 'name' );
 		$opis  = is_singular() && has_excerpt() ? get_the_excerpt() : get_bloginfo( 'description' );

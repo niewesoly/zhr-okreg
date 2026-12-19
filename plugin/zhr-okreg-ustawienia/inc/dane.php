@@ -33,6 +33,7 @@ function zhr_okreg_pola_tak_nie() {
 	return array(
 		'osobowosc_prawna' => 'Okręg ma osobowość prawną (jest administratorem danych na swojej stronie)',
 		'opp_wlasny'       => 'Okręg ma własny status organizacji pożytku publicznego (1,5% na KRS okręgu)',
+		'bez_rocket'       => 'Wyłącz Rocket Loader Cloudflare dla skryptów strony (zalecane: poprawny HTML, skrypty działają od razu)',
 	);
 }
 

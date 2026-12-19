@@ -26,3 +26,4 @@ require __DIR__ . '/inc/bloki.php';
 require __DIR__ . '/inc/strony.php';
 require __DIR__ . '/inc/seo.php';
 require __DIR__ . '/inc/aktualizacje.php';
+require __DIR__ . '/inc/cloudflare.php';
