@@ -26,6 +26,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
   (nagłówek bez wzoru), `template-about` (dział z kartami podstron), `template-contact`, `page-full-width`; `front-page`
   pokazuje treść strony głównej złożoną z wzorców (układ sekcji zablokowany, teksty i zdjęcia do edycji).
 - Warianty stylu: Grupa „Pas oliwkowy”, „Pas jasny”; Przycisk „Na ciemnym tle” (obok „Obrysu” z rdzenia).
+- Kit startowy: 13 wzorców stron (kategoria „ZHR Okręg – strony startowe”): strona główna, Jak dołączyć, Gromady i drużyny,
+  Kalendarz, Dla rodziców, Składki, Bezpieczeństwo dzieci, Dla instruktorów, Dokumenty, 1,5%, Kontakt, Polityka prywatności
+  (administrator danych i KRS z ustawień), Deklaracja dostępności (wzór z ustawy, identyfikatory `a11y-*`, podmiot, adres
+  strony i osoba do kontaktu z ustawień).
+- Przycisk „Utwórz brakujące strony (szkice)” w Ustawieniach okręgu: szkice brakujących stron z kitu (z szablonem, zajawką
+  i miejscem w drzewie), wzorce synchronizowane „Pas 1,5%”, „Logotypy partnerów”, „Kontakt – skrót” (motyw używa ich
+  wszędzie zamiast własnej kopii), strona polityki prywatności w Ustawienia → Prywatność, gdy pusta. Niczego nie nadpisuje.
+  Test `bin/testy/test-strony.php`.
+- Warianty stylu (robocze nazwy): „Las” (domyślny), „Jezioro”, „Wrzos”, „Ognisko” — tylko kolory akcentu i pasów.
+- Test wycieku `bin/testy/wyciek.sh ADRES PLIK_Z_CIĄGAMI` (strony z mapy witryny + pliki repozytorium; lista ciągów spoza repozytorium).
+- Wartości do powiązań: `deklaracja_wstep`, `deklaracja_url`, `deklaracja_kontakt`.
 ### Zmienione
+- Pas „Nie ma tu odpowiedzi?” pochodzi z wzorca „Kontakt – skrót”.
+- Lista kontrolna widzi szkice stron także przy uruchomieniu z WP-CLI.
 - Stopka: pas logotypów partnerów (pokazuje się, gdy okręg wybierze obraz) i kontur regionu jako znak wodny.
 - Przyciski z obramowaniem 2 px (ta sama wysokość wariantu pełnego i obrysu).
