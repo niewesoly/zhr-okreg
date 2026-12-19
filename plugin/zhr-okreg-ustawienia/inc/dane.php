@@ -153,6 +153,29 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 				return esc_html( $get( 'nazwa_pelna' ) . ( '' !== $get( 'adres' ) ? ', ' . $get( 'adres' ) : '' ) );
 			}
 			return esc_html( 'Związek Harcerstwa Rzeczypospolitej z siedzibą w Warszawie, ul. Litewska 11/13' );
+		case 'deklaracja_wstep': // Deklaracja dostępności: identyfikatory a11y-* wg wzoru ustawy.
+			$podmiot = '' !== $get( 'nazwa_pelna' ) ? $get( 'nazwa_pelna' ) : 'Związek Harcerstwa Rzeczypospolitej – ' . get_bloginfo( 'name' );
+			return '<span id="a11y-podmiot">' . esc_html( $podmiot ) . '</span> zobowiązuje się zapewnić dostępność swojej <span id="a11y-zakres">strony internetowej</span> zgodnie z ustawą z dnia 4 kwietnia 2019 r. o dostępności cyfrowej stron internetowych i aplikacji mobilnych podmiotów publicznych.';
+		case 'deklaracja_url':
+			return 'Deklaracja dostępności dotyczy strony <a href="' . esc_url( home_url( '/' ) ) . '" id="a11y-url">' . esc_html( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) . '</a>.';
+		case 'deklaracja_kontakt': // Osoba do kontaktu = funkcja z ustawień (forma ż/m), zapasowo biuro okręgu.
+			$kto = 'biuro okręgu';
+			$e   = $get( 'email' );
+			$t   = $get( 'telefon' );
+			foreach ( zhr_okreg_role() as $r ) {
+				if ( ( $args['rola'] ?? 'sekretarz' ) === $r['klucz'] && '' !== $r['email'] ) {
+					$kto = $r['tytul'];
+					$e   = $r['email'];
+					$t   = '' !== $r['telefon'] ? $r['telefon'] : $t;
+				}
+			}
+			if ( '' === $e ) {
+				return '';
+			}
+			$tel = '' !== $t
+				? '<a id="a11y-telefon" href="' . esc_attr( zhr_okreg_tel( $t ) ) . '">' . esc_html( $t ) . '</a>'
+				: '<span id="a11y-telefon">[DO UZUPEŁNIENIA: telefon funkcyjny w Ustawieniach okręgu]</span>';
+			return 'Osoba do kontaktu w sprawie dostępności: <span id="a11y-kontakt">' . esc_html( $kto ) . '</span>, e-mail: <a id="a11y-email" href="' . esc_attr( 'mailto:' . sanitize_email( $e ) ) . '">' . esc_html( $e ) . '</a>, telefon: ' . $tel . '.';
 		case 'ozk':
 			$e = $get( 'ozk_email' );
 			$t = $get( 'ozk_telefon' );
@@ -212,6 +235,9 @@ function zhr_okreg_klucze() {
 		'dane_formalne'         => 'KRS · NIP · REGON',
 		'administrator'         => 'Administrator danych (polityka prywatności)',
 		'ozk'                   => 'Okręgowy Zespół Kryzysowy – kontakt',
+		'deklaracja_wstep'      => 'Deklaracja dostępności – wstęp (podmiot)',
+		'deklaracja_url'        => 'Deklaracja dostępności – adres strony',
+		'deklaracja_kontakt'    => 'Deklaracja dostępności – osoba do kontaktu',
 		'logo_ciemne_url'       => 'Logo na ciemne tło – adres obrazu',
 		'kontur_url'            => 'Kontur regionu – adres obrazu',
 	);

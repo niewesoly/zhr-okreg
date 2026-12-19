@@ -93,10 +93,10 @@ function zhr_okreg_strony_obowiazkowe() {
 function zhr_okreg_stan_strony( $slug ) {
 	$p = get_posts(
 		array(
-			'post_type'   => 'page',
-			'name'        => $slug,
-			'post_status' => array( 'publish', 'draft', 'pending', 'private' ),
-			'numberposts' => 1,
+			'post_type'     => 'page',
+			'post_name__in' => array( $slug ), // Nie 'name': zapytanie o jedną stronę ukrywa szkice, gdy nikt nie jest zalogowany (WP-CLI).
+			'post_status'   => array( 'publish', 'draft', 'pending', 'private' ),
+			'numberposts'   => 1,
 		)
 	);
 	if ( ! $p ) {
@@ -155,6 +155,23 @@ function zhr_okreg_ekran() {
 		echo '<li>' . ( $ok ? '✔ ' : '✘ ' ) . esc_html( $nazwa ) . ' — ' . ( $ok ? 'uzupełnione' : 'do uzupełnienia' ) . '</li>';
 	}
 	echo '</ul>';
+
+	// Kit startowy: brakujące strony jako szkice (istniejących nie rusza).
+	$kit = isset( $_GET['kit'] ) ? get_transient( 'zhr_okreg_kit_wynik_' . get_current_user_id() ) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- tylko wyświetlenie wyniku.
+	echo '<h2>Strony startowe</h2>';
+	if ( is_array( $kit ) ) {
+		delete_transient( 'zhr_okreg_kit_wynik_' . get_current_user_id() );
+		echo '<div class="notice notice-success" role="status"><p>' . esc_html( sprintf( 'Utworzone szkice stron: %d. Utworzone wzorce synchronizowane: %d. Pominięte (już są): %d.', count( $kit['strony'] ), count( $kit['wzorce'] ), count( $kit['pominiete'] ) ) ) . ( $kit['prywatnosc'] ? ' ' . esc_html( 'Strona polityki prywatności ustawiona w Ustawienia → Prywatność.' ) : '' ) . '</p>';
+		if ( $kit['strony'] ) {
+			echo '<p>' . esc_html( 'Nowe szkice: ' . implode( ', ', $kit['strony'] ) . '. Uzupełnij miejsca oznaczone [DO UZUPEŁNIENIA] i opublikuj.' ) . '</p>';
+		}
+		echo '</div>';
+	}
+	echo '<p>Przycisk tworzy szkice brakujących stron (m.in. Jak dołączyć, Kontakt, 1,5%, Bezpieczeństwo dzieci, Polityka prywatności, Deklaracja dostępności) z gotową treścią do uzupełnienia oraz wzorce synchronizowane „Pas 1,5%”, „Logotypy partnerów” i „Kontakt – skrót”. Istniejących stron nie zmienia.</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="zhr_okreg_utworz_strony">';
+	wp_nonce_field( 'zhr_okreg_utworz_strony' );
+	submit_button( 'Utwórz brakujące strony (szkice)', 'secondary', 'zhr-okreg-kit', false );
+	echo '</form>';
 
 	echo '<form method="post" action="options.php">';
 	settings_fields( 'zhr_okreg' );

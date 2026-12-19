@@ -22,3 +22,4 @@ require __DIR__ . '/inc/ekran.php';
 require __DIR__ . '/inc/powiazania.php';
 require __DIR__ . '/inc/bezpieczenstwo.php';
 require __DIR__ . '/inc/bloki.php';
+require __DIR__ . '/inc/strony.php';

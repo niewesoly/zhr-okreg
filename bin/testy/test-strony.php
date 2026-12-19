@@ -1,0 +1,112 @@
+<?php
+/**
+ * Test kitu startowego (wp eval-file): przycisk „Utwórz brakujące strony” tworzy szkice i wzorce synchronizowane,
+ * drugi raz nie tworzy nic, istniejącej strony nie nadpisuje, ustawia stronę polityki prywatności tylko gdy pusta.
+ * Po teście usuwa to, co utworzył, i przywraca ustawienie prywatności. Wynik: „OK n” albo wyjątek.
+ *
+ * @package zhr-okreg-ustawienia
+ */
+
+if ( ! defined( 'WP_CLI' ) ) {
+	exit;
+}
+$n          = 0;
+$ok         = static function ( $warunek, $opis ) use ( &$n ) {
+	if ( ! $warunek ) {
+		throw new RuntimeException( 'FAIL: ' . $opis ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- test w WP-CLI.
+	}
+	++$n;
+};
+$ids        = static fn( $typ ) => get_posts(
+	array(
+		'post_type'   => $typ,
+		'post_status' => 'any',
+		'numberposts' => -1,
+		'fields'      => 'ids',
+	)
+);
+$strony_0   = $ids( 'page' );
+$bloki_0    = $ids( 'wp_block' );
+$prywatnosc = get_option( 'wp_page_for_privacy_policy' );
+$wlasna     = 0;
+try {
+	update_option( 'wp_page_for_privacy_policy', 0 );
+	// Istniejąca strona o slugu z kitu (własna treść okręgu) nie może zostać nadpisana.
+	list( $stan, $istniejaca ) = zhr_okreg_stan_strony( 'skladki' );
+	if ( 'brak' === $stan ) {
+		$wlasna     = wp_insert_post(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_name'    => 'skladki',
+				'post_title'   => 'Składki okręgu',
+				'post_content' => '<!-- wp:paragraph --><p>Treść okręgu</p><!-- /wp:paragraph -->',
+			)
+		);
+		$istniejaca = $wlasna;
+	}
+	$przed = get_post( $istniejaca )->post_content;
+
+	$w1 = zhr_okreg_utworz_strony();
+	$ok( in_array( 'Składki', $w1['pominiete'], true ) || in_array( 'Składki okręgu', $w1['pominiete'], true ) || ! in_array( 'Składki', $w1['strony'], true ), 'istniejąca strona pominięta' );
+	$ok( get_post( $istniejaca )->post_content === $przed, 'istniejąca strona bez zmian' );
+	$ok( count( $w1['strony'] ) + count( $w1['pominiete'] ) === count( zhr_okreg_kit() ), 'każda strona kitu: utworzona albo pominięta' );
+	$nowe = array_diff( $ids( 'page' ), $strony_0, array( $wlasna ) );
+	$ok( count( $nowe ) === count( $w1['strony'] ), 'liczba nowych stron = raport' );
+	foreach ( $nowe as $nowa_id ) {
+		$p = get_post( $nowa_id );
+		$ok( 'draft' === $p->post_status && '' !== trim( $p->post_content ), "szkic z treścią: {$p->post_name}" );
+		$ok( ! str_contains( $p->post_content, 'wp:pattern' ), "wzorce rozwinięte: {$p->post_name}" );
+		$ok( '' === trim( $p->post_content ) || null !== parse_blocks( $p->post_content ), "bloki: {$p->post_name}" );
+	}
+	foreach ( array_keys( zhr_okreg_kit_synchronizowane() ) as $wzorzec ) {
+		$ok( zhr_okreg_synchronizowany( $wzorzec, true ) > 0, "wzorzec synchronizowany: $wzorzec" );
+	}
+	$glowna = get_posts(
+		array(
+			'post_type'     => 'page',
+			'post_name__in' => array( 'strona-glowna' ),
+			'post_status'   => 'any',
+			'numberposts'   => 1,
+		)
+	);
+	if ( $glowna && in_array( $glowna[0]->ID, $nowe, true ) ) {
+		$ok( str_contains( $glowna[0]->post_content, '<!-- wp:block {"ref":' . zhr_okreg_synchronizowany( 'pas-1-5-procent' ) . '} /-->' ), 'strona główna używa wzorca synchronizowanego „Pas 1,5%”' );
+	}
+	$pp = get_posts(
+		array(
+			'post_type'     => 'page',
+			'post_name__in' => array( 'polityka-prywatnosci' ),
+			'post_status'   => 'any',
+			'numberposts'   => 1,
+		)
+	);
+	$ok( (int) get_option( 'wp_page_for_privacy_policy' ) === $pp[0]->ID, 'strona polityki prywatności w ustawieniach prywatności' );
+	$d = get_posts(
+		array(
+			'post_type'     => 'page',
+			'post_name__in' => array( 'deklaracja-dostepnosci' ),
+			'post_status'   => 'any',
+			'numberposts'   => 1,
+		)
+	);
+	if ( in_array( $d[0]->ID, $nowe, true ) ) {
+		$h = do_blocks( $d[0]->post_content );
+		foreach ( array( 'a11y-wstep', 'a11y-podmiot', 'a11y-zakres', 'a11y-url', 'a11y-status', 'a11y-data-publikacja', 'a11y-data-aktualizacja', 'a11y-data-sporzadzenie', 'a11y-data-przeglad', 'a11y-procedura', 'a11y-architektura', 'a11y-komunikacja' ) as $a ) {
+			$ok( 1 === substr_count( $h, 'id="' . $a . '"' ), "deklaracja: $a raz" );
+		}
+	}
+
+	// Drugie kliknięcie: nic nowego.
+	$strony_1 = $ids( 'page' );
+	$bloki_1  = $ids( 'wp_block' );
+	$w2       = zhr_okreg_utworz_strony();
+	$ok( array() === $w2['strony'] && array() === $w2['wzorce'], 'idempotencja: raport pusty' );
+	$ok( $ids( 'page' ) === $strony_1 && $ids( 'wp_block' ) === $bloki_1, 'idempotencja: brak nowych wpisów' );
+} finally {
+	foreach ( array_merge( array_diff( $ids( 'page' ), $strony_0 ), array_diff( $ids( 'wp_block' ), $bloki_0 ) ) as $usun_id ) {
+		wp_delete_post( $usun_id, true );
+	}
+	update_option( 'wp_page_for_privacy_policy', $prywatnosc );
+}
+WP_CLI::success( "OK $n" );

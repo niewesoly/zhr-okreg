@@ -1,0 +1,182 @@
+<?php
+/**
+ * Kit startowy: tworzenie brakujących stron (szkice) z wzorców motywu i wzorców synchronizowanych.
+ *
+ * @package zhr-okreg-ustawienia
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Strony startowe: slug => [tytuł, wzorzec motywu, slug rodzica, szablon, zajawka]. Rodzic zawsze przed dziećmi.
+ *
+ * @return array<string, array{0:string,1:string,2:string,3:string,4:string}>
+ */
+function zhr_okreg_kit() {
+	return array(
+		'strona-glowna'          => array( 'Strona główna', 'strona-glowna', '', '', '' ),
+		'dolacz'                 => array( 'Jak dołączyć do harcerstwa', 'strona-dolacz', '', '', 'Gromady i drużyny ZHR prowadzą wolontariusze. Poniżej: od ilu lat, jak znaleźć drużynę blisko domu i co trzeba załatwić.' ),
+		'jednostki'              => array( 'Gromady i drużyny', 'strona-jednostki', '', '', 'Lista gromad i drużyn okręgu z kontaktami.' ),
+		'kalendarz'              => array( 'Kalendarz', 'strona-kalendarz', '', '', 'Biwaki, obozy, kursy i zbiórki okręgu i chorągwi.' ),
+		'dla-rodzicow'           => array( 'Dla rodziców', 'strona-dla-rodzicow', '', 'template-about', 'Jak dołączyć, jak działa harcerstwo, składki i bezpieczeństwo dzieci.' ),
+		'skladki'                => array( 'Składki', 'strona-skladki', 'dla-rodzicow', '', 'Ile, na co i jak wpłacać.' ),
+		'bezpieczenstwo-dzieci'  => array( 'Bezpieczeństwo dzieci', 'bezpieczenstwo-dzieci', 'dla-rodzicow', 'page-dokument', 'Standardy Ochrony Małoletnich ZHR i kontakt do Okręgowego Zespołu Kryzysowego.' ),
+		'dla-instruktorow'       => array( 'Dla instruktorek i instruktorów', 'strona-dla-instruktorow', '', 'template-about', 'Składki, biwaki, zgłoszenia do okręgu i dokumenty.' ),
+		'dokumenty'              => array( 'Dokumenty', 'strona-dokumenty', 'dla-instruktorow', '', 'Dokumenty ZHR i dokumenty okręgu.' ),
+		'1-5procent'             => array( 'Przekaż 1,5% podatku', 'strona-1-5procent', '', '', '1,5% podatku przekazane ZHR z kodem jednostki z okręgu wspiera harcerki i harcerzy z regionu. Nic nie trzeba wpłacać – pieniądze przekazuje urząd skarbowy.' ),
+		'kontakt'                => array( 'Kontakt', 'strona-kontakt', '', 'template-contact', 'Napisz lub zadzwoń. Niżej adresy do konkretnych spraw – wiadomość trafi od razu do właściwej osoby.' ),
+		'polityka-prywatnosci'   => array( 'Polityka prywatności', 'strona-polityka-prywatnosci', '', 'page-dokument', '' ),
+		'deklaracja-dostepnosci' => array( 'Deklaracja dostępności', 'strona-deklaracja-dostepnosci', '', 'page-dokument', '' ),
+	);
+}
+
+/** Wzorce synchronizowane (wp_block) tworzone przez kit: wzorzec motywu => tytuł. */
+function zhr_okreg_kit_synchronizowane() {
+	return array(
+		'pas-1-5-procent' => 'Pas 1,5%',
+		'partnerzy'       => 'Logotypy partnerów',
+		'kontakt-skrot'   => 'Kontakt – skrót',
+	);
+}
+
+/**
+ * Identyfikator wzorca synchronizowanego utworzonego z danego wzorca motywu (0 = brak). Motyw wstawia wtedy odwołanie
+ * zamiast własnej treści, więc zmiana w jednym miejscu działa na całej stronie.
+ *
+ * @param string $wzorzec  Slug wzorca motywu bez prefiksu.
+ * @param bool   $odswiez Czy przeczytać mapę z bazy ponownie (po utworzeniu wzorców).
+ * @return int
+ */
+function zhr_okreg_synchronizowany( $wzorzec, $odswiez = false ) {
+	static $mapa = null;
+	if ( null === $mapa || $odswiez ) {
+		$mapa = array();
+		$q    = get_posts(
+			array(
+				'post_type'   => 'wp_block',
+				'post_status' => 'publish',
+				'numberposts' => 20,
+				'meta_key'    => '_zhr_okreg_wzorzec', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- kilka wpisów wp_block.
+				'orderby'     => 'ID',
+				'order'       => 'ASC',
+			)
+		);
+		foreach ( $q as $p ) {
+			$k          = (string) get_post_meta( $p->ID, '_zhr_okreg_wzorzec', true );
+			$mapa[ $k ] = $mapa[ $k ] ?? $p->ID;
+		}
+	}
+	return (int) ( $mapa[ $wzorzec ] ?? 0 );
+}
+
+/**
+ * Treść zarejestrowanego wzorca motywu (z rozwiniętymi zagnieżdżonymi wzorcami).
+ *
+ * @param string $slug Slug bez prefiksu „zhr-okreg/”.
+ * @return string '' gdy wzorca nie ma (inny motyw).
+ */
+function zhr_okreg_tresc_wzorca( $slug ) {
+	$w = WP_Block_Patterns_Registry::get_instance()->get_registered( 'zhr-okreg/' . $slug );
+	if ( ! $w ) {
+		return '';
+	}
+	return preg_replace_callback(
+		'#<!-- wp:pattern \{"slug":"zhr-okreg/([a-z0-9-]+)"\} /-->#',
+		static function ( $m ) {
+			$ref = zhr_okreg_synchronizowany( $m[1] );
+			return $ref ? '<!-- wp:block {"ref":' . $ref . '} /-->' : zhr_okreg_tresc_wzorca( $m[1] );
+		},
+		(string) $w['content']
+	);
+}
+
+/**
+ * Tworzy brakujące wzorce synchronizowane i brakujące strony startowe (szkice). Niczego nie nadpisuje: strona o danym
+ * slugu (w dowolnym miejscu drzewa, dowolny status poza koszem) zostaje bez zmian.
+ *
+ * @return array{strony: string[], wzorce: string[], pominiete: string[], prywatnosc: bool}
+ */
+function zhr_okreg_utworz_strony() {
+	$wynik = array(
+		'strony'     => array(),
+		'wzorce'     => array(),
+		'pominiete'  => array(),
+		'prywatnosc' => false,
+	);
+	foreach ( zhr_okreg_kit_synchronizowane() as $slug => $tytul ) {
+		$tresc = zhr_okreg_tresc_wzorca( $slug );
+		if ( zhr_okreg_synchronizowany( $slug ) || '' === $tresc ) {
+			continue;
+		}
+		$id = wp_insert_post(
+			array(
+				'post_type'    => 'wp_block',
+				'post_status'  => 'publish',
+				'post_title'   => $tytul,
+				'post_content' => $tresc,
+				'meta_input'   => array( '_zhr_okreg_wzorzec' => $slug ),
+			)
+		);
+		if ( $id && ! is_wp_error( $id ) ) {
+			$wynik['wzorce'][] = $tytul;
+		}
+	}
+	zhr_okreg_synchronizowany( '', true ); // Nowe wzorce synchronizowane widoczne w tym samym żądaniu.
+	$rodzice = array();
+	foreach ( zhr_okreg_kit() as $slug => $s ) {
+		list( $stan, $istniejaca ) = zhr_okreg_stan_strony( $slug );
+		if ( 'brak' !== $stan ) {
+			$rodzice[ $slug ]     = $istniejaca;
+			$wynik['pominiete'][] = $s[0];
+			continue;
+		}
+		$tresc = zhr_okreg_tresc_wzorca( $s[1] );
+		if ( '' === $tresc ) {
+			$wynik['pominiete'][] = $s[0];
+			continue;
+		}
+		$id = wp_insert_post(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => 'draft',
+				'post_title'   => $s[0],
+				'post_name'    => $slug,
+				'post_parent'  => '' !== $s[2] ? (int) ( $rodzice[ $s[2] ] ?? 0 ) : 0,
+				'post_excerpt' => $s[4],
+				'post_content' => $tresc,
+				'menu_order'   => count( $wynik['strony'] ) + 1,
+			),
+			true
+		);
+		if ( is_wp_error( $id ) ) {
+			$wynik['pominiete'][] = $s[0];
+			continue;
+		}
+		if ( '' !== $s[3] ) {
+			update_post_meta( $id, '_wp_page_template', $s[3] );
+		}
+		$rodzice[ $slug ]  = $id;
+		$wynik['strony'][] = $s[0];
+	}
+	// Ustawienia → Prywatność: tylko gdy nie wskazują żadnej istniejącej strony.
+	if ( ! empty( $rodzice['polityka-prywatnosci'] ) && ! get_post( (int) get_option( 'wp_page_for_privacy_policy' ) ) ) {
+		update_option( 'wp_page_for_privacy_policy', (int) $rodzice['polityka-prywatnosci'] );
+		$wynik['prywatnosc'] = true;
+	}
+	return $wynik;
+}
+
+// Formularz „Utwórz brakujące strony (szkice)” na ekranie ustawień.
+add_action(
+	'admin_post_zhr_okreg_utworz_strony',
+	static function () {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html( 'Brak uprawnień.' ), 403 );
+		}
+		check_admin_referer( 'zhr_okreg_utworz_strony' );
+		$w = zhr_okreg_utworz_strony();
+		set_transient( 'zhr_okreg_kit_wynik_' . get_current_user_id(), $w, 5 * MINUTE_IN_SECONDS );
+		wp_safe_redirect( admin_url( 'options-general.php?page=zhr-okreg&kit=1' ) );
+		exit;
+	}
+);
