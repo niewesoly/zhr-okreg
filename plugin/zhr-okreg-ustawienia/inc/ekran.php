@@ -48,7 +48,8 @@ function zhr_okreg_oczysc( $in ) {
 		};
 	}
 	foreach ( array_keys( zhr_okreg_pola_tak_nie() ) as $k ) {
-		$out[ $k ] = ! empty( $in[ $k ] ) ? 1 : 0;
+		// Brak klucza (zapis z kodu, np. migracja) = wartość domyślna; formularz zawsze wysyła ukryte 0 przed polem.
+		$out[ $k ] = array_key_exists( $k, $in ) ? ( empty( $in[ $k ] ) ? 0 : 1 ) : ( 'bez_rocket' === $k ? 1 : 0 );
 	}
 	foreach ( array_keys( zhr_okreg_pola_obrazy() ) as $k ) {
 		$id        = absint( $in[ $k ] ?? 0 );
@@ -188,7 +189,7 @@ function zhr_okreg_ekran() {
 				'opp_wlasny'       => 'Status OPP',
 				'bez_rocket'       => 'Cloudflare',
 			)[ $k ] ?? $k
-		) . '</th><td><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( ZHR_OKREG_OPCJA . '[' . $k . ']' ) . '" value="1"' . checked( 'bez_rocket' === $k ? zhr_okreg_bez_rocket_loadera() : ! empty( $o[ $k ] ), true, false ) . '> <label for="' . esc_attr( $id ) . '">' . esc_html( $etykieta ) . '</label></td></tr>';
+		) . '</th><td><input type="hidden" name="' . esc_attr( ZHR_OKREG_OPCJA . '[' . $k . ']' ) . '" value="0"><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( ZHR_OKREG_OPCJA . '[' . $k . ']' ) . '" value="1"' . checked( 'bez_rocket' === $k ? zhr_okreg_bez_rocket_loadera() : ! empty( $o[ $k ] ), true, false ) . '> <label for="' . esc_attr( $id ) . '">' . esc_html( $etykieta ) . '</label></td></tr>';
 	}
 	foreach ( zhr_okreg_pola_obrazy() as $k => $etykieta ) {
 		$id = 'zhr-okreg-' . $k;

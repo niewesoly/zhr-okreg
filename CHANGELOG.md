@@ -3,6 +3,10 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+### Poprawione
+- Ustawienie „Wyłącz Rocket Loader Cloudflare” wyłączało się samo przy każdym zapisie ustawień z kodu (np. skrypt
+  migracji): brak klucza był zapisywany jako 0. Teraz brak klucza = wartość domyślna (włączone), a formularz wysyła
+  jawne 0 dla odznaczonego pola. Wykryte w drugiej próbie na teście.
 
 ## [0.9.1] – 2026-12-19 (lokalnie, po próbie na teście)
 ### Dodane

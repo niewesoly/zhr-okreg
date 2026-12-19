@@ -92,6 +92,10 @@ try {
 		)
 	);
 	$ok( '0000999999' === zhr_okreg_wartosc( 'krs_1procent' ), '1,5% na KRS okręgu z własnym OPP' );
+	// Zapis z kodu bez klucza bez_rocket (jak migracja) zostawia domyślne „tak”; jawne 0 z formularza wyłącza.
+	$o = zhr_okreg_oczysc( array( 'nazwa_pelna' => 'X' ) );
+	$ok( 1 === $o['bez_rocket'] && 0 === $o['osobowosc_prawna'], 'brak klucza: bez_rocket domyślnie 1, inne przełączniki 0' );
+	$ok( 0 === zhr_okreg_oczysc( array( 'bez_rocket' => '0' ) )['bez_rocket'], 'formularz: odznaczone bez_rocket = 0' );
 } finally {
 	null === $poprzednie ? delete_option( ZHR_OKREG_OPCJA ) : update_option( ZHR_OKREG_OPCJA, $poprzednie );
 }

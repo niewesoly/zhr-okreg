@@ -204,7 +204,7 @@ try {
 	// Cloudflare Rocket Loader: każdy skrypt z data-cfasync="false" (domyślnie), wyłączalne w ustawieniach.
 	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'bez_rocket' => '1' ) ) );
 	$ok( str_contains( wp_get_script_tag( array( 'src' => 'https://example.invalid/a.js' ) ), 'data-cfasync="false"' ) && str_contains( wp_get_inline_script_tag( '1;', array( 'type' => 'importmap' ) ), 'data-cfasync="false"' ), 'Rocket Loader: atrybut w skryptach i importmap' );
-	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array() ) );
+	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'bez_rocket' => '0' ) ) );
 	$ok( ! str_contains( wp_get_script_tag( array( 'src' => 'https://example.invalid/a.js' ) ), 'data-cfasync' ), 'Rocket Loader: wyłączone w ustawieniach' );
 	delete_option( ZHR_OKREG_OPCJA );
 	$ok( zhr_okreg_bez_rocket_loadera(), 'Rocket Loader: domyślnie wyłączany, zanim ustawienia zapisano' );
