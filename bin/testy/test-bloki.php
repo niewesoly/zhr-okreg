@@ -215,6 +215,11 @@ try {
 		$ok( str_contains( $t, '<div class="zo-przewijana" role="region" tabindex="0" aria-label="Składki (przewiń w poziomie, jeśli się nie mieści)"><table>' ), 'stara tabela w kontenerze przewijanym' );
 		$t = do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>1</td></tr></tbody></table></figure><!-- /wp:table -->' );
 		$ok( ! str_contains( $t, 'zo-przewijana' ), 'tabela bloku bez kontenera' );
+		// Tabela z 3 kolumnami: etykiety kolumn w komórkach (karty na telefonie); nagłówek wiersza bez etykiety; 2 kolumny bez zmian.
+		$t = do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><thead><tr><th>A</th><th>B &amp; C</th><th>D</th></tr></thead><tbody><tr><th scope="row">x</th><td>1</td><td>2</td></tr></tbody></table></figure><!-- /wp:table -->' );
+		$ok( str_contains( $t, 'zo-tabela' ) && str_contains( $t, '<td data-label="B &amp; C">1</td>' ) && str_contains( $t, '<td data-label="D">2</td>' ) && str_contains( $t, '<th scope="row">x</th>' ), 'tabela 3 kolumny: data-label' );
+		$t = do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table></figure><!-- /wp:table -->' );
+		$ok( ! str_contains( $t, 'data-label' ), 'tabela 2 kolumny bez zmian' );
 	}
 } finally {
 	remove_filter( 'pre_http_request', $filtr_http, 10 );

@@ -130,3 +130,46 @@ add_filter(
 	10,
 	2
 );
+
+// Okruszki: pierwsza pozycja po polsku także bez paczki tłumaczeń rdzenia (rdzeń daje wtedy „Home”).
+add_filter(
+	'block_core_breadcrumbs_items',
+	function ( $items ) {
+		if ( isset( $items[0]['label'] ) && 'Home' === $items[0]['label'] ) {
+			$items[0]['label'] = __( 'Strona główna', 'zhr-okreg' );
+		}
+		return $items;
+	}
+);
+
+// Tabele bloku „Tabela” z 3+ kolumnami: na telefonie wiersze jako karty (jak tabele wtyczki). Komórki dostają etykietę
+// kolumny z nagłówka (data-label), tabela — klasę zo-tabela; bez nagłówka tabeli zostaje zwykła tabela.
+add_filter(
+	'render_block_core/table',
+	function ( $html ) {
+		if ( ! preg_match( '#<thead>(.*?)</thead>#is', $html, $h ) || preg_match_all( '#<th\b[^>]*>(.*?)</th>#is', $h[1], $th ) < 3 ) {
+			return $html;
+		}
+		$etykiety = array_map( fn( $x ) => trim( wp_strip_all_tags( $x ) ), $th[1] );
+		$html     = preg_replace_callback(
+			'#<tbody>(.*?)</tbody>#is',
+			fn( $b ) => '<tbody>' . preg_replace_callback(
+				'#<tr>(.*?)</tr>#is',
+				function ( $r ) use ( $etykiety ) {
+					$i = 0;
+					return '<tr>' . preg_replace_callback(
+						'#<(th|td)\b#i',
+						function ( $c ) use ( &$i, $etykiety ) {
+							$e = $etykiety[ $i++ ] ?? '';
+							return ( 'td' === strtolower( $c[1] ) && '' !== $e ) ? '<td data-label="' . esc_attr( $e ) . '"' : $c[0];
+						},
+						$r[1]
+					) . '</tr>';
+				},
+				$b[1]
+			) . '</tbody>',
+			$html
+		);
+		return preg_replace( '#<table\b(?: class="([^"]*)")?#', '<table class="$1 zo-tabela"', $html, 1 );
+	}
+);
