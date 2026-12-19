@@ -23,5 +23,19 @@ while read -r u; do
 done < "$tmp/wszystkie"
 r=$(grep -rliEf "$lista" --exclude-dir=.git --exclude=LICENSE-OFL.txt "$repo" || true)
 if [ -n "$r" ]; then echo "WYCIEK w repozytorium:"; echo "$r"; n=$((n + $(echo "$r" | wc -l))); fi
+# Historia: drzewo każdego commita, opisy commitów i wszystkie obiekty bazy git (także nieosiągalne — przed wydaniem gc).
+hist=0
+for c in $(git -C "$repo" rev-list --all); do
+	t=$(git -C "$repo" grep -I -i -E -l -f "$lista" "$c" -- . ':(exclude)*LICENSE-OFL.txt' || true)
+	if [ -n "$t" ]; then echo "WYCIEK w historii:"; echo "$t"; hist=$((hist + $(echo "$t" | wc -l))); fi
+done
+t=$(git -C "$repo" log --all --format='%H %B' | grep -ciEf "$lista" || true)
+if [ "$t" -gt 0 ]; then echo "WYCIEK w opisach commitów: $t"; hist=$((hist + t)); fi
+# Obiekty bez pliku licencji czcionek (zawiera nazwy autorów spoza listy, ale ERE mogą trafić przypadkiem).
+ofl=$(git -C "$repo" rev-parse -q --verify "HEAD:theme/zhr-okreg/assets/fonts/LICENSE-OFL.txt" || true)
+t=$(git -C "$repo" cat-file --batch-all-objects --batch-check='%(objectname) %(objecttype)' | awk '$2=="blob"||$2=="commit"{print $1}' | grep -v "^${ofl:-brak}$" | git -C "$repo" cat-file --batch | grep -aciEf "$lista" || true)
+if [ "$t" -gt 0 ]; then echo "WYCIEK w obiektach git: $t (git reflog expire --expire=now --all && git gc --prune=now)"; hist=$((hist + t)); fi
+n=$((n + hist))
+echo "Commitów: $(git -C "$repo" rev-list --all | wc -l), trafień w historii: $hist"
 echo "Stron: $strony, plików repozytorium sprawdzonych: $(git -C "$repo" ls-files | wc -l), trafień: $n"
 [ "$n" -eq 0 ]
