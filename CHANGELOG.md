@@ -3,6 +3,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+
+## [0.9.3] – 2026-12-19
 ### Dodane
 - Sprawdzanie adresów Google przy zapisie ustawień: arkusz musi być adresem Arkusza Google (publikacja CSV albo link
   udostępniania), kalendarz — publicznym adresem Kalendarza Google (embed, `cid`, publiczny iCal). „Tajny adres
