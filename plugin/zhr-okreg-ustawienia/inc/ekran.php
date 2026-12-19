@@ -37,8 +37,9 @@ add_action(
  * @return array
  */
 function zhr_okreg_oczysc( $in ) {
-	$in  = is_array( $in ) ? $in : array();
-	$out = array();
+	$in    = is_array( $in ) ? $in : array();
+	$out   = array();
+	$stare = zhr_okreg_ustawienia();
 	foreach ( zhr_okreg_pola() as $k => $p ) {
 		$v         = trim( (string) ( $in[ $k ] ?? '' ) );
 		$out[ $k ] = match ( $p[1] ) {
@@ -46,6 +47,12 @@ function zhr_okreg_oczysc( $in ) {
 			'email' => sanitize_email( $v ),
 			default => sanitize_text_field( $v ),
 		};
+		// Adresy Google: zły adres nie nadpisuje poprzedniego (tajny adres iCal nie trafia do bazy).
+		$blad = in_array( $k, array( 'kalendarz_url', 'arkusz_jednostki', 'arkusz_kody' ), true ) ? zhr_okreg_google_blad( $k, $out[ $k ] ) : '';
+		if ( '' !== $blad ) {
+			$out[ $k ] = (string) ( $stare[ $k ] ?? '' );
+			zhr_okreg_blad_zapisu( $k, $p[0] . ': ' . $blad . ( '' === $out[ $k ] ? ' Pole zostało puste.' : ' Zachowano poprzedni adres.' ) );
+		}
 	}
 	foreach ( array_keys( zhr_okreg_pola_tak_nie() ) as $k ) {
 		// Brak klucza (zapis z kodu, np. migracja) = wartość domyślna; formularz zawsze wysyła ukryte 0 przed polem.
@@ -73,6 +80,37 @@ function zhr_okreg_oczysc( $in ) {
 	}
 	return $out;
 }
+
+/**
+ * Komunikat o odrzuconym polu na ekranie ustawień (raz, choć WordPress przy pierwszym zapisie czyści dane dwa razy).
+ *
+ * @param string $k     Klucz pola.
+ * @param string $tekst Komunikat.
+ */
+function zhr_okreg_blad_zapisu( $k, $tekst ) {
+	if ( ! function_exists( 'add_settings_error' ) ) { // Zapis z kodu (WP-CLI, migracja) — bez ekranu.
+		return;
+	}
+	foreach ( get_settings_errors( ZHR_OKREG_OPCJA ) as $e ) {
+		if ( 'zhr-okreg-' . $k === $e['code'] ) {
+			return;
+		}
+	}
+	add_settings_error( ZHR_OKREG_OPCJA, 'zhr-okreg-' . $k, $tekst, 'error' );
+}
+
+add_action(
+	'admin_post_zhr_okreg_odswiez_arkusze',
+	static function () {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html( 'Brak uprawnień.' ), 403 );
+		}
+		check_admin_referer( 'zhr_okreg_odswiez_arkusze' );
+		set_transient( 'zhr_okreg_odswiez_wynik_' . get_current_user_id(), zhr_okreg_arkusz_odswiez(), 5 * MINUTE_IN_SECONDS );
+		wp_safe_redirect( admin_url( 'options-general.php?page=zhr-okreg&odswiez=1#arkusze' ) );
+		exit;
+	}
+);
 
 /** Strony obowiązkowe: slug => nazwa. */
 function zhr_okreg_strony_obowiazkowe() {
@@ -173,6 +211,23 @@ function zhr_okreg_ekran() {
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="zhr_okreg_utworz_strony">';
 	wp_nonce_field( 'zhr_okreg_utworz_strony' );
 	submit_button( 'Utwórz brakujące strony (szkice)', 'secondary', 'zhr-okreg-kit', false );
+	echo '</form>';
+
+	// Arkusze Google: cache 1 h, „Odśwież teraz” pobiera od razu.
+	echo '<h2 id="arkusze">Arkusze Google</h2>';
+	$odsw = isset( $_GET['odswiez'] ) ? get_transient( 'zhr_okreg_odswiez_wynik_' . get_current_user_id() ) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- tylko wyświetlenie wyniku.
+	if ( is_array( $odsw ) ) {
+		delete_transient( 'zhr_okreg_odswiez_wynik_' . get_current_user_id() );
+		echo '<div class="notice notice-info" role="status">' . ( $odsw ? '' : '<p>Brak adresów arkuszy w ustawieniach.</p>' );
+		foreach ( $odsw as $nazwa => $wynik ) {
+			echo '<p><strong>' . esc_html( $nazwa ) . '</strong>: ' . esc_html( $wynik ) . '</p>';
+		}
+		echo '</div>';
+	}
+	echo '<p>Tabele z Arkuszy Google odświeżają się same co godzinę. Gdy Google nie odpowiada, strona pokazuje ostatnią pobraną tabelę (z datą „Stan na”) najwyżej przez 7 dni. Po zmianie w arkuszu możesz pobrać go od razu.</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="zhr_okreg_odswiez_arkusze">';
+	wp_nonce_field( 'zhr_okreg_odswiez_arkusze' );
+	submit_button( 'Odśwież teraz', 'secondary', 'zhr-okreg-odswiez', false );
 	echo '</form>';
 
 	echo '<form method="post" action="options.php">';

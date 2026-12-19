@@ -9,8 +9,12 @@ defined( 'ABSPATH' ) || exit;
 
 $zhr_adres = (string) ( zhr_okreg_ustawienia()['kalendarz_url'] ?? '' );
 $zhr_src   = zhr_okreg_kalendarz_embed( $zhr_adres );
-if ( '' === $zhr_src ) {
+if ( '' === $zhr_adres ) {
 	echo zhr_okreg_brak_danych( zhr_okreg_pola()['kalendarz_url'][0] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*.
+	return;
+}
+if ( '' === $zhr_src ) { // Adres wpisany, ale nie da się go osadzić: gość — neutralny komunikat, administrator — co poprawić.
+	echo '<p>' . esc_html( 'Kalendarz jest chwilowo niedostępny.' ) . '</p>' . zhr_okreg_podpowiedz( zhr_okreg_google_blad( 'kalendarz_url', $zhr_adres ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*.
 	return;
 }
 ?>

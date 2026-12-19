@@ -3,6 +3,20 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+### Dodane
+- Sprawdzanie adresów Google przy zapisie ustawień: arkusz musi być adresem Arkusza Google (publikacja CSV albo link
+  udostępniania), kalendarz — publicznym adresem Kalendarza Google (embed, `cid`, publiczny iCal). „Tajny adres
+  w formacie iCal” jest odrzucany (ujawniłby cały kalendarz). Zły adres nie nadpisuje poprzedniego; komunikat mówi, co
+  jest nie tak i gdzie w Google znaleźć właściwy adres. Podpowiedzi pól w brzmieniu Google.
+- „Odśwież teraz” w Ustawieniach okręgu (sekcja Arkusze Google): pobiera arkusze od razu (nonce, `manage_options`).
+- Podpowiedzi dla administratora na stronie, gdy adres Google jest wpisany, ale nie działa: zły adres / arkusz
+  nieopublikowany albo Google chwilowo nie odpowiada. Goście widzą neutralny komunikat.
+### Zmienione
+- Ostatnia dobra kopia arkusza jest pokazywana (z datą „Stan na”) najwyżej 7 dni od ostatniego udanego pobrania; potem
+  komunikat „Tabela jest chwilowo niedostępna”. Błąd pobrania jest zapamiętywany na 15 min (bez pytania Google przy
+  każdym wyświetleniu).
+### Poprawione
+- Blok kalendarza mówił „Uzupełnij w Ustawieniach okręgu”, gdy adres był wpisany, ale nieprawidłowy.
 ### Dokumentacja
 - Instrukcja administratora sprawdzona krok po kroku na czystej instalacji 0.9.2: nowe zrzuty, Tożsamość (nazwa i logo),
   bezpośrednie odnośniki, strona główna dopiero po publikacji, pełny rozdział o Arkuszach i Kalendarzu Google (publikacja

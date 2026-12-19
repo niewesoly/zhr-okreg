@@ -121,20 +121,44 @@ function zhr_okreg_csv_wiersze( $csv ) {
 	return array_map( static fn( $r ) => array_map( static fn( $k ) => (string) ( $r[ $k ] ?? '' ), array_keys( $kolumny ) ), $wiersze );
 }
 
+/** Jak długo pokazujemy ostatnią dobrą kopię arkusza, gdy Google nie oddaje danych. Potem komunikat „niedostępna”. */
+const ZHR_OKREG_ARKUSZ_KOPIA = 7 * DAY_IN_SECONDS;
+
 /**
- * Dane arkusza: cache 1 h, przy błędzie sieci ostatnia dobra kopia (opcja bez autoload).
+ * Opis ostatniego problemu z arkuszem w tym żądaniu (dla podpowiedzi administratora); z argumentem — zapisuje.
+ *
+ * @param string|null $nowy Nowy opis.
+ * @return string
+ */
+function zhr_okreg_arkusz_blad( $nowy = null ) {
+	static $blad = '';
+	if ( null !== $nowy ) {
+		$blad = $nowy;
+	}
+	return $blad;
+}
+
+/**
+ * Dane arkusza: cache 1 h; gdy Google nie oddaje danych — ostatnia dobra kopia (opcja bez autoload), ale nie starsza
+ * niż ZHR_OKREG_ARKUSZ_KOPIA. Przyczynę błędu zapisuje zhr_okreg_arkusz_blad().
  *
  * @param string $adres Adres arkusza z ustawień.
  * @return array{wiersze: array, czas: int}|null
  */
 function zhr_okreg_arkusz_dane( $adres ) {
+	zhr_okreg_arkusz_blad( '' );
 	$csv_url = zhr_okreg_arkusz_csv_url( $adres );
 	if ( '' === $csv_url ) {
+		zhr_okreg_arkusz_blad( zhr_okreg_google_blad( 'arkusz_jednostki', $adres ) );
 		return null;
 	}
 	$klucz = 'zhr_okreg_arkusz_' . md5( $csv_url );
 	$dane  = get_transient( $klucz );
 	if ( is_array( $dane ) ) {
+		if ( isset( $dane['blad'] ) ) { // Zapamiętany błąd: nie pytamy Google przy każdym wyświetleniu.
+			zhr_okreg_arkusz_blad( (string) $dane['blad'] );
+			return null;
+		}
 		return $dane;
 	}
 	$odp   = wp_remote_get(
@@ -144,9 +168,10 @@ function zhr_okreg_arkusz_dane( $adres ) {
 			'redirection' => 3,
 		)
 	);
+	$kod   = (int) wp_remote_retrieve_response_code( $odp );
 	$tresc = is_wp_error( $odp ) ? '' : (string) wp_remote_retrieve_body( $odp );
 	// Arkusz nieopublikowany odsyła na stronę logowania (HTML) — to nie są dane.
-	if ( 200 === wp_remote_retrieve_response_code( $odp ) && '' !== $tresc && ! str_starts_with( ltrim( $tresc ), '<' ) ) {
+	if ( 200 === $kod && '' !== $tresc && ! str_starts_with( ltrim( $tresc ), '<' ) ) {
 		$wiersze = zhr_okreg_csv_wiersze( $tresc );
 		if ( count( $wiersze ) > 1 ) {
 			$dane = array(
@@ -158,12 +183,49 @@ function zhr_okreg_arkusz_dane( $adres ) {
 			return $dane;
 		}
 	}
-	$dane = get_option( $klucz, null );
-	if ( is_array( $dane ) ) {
-		set_transient( $klucz, $dane, 15 * MINUTE_IN_SECONDS ); // Nie pytamy Google przy każdym wyświetleniu, gdy nie odpowiada.
-		return $dane;
+	$blad = ( is_wp_error( $odp ) || 0 === $kod || $kod >= 500 )
+		? 'Google chwilowo nie odpowiada (albo serwer strony nie może się z nim połączyć). Tabela wróci sama, gdy Google odpowie; możesz też kliknąć „Odśwież teraz” w Ustawieniach okręgu.'
+		: 'Google nie oddał danych CSV: arkusz nie jest opublikowany w internecie albo opublikowana karta jest pusta. W Arkuszu Google: Plik → Udostępnij → Opublikuj w internecie → jedna karta → CSV → Opublikuj.';
+	zhr_okreg_arkusz_blad( $blad );
+	$kopia = get_option( $klucz, null );
+	$zosta = is_array( $kopia ) ? (int) ( $kopia['czas'] ?? 0 ) + ZHR_OKREG_ARKUSZ_KOPIA - time() : 0;
+	if ( $zosta > 0 ) {
+		set_transient( $klucz, $kopia, min( 15 * MINUTE_IN_SECONDS, $zosta ) ); // Nie pytamy Google przy każdym wyświetleniu, gdy nie odpowiada.
+		return $kopia;
 	}
+	if ( is_array( $kopia ) ) {
+		$blad .= ' Ostatnia pobrana kopia jest starsza niż ' . (int) ( ZHR_OKREG_ARKUSZ_KOPIA / DAY_IN_SECONDS ) . ' dni, więc nie jest pokazywana.';
+		zhr_okreg_arkusz_blad( $blad );
+	}
+	set_transient( $klucz, array( 'blad' => $blad ), 15 * MINUTE_IN_SECONDS );
 	return null;
+}
+
+/**
+ * „Odśwież teraz”: usuwa cache arkuszy z ustawień i pobiera je od nowa (kopia zapasowa zostaje na wypadek awarii Google).
+ *
+ * @return array<string, string> Etykieta pola => wynik.
+ */
+function zhr_okreg_arkusz_odswiez() {
+	$wynik = array();
+	foreach ( array( 'arkusz_jednostki', 'arkusz_kody' ) as $k ) {
+		$adres = (string) ( zhr_okreg_ustawienia()[ $k ] ?? '' );
+		if ( '' === $adres ) {
+			continue;
+		}
+		$csv_url = zhr_okreg_arkusz_csv_url( $adres );
+		if ( '' !== $csv_url ) {
+			delete_transient( 'zhr_okreg_arkusz_' . md5( $csv_url ) );
+		}
+		$dane = zhr_okreg_arkusz_dane( $adres );
+		$blad = zhr_okreg_arkusz_blad();
+		if ( $dane && '' === $blad ) {
+			$wynik[ zhr_okreg_pola()[ $k ][0] ] = sprintf( 'pobrano, wierszy: %d.', count( $dane['wiersze'] ) - 1 );
+		} else {
+			$wynik[ zhr_okreg_pola()[ $k ][0] ] = ( $dane ? 'pokazujemy ostatnią kopię z ' . wp_date( 'j.m.Y, H:i', $dane['czas'] ) . '. ' : '' ) . $blad;
+		}
+	}
+	return $wynik;
 }
 
 /**
@@ -213,6 +275,45 @@ function zhr_okreg_kalendarz_embed( $adres ) {
 		return '';
 	}
 	return 'https://calendar.google.com/calendar/embed?src=' . rawurlencode( $src ) . '&ctz=Europe%2FWarsaw&mode=AGENDA&hl=pl';
+}
+
+/**
+ * Sprawdza adres Google z ustawień. Zwraca '' (adres w porządku albo pusty) albo opis błędu z tym, gdzie w Google
+ * znaleźć właściwy adres.
+ *
+ * @param string $klucz 'kalendarz_url', 'arkusz_jednostki' albo 'arkusz_kody'.
+ * @param string $adres Adres.
+ * @return string
+ */
+function zhr_okreg_google_blad( $klucz, $adres ) {
+	$adres = (string) $adres;
+	if ( '' === $adres ) {
+		return '';
+	}
+	if ( 'kalendarz_url' === $klucz ) {
+		if ( preg_match( '#/calendar/ical/[^/]+/private#i', (string) wp_parse_url( $adres, PHP_URL_PATH ) ) ) {
+			return 'To „Tajny adres w formacie iCal” — kto go zobaczy, odczyta cały kalendarz, także wydarzenia prywatne. Wklej „Publiczny adres URL kalendarza” (Kalendarz Google → Ustawienia → wybierz kalendarz → Integrowanie kalendarza). Jeśli tajny adres mógł trafić do innych osób, zresetuj go tam w Google.';
+		}
+		return '' === zhr_okreg_kalendarz_embed( $adres )
+			? 'To nie jest publiczny adres Kalendarza Google. W Kalendarzu Google: Ustawienia → wybierz kalendarz → Integrowanie kalendarza → skopiuj „Publiczny adres URL kalendarza” (kalendarz musi być udostępniony publicznie).'
+			: '';
+	}
+	return '' === zhr_okreg_arkusz_csv_url( $adres )
+		? 'To nie jest adres Arkusza Google. W Arkuszu Google: Plik → Udostępnij → Opublikuj w internecie → wybierz jedną kartę i format CSV → Opublikuj → skopiuj link.'
+		: '';
+}
+
+/**
+ * Podpowiedź tylko dla administratora (np. zły adres w ustawieniach); gość nie widzi nic.
+ *
+ * @param string $tekst Opis problemu.
+ * @return string
+ */
+function zhr_okreg_podpowiedz( $tekst ) {
+	if ( '' === $tekst || ! current_user_can( 'manage_options' ) ) {
+		return '';
+	}
+	return '<p class="zhr-okreg-brak">' . esc_html( $tekst ) . ' <a href="' . esc_url( admin_url( 'options-general.php?page=zhr-okreg' ) ) . '">' . esc_html( 'Ustawienia okręgu' ) . '</a><span class="screen-reader-text"> ' . esc_html( '(widzi tylko administrator)' ) . '</span></p>';
 }
 
 /** Podpowiedź dla administratora w miejscu bloku bez danych (gość nie widzi nic). */

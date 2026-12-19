@@ -25,6 +25,7 @@ $zhr_dane = zhr_okreg_arkusz_dane( $zhr_adres );
 		<?php echo zhr_okreg_arkusz_tabela( $zhr_dane['wiersze'], $zhr_podpis ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- tabela escapowana w funkcji. ?>
 	<?php else : ?>
 		<p><?php echo esc_html( 'Tabela jest chwilowo niedostępna. Otwórz ją bezpośrednio w Arkuszu Google.' ); ?></p>
+		<?php echo zhr_okreg_podpowiedz( zhr_okreg_arkusz_blad() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*. ?>
 	<?php endif; ?>
 	<p class="zo-arkusz__stan">
 		<?php if ( $zhr_dane ) : ?>

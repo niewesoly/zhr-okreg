@@ -79,6 +79,93 @@ try {
 		'body'     => '<!DOCTYPE html><html>Zaloguj się</html>',
 	);
 	$ok( null === zhr_okreg_arkusz_dane( $adres ), 'strona logowania nie jest traktowana jak dane' );
+	$ok( str_contains( zhr_okreg_arkusz_blad(), 'nie jest opublikowany' ), 'strona logowania: przyczyna „nieopublikowany”' );
+	$sprzatnij();
+
+	// Kopia zapasowa ograniczona w czasie: świeże pobranie, awaria w oknie → kopia z datą, po terminie → brak; „Odśwież teraz”.
+	$csv_ok    = array(
+		'response' => array( 'code' => 200 ),
+		'headers'  => array(),
+		'body'     => "Jednostka,Kod\nDrużyna A,X-1\n",
+	);
+	$odpowiedz = $csv_ok;
+	$d1        = zhr_okreg_arkusz_dane( $adres );
+	$ok( $d1 && time() - $d1['czas'] < 5 && '' === zhr_okreg_arkusz_blad(), 'świeże pobranie bez błędu' );
+	delete_transient( $klucz );
+	update_option( $klucz, array_merge( $d1, array( 'czas' => time() - 6 * DAY_IN_SECONDS ) ), false );
+	$odpowiedz = array(
+		'response' => array( 'code' => 503 ),
+		'headers'  => array(),
+		'body'     => '',
+	);
+	$d2        = zhr_okreg_arkusz_dane( $adres );
+	$ok( $d2 && time() - 6 * DAY_IN_SECONDS === $d2['czas'] && str_contains( zhr_okreg_arkusz_blad(), 'chwilowo nie odpowiada' ), 'Google nie odpowiada, kopia 6 dni → kopia z jej datą' );
+	delete_transient( $klucz );
+	update_option( $klucz, array_merge( $d1, array( 'czas' => time() - 8 * DAY_IN_SECONDS ) ), false );
+	$odpowiedz = new WP_Error( 'http_request_failed', 'timeout' );
+	$ok( null === zhr_okreg_arkusz_dane( $adres ) && str_contains( zhr_okreg_arkusz_blad(), 'starsza niż 7 dni' ), 'kopia starsza niż 7 dni → niedostępna' );
+	$przed = $zapytania;
+	$ok( null === zhr_okreg_arkusz_dane( $adres ) && $przed === $zapytania && str_contains( zhr_okreg_arkusz_blad(), 'chwilowo' ), 'błąd zapamiętany na 15 min (bez zapytania)' );
+	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'arkusz_jednostki' => $adres ) ) );
+	$odpowiedz = array(
+		'response' => array( 'code' => 200 ),
+		'headers'  => array(),
+		'body'     => "Jednostka,Kod\nDrużyna B,Y-2\nDrużyna C,Z-3\n",
+	);
+	$wynik     = zhr_okreg_arkusz_odswiez();
+	$d3        = zhr_okreg_arkusz_dane( $adres );
+	$ok( $przed + 1 === $zapytania && 'Y-2' === $d3['wiersze'][1][1] && str_contains( implode( ' ', $wynik ), 'wierszy: 2' ), 'Odśwież teraz: cache usunięty, nowe dane' );
+	$sprzatnij();
+
+	// Walidacja adresów Google przy zapisie: zły adres nie nadpisuje poprzedniego, tajny iCal odrzucony.
+	$ical_tajny = 'https://calendar.google.com/calendar/ical/abc%40group.calendar.google.com/private-0123456789abcdef/basic.ics';
+	$ok( str_contains( zhr_okreg_google_blad( 'kalendarz_url', $ical_tajny ), 'Tajny adres' ), 'tajny adres iCal rozpoznany' );
+	$ok( '' === zhr_okreg_google_blad( 'kalendarz_url', 'https://calendar.google.com/calendar/ical/abc%40group.calendar.google.com/public/basic.ics' ) && '' === zhr_okreg_google_blad( 'kalendarz_url', 'https://calendar.google.com/calendar/embed?src=abc%40group.calendar.google.com' ), 'publiczny iCal i embed przyjęte' );
+	$ok( '' !== zhr_okreg_google_blad( 'arkusz_kody', 'https://docs.google.com/document/d/x/edit' ) && '' === zhr_okreg_google_blad( 'arkusz_kody', 'https://docs.google.com/spreadsheets/d/e/2PACX-z/pub?output=csv' ), 'arkusz: dokument odrzucony, CSV przyjęty' );
+	update_option(
+		ZHR_OKREG_OPCJA,
+		zhr_okreg_oczysc(
+			array(
+				'kalendarz_url' => 'https://calendar.google.com/calendar/embed?src=abc%40group.calendar.google.com',
+				'arkusz_kody'   => $adres,
+			)
+		)
+	);
+	$o = zhr_okreg_oczysc(
+		array(
+			'kalendarz_url' => $ical_tajny,
+			'arkusz_kody'   => 'https://example.invalid/arkusz',
+		)
+	);
+	$ok( str_contains( $o['kalendarz_url'], 'embed?src=' ) && $adres === $o['arkusz_kody'], 'zły adres → poprzednia wartość zostaje, tajny iCal nie zapisany' );
+	delete_option( ZHR_OKREG_OPCJA );
+	$ok( '' === zhr_okreg_oczysc( array( 'kalendarz_url' => $ical_tajny ) )['kalendarz_url'], 'bez poprzedniej wartości pole puste' );
+
+	// Podpowiedzi na stronie: administrator widzi przyczynę, gość — neutralny komunikat.
+	update_option(
+		ZHR_OKREG_OPCJA,
+		array(
+			'kalendarz_url' => 'https://example.invalid/kalendarz',
+			'arkusz_kody'   => $adres,
+		)
+	);
+	$odpowiedz = new WP_Error( 'http_request_failed', 'timeout' );
+	$gosc_k    = do_blocks( '<!-- wp:zhr-okreg/kalendarz /-->' );
+	$gosc_a    = do_blocks( '<!-- wp:zhr-okreg/arkusz {"zrodlo":"arkusz_kody"} /-->' );
+	$ok( str_contains( $gosc_k, 'chwilowo niedostępny' ) && ! str_contains( $gosc_k, 'Uzupełnij' ) && ! str_contains( $gosc_k, 'zhr-okreg-brak' ) && ! str_contains( $gosc_a, 'zhr-okreg-brak' ), 'gość: neutralne komunikaty' );
+	$admin = get_users(
+		array(
+			'role'   => 'administrator',
+			'number' => 1,
+			'fields' => 'ID',
+		)
+	);
+	wp_set_current_user( (int) ( $admin[0] ?? 0 ) );
+	$adm_k = do_blocks( '<!-- wp:zhr-okreg/kalendarz /-->' );
+	$adm_a = do_blocks( '<!-- wp:zhr-okreg/arkusz {"zrodlo":"arkusz_kody"} /-->' );
+	wp_set_current_user( 0 );
+	$ok( str_contains( $adm_k, 'To nie jest publiczny adres Kalendarza Google' ) && ! str_contains( $adm_k, 'Uzupełnij' ), 'administrator: kalendarz — zły adres, nie „Uzupełnij”' );
+	$ok( str_contains( $adm_a, 'Google chwilowo nie odpowiada' ), 'administrator: arkusz — Google nie odpowiada' );
 	$sprzatnij();
 
 	// Render bloków.
