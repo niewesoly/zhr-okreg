@@ -26,6 +26,7 @@
 	} );
 	registerBlockType( 'zhr-okreg/kalendarz', { edit: podglad( 'zhr-okreg/kalendarz' ) } );
 	registerBlockType( 'zhr-okreg/kontakty', { edit: podglad( 'zhr-okreg/kontakty' ) } );
+	registerBlockType( 'zhr-okreg/na-tej-stronie', { edit: podglad( 'zhr-okreg/na-tej-stronie' ) } );
 	registerBlockType( 'zhr-okreg/podstrony', {
 		edit( props ) {
 			return el( wp.element.Fragment, null,

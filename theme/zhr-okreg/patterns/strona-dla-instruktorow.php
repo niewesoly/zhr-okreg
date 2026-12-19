@@ -13,6 +13,7 @@
  */
 
 ?>
+<!-- wp:zhr-okreg/na-tej-stronie /-->
 <!-- wp:paragraph -->
 <p><?php esc_html_e( 'Materiały wewnętrzne (wzory, instrukcje, regulaminy okręgu) są na Dysku Google okręgu, udostępnionym instruktorkom i instruktorom.', 'zhr-okreg' ); ?></p>
 <!-- /wp:paragraph -->

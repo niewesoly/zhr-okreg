@@ -1,0 +1,26 @@
+<?php
+/**
+ * Blok „Na tej stronie”: odnośniki do nagłówków H2 bieżącej strony (render na serwerze, bez JS).
+ *
+ * @package zhr-okreg-ustawienia
+ * @var WP_Block $block Blok (kontekst postId).
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+$zhr_naglowki = zhr_okreg_naglowki_h2( (int) ( $block->context['postId'] ?? get_the_ID() ) );
+if ( count( $zhr_naglowki ) < 2 ) {
+	if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) { // Podgląd w edytorze.
+		echo '<p>' . esc_html( 'Na tej stronie: spis pojawi się, gdy strona będzie mieć co najmniej dwa nagłówki H2 (po zapisaniu).' ) . '</p>';
+	}
+	return;
+}
+?>
+<nav <?php echo get_block_wrapper_attributes( array( 'class' => 'zo-toc' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- funkcja rdzenia zwraca bezpieczne atrybuty. ?> aria-label="Na tej stronie">
+	<p class="zo-toc__t">Na tej stronie</p>
+	<ol>
+		<?php foreach ( $zhr_naglowki as $zhr_id => $zhr_tekst ) : ?>
+			<li><a href="#<?php echo esc_attr( $zhr_id ); ?>"><?php echo esc_html( $zhr_tekst ); ?></a></li>
+		<?php endforeach; ?>
+	</ol>
+</nav>

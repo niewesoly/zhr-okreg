@@ -18,7 +18,7 @@ add_action(
 			(string) filemtime( $dir . 'edytor.js' ),
 			true
 		);
-		foreach ( array( 'arkusz', 'kalendarz', 'podstrony', 'kontakty' ) as $b ) {
+		foreach ( array( 'arkusz', 'kalendarz', 'podstrony', 'kontakty', 'na-tej-stronie' ) as $b ) {
 			register_block_type( $dir . $b );
 		}
 	}
@@ -325,6 +325,86 @@ function zhr_okreg_brak_danych( $co ) {
 }
 
 /**
+ * Nagłówki H2 treści strony dla bloku „Na tej stronie”: kotwica => tekst. Kotwica z atrybutu nagłówka albo z tekstu
+ * (bez polskich znaków, unikalna). Wzorce (`core/pattern`) i wzorce synchronizowane (`core/block`) są rozwijane.
+ * shortcut: tylko bloki Nagłówek; <h2> w klasycznej treści albo „Własnym HTML” pomijane — gdy redakcja zgłosi potrzebę.
+ *
+ * @param int $post_id Strona.
+ * @return array<string, string>
+ */
+function zhr_okreg_naglowki_h2( $post_id ) {
+	static $cache = array();
+	if ( isset( $cache[ $post_id ] ) ) {
+		return $cache[ $post_id ];
+	}
+	$wynik  = array();
+	$zbierz = static function ( array $bloki, $glebokosc ) use ( &$zbierz, &$wynik ) {
+		foreach ( $bloki as $b ) {
+			$nazwa = (string) $b['blockName'];
+			if ( 'core/heading' === $nazwa && 2 === (int) ( $b['attrs']['level'] ?? 2 ) ) {
+				$tekst = trim( html_entity_decode( wp_strip_all_tags( (string) $b['innerHTML'] ), ENT_QUOTES, 'UTF-8' ) );
+				if ( '' === $tekst ) {
+					continue;
+				}
+				$id = (string) ( $b['attrs']['anchor'] ?? '' );
+				if ( '' === $id && preg_match( '/<h2[^>]*\sid="([^"]+)"/', (string) $b['innerHTML'], $m ) ) {
+					$id = $m[1];
+				}
+				if ( '' === $id ) {
+					$baza = sanitize_title( $tekst );
+					$baza = '' === $baza ? 'sekcja' : $baza;
+					$id   = $baza;
+					for ( $i = 2; isset( $wynik[ $id ] ); $i++ ) {
+						$id = $baza . '-' . $i;
+					}
+				}
+				$wynik[ $id ] = $tekst;
+			} elseif ( $glebokosc < 5 && 'core/pattern' === $nazwa && ! empty( $b['attrs']['slug'] ) ) {
+				$w = WP_Block_Patterns_Registry::get_instance()->get_registered( (string) $b['attrs']['slug'] );
+				$zbierz( $w ? parse_blocks( (string) $w['content'] ) : array(), $glebokosc + 1 );
+			} elseif ( $glebokosc < 5 && 'core/block' === $nazwa && ! empty( $b['attrs']['ref'] ) ) {
+				$zbierz( parse_blocks( (string) get_post_field( 'post_content', (int) $b['attrs']['ref'] ) ), $glebokosc + 1 );
+			}
+			if ( ! empty( $b['innerBlocks'] ) ) {
+				$zbierz( $b['innerBlocks'], $glebokosc );
+			}
+		}
+	};
+	$tresc  = $post_id ? (string) get_post_field( 'post_content', $post_id ) : '';
+	if ( has_block( 'zhr-okreg/na-tej-stronie', $tresc ) ) {
+		$zbierz( parse_blocks( $tresc ), 0 );
+	}
+	$cache[ $post_id ] = $wynik;
+	return $wynik;
+}
+
+/**
+ * Kotwice dla nagłówków H2 bez id na stronie z blokiem „Na tej stronie” — te same, które pokazuje spis. Każda kotwica
+ * trafia do jednego nagłówka (np. „Kontakt” w stopce nie dostanie id drugi raz).
+ */
+add_filter(
+	'render_block_core/heading',
+	static function ( $html ) {
+		static $uzyte = array();
+		if ( ! is_singular() || ! preg_match( '/^\s*<h2\b([^>]*)>/', $html, $m ) ) {
+			return $html;
+		}
+		if ( preg_match( '/\sid="([^"]+)"/', $m[1], $jest ) ) {
+			$uzyte[ $jest[1] ] = true;
+			return $html;
+		}
+		$tekst = trim( html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' ) );
+		foreach ( zhr_okreg_naglowki_h2( (int) get_queried_object_id() ) as $id => $t ) {
+			if ( $t === $tekst && ! isset( $uzyte[ $id ] ) ) {
+				$uzyte[ $id ] = true;
+				return (string) preg_replace( '/^(\s*<h2\b)/', '$1 id="' . esc_attr( $id ) . '"', $html, 1 );
+			}
+		}
+		return $html;
+	}
+);
+
+/**
  * Redakcja (bez uprawnień administratora) wstawia tylko bloki z tej listy; administrator bez ograniczeń.
  * Bloki już obecne w treści zostają, lista dotyczy wstawiania nowych.
  */
@@ -360,6 +440,7 @@ add_filter(
 			'zhr-okreg/kalendarz',
 			'zhr-okreg/podstrony',
 			'zhr-okreg/kontakty',
+			'zhr-okreg/na-tej-stronie',
 		);
 	}
 );

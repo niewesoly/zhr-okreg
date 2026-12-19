@@ -13,6 +13,7 @@
  */
 
 ?>
+<!-- wp:zhr-okreg/na-tej-stronie /-->
 <!-- wp:heading {"anchor":"wiek"} -->
 <h2 class="wp-block-heading" id="wiek"><?php esc_html_e( 'Dla kogo jest harcerstwo?', 'zhr-okreg' ); ?></h2>
 <!-- /wp:heading -->

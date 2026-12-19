@@ -288,6 +288,53 @@ try {
 	$h    = $blok->render();
 	$ok( ! str_contains( $h, '<h3' ) && 2 === substr_count( $h, '<h2 class="zo-karta__t">' ), 'podstrony bez nagłówka sekcji: karty jako h2 (bez skoku h1 → h3)' );
 
+	// „Na tej stronie”: spis H2 (kotwica z atrybutu albo z tekstu, unikalna), id dopisane do nagłówków bez id, h3 pominięte.
+	$toc_id   = wp_insert_post(
+		array(
+			'post_type'    => 'page',
+			'post_status'  => 'publish',
+			'post_title'   => 'Test spisu',
+			'post_content' => '<!-- wp:zhr-okreg/na-tej-stronie /--><!-- wp:heading {"anchor":"wiek"} --><h2 class="wp-block-heading" id="wiek">Dla kogo?</h2><!-- /wp:heading -->'
+				. '<!-- wp:heading --><h2 class="wp-block-heading">Ile to kosztuje &amp; kiedy?</h2><!-- /wp:heading --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Pod-sekcja</h3><!-- /wp:heading -->'
+				. '<!-- wp:group --><div class="wp-block-group"><!-- wp:heading --><h2 class="wp-block-heading">Ile to kosztuje &amp; kiedy?</h2><!-- /wp:heading --></div><!-- /wp:group -->',
+		)
+	);
+	$strony[] = $toc_id;
+	$ok(
+		array(
+			'wiek'                    => 'Dla kogo?',
+			'ile-to-kosztuje-kiedy'   => 'Ile to kosztuje & kiedy?',
+			'ile-to-kosztuje-kiedy-2' => 'Ile to kosztuje & kiedy?',
+		) === zhr_okreg_naglowki_h2( $toc_id ),
+		'spis: kotwice z atrybutu i z tekstu, bez h3, unikalne'
+	);
+	query_posts( array( 'page_id' => $toc_id ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts -- test: główne zapytanie jak na stronie.
+	the_post();
+	$h = do_blocks( get_post_field( 'post_content', $toc_id ) );
+	wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query -- para do query_posts.
+	$ok( str_contains( $h, '<nav class="zo-toc wp-block-zhr-okreg-na-tej-stronie" aria-label="Na tej stronie">' ) && str_contains( $h, '<a href="#ile-to-kosztuje-kiedy">Ile to kosztuje &amp; kiedy?</a>' ), 'spis: nav z etykietą i odnośnikami' );
+	$ok( 1 === substr_count( $h, 'id="wiek"' ) && 1 === substr_count( $h, 'id="ile-to-kosztuje-kiedy"' ) && 1 === substr_count( $h, 'id="ile-to-kosztuje-kiedy-2"' ) && ! str_contains( $h, '<h3 class="wp-block-heading" id=' ), 'spis: id dopisane raz do każdego H2' );
+	$jeden    = wp_insert_post(
+		array(
+			'post_type'    => 'page',
+			'post_status'  => 'publish',
+			'post_title'   => 'Test spisu 2',
+			'post_content' => '<!-- wp:zhr-okreg/na-tej-stronie /--><!-- wp:heading --><h2 class="wp-block-heading">Jedyna</h2><!-- /wp:heading -->',
+		)
+	);
+	$strony[] = $jeden;
+	$blok     = new WP_Block(
+		array(
+			'blockName'    => 'zhr-okreg/na-tej-stronie',
+			'attrs'        => array(),
+			'innerBlocks'  => array(),
+			'innerHTML'    => '',
+			'innerContent' => array(),
+		),
+		array( 'postId' => $jeden )
+	);
+	$ok( '' === trim( $blok->render() ), 'spis: jeden nagłówek H2 — nic nie pokazuje' );
+
 	// Cloudflare Rocket Loader: każdy skrypt z data-cfasync="false" (domyślnie), wyłączalne w ustawieniach.
 	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'bez_rocket' => '1' ) ) );
 	$ok( str_contains( wp_get_script_tag( array( 'src' => 'https://example.invalid/a.js' ) ), 'data-cfasync="false"' ) && str_contains( wp_get_inline_script_tag( '1;', array( 'type' => 'importmap' ) ), 'data-cfasync="false"' ), 'Rocket Loader: atrybut w skryptach i importmap' );

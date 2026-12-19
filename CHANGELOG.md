@@ -8,6 +8,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
   udostępniania), kalendarz — publicznym adresem Kalendarza Google (embed, `cid`, publiczny iCal). „Tajny adres
   w formacie iCal” jest odrzucany (ujawniłby cały kalendarz). Zły adres nie nadpisuje poprzedniego; komunikat mówi, co
   jest nie tak i gdzie w Google znaleźć właściwy adres. Podpowiedzi pól w brzmieniu Google.
+- Blok „Na tej stronie (spis sekcji)” (`zhr-okreg/na-tej-stronie`): lista odnośników do nagłówków H2 strony
+  (`<nav aria-label="Na tej stronie">`), render na serwerze bez JS; nagłówki bez kotwicy dostają `id` z tekstu.
+  Od 1200 px przyklejona lewa kolumna, na telefonie lista nad treścią. Dodany do wzorców „Jak dołączyć” i „Dla
+  instruktorów”; redakcja może go wstawić i usunąć. Pokazuje się przy co najmniej dwóch nagłówkach H2.
 - „Odśwież teraz” w Ustawieniach okręgu (sekcja Arkusze Google): pobiera arkusze od razu (nonce, `manage_options`).
 - Podpowiedzi dla administratora na stronie, gdy adres Google jest wpisany, ale nie działa: zły adres / arkusz
   nieopublikowany albo Google chwilowo nie odpowiada. Goście widzą neutralny komunikat.
