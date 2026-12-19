@@ -3,6 +3,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+
+## [0.9.4] – 2026-12-19
 ### Dodane
 - „Rodzic w okruszkach”: strona może stać w okruszkach pod inną stroną niż w drzewie stron, bez zmiany adresu (np.
   „Strona główna › Dla rodziców › Jak dołączyć” przy `/dolacz/`). Pole w edytorze strony (panel Strona → Okruszki),
