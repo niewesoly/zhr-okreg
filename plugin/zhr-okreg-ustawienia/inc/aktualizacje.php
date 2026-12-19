@@ -3,7 +3,7 @@
  * Aktualizacje motywu i wtyczki z manifestu JSON w GitHub Releases, przez nagłówek „Update URI”.
  * Adres manifestu: stała ZHR_OKREG_MANIFEST w wp-config.php (pierwszeństwo; pusta = bez sprawdzania) albo domyślny poniżej.
  *
- * Manifest: {"wersja":"0.9.1","wymaga_wp":"7.2","wymaga_php":"8.3","notka":"https://…",
+ * Manifest: {"wersja":"0.9.1","wymaga_wp":"7.2","testowano_wp":"7.2","wymaga_php":"8.3","notka":"https://…",
  *            "motyw":{"paczka":"https://…/zhr-okreg-0.9.1.zip"},"wtyczka":{"paczka":"https://…/zhr-okreg-ustawienia-0.9.1.zip"}}
  *
  * @package zhr-okreg-ustawienia
@@ -60,6 +60,8 @@ function zhr_okreg_aktualizacja( $rodzaj, $zainstal, $slug ) {
 		'url'          => (string) ( $m['notka'] ?? '' ),
 		'package'      => (string) $m[ $rodzaj ]['paczka'],
 		'requires'     => (string) ( $m['wymaga_wp'] ?? '' ),
+		// Bez „tested” WordPress pokazuje „Zgodność z WordPressem: Nie sprawdzono” (starsze manifesty: wymaga_wp).
+		'tested'       => (string) ( $m['testowano_wp'] ?? $m['wymaga_wp'] ?? '' ),
 		'requires_php' => (string) ( $m['wymaga_php'] ?? '' ),
 	);
 }

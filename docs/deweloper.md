@@ -142,7 +142,7 @@ z CHANGELOG + sumy), `manifest.json` (adresy paczek z `ZHR_URL_WYDAN`, domyślni
   brak aktualizacji, bez komunikatów.
 - Wydanie na GitHubie: `ZHR_URL_WYDAN=https://github.com/niewesoly/zhr-okreg/releases/download/v<wersja> bin/wydanie.sh`,
   potem tag `v<wersja>` i wydanie z plikami z `dist/` (oba ZIP-y, `manifest.json`, `SHA256SUMS`, `NOTKA-<wersja>.md`).
-- Format: `{"wersja","wymaga_wp","wymaga_php","notka","motyw":{"paczka"},"wtyczka":{"paczka"}}`; aktualizacja, gdy
+- Format: `{"wersja","wymaga_wp","testowano_wp","wymaga_php","notka","motyw":{"paczka"},"wtyczka":{"paczka"}}`; aktualizacja, gdy
   `wersja` > zainstalowana.
 - Aktualizacja nie rusza opcji, treści, szablonów zmienionych w edytorze (`wp_template*` w bazie) ani `wp_block`.
 

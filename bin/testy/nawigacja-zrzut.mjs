@@ -1,4 +1,4 @@
-// Jednorazowa ocena JS na stronie (diagnostyka układu). Użycie: node ocena.mjs <URL> <szerokość> "<wyrażenie JS>"
+// Zrzut ekranu nagłówka i menu w danym stanie. Użycie: node nawigacja-zrzut.mjs <URL> <szerokość> closed|open|submenu|desktop-submenu <plik.png>
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

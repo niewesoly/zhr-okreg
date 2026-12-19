@@ -1,4 +1,4 @@
-// Jednorazowa ocena JS na stronie (diagnostyka układu). Użycie: node ocena.mjs <URL> <szerokość> "<wyrażenie JS>"
+// Test nagłówka i menu z klawiatury i myszy (nakładka, pułapka fokusu, podmenu, Esc) + opcjonalnie axe. Użycie: node nawigacja.mjs <URL> <szerokość> [axe.min.js]
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

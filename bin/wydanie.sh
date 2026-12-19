@@ -78,7 +78,7 @@ paczka plugin "$PLUGIN_SLUG" "dist/$PLUGIN_SLUG-$VERSION.zip"
 } > "dist/NOTKA-$VERSION.md"
 URL=${ZHR_URL_WYDAN:-https://example.invalid/wydania}
 cat > dist/manifest.json <<JSON
-{"wersja":"$VERSION","wymaga_wp":"7.2","wymaga_php":"8.3","notka":"$URL/NOTKA-$VERSION.md","motyw":{"paczka":"$URL/$SLUG-$VERSION.zip"},"wtyczka":{"paczka":"$URL/$PLUGIN_SLUG-$VERSION.zip"}}
+{"wersja":"$VERSION","wymaga_wp":"7.2","testowano_wp":"7.2","wymaga_php":"8.3","notka":"$URL/NOTKA-$VERSION.md","motyw":{"paczka":"$URL/$SLUG-$VERSION.zip"},"wtyczka":{"paczka":"$URL/$PLUGIN_SLUG-$VERSION.zip"}}
 JSON
 ls -l dist
 echo "== Gotowe (nic nie opublikowano)."

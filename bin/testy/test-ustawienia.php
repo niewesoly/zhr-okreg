@@ -141,9 +141,10 @@ try {
 		$manifest_odp = array(
 			'response' => array( 'code' => 200 ),
 			'headers'  => array(),
-			'body'     => '{"wersja":"99.0.0","wtyczka":{"paczka":"https://example.invalid/w.zip"}}',
+			'body'     => '{"wersja":"99.0.0","wymaga_wp":"7.2","testowano_wp":"7.2","wtyczka":{"paczka":"https://example.invalid/w.zip"}}',
 		);
-		$ok( '99.0.0' === zhr_okreg_aktualizacja( 'wtyczka', '0.9.2', 'x/x.php' )['new_version'], 'manifest 200: aktualizacja' );
+		$manifest_akt = zhr_okreg_aktualizacja( 'wtyczka', '0.9.2', 'x/x.php' );
+		$ok( '99.0.0' === $manifest_akt['new_version'] && '7.2' === $manifest_akt['tested'], 'manifest 200: aktualizacja, „tested” (zgodność z WordPressem)' );
 		remove_filter( 'pre_http_request', $manifest_f, 10 );
 		delete_site_transient( 'zhr_okreg_manifest' );
 	}
