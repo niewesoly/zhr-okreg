@@ -1,8 +1,9 @@
 <?php
 /**
  * Test kitu startowego (wp eval-file): przycisk „Utwórz brakujące strony” tworzy szkice i wzorce synchronizowane,
- * drugi raz nie tworzy nic, istniejącej strony nie nadpisuje, ustawia stronę polityki prywatności tylko gdy pusta.
- * Po teście usuwa to, co utworzył, i przywraca ustawienie prywatności. Wynik: „OK n” albo wyjątek.
+ * drugi raz nie tworzy nic, istniejącej strony nie nadpisuje, ustawia stronę polityki prywatności tylko gdy pusta,
+ * przenosi do kosza tylko nieruszoną przykładową treść WordPressa (ID 1–3).
+ * Po teście usuwa to, co utworzył, i przywraca ustawienie prywatności oraz wiersze ID 1–3 z komentarzami. Wynik: „OK n” albo wyjątek.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -30,7 +31,57 @@ $bloki_0    = $ids( 'wp_block' );
 $nav_0      = $ids( 'wp_navigation' );
 $prywatnosc = get_option( 'wp_page_for_privacy_policy' );
 $wlasna     = 0;
+// Przykładowa treść WordPressa (ID 1–3): kopia wierszy do przywrócenia, potem stan kontrolowany przez test.
+global $wpdb;
+$wiersze     = array();
+$komentarze  = $wpdb->get_results( "SELECT * FROM {$wpdb->comments} WHERE comment_post_ID = 1", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- test: kopia wierszy.
+$przykladowe = array(
+	1 => array( 'post', 'publish', 'hello-world', 'Hello world!' ),
+	2 => array( 'page', 'publish', 'przykladowa-strona', 'Przykładowa strona' ),
+	3 => array( 'page', 'draft', 'privacy-policy', 'Privacy Policy' ),
+);
+$wersje_0    = array_merge( ...array_map( static fn( $id ) => array_keys( wp_get_post_revisions( $id ) ), array( 1, 2, 3 ) ) );
+$przywroc    = static function () use ( &$wiersze, $komentarze, $wpdb, $wersje_0 ) {
+	foreach ( $wiersze as $id => $w ) {
+		// Kosz zapisuje wersję (wp_save_post_revision) — usuwamy wersje utworzone w teście.
+		foreach ( array_diff( array_keys( wp_get_post_revisions( $id ) ), $wersje_0 ) as $r ) {
+			wp_delete_post_revision( $r );
+		}
+		$wpdb->replace( $wpdb->posts, $w ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- test: przywrócenie wiersza.
+		foreach ( array( '_wp_trash_meta_status', '_wp_trash_meta_time', '_wp_desired_post_slug', '_wp_trash_meta_comments_status' ) as $k ) {
+			delete_post_meta( $id, $k );
+		}
+		clean_post_cache( $id );
+	}
+	foreach ( $komentarze as $c ) {
+		$wpdb->replace( $wpdb->comments, $c ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- test: przywrócenie komentarza.
+		delete_comment_meta( (int) $c['comment_ID'], '_wp_trash_meta_status' );
+		delete_comment_meta( (int) $c['comment_ID'], '_wp_trash_meta_time' );
+		clean_comment_cache( (int) $c['comment_ID'] );
+	}
+};
 try {
+	foreach ( $przykladowe as $pid => $d ) {
+		$w = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->posts} WHERE ID = %d", $pid ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- test: kopia wiersza.
+		if ( $w ) {
+			$wiersze[ $pid ] = $w;
+			// Nieruszone: data zmiany = data utworzenia; strona ID 2 „zmieniona” przez okręg (data zmiany późniejsza).
+			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- test: stan kontrolowany.
+				$wpdb->posts,
+				array(
+					'post_type'         => $d[0],
+					'post_status'       => $d[1],
+					'post_name'         => $d[2],
+					'post_title'        => $d[3],
+					'post_modified'     => $w['post_date'],
+					'post_modified_gmt' => 2 === $pid ? gmdate( 'Y-m-d H:i:s', strtotime( $w['post_date_gmt'] . ' +1 day' ) ) : $w['post_date_gmt'],
+				),
+				array( 'ID' => $pid )
+			);
+			clean_post_cache( $pid );
+		}
+	}
+	$przykladowe_ok = 3 === count( $wiersze ) && ! array_filter( array( 1, 2, 3 ), static fn( $id ) => ( 2 !== $id && wp_get_post_revisions( $id ) ) || in_array( $id, array( (int) get_option( 'page_on_front' ), (int) get_option( 'page_for_posts' ) ), true ) );
 	// Świeża instalacja WordPressa: ustawienie wskazuje domyślny szkic „Privacy Policy” — kit ma go zastąpić swoją stroną.
 	$domyslna = wp_insert_post(
 		array(
@@ -61,6 +112,12 @@ try {
 	$ok( in_array( 'Składki', $w1['pominiete'], true ) || in_array( 'Składki okręgu', $w1['pominiete'], true ) || ! in_array( 'Składki', $w1['strony'], true ), 'istniejąca strona pominięta' );
 	$ok( get_post( $istniejaca )->post_content === $przed, 'istniejąca strona bez zmian' );
 	$ok( count( $w1['strony'] ) + count( $w1['pominiete'] ) === count( zhr_okreg_kit() ), 'każda strona kitu: utworzona albo pominięta' );
+	if ( $przykladowe_ok && (int) get_post( 1 )->comment_count <= 1 ) {
+		$ok( array( 'Hello world!', 'Privacy Policy' ) === $w1['kosz'], 'kosz: nieruszone „Hello world!” i szkic polityki prywatności w raporcie' );
+		$ok( 'trash' === get_post_status( 1 ) && 'trash' === get_post_status( 3 ), 'kosz: nieruszona treść w koszu' );
+		$ok( 'publish' === get_post_status( 2 ), 'kosz: zmieniona „Przykładowa strona” zostaje' );
+		$ok( ! in_array( 'Polityka prywatności', $w1['pominiete'], true ) || 'polityka-prywatnosci' !== $wiersze[3]['post_name'], 'kosz: polski szkic polityki nie blokuje strony z kitu' );
+	}
 	$nowe = array_diff( $ids( 'page' ), $strony_0, array( $wlasna, $domyslna ) );
 	$ok( count( $nowe ) === count( $w1['strony'] ), 'liczba nowych stron = raport' );
 	foreach ( $nowe as $nowa_id ) {
@@ -114,12 +171,13 @@ try {
 	$strony_1 = $ids( 'page' );
 	$bloki_1  = $ids( 'wp_block' );
 	$w2       = zhr_okreg_utworz_strony();
-	$ok( array() === $w2['strony'] && array() === $w2['wzorce'] && ! $w2['menu'], 'idempotencja: raport pusty' );
+	$ok( array() === $w2['strony'] && array() === $w2['wzorce'] && ! $w2['menu'] && array() === $w2['kosz'], 'idempotencja: raport pusty' );
 	$ok( $ids( 'page' ) === $strony_1 && $ids( 'wp_block' ) === $bloki_1, 'idempotencja: brak nowych wpisów' );
 } finally {
 	foreach ( array_merge( array_diff( $ids( 'page' ), $strony_0 ), array_diff( $ids( 'wp_block' ), $bloki_0 ), array_diff( $ids( 'wp_navigation' ), $nav_0 ) ) as $usun_id ) {
 		wp_delete_post( $usun_id, true );
 	}
 	update_option( 'wp_page_for_privacy_policy', $prywatnosc );
+	$przywroc();
 }
 WP_CLI::success( "OK $n" );

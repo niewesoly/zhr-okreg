@@ -202,12 +202,15 @@ function zhr_okreg_ekran() {
 	if ( is_array( $kit ) ) {
 		delete_transient( 'zhr_okreg_kit_wynik_' . get_current_user_id() );
 		echo '<div class="notice notice-success" role="status"><p>' . esc_html( sprintf( 'Utworzone szkice stron: %d. Utworzone wzorce synchronizowane: %d. Pominięte (już są): %d.', count( $kit['strony'] ), count( $kit['wzorce'] ), count( $kit['pominiete'] ) ) ) . ( $kit['prywatnosc'] ? ' ' . esc_html( 'Strona polityki prywatności ustawiona w Ustawienia → Prywatność.' ) : '' ) . ( ! empty( $kit['menu'] ) ? ' ' . esc_html( 'Utworzono menu główne (Wygląd → Edytor → Nawigacja).' ) : '' ) . '</p>';
+		if ( ! empty( $kit['kosz'] ) ) {
+			echo '<p>' . esc_html( 'Przeniesione do kosza (nieruszona przykładowa treść WordPressa): ' . implode( ', ', $kit['kosz'] ) . '. Przywrócisz je w Kokpicie → Strony / Wpisy → Kosz.' ) . '</p>';
+		}
 		if ( $kit['strony'] ) {
 			echo '<p>' . esc_html( 'Nowe szkice: ' . implode( ', ', $kit['strony'] ) . '. Uzupełnij miejsca oznaczone [DO UZUPEŁNIENIA] i opublikuj.' ) . '</p>';
 		}
 		echo '</div>';
 	}
-	echo '<p>Przycisk tworzy szkice brakujących stron (m.in. Jak dołączyć, Kontakt, 1,5%, Bezpieczeństwo dzieci, Polityka prywatności, Deklaracja dostępności) z gotową treścią do uzupełnienia oraz wzorce synchronizowane „Pas 1,5%”, „Logotypy partnerów” i „Kontakt – skrót”. Istniejących stron nie zmienia.</p>';
+	echo '<p>Przycisk tworzy szkice brakujących stron (m.in. Jak dołączyć, Kontakt, 1,5%, Bezpieczeństwo dzieci, Polityka prywatności, Deklaracja dostępności) z gotową treścią do uzupełnienia oraz wzorce synchronizowane „Pas 1,5%”, „Logotypy partnerów” i „Kontakt – skrót”. Istniejących stron nie zmienia. Nieruszoną przykładową treść WordPressa („Witaj, świecie!”, „Przykładowa strona”, szkic „Polityka prywatności”) przenosi do kosza; zmienionej nie rusza.</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="zhr_okreg_utworz_strony">';
 	wp_nonce_field( 'zhr_okreg_utworz_strony' );
 	submit_button( 'Utwórz brakujące strony (szkice)', 'secondary', 'zhr-okreg-kit', false );

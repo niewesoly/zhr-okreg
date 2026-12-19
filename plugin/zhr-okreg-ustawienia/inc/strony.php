@@ -91,10 +91,41 @@ function zhr_okreg_tresc_wzorca( $slug ) {
 }
 
 /**
- * Tworzy brakujące wzorce synchronizowane i brakujące strony startowe (szkice). Niczego nie nadpisuje: strona o danym
- * slugu (w dowolnym miejscu drzewa, dowolny status poza koszem) zostaje bez zmian.
+ * Nieruszona przykładowa treść z instalacji WordPressa (wp_install_defaults zakłada ją zawsze jako ID 1–3): „Witaj,
+ * świecie!”, „Przykładowa strona” i szkic „Polityka prywatności”. Tylko gdy nikt jej nie zmienił: data zmiany = data
+ * utworzenia, bez wersji, domyślny slug (angielski albo polski) i status, najwyżej jeden (domyślny) komentarz, strona
+ * nie jest stroną główną ani stroną wpisów. Szkic polityki prywatności — tylko gdy motyw daje swoją stronę w zamian.
  *
- * @return array{strony: string[], wzorce: string[], pominiete: string[], prywatnosc: bool}
+ * @return WP_Post[]
+ */
+function zhr_okreg_przykladowa_tresc() {
+	$domyslne = array(
+		1 => array( 'post', 'publish', array( 'hello-world', 'witaj-swiecie' ) ),
+		2 => array( 'page', 'publish', array( 'sample-page', 'przykladowa-strona' ) ),
+		3 => array( 'page', 'draft', array( 'privacy-policy', 'polityka-prywatnosci' ) ),
+	);
+	if ( '' === zhr_okreg_tresc_wzorca( 'strona-polityka-prywatnosci' ) ) {
+		unset( $domyslne[3] );
+	}
+	$wynik = array();
+	foreach ( $domyslne as $id => $d ) {
+		$p = get_post( $id );
+		if ( $p && $d[0] === $p->post_type && $d[1] === $p->post_status && in_array( $p->post_name, $d[2], true )
+			&& $p->post_modified_gmt === $p->post_date_gmt && ! wp_get_post_revisions( $id ) && (int) $p->comment_count <= 1
+			&& ! in_array( $id, array( (int) get_option( 'page_on_front' ), (int) get_option( 'page_for_posts' ) ), true ) ) {
+			$wynik[] = $p;
+		}
+	}
+	return $wynik;
+}
+
+/**
+ * Tworzy brakujące wzorce synchronizowane i brakujące strony startowe (szkice). Niczego nie nadpisuje: strona o danym
+ * slugu (w dowolnym miejscu drzewa, dowolny status poza koszem) zostaje bez zmian. Nieruszoną przykładową treść
+ * WordPressa przenosi do kosza (zhr_okreg_przykladowa_tresc()) — przed tworzeniem stron, bo polski szkic polityki
+ * prywatności ma slug strony z kitu.
+ *
+ * @return array{strony: string[], wzorce: string[], pominiete: string[], prywatnosc: bool, menu: bool, kosz: string[]}
  */
 function zhr_okreg_utworz_strony() {
 	$wynik = array(
@@ -103,7 +134,13 @@ function zhr_okreg_utworz_strony() {
 		'pominiete'  => array(),
 		'prywatnosc' => false,
 		'menu'       => false,
+		'kosz'       => array(),
 	);
+	foreach ( zhr_okreg_przykladowa_tresc() as $p ) {
+		if ( wp_trash_post( $p->ID ) ) {
+			$wynik['kosz'][] = $p->post_title;
+		}
+	}
 	foreach ( zhr_okreg_kit_synchronizowane() as $slug => $tytul ) {
 		$tresc = zhr_okreg_tresc_wzorca( $slug );
 		if ( zhr_okreg_synchronizowany( $slug ) || '' === $tresc ) {
@@ -208,7 +245,7 @@ function zhr_okreg_utworz_strony() {
 	$obecna = get_post( (int) get_option( 'wp_page_for_privacy_policy' ) );
 	// Pusta albo domyślny szkic WordPressa („Privacy Policy”, nigdy nieopublikowany) — wskazujemy stronę z kitu.
 	$domyslna = $obecna && 'draft' === $obecna->post_status && 'privacy-policy' === $obecna->post_name;
-	if ( ! empty( $rodzice['polityka-prywatnosci'] ) && ( ! $obecna || $domyslna ) && (int) ( $obecna->ID ?? 0 ) !== (int) $rodzice['polityka-prywatnosci'] ) {
+	if ( ! empty( $rodzice['polityka-prywatnosci'] ) && ( ! $obecna || 'trash' === $obecna->post_status || $domyslna ) && (int) ( $obecna->ID ?? 0 ) !== (int) $rodzice['polityka-prywatnosci'] ) {
 		update_option( 'wp_page_for_privacy_policy', (int) $rodzice['polityka-prywatnosci'] );
 		$wynik['prywatnosc'] = true;
 	}
