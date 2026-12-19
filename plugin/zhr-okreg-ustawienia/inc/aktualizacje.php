@@ -1,0 +1,86 @@
+<?php
+/**
+ * Aktualizacje motywu i wtyczki z manifestu JSON (docelowo plik w GitHub Releases), przez nagłówek „Update URI”.
+ * Adres manifestu: stała ZHR_OKREG_MANIFEST w wp-config.php albo domyślny poniżej (pusty = bez sprawdzania).
+ *
+ * Manifest: {"wersja":"0.9.1","wymaga_wp":"7.2","wymaga_php":"8.3","notka":"https://…",
+ *            "motyw":{"paczka":"https://…/zhr-okreg-0.9.1.zip"},"wtyczka":{"paczka":"https://…/zhr-okreg-ustawienia-0.9.1.zip"}}
+ *
+ * @package zhr-okreg-ustawienia
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+// shortcut: adres docelowy ustali CEO (publiczne repozytorium wydań); do tego czasu pusty = brak sprawdzania aktualizacji.
+const ZHR_OKREG_MANIFEST_DOMYSLNY = '';
+
+/**
+ * Manifest wydania (cache 6 h; błąd sieci = brak aktualizacji, bez ostrzeżeń dla odwiedzających).
+ *
+ * @return array|null
+ */
+function zhr_okreg_manifest() {
+	$url = defined( 'ZHR_OKREG_MANIFEST' ) ? (string) ZHR_OKREG_MANIFEST : ZHR_OKREG_MANIFEST_DOMYSLNY;
+	if ( '' === $url ) {
+		return null;
+	}
+	$m = get_site_transient( 'zhr_okreg_manifest' );
+	if ( is_array( $m ) ) {
+		return $m;
+	}
+	$odp = wp_safe_remote_get( $url, array( 'timeout' => 5 ) );
+	$m   = json_decode( (string) wp_remote_retrieve_body( $odp ), true );
+	if ( is_wp_error( $odp ) || 200 !== wp_remote_retrieve_response_code( $odp ) || ! is_array( $m ) || empty( $m['wersja'] ) ) {
+		return null;
+	}
+	set_site_transient( 'zhr_okreg_manifest', $m, 6 * HOUR_IN_SECONDS );
+	return $m;
+}
+
+/**
+ * Dane aktualizacji dla WordPressa, gdy manifest ma nowszą wersję.
+ *
+ * @param string $rodzaj    'motyw' albo 'wtyczka'.
+ * @param string $zainstal  Wersja zainstalowana.
+ * @param string $slug      Slug (katalog) motywu albo plik wtyczki.
+ * @return array|false
+ */
+function zhr_okreg_aktualizacja( $rodzaj, $zainstal, $slug ) {
+	$m = zhr_okreg_manifest();
+	if ( ! $m || empty( $m[ $rodzaj ]['paczka'] ) || ! version_compare( (string) $m['wersja'], (string) $zainstal, '>' ) ) {
+		return false;
+	}
+	return array(
+		'id'           => $slug,
+		'slug'         => $slug,
+		'theme'        => $slug,
+		'version'      => (string) $m['wersja'],
+		'new_version'  => (string) $m['wersja'],
+		'url'          => (string) ( $m['notka'] ?? '' ),
+		'package'      => (string) $m[ $rodzaj ]['paczka'],
+		'requires'     => (string) ( $m['wymaga_wp'] ?? '' ),
+		'requires_php' => (string) ( $m['wymaga_php'] ?? '' ),
+	);
+}
+
+add_action(
+	'init',
+	static function () {
+		$host = wp_parse_url( (string) get_file_data( dirname( __DIR__ ) . '/zhr-okreg-ustawienia.php', array( 'u' => 'Update URI' ) )['u'], PHP_URL_HOST );
+		if ( ! $host ) {
+			return;
+		}
+		add_filter(
+			"update_plugins_{$host}",
+			static fn( $update, $dane, $plik ) => zhr_okreg_aktualizacja( 'wtyczka', (string) ( $dane['Version'] ?? '' ), $plik ),
+			10,
+			3
+		);
+		add_filter(
+			"update_themes_{$host}",
+			static fn( $update, $dane, $slug ) => zhr_okreg_aktualizacja( 'motyw', (string) ( $dane['Version'] ?? '' ), $slug ),
+			10,
+			3
+		);
+	}
+);

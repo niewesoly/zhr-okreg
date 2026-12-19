@@ -2,7 +2,8 @@
 /**
  * Plugin Name:       ZHR Okręg – ustawienia
  * Description:       Dane okręgu ZHR w jednym miejscu (Ustawienia → Ustawienia okręgu) i ich wstawianie w bloki motywu „ZHR Okręg” przez powiązania bloków.
- * Version:           0.1.0
+ * Version:           0.9.0
+ * Update URI:        https://aktualizacje.zhr-okreg.invalid/
  * Requires at least: 7.2
  * Requires PHP:      8.3
  * License:           GPL-2.0-or-later
@@ -24,3 +25,4 @@ require __DIR__ . '/inc/bezpieczenstwo.php';
 require __DIR__ . '/inc/bloki.php';
 require __DIR__ . '/inc/strony.php';
 require __DIR__ . '/inc/seo.php';
+require __DIR__ . '/inc/aktualizacje.php';
