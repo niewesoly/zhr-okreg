@@ -13,7 +13,7 @@ i `WebSocket`), Google Chrome (testy CDP), python3.
 | ├ `inc/dane.php` | model danych: pola (`zhr_okreg_pola()`, `_tak_nie()`, `_obrazy()`), funkcje z formą m/ż, `zhr_okreg_wartosc( $klucz, $args )` — **jedyne** miejsce, które zamienia ustawienia na tekst/HTML |
 | ├ `inc/ekran.php` | ekran Ustawienia → Ustawienia okręgu (Settings API, bez JS), sanitizacja `zhr_okreg_oczysc()`, lista kontrolna |
 | ├ `inc/powiazania.php` | źródło powiązań bloków `zhr-okreg/ustawienia`, ukrywanie bloków z pustym powiązaniem, wartości w edytorze |
-| ├ `inc/bloki.php` + `blocks/` | bloki dynamiczne `zhr-okreg/arkusz`, `/kalendarz`, `/podstrony`, `/kontakty` (render w PHP, edytor w `blocks/edytor.js` z `ServerSideRender`), lista bloków dla Redaktora |
+| ├ `inc/bloki.php` + `blocks/` | bloki dynamiczne `zhr-okreg/arkusz`, `/kalendarz`, `/podstrony`, `/kontakty`, `/na-tej-stronie` (render w PHP, edytor w `blocks/edytor.js` z `ServerSideRender`), lista bloków dla Redaktora |
 | ├ `inc/strony.php` | kit startowy (szkice stron ze wzorców motywu, wzorce synchronizowane, menu, strona prywatności) |
 | ├ `inc/seo.php`, `bezpieczenstwo.php` | meta/JSON-LD; nagłówki bezpieczeństwa, wyłączone XML-RPC, lista kont REST dla gości |
 | ├ `inc/aktualizacje.php` | aktualizacje motywu i wtyczki z manifestu (Update URI) |
@@ -51,11 +51,30 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──zapis──▶ opcja `zhr_ok
   `/d/ID/edit` → `export?format=csv`, `gid` z zapytania lub `#gid=`. Pobranie `wp_remote_get` (5 s, 3 przekierowania),
   odpowiedź HTML (strona logowania) = błąd. Parser CSV RFC 4180, wiersz nagłówków = najpełniejszy z pierwszych 5, bez
   pustych wierszy/kolumn, limit 1000. Cache: transient 1 h + ostatnia dobra kopia w opcji (bez autoload) pod
-  `zhr_okreg_arkusz_<md5(csv_url)>`; przy błędzie kopia + transient 15 min. Wyjście: `<table>` z `caption`, `th scope`,
-  `data-label` (karty na telefonie), `make_clickable` po `esc_html`.
+  `zhr_okreg_arkusz_<md5(csv_url)>`; przy błędzie kopia (najwyżej `ZHR_OKREG_ARKUSZ_KOPIA` = 7 dni od jej `czas`) +
+  transient do 15 min; bez kopii transient `{"blad": …}` na 15 min (bez zapytań do Google). Przyczyna (zły adres /
+  nieopublikowany — HTML albo 4xx / Google nie odpowiada — `WP_Error`, 0, 5xx) w `zhr_okreg_arkusz_blad()`; render
+  pokazuje ją tylko administratorowi (`zhr_okreg_podpowiedz()`). „Odśwież teraz”: `admin_post_zhr_okreg_odswiez_arkusze`
+  (nonce + `manage_options`) → `zhr_okreg_arkusz_odswiez()` (usuwa transient, pobiera; kopia zostaje).
+  Wyjście: `<table>` z `caption`, `th scope`, `data-label` (karty na telefonie), `make_clickable` po `esc_html`.
 - `zhr-okreg/kalendarz`: `zhr_okreg_kalendarz_embed()` — tylko `https://calendar.google.com`, identyfikator z `src=`,
   `cid=` (base64) albo `/calendar/ical/ID/…`, walidowany wyrażeniem; wynik `embed?src=…&ctz=Europe/Warsaw&mode=AGENDA&hl=pl`.
   HTML bez iframe; `view.js` tworzy iframe (z `title`) dopiero po kliknięciu i przenosi fokus. 0 żądań do Google przed kliknięciem.
+- Walidacja przy zapisie: `zhr_okreg_google_blad( $klucz, $adres )` (te same parsery co bloki; tajny iCal
+  `/calendar/ical/…/private…` odrzucany). `zhr_okreg_oczysc()` zostawia wtedy poprzednią wartość i dodaje
+  `add_settings_error` (tylko gdy jest ekran — zapis z WP-CLI/migracji po cichu zostawia poprzednią wartość).
+
+### Blok „Na tej stronie” (`zhr-okreg/na-tej-stronie`)
+`zhr_okreg_naglowki_h2( $post_id )` — z treści strony (tylko gdy zawiera ten blok) zbiera bloki `core/heading` poziomu 2,
+rozwija `core/pattern` i `core/block`; kotwica = `anchor`/`id` albo `sanitize_title( tekst )` (unikalna, `-2`…). Filtr
+`render_block_core/heading` dopisuje `id` nagłówkom H2 bez `id` o tym samym tekście (każda kotwica raz). Render: `<nav
+aria-label="Na tej stronie">` z `<ol>`, nic przy < 2 nagłówkach. Układ w `theme.css`: od 1200 px `post-content` z blokiem
+jest siatką (lewa kolumna 15rem, `position: sticky`), niżej lista nad treścią. Bez JS.
+
+### Stopka
+`parts/footer.html`: kolumna danych (powiązania `logo_ciemne_url`, `adres`, `telefony_linki` — telefon biura + telefony
+funkcji bez powtórzeń, `email_link`, `profile_linki` — Facebook/Instagram/YouTube) i trzy listy odnośników do stron
+startowych (względne adresy; okręg zmienia je w edytorze witryny). Siatka CSS: 1 / 3 / 4 kolumny (< 600, ≥ 600, ≥ 1200 px).
 
 ## Lokalne środowisko (podman)
 Wzorzec: pod z MariaDB i WordPressem, repozytorium zamontowane tylko do odczytu, WP-CLI jako osobny kontener w tym samym podzie.
@@ -89,8 +108,8 @@ Nie używaj prawdziwych arkuszy żadnego okręgu ani w testach, ani na zrzutach.
 ## Testy (`bin/testy/`)
 | Polecenie | Co sprawdza |
 |---|---|
-| `wp eval-file /bin-zo/testy/test-ustawienia.php` | model danych i powiązania (KRS, administrator danych, formy funkcji, ukrywanie pustych, Rocket Loader) |
-| `wp eval-file /bin-zo/testy/test-bloki.php` | CSV z Arkusza, adresy Google, escapowanie, kopia zapasowa, kalendarz, kontakty, SEO |
+| `wp eval-file /bin-zo/testy/test-ustawienia.php` | model danych i powiązania (KRS, administrator danych, formy funkcji, ukrywanie pustych, Rocket Loader, telefony i profile w stopce, manifest 404/200) |
+| `wp eval-file /bin-zo/testy/test-bloki.php` | CSV z Arkusza, adresy Google i walidacja przy zapisie (tajny iCal), escapowanie, kopia zapasowa (7 dni), „Odśwież teraz”, podpowiedzi administratora, kalendarz, kontakty, „Na tej stronie”, SEO |
 | `wp eval-file /bin-zo/testy/test-strony.php` | kit startowy: tworzenie, idempotencja, brak nadpisania, strona prywatności, deklaracja `a11y-*` |
 | `wp eval-file …/test-aktualizacji.php przygotuj\|sprawdz` | aktualizacja N−1 → N z manifestu zachowuje dostosowania (instalacja z paczek, `ZHR_OKREG_MANIFEST`) |
 | `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | nagłówek i nakładka menu z klawiatury, axe |
@@ -116,9 +135,13 @@ z CHANGELOG + sumy), `manifest.json` (adresy paczek z `ZHR_URL_WYDAN`, domyślni
 - Motyw i wtyczka mają nagłówek `Update URI: https://aktualizacje.zhr-okreg.invalid/`. WordPress nie pyta wtedy
   wordpress.org, tylko wywołuje filtry `update_plugins_{host}` / `update_themes_{host}` — obsługuje je `inc/aktualizacje.php`
   (adresu z Update URI nikt nie odwiedza; liczy się sam host).
-- Filtry czytają **manifest** spod stałej `ZHR_OKREG_MANIFEST` (w `wp-config.php`) albo `ZHR_OKREG_MANIFEST_DOMYSLNY`
-  (w 0.9.x **pusty** ⇒ brak sprawdzania; okręgi aktualizują ręcznie przez „Zastąp aktualny dodawanym”). Docelowy adres
-  (publiczne repozytorium wydań) ustala CEO. Cache 6 h (`zhr_okreg_manifest`, site transient); błąd sieci = brak aktualizacji.
+- Filtry czytają **manifest** spod stałej `ZHR_OKREG_MANIFEST` (w `wp-config.php`, pierwszeństwo; pusta = brak
+  sprawdzania) albo `ZHR_OKREG_MANIFEST_DOMYSLNY` = `https://github.com/niewesoly/zhr-okreg/releases/latest/download/manifest.json`
+  (GitHub Releases; `latest/download` przekierowuje na plik z ostatniego wydania, `wp_safe_remote_get` idzie za
+  przekierowaniami). Cache 6 h (`zhr_okreg_manifest`, site transient); błąd sieci albo 404 (przed pierwszym wydaniem) =
+  brak aktualizacji, bez komunikatów.
+- Wydanie na GitHubie: `ZHR_URL_WYDAN=https://github.com/niewesoly/zhr-okreg/releases/download/v<wersja> bin/wydanie.sh`,
+  potem tag `v<wersja>` i wydanie z plikami z `dist/` (oba ZIP-y, `manifest.json`, `SHA256SUMS`, `NOTKA-<wersja>.md`).
 - Format: `{"wersja","wymaga_wp","wymaga_php","notka","motyw":{"paczka"},"wtyczka":{"paczka"}}`; aktualizacja, gdy
   `wersja` > zainstalowana.
 - Aktualizacja nie rusza opcji, treści, szablonów zmienionych w edytorze (`wp_template*` w bazie) ani `wp_block`.

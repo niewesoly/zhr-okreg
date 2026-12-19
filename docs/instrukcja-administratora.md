@@ -8,7 +8,7 @@ Spis: [1. Co dostajesz](#1-co-dostajesz) · [2. Instalacja](#2-instalacja-ok-10-
 [3. Ustawienia okręgu](#3-ustawienia-okręgu-krok-po-kroku) · [4. Nazwa i logo](#4-nazwa-i-logo) ·
 [5. Wariant kolorystyczny](#5-wariant-kolorystyczny) · [6. Strony startowe](#6-strony-startowe) ·
 [7. Luki i publikacja](#7-uzupełnianie-luk-i-publikacja) · [8. Arkusze i Kalendarz Google](#8-arkusze-i-kalendarz-google) ·
-[9. Menu](#9-menu) · [10. Deklaracja dostępności](#10-deklaracja-dostępności--coroczny-przegląd) ·
+[9. Menu i stopka](#9-menu-i-stopka) · [10. Deklaracja dostępności](#10-deklaracja-dostępności--coroczny-przegląd) ·
 [11. Aktualizacje](#11-aktualizacje) · [12. Czego nie robić](#12-czego-nie-robić)
 
 ## 1. Co dostajesz
@@ -112,6 +112,12 @@ Przycisk **niczego nie nadpisuje**: strona o tym samym adresie zostaje bez zmian
    **Zapisz zmiany**. (Jeśli lista „Strona główna” jest pusta — strona nie jest jeszcze opublikowana.)
 ![Ustawienia czytania](img/12-czytanie-strona-glowna.png)
 
+**„Na tej stronie”** — na długich stronach (*Jak dołączyć*, *Dla instruktorek i instruktorów*) na górze treści jest blok
+**„Na tej stronie (spis sekcji)”**: lista odnośników do nagłówków **H2** strony. Na komputerze stoi w lewej kolumnie
+i przewija się razem z czytelnikiem, na telefonie jest listą nad treścią. Spis tworzy się sam z nagłówków (pokazuje się,
+gdy są co najmniej dwa); w edytorze widać go po zapisaniu strony. Na innej długiej stronie: **+** → wpisz „na tej
+stronie” → wstaw blok **na samej górze** treści. Usuwasz go jak każdy blok (⋮ → Usuń).
+
 ## 7. Uzupełnianie luk i publikacja
 Otwórz każdy szkic (Strony → nazwa strony). Miejsca do uzupełnienia są oznaczone **[DO UZUPEŁNIENIA …]**
 albo **[DO POTWIERDZENIA …]**. Popraw tekst, usuń nawiasy, kliknij **Opublikuj**, a w panelu po prawej jeszcze raz
@@ -158,8 +164,11 @@ Inna droga (działa, ale gorsza): Udostępnij → „Każda osoba mająca link: 
 Wtedy każdy z linkiem widzi **wszystkie karty** arkusza — dlatego zalecamy publikację jednej karty.
 
 **Wklej adres na stronie** (WordPress): Ustawienia → Ustawienia okręgu → pole **„Arkusz Google – gromady i drużyny”**
-albo **„Arkusz Google – kody jednostek do 1,5%”** → **Zapisz ustawienia okręgu**. Strona przyjmuje tylko adresy zaczynające
-się od `https://docs.google.com/spreadsheets/` — inny adres zostanie zapisany, ale tabela się nie pokaże.
+albo **„Arkusz Google – kody jednostek do 1,5%”** → **Zapisz ustawienia okręgu**. Strona przyjmuje tylko adresy Arkusza
+Google (`https://docs.google.com/spreadsheets/…` — link z „Opublikuj w internecie” albo link udostępniania). Inny adres
+**nie zostanie zapisany**: na górze ekranu pojawi się czerwony komunikat, co jest nie tak i gdzie w Google znaleźć dobry
+adres, a w polu zostaje poprzedni adres.
+![Odrzucony adres Google](img/30-ustawienia-zly-adres-google.png)
 ![Pola Google w Ustawieniach okręgu](img/19-ustawienia-google.png)
 
 **Gdzie się pokazuje:** blok **„Tabela z Arkusza Google”**. Jest już na stronach startowych *Gromady i drużyny*
@@ -175,14 +184,19 @@ Na telefonie każdy wiersz jest kartą (bez przewijania w bok).
 
 **Odświeżanie:** strona pobiera arkusz z Google **najwyżej raz na godzinę** i pokazuje zapamiętaną kopię. Zmiana w arkuszu
 pojawia się na stronie **do godziny** później (plus czas, w którym Google ponownie publikuje arkusz — zwykle kilka minut).
-Przycisku „odśwież teraz” nie ma. Nowy adres w ustawieniach działa od razu.
+Nowy adres w ustawieniach działa od razu. **Odśwież teraz:** Ustawienia okręgu → sekcja **Arkusze Google** → przycisk
+**Odśwież teraz** — strona od razu pobiera oba arkusze i pisze, ile wierszy pobrała albo co poszło nie tak.
 
 **Gdy coś nie działa:**
 | Sytuacja | Co widzi odwiedzający | Co zrobić |
 |---|---|---|
-| Google chwilowo nie odpowiada | ostatnią dobrą kopię tabeli ze starszą datą „Stan na” (strona próbuje ponownie co 15 minut) | nic — samo wróci |
-| Arkusz nieopublikowany, zły link albo adres spoza Google — i nie było wcześniej dobrej kopii | „Tabela jest chwilowo niedostępna. Otwórz ją bezpośrednio w Arkuszu Google.” i link | sprawdź publikację (krok 5 wyżej) i adres w ustawieniach |
+| Google chwilowo nie odpowiada | ostatnią dobrą kopię tabeli z datą „Stan na” (strona próbuje ponownie co 15 minut) — **najwyżej 7 dni** od ostatniego udanego pobrania | nic — samo wróci; możesz kliknąć „Odśwież teraz” |
+| Google nie odpowiada dłużej niż 7 dni od ostatniej kopii | „Tabela jest chwilowo niedostępna. Otwórz ją bezpośrednio w Arkuszu Google.” i link | sprawdź arkusz w Google, potem „Odśwież teraz” |
+| Arkusz nieopublikowany albo zła karta — i nie ma kopii z ostatnich 7 dni | jak wyżej | sprawdź publikację (krok 5 wyżej) |
 | Puste pole w ustawieniach | nic (administrator widzi link „Uzupełnij w Ustawieniach okręgu: …”) | wklej adres |
+
+Zalogowany administrator widzi pod komunikatem dla odwiedzających **przyczynę** (np. „Google chwilowo nie odpowiada” albo
+„arkusz nie jest opublikowany w internecie…”) i link do Ustawień okręgu. Odwiedzający tego nie widzą.
 
 ![Tabela niedostępna](img/29-arkusz-blad.png)
 
@@ -199,7 +213,8 @@ Opublikowane materiały i ustawienia → **Zakończ publikowanie**), strona nada
    (nazwisk, prywatnych telefonów, danych dzieci).
 4. Na tej samej stronie ustawień kliknij **„Integrowanie kalendarza”** i skopiuj **„Publiczny adres URL kalendarza”**
    (zaczyna się od `https://calendar.google.com/calendar/embed?src=…`). Adres „Publiczny adres w formacie iCal” też zadziała.
-   **Nigdy nie kopiuj „Tajnego adresu w formacie iCal”** — daje dostęp do kalendarza bez udostępniania.
+   **Nigdy nie kopiuj „Tajnego adresu w formacie iCal”** — daje dostęp do całego kalendarza bez udostępniania. Strona go
+   nie zapisze (komunikat na ekranie ustawień); jeśli mógł trafić do innych osób, zresetuj go w Google w tym samym miejscu.
 
 **Wklej adres na stronie** (WordPress): Ustawienia → Ustawienia okręgu → **„Kalendarz Google – adres publiczny”** →
 **Zapisz ustawienia okręgu**. Strona obsługuje **jeden** kalendarz.
@@ -222,19 +237,27 @@ Opublikowane materiały i ustawienia → **Zakończ publikowanie**), strona nada
 ![Kalendarz przed kliknięciem](img/28-kalendarz-przed.png)
 
 **Gdy coś nie działa:**
-- Adres nie jest adresem Kalendarza Google (albo pole jest puste): odwiedzający nie widzą bloku wcale, a zalogowany
-  administrator widzi link „Uzupełnij w Ustawieniach okręgu: Kalendarz Google – adres publiczny” — **także wtedy, gdy pole
-  jest wypełnione złym adresem**. Skopiuj adres jeszcze raz (krok 4).
-  ![Zły adres kalendarza — widok administratora](img/30-kalendarz-zly-adres-admin.png)
+- Zły adres nie da się zapisać (komunikat na ekranie ustawień). Jeśli w polu jest adres zapisany przed wersją 0.9.3,
+  który nie jest adresem Kalendarza Google: odwiedzający widzą „Kalendarz jest chwilowo niedostępny.”, a zalogowany
+  administrator — co jest nie tak i link do Ustawień okręgu. Skopiuj adres jeszcze raz (krok 4).
+- Puste pole: odwiedzający nie widzą bloku, administrator widzi link „Uzupełnij w Ustawieniach okręgu: …”.
 - Po kliknięciu Google pokazuje pusty kalendarz albo komunikat o braku dostępu: kalendarz nie jest publiczny (krok 3) —
   wyłączenie albo włączenie udostępniania może potrwać u Google do kilku godzin.
 
-## 9. Menu
+## 9. Menu i stopka
 Wygląd → Edytor → **Nawigacja** → „Menu główne”. Najwyżej ok. 6 pozycji głównych (więcej nie zmieści się w jednym wierszu
 na komputerze); resztę wstaw jako pozycje podrzędne. To samo menu działa na telefonie (przycisk „Menu”).
 Pozycje prowadzące do **nieopublikowanych** stron są dla odwiedzających niewidoczne — pojawią się same po publikacji
 strony. Przycisk „Dołącz” w nagłówku jest stały (prowadzi do strony „Jak dołączyć”).
 ![Menu](img/14-menu.png)
+
+**Stopka.** Stopka ma cztery kolumny. **Pierwsza** bierze dane z Ustawień okręgu: logo na ciemne tło, nazwę, adres, telefon biura
+i telefony funkcyjne (z tabeli „Funkcje i kontakty”, z nazwą funkcji), e-mail i profile (Facebook, Instagram, YouTube) —
+puste pola się nie pokazują. **Na skróty**, **Organizacja** i **Strona** to listy odnośników do stron startowych. Zmienisz
+je w Wygląd → Edytor → **Wzorce** → Części szablonu → **Stopka** (kliknij odnośnik, popraw tekst albo adres → **Zapisz**).
+Nad kolumnami jest pas logotypów partnerów (wzorzec „Logotypy partnerów”), pod nimi linia z KRS/NIP/REGON.
+Jeśli stopka była zmieniana w edytorze przed wersją 0.9.3, WordPress zostawia Twoją wersję; nową dostaniesz przez
+Stopka → ⋮ → **Wyczyść dostosowania** (to usuwa Twoje zmiany w stopce).
 
 ## 10. Deklaracja dostępności — coroczny przegląd
 Ustawa o dostępności cyfrowej wymaga aktualnej deklaracji. **Do 31 marca każdego roku**:
@@ -255,8 +278,12 @@ w Ustawieniach, nie w treści. Wpisz przypomnienie w kalendarz okręgu.
 3. To samo dla motywu: Wygląd → Motywy → Dodaj motyw → Wyślij motyw na serwer → **Zastąp aktualny dodawanym**.
 ![Aktualizacja ręczna](img/32-aktualizacja-reczna.png)
 
-**Później: automatycznie.** Gdy ZHR uruchomi stały adres wydań, nowe wersje będą się pojawiać w Kokpit → **Aktualizacje**
-jak zwykłe aktualizacje WordPressa (zrzut z próby lokalnej):
+**Od wersji 0.9.3: automatycznie.** Wtyczka sprawdza wydania w GitHub Releases projektu
+(`https://github.com/niewesoly/zhr-okreg/releases`). Nowa wersja pojawia się w Kokpit → **Aktualizacje** jak zwykła
+aktualizacja WordPressa (zrzut z próby lokalnej) — kliknij **Aktualizuj**. Zanim pojawi się pierwsze wydanie, strona po
+prostu nie widzi aktualizacji (bez komunikatów). Inny adres manifestu może wpisać informatyk w `wp-config.php`:
+`define( 'ZHR_OKREG_MANIFEST', 'https://…/manifest.json' );` (pusty tekst wyłącza sprawdzanie). Ręczna aktualizacja
+(wyżej) działa nadal.
 ![Aktualizacje w kokpicie](img/31-aktualizacje.png)
 
 Aktualizacja (ręczna i automatyczna) **nie zmienia** Twoich ustawień okręgu, treści stron, logo, szablonów zmienionych

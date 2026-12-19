@@ -34,6 +34,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
   użytkownika, a paleta jest identyczna).
 - Blok kalendarza mówił „Uzupełnij w Ustawieniach okręgu”, gdy adres był wpisany, ale nieprawidłowy.
 ### Dokumentacja
+- Instrukcja administratora: walidacja adresów Google, „Odśwież teraz”, kopia arkusza do 7 dni, podpowiedzi dla
+  administratora, blok „Na tej stronie”, stopka (rozdział 9 „Menu i stopka”), aktualizacje z GitHub Releases, 4 kafelki
+  stylów (nowy zrzut). `docs/deweloper.md`: bloki Google, „Na tej stronie”, stopka, manifest w GitHub Releases.
 - Instrukcja administratora sprawdzona krok po kroku na czystej instalacji 0.9.2: nowe zrzuty, Tożsamość (nazwa i logo),
   bezpośrednie odnośniki, strona główna dopiero po publikacji, pełny rozdział o Arkuszach i Kalendarzu Google (publikacja
   w Google, gdzie wkleić adres, bloki, widok przed i po kliknięciu, odświeżanie, stany błędów), aktualizacja ręczna.
