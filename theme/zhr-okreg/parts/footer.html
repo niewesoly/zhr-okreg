@@ -1,8 +1,8 @@
 <!-- wp:group {"tagName":"footer","className":"zo-footer","backgroundColor":"olive","textColor":"on-dark-muted","layout":{"type":"constrained"}} -->
 <footer class="wp-block-group zo-footer has-on-dark-muted-color has-olive-background-color has-text-color has-background"><!-- wp:pattern {"slug":"zhr-okreg/partnerzy"} /-->
 <!-- wp:columns {"align":"wide","className":"zo-footer__cols"} -->
-<div class="wp-block-columns alignwide zo-footer__cols"><!-- wp:column {"width":"40%","className":"zo-footer__brand"} -->
-<div class="wp-block-column zo-footer__brand" style="flex-basis:40%"><!-- wp:image {"width":"56px","sizeSlug":"medium","className":"zo-footer__logo","metadata":{"bindings":{"url":{"source":"zhr-okreg/ustawienia","args":{"key":"logo_ciemne_url"}}}}} -->
+<div class="wp-block-columns alignwide zo-footer__cols"><!-- wp:column {"className":"zo-footer__brand"} -->
+<div class="wp-block-column zo-footer__brand"><!-- wp:image {"width":"56px","sizeSlug":"medium","className":"zo-footer__logo","metadata":{"bindings":{"url":{"source":"zhr-okreg/ustawienia","args":{"key":"logo_ciemne_url"}}}}} -->
 <figure class="wp-block-image size-medium is-resized zo-footer__logo"><img src="" alt="" style="width:56px"/></figure>
 <!-- /wp:image -->
 <!-- wp:paragraph {"className":"zo-footer__org"} -->
@@ -11,40 +11,63 @@
 <!-- wp:site-title {"level":0,"className":"zo-footer__title"} /-->
 <!-- wp:paragraph {"className":"zo-footer__adres","metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key":"adres"}}}}} -->
 <p class="zo-footer__adres">[adres okręgu]</p>
-<!-- /wp:paragraph --></div>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"zo-footer__tel","metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key":"telefony_linki"}}}}} -->
+<p class="zo-footer__tel">[telefony]</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"zo-footer__email","metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key":"email_link"}}}}} -->
+<p class="zo-footer__email">[e-mail]</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph {"className":"zo-footer__profile","metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key":"profile_linki"}}}}} -->
+<p class="zo-footer__profile">[Facebook · Instagram · YouTube]</p>
+<!-- /wp:paragraph -->
+</div>
 <!-- /wp:column -->
-<!-- wp:column {"className":"zo-footer__contact"} -->
-<div class="wp-block-column zo-footer__contact"><!-- wp:heading {"level":2,"className":"zo-footer__h"} -->
-<h2 class="wp-block-heading zo-footer__h">Kontakt</h2>
-<!-- /wp:heading -->
-<!-- wp:list {"className":"zo-footer__list"} -->
-<ul class="wp-block-list zo-footer__list"><!-- wp:list-item {"metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key":"telefon_link"}}}}} -->
-<li>[telefon]</li>
-<!-- /wp:list-item -->
-<!-- wp:list-item {"metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key":"email_link"}}}}} -->
-<li>[e-mail]</li>
-<!-- /wp:list-item -->
-<!-- wp:list-item -->
-<li><a href="/kontakt/">Z czym do kogo</a></li>
-<!-- /wp:list-item --></ul>
-<!-- /wp:list --></div>
-<!-- /wp:column -->
-<!-- wp:column {"className":"zo-footer__links"} -->
-<div class="wp-block-column zo-footer__links"><!-- wp:heading {"level":2,"className":"zo-footer__h"} -->
-<h2 class="wp-block-heading zo-footer__h">Serwis</h2>
+<!-- wp:column {"className":"zo-footer__links zo-footer__skroty"} -->
+<div class="wp-block-column zo-footer__links zo-footer__skroty"><!-- wp:heading {"level":2,"className":"zo-footer__h"} -->
+<h2 class="wp-block-heading zo-footer__h">Na skróty</h2>
 <!-- /wp:heading -->
 <!-- wp:list {"className":"zo-footer__list"} -->
 <ul class="wp-block-list zo-footer__list"><!-- wp:list-item -->
+<li><a href="/dolacz/">Jak dołączyć</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="/kalendarz/">Kalendarz</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="/jednostki/">Gromady i drużyny</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="/1-5procent/">Przekaż 1,5%</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="/kontakt/">Kontakt</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list --></div>
+<!-- /wp:column -->
+<!-- wp:column {"className":"zo-footer__links zo-footer__organizacja"} -->
+<div class="wp-block-column zo-footer__links zo-footer__organizacja"><!-- wp:heading {"level":2,"className":"zo-footer__h"} -->
+<h2 class="wp-block-heading zo-footer__h">Organizacja</h2>
+<!-- /wp:heading -->
+<!-- wp:list {"className":"zo-footer__list"} -->
+<ul class="wp-block-list zo-footer__list"><!-- wp:list-item -->
+<li><a href="/dla-rodzicow/">Dla rodziców</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="/dla-instruktorow/">Dla instruktorek i instruktorów</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
 <li><a href="/bezpieczenstwo-dzieci/">Bezpieczeństwo dzieci</a></li>
-<!-- /wp:list-item -->
-<!-- wp:list-item -->
-<li><a href="/polityka-prywatnosci/">Polityka prywatności</a></li>
-<!-- /wp:list-item -->
-<!-- wp:list-item -->
-<li><a href="/deklaracja-dostepnosci/">Deklaracja dostępności</a></li>
-<!-- /wp:list-item -->
-<!-- wp:list-item -->
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="/kontakt/#dane">Dane organizacji</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
 <li><a href="https://zhr.pl/">Związek Harcerstwa Rzeczypospolitej (zhr.pl)</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list --></div>
+<!-- /wp:column -->
+<!-- wp:column {"className":"zo-footer__links zo-footer__strona"} -->
+<div class="wp-block-column zo-footer__links zo-footer__strona"><!-- wp:heading {"level":2,"className":"zo-footer__h"} -->
+<h2 class="wp-block-heading zo-footer__h">Strona</h2>
+<!-- /wp:heading -->
+<!-- wp:list {"className":"zo-footer__list"} -->
+<ul class="wp-block-list zo-footer__list"><!-- wp:list-item -->
+<li><a href="/deklaracja-dostepnosci/">Deklaracja dostępności</a></li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><a href="/polityka-prywatnosci/">Polityka prywatności</a></li>
 <!-- /wp:list-item --></ul>
 <!-- /wp:list --></div>
 <!-- /wp:column --></div>

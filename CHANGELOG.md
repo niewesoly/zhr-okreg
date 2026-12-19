@@ -16,6 +16,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 - Podpowiedzi dla administratora na stronie, gdy adres Google jest wpisany, ale nie działa: zły adres / arkusz
   nieopublikowany albo Google chwilowo nie odpowiada. Goście widzą neutralny komunikat.
 ### Zmienione
+- Stopka w 4 kolumnach wg makiet v3.1: dane kontaktowe (logo, nazwa, adres, telefony biura i funkcji, e-mail,
+  profile Facebook/Instagram/YouTube — z Ustawień okręgu) oraz „Na skróty”, „Organizacja”, „Strona” (odnośniki do stron
+  startowych; redakcja zmienia je w edytorze witryny). Pas partnerów i linia z KRS/NIP/REGON bez zmian. Telefon:
+  jedna kolumna, tablet: trzy, od 1200 px: cztery. Nowe wartości powiązań `telefony_linki`, `profile_linki`.
+  Stopka zmieniona wcześniej w edytorze witryny zostaje (WordPress); nowa — po „Wyczyść dostosowania”.
 - Aktualizacje automatyczne z GitHub Releases: domyślny manifest
   `https://github.com/niewesoly/zhr-okreg/releases/latest/download/manifest.json` (stała `ZHR_OKREG_MANIFEST`
   w `wp-config.php` ma pierwszeństwo). Przed pierwszym wydaniem (404) — brak aktualizacji, bez komunikatów.

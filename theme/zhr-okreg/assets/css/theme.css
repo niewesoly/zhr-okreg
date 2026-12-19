@@ -70,6 +70,14 @@ body { -webkit-font-smoothing: antialiased; }
 .zo-footer a { color: var(--wp--preset--color--white); }
 .zo-footer a:hover { color: var(--wp--preset--color--lime); }
 .zo-footer__cols { gap: var(--wp--preset--spacing--60); }
+/* Stopka w 4 kolumnach (makiety v3.1): dane kontaktowe + Na skróty / Organizacja / Strona; telefon 1 kolumna, tablet 3 (dane na całą szerokość) */
+.zo-footer__cols.wp-block-columns { display: grid; grid-template-columns: minmax(0, 1fr); }
+.zo-footer__cols > .wp-block-column { flex-basis: auto !important; margin: 0; }
+@media (min-width: 600px) { .zo-footer__cols.wp-block-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } .zo-footer__brand { grid-column: 1 / -1; } }
+@media (min-width: 1200px) { .zo-footer__cols.wp-block-columns { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); } .zo-footer__brand { grid-column: auto; } }
+.zo-footer__brand > p { margin-block: .25rem 0; line-height: 1.6; }
+.zo-footer__brand > .zo-footer__adres { margin-block-start: .75rem; }
+.zo-footer__tel a, .zo-footer__email a, .zo-footer__profile a { display: inline-block; padding-block: .375rem; }
 .zo-footer__bottom { position: relative; z-index: 1; }
 .zo-footer__org { margin: .75rem 0 0; font-size: .8125rem; }
 .zo-footer__title { margin: 0; color: var(--wp--preset--color--white); }

@@ -97,6 +97,30 @@ try {
 	$ok( 1 === $o['bez_rocket'] && 0 === $o['osobowosc_prawna'], 'brak klucza: bez_rocket domyślnie 1, inne przełączniki 0' );
 	$ok( 0 === zhr_okreg_oczysc( array( 'bez_rocket' => '0' ) )['bez_rocket'], 'formularz: odznaczone bez_rocket = 0' );
 
+	// Stopka: telefony biura i funkcji bez powtórzeń, profile tylko wpisane.
+	update_option(
+		ZHR_OKREG_OPCJA,
+		zhr_okreg_oczysc(
+			array(
+				'telefon'   => '+48 500 000 000',
+				'instagram' => 'https://example.invalid/ig',
+				'role'      => array(
+					array(
+						'funkcja' => 'skarbnik',
+						'forma'   => 'z',
+						'telefon' => '+48 500 000 001',
+					),
+					array(
+						'funkcja' => 'sekretarz',
+						'telefon' => '+48 500 000 000',
+					),
+				),
+			)
+		)
+	);
+	$ok( 'tel. <a href="tel:+48500000000">+48 500 000 000</a><br>tel. <a href="tel:+48500000001">+48 500 000 001</a> – Skarbniczka Zarządu Okręgu' === zhr_okreg_wartosc( 'telefony_linki' ), 'stopka: telefony bez powtórzeń, z funkcją' );
+	$ok( '<a href="https://example.invalid/ig">Instagram</a>' === zhr_okreg_wartosc( 'profile_linki' ), 'stopka: tylko wpisane profile' );
+
 	// Manifest aktualizacji (GitHub Releases): 404 przed pierwszym wydaniem = brak aktualizacji po cichu; poprawny JSON = wersja.
 	if ( ! defined( 'ZHR_OKREG_MANIFEST' ) ) {
 		$ok( str_starts_with( ZHR_OKREG_MANIFEST_DOMYSLNY, 'https://github.com/' ) && str_ends_with( ZHR_OKREG_MANIFEST_DOMYSLNY, '/releases/latest/download/manifest.json' ), 'manifest domyślnie z GitHub Releases' );

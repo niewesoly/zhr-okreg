@@ -128,6 +128,38 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 			return '' === $get( 'email' ) ? '' : 'mailto:' . sanitize_email( $get( 'email' ) );
 		case 'email_link':
 			return '' === $get( 'email' ) ? '' : '<a href="' . esc_attr( 'mailto:' . sanitize_email( $get( 'email' ) ) ) . '">' . esc_html( $get( 'email' ) ) . '</a>';
+		case 'telefony_linki': // Stopka: telefon biura i telefony funkcyjne (bez powtórzeń), jeden pod drugim.
+			$linie  = array();
+			$numery = array();
+			foreach ( array_merge(
+				array(
+					array(
+						'telefon' => $get( 'telefon' ),
+						'tytul'   => '',
+					),
+				),
+				zhr_okreg_role()
+			) as $r ) {
+				$nr = zhr_okreg_tel( $r['telefon'] );
+				if ( '' === $nr || isset( $numery[ $nr ] ) ) {
+					continue;
+				}
+				$numery[ $nr ] = true;
+				$linie[]       = 'tel. <a href="' . esc_attr( $nr ) . '">' . esc_html( trim( $r['telefon'] ) ) . '</a>' . ( '' !== $r['tytul'] ? ' – ' . esc_html( $r['tytul'] ) : '' );
+			}
+			return implode( '<br>', $linie );
+		case 'profile_linki': // Stopka: profile okręgu w serwisach społecznościowych.
+			$linki = array();
+			foreach ( array(
+				'facebook'  => 'Facebook',
+				'instagram' => 'Instagram',
+				'youtube'   => 'YouTube',
+			) as $k => $nazwa ) {
+				if ( '' !== $get( $k ) ) {
+					$linki[] = '<a href="' . esc_url( $get( $k ) ) . '">' . esc_html( $nazwa ) . '</a>';
+				}
+			}
+			return implode( ' · ', $linki );
 		case 'krs':
 			return '' !== $krs_wlasny ? $krs_wlasny : ZHR_OKREG_KRS_ZHR;
 		case 'krs_1procent': // 1,5% idzie na KRS organizacji z OPP: zwykle ZHR.
@@ -230,6 +262,8 @@ function zhr_okreg_klucze() {
 		'telefon_url'           => 'Telefon – adres tel:',
 		'email_link'            => 'E-mail (link)',
 		'email_url'             => 'E-mail – adres mailto:',
+		'telefony_linki'        => 'Telefony: biuro i funkcje (stopka)',
+		'profile_linki'         => 'Profile: Facebook · Instagram · YouTube (linki)',
 		'krs'                   => 'KRS (okręgu albo ZHR)',
 		'krs_1procent'          => 'KRS do 1,5%',
 		'krs_1procent_etykieta' => 'KRS do 1,5% – etykieta („Numer KRS · …”)',
