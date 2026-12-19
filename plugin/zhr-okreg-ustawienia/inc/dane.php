@@ -116,6 +116,8 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 	switch ( $klucz ) {
 		case 'nazwa':
 			return esc_html( get_bloginfo( 'name' ) );
+		case 'nazwa_zhr': // Nadtytuł: „Związek Harcerstwa Rzeczypospolitej · Okręg …”.
+			return esc_html( 'Związek Harcerstwa Rzeczypospolitej · ' . get_bloginfo( 'name' ) );
 		case 'telefon_url':
 			return zhr_okreg_tel( $get( 'telefon' ) );
 		case 'telefon_link':
@@ -128,6 +130,10 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 			return '' !== $krs_wlasny ? $krs_wlasny : ZHR_OKREG_KRS_ZHR;
 		case 'krs_1procent': // 1,5% idzie na KRS organizacji z OPP: zwykle ZHR.
 			return ( '' !== $krs_wlasny && ! empty( $o['opp_wlasny'] ) ) ? $krs_wlasny : ZHR_OKREG_KRS_ZHR;
+		case 'krs_1procent_etykieta':
+			return ( '' !== $krs_wlasny && ! empty( $o['opp_wlasny'] ) && '' !== $get( 'nazwa_pelna' ) )
+				? esc_html( 'Numer KRS · ' . $get( 'nazwa_pelna' ) )
+				: esc_html( 'Numer KRS · Związek Harcerstwa Rzeczypospolitej' );
 		case 'krs_opis':
 			return '' !== $krs_wlasny
 				? esc_html( sprintf( 'KRS %s', $krs_wlasny ) )
@@ -160,7 +166,9 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 		case 'rola_tytul':
 		case 'rola_email':
 		case 'rola_email_url':
+		case 'rola_email_link':
 		case 'rola_telefon_url':
+		case 'rola_telefon_link':
 			foreach ( zhr_okreg_role() as $r ) {
 				if ( ( $args['rola'] ?? '' ) !== $r['klucz'] ) {
 					continue;
@@ -170,13 +178,15 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 					'rola_email'       => esc_html( $r['email'] ),
 					'rola_email_url'   => '' === $r['email'] ? '' : 'mailto:' . sanitize_email( $r['email'] ),
 					'rola_telefon_url' => zhr_okreg_tel( $r['telefon'] ),
+					'rola_email_link'  => '' === $r['email'] ? '' : '<a href="' . esc_attr( 'mailto:' . sanitize_email( $r['email'] ) ) . '">' . esc_html( $r['email'] ) . '</a>',
+					'rola_telefon_link' => '' === $r['telefon'] ? '' : '<a href="' . esc_attr( zhr_okreg_tel( $r['telefon'] ) ) . '">' . esc_html( $r['telefon'] ) . '</a>',
 				};
 			}
 			return '';
 		case 'logo_ciemne_url':
 		case 'kontur_url':
 			$id = (int) ( $o[ str_replace( '_url', '', $klucz ) ] ?? 0 );
-			return $id ? (string) wp_get_attachment_image_url( $id, 'medium' ) : '';
+			return $id ? (string) wp_get_attachment_image_url( $id, 'logo_ciemne_url' === $klucz ? 'medium' : 'full' ) : '';
 		default:
 			$pola = zhr_okreg_pola();
 			if ( ! isset( $pola[ $klucz ] ) ) {
@@ -189,19 +199,21 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 /** Klucze dostępne do powiązania (etykiety dla edytora). */
 function zhr_okreg_klucze() {
 	$k = array(
-		'nazwa'           => 'Nazwa okręgu (z ustawień WordPressa)',
-		'telefon_link'    => 'Telefon (link)',
-		'telefon_url'     => 'Telefon – adres tel:',
-		'email_link'      => 'E-mail (link)',
-		'email_url'       => 'E-mail – adres mailto:',
-		'krs'             => 'KRS (okręgu albo ZHR)',
-		'krs_1procent'    => 'KRS do 1,5%',
-		'krs_opis'        => 'KRS – opis',
-		'dane_formalne'   => 'KRS · NIP · REGON',
-		'administrator'   => 'Administrator danych (polityka prywatności)',
-		'ozk'             => 'Okręgowy Zespół Kryzysowy – kontakt',
-		'logo_ciemne_url' => 'Logo na ciemne tło – adres obrazu',
-		'kontur_url'      => 'Kontur regionu – adres obrazu',
+		'nazwa'                 => 'Nazwa okręgu (z ustawień WordPressa)',
+		'nazwa_zhr'             => 'Związek Harcerstwa Rzeczypospolitej · nazwa okręgu',
+		'telefon_link'          => 'Telefon (link)',
+		'telefon_url'           => 'Telefon – adres tel:',
+		'email_link'            => 'E-mail (link)',
+		'email_url'             => 'E-mail – adres mailto:',
+		'krs'                   => 'KRS (okręgu albo ZHR)',
+		'krs_1procent'          => 'KRS do 1,5%',
+		'krs_1procent_etykieta' => 'KRS do 1,5% – etykieta („Numer KRS · …”)',
+		'krs_opis'              => 'KRS – opis',
+		'dane_formalne'         => 'KRS · NIP · REGON',
+		'administrator'         => 'Administrator danych (polityka prywatności)',
+		'ozk'                   => 'Okręgowy Zespół Kryzysowy – kontakt',
+		'logo_ciemne_url'       => 'Logo na ciemne tło – adres obrazu',
+		'kontur_url'            => 'Kontur regionu – adres obrazu',
 	);
 	foreach ( zhr_okreg_pola() as $klucz => $p ) {
 		$k[ $klucz ] = $k[ $klucz ] ?? $p[0];

@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "zhr-okreg/podstrony",
+	"title": "Karty podstron",
+	"category": "widgets",
+	"description": "Karty stron podrzędnych bieżącej strony (kolejność jak w atrybucie „Kolejność” strony, opis z zajawki).",
+	"keywords": [ "podstrony", "dział", "karty" ],
+	"textdomain": "zhr-okreg",
+	"attributes": {
+		"naglowek": { "type": "string", "default": "W tej sekcji" }
+	},
+	"usesContext": [ "postId" ],
+	"supports": { "html": false, "align": [ "wide" ] },
+	"editorScript": "zhr-okreg-bloki-edytor",
+	"render": "file:./render.php"
+}

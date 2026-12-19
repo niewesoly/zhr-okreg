@@ -13,7 +13,7 @@ $poprzednie = get_option( ZHR_OKREG_OPCJA, null );
 $n          = 0;
 $ok         = static function ( $warunek, $opis ) use ( &$n ) {
 	if ( ! $warunek ) {
-		throw new RuntimeException( 'FAIL: ' . $opis );
+		throw new RuntimeException( 'FAIL: ' . $opis ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- test w WP-CLI.
 	}
 	++$n;
 };
@@ -95,4 +95,4 @@ try {
 } finally {
 	null === $poprzednie ? delete_option( ZHR_OKREG_OPCJA ) : update_option( ZHR_OKREG_OPCJA, $poprzednie );
 }
-echo "OK $n\n";
+WP_CLI::success( "OK $n" );

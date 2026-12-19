@@ -1,0 +1,162 @@
+<?php
+/**
+ * Test bloków dynamicznych wtyczki (wp eval-file): CSV z Arkusza, adresy Google, escapowanie, zapasowa kopia przy błędzie sieci,
+ * kalendarz bez iframe przed kliknięciem, karty podstron. Dane fikcyjne, bez sieci (odpowiedzi podstawione filtrem).
+ * Wynik: „OK n” albo wyjątek z opisem. Po teście przywraca ustawienia i usuwa strony testowe.
+ *
+ * @package zhr-okreg-ustawienia
+ */
+
+if ( ! defined( 'WP_CLI' ) ) {
+	exit;
+}
+$poprzednie = get_option( ZHR_OKREG_OPCJA, null );
+$n          = 0;
+$ok         = static function ( $warunek, $opis ) use ( &$n ) {
+	if ( ! $warunek ) {
+		throw new RuntimeException( 'FAIL: ' . $opis ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- test w WP-CLI.
+	}
+	++$n;
+};
+$odpowiedz  = null; // Podstawiana odpowiedź HTTP (tablica albo WP_Error).
+$zapytania  = 0;
+$filtr_http = static function () use ( &$odpowiedz, &$zapytania ) {
+	++$zapytania;
+	return $odpowiedz;
+};
+add_filter( 'pre_http_request', $filtr_http, 10, 3 );
+$strony = array();
+wp_set_current_user( 0 );
+try {
+	// CSV: cudzysłowy, przecinki i nowe linie w polach, podwójny cudzysłów, BOM, CRLF, polskie znaki, wiersz notatki nad nagłówkiem, pusta kolumna.
+	$csv = "\xEF\xBB\xBF,KRS,0000000000,,\r\nID,Jednostka,\"KOD 1,5%\",,Uwagi\r\n01,\"Szczep \"\"Sosnowy Gaj\"\"\",ŻÓŁW-1,,\"pierwsza linia\ndruga, z przecinkiem\"\r\n02,Gromada Źdźbło,,,\r\n,,,,\r\n";
+	$w   = zhr_okreg_csv_wiersze( $csv );
+	$ok( array( 'ID', 'Jednostka', 'KOD 1,5%', 'Uwagi' ) === $w[0], 'nagłówek po wierszu notatki, bez pustej kolumny' );
+	$ok( 'Szczep "Sosnowy Gaj"' === $w[1][1], 'podwójny cudzysłów i polskie znaki' );
+	$ok( "pierwsza linia\ndruga, z przecinkiem" === $w[1][3], 'nowa linia i przecinek w polu' );
+	$ok( 3 === count( $w ) && array( '02', 'Gromada Źdźbło', '', '' ) === $w[2], 'pusty wiersz pominięty, krótki wiersz dopełniony' );
+	$ok( array() === zhr_okreg_csv_wiersze( '' ), 'pusty CSV' );
+
+	// Adresy arkusza i kalendarza.
+	$ok( 'https://docs.google.com/spreadsheets/d/AbC_1-x/export?format=csv&gid=42' === zhr_okreg_arkusz_csv_url( 'https://docs.google.com/spreadsheets/d/AbC_1-x/edit?usp=sharing#gid=42' ), 'adres edycji → eksport CSV z gid' );
+	$ok( 'https://docs.google.com/spreadsheets/d/e/2PACX-z/pub?output=csv' === zhr_okreg_arkusz_csv_url( 'https://docs.google.com/spreadsheets/d/e/2PACX-z/pubhtml' ), 'opublikuj w internecie → pub CSV' );
+	$ok( '' === zhr_okreg_arkusz_csv_url( 'https://example.invalid/spreadsheets/d/x/edit' ) && '' === zhr_okreg_arkusz_csv_url( 'http://docs.google.com/spreadsheets/d/x/edit' ), 'tylko https://docs.google.com' );
+	$ok( str_contains( zhr_okreg_kalendarz_embed( 'https://calendar.google.com/calendar/embed?src=abc%40group.calendar.google.com&ctz=Europe%2FWarsaw' ), 'src=abc%40group.calendar.google.com' ), 'kalendarz: src' );
+	$ok( str_contains( zhr_okreg_kalendarz_embed( 'https://calendar.google.com/calendar/u/0?cid=' . base64_encode( 'abc@group.calendar.google.com' ) ), 'mode=AGENDA' ), 'kalendarz: cid i tryb Harmonogram' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- tak Google koduje cid.
+	$ok( '' === zhr_okreg_kalendarz_embed( 'https://example.invalid/calendar?src=x' ) && '' === zhr_okreg_kalendarz_embed( 'https://calendar.google.com/calendar/embed?src=%22%3E%3Cscript%3E' ), 'kalendarz: obcy host i dziwny src odrzucone' );
+
+	// Escapowanie tabeli.
+	$t = zhr_okreg_arkusz_tabela( array( array( 'Nazwa<b>', 'Kontakt' ), array( '<script>alert(1)</script>', 'druzyna@okreg-przykladowy.invalid' ) ), 'Podpis & <i>' );
+	$ok( ! str_contains( $t, '<script>' ) && str_contains( $t, '&lt;script&gt;' ), 'treść komórki escapowana' );
+	$ok( str_contains( $t, '<caption>Podpis &amp; &lt;i&gt;</caption>' ) && str_contains( $t, '<th scope="col">Nazwa&lt;b&gt;</th>' ), 'caption i th scope' );
+	$ok( str_contains( $t, 'data-label="Nazwa&lt;b&gt;"' ) && str_contains( $t, 'href="mailto:druzyna@okreg-przykladowy.invalid"' ), 'etykieta karty i e-mail jako link' );
+
+	// Pobieranie: dane → cache; błąd sieci → ostatnia dobra kopia; HTML (logowanie) to nie dane.
+	$adres     = 'https://docs.google.com/spreadsheets/d/TEST-bloki/edit';
+	$klucz     = 'zhr_okreg_arkusz_' . md5( zhr_okreg_arkusz_csv_url( $adres ) );
+	$sprzatnij = static function () use ( $klucz ) {
+		delete_transient( $klucz );
+		delete_option( $klucz );
+	};
+	$sprzatnij();
+	$odpowiedz = array(
+		'response' => array( 'code' => 200 ),
+		'headers'  => array( 'content-type' => 'text/csv' ),
+		'body'     => "Jednostka,Kod\nDrużyna A,X-1\n",
+	);
+	$d1        = zhr_okreg_arkusz_dane( $adres );
+	$ok( $d1 && 'X-1' === $d1['wiersze'][1][1] && 1 === $zapytania, 'pobranie i parsowanie' );
+	zhr_okreg_arkusz_dane( $adres );
+	$ok( 1 === $zapytania, 'drugie wyświetlenie z cache (bez zapytania)' );
+	delete_transient( $klucz );
+	$odpowiedz = new WP_Error( 'http_request_failed', 'timeout' );
+	$d2        = zhr_okreg_arkusz_dane( $adres );
+	$ok( $d2 && $d2['czas'] === $d1['czas'] && 'X-1' === $d2['wiersze'][1][1], 'błąd sieci → ostatnia dobra kopia z datą' );
+	$sprzatnij();
+	$odpowiedz = array(
+		'response' => array( 'code' => 200 ),
+		'headers'  => array(),
+		'body'     => '<!DOCTYPE html><html>Zaloguj się</html>',
+	);
+	$ok( null === zhr_okreg_arkusz_dane( $adres ), 'strona logowania nie jest traktowana jak dane' );
+	$sprzatnij();
+
+	// Render bloków.
+	update_option(
+		ZHR_OKREG_OPCJA,
+		zhr_okreg_oczysc(
+			array(
+				'arkusz_kody'   => $adres,
+				'kalendarz_url' => 'https://calendar.google.com/calendar/embed?src=abc%40group.calendar.google.com',
+			)
+		)
+	);
+	$odpowiedz = array(
+		'response' => array( 'code' => 200 ),
+		'headers'  => array(),
+		'body'     => "Jednostka,Kod\nDrużyna A,X-1\n",
+	);
+	$h         = do_blocks( '<!-- wp:zhr-okreg/arkusz {"zrodlo":"arkusz_kody"} /-->' );
+	$ok( str_contains( $h, '<caption>Kody jednostek do celu szczegółowego 1,5%</caption>' ) && str_contains( $h, 'Stan na:' ), 'arkusz: podpis i „Stan na”' );
+	$ok( str_contains( $h, 'Otwórz w Arkuszu Google<span class="screen-reader-text"> (otwiera się w nowej karcie)</span>' ) && str_contains( $h, 'target="_blank"' ), 'arkusz: link do Arkusza w nowej karcie' );
+	$sprzatnij();
+	$odpowiedz = new WP_Error( 'http_request_failed', 'timeout' );
+	$h         = do_blocks( '<!-- wp:zhr-okreg/arkusz {"zrodlo":"arkusz_kody"} /-->' );
+	$ok( str_contains( $h, 'chwilowo niedostępna' ) && str_contains( $h, 'Otwórz w Arkuszu Google' ), 'arkusz bez danych i bez kopii: komunikat + link' );
+	$ok( '' === trim( do_blocks( '<!-- wp:zhr-okreg/arkusz /-->' ) ), 'arkusz bez adresu w ustawieniach: gość nic nie widzi' );
+	$k = do_blocks( '<!-- wp:zhr-okreg/kalendarz /-->' );
+	$ok( ! str_contains( $k, '<iframe' ) && str_contains( $k, 'data-src="https://calendar.google.com/calendar/embed?src=abc%40group.calendar.google.com' ) && str_contains( $k, 'Pokaż kalendarz z Google' ), 'kalendarz: bez iframe przed kliknięciem' );
+
+	// Karty podstron: kolejność menu_order, zajawka.
+	$rodzic   = wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'Test działu',
+		)
+	);
+	$strony[] = $rodzic;
+	$strony[] = wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'Druga',
+			'post_parent' => $rodzic,
+			'menu_order'  => 2,
+		)
+	);
+	$strony[] = wp_insert_post(
+		array(
+			'post_type'    => 'page',
+			'post_status'  => 'publish',
+			'post_title'   => 'Pierwsza',
+			'post_parent'  => $rodzic,
+			'menu_order'   => 1,
+			'post_excerpt' => 'Zajawka <b>pierwszej</b>',
+		)
+	);
+	$blok     = new WP_Block(
+		array(
+			'blockName'    => 'zhr-okreg/podstrony',
+			'attrs'        => array(),
+			'innerBlocks'  => array(),
+			'innerHTML'    => '',
+			'innerContent' => array(),
+		),
+		array( 'postId' => $rodzic )
+	);
+	$h        = $blok->render();
+	$ok( strpos( $h, 'Pierwsza' ) < strpos( $h, 'Druga' ) && str_contains( $h, '<h2 class="wp-block-heading">W tej sekcji</h2>' ), 'podstrony: kolejność i nagłówek' );
+	$ok( str_contains( $h, 'Zajawka pierwszej' ) && 1 === substr_count( $h, '<p>' ), 'podstrony: zajawka bez HTML, tylko gdy wpisana' );
+} finally {
+	remove_filter( 'pre_http_request', $filtr_http, 10 );
+	foreach ( $strony as $strona_id ) {
+		wp_delete_post( $strona_id, true );
+	}
+	if ( null === $poprzednie ) {
+		delete_option( ZHR_OKREG_OPCJA );
+	} else {
+		update_option( ZHR_OKREG_OPCJA, $poprzednie );
+	}
+}
+WP_CLI::success( "OK $n" );

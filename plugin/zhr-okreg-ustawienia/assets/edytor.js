@@ -10,7 +10,7 @@
 			const out = {};
 			for ( const [ attr, b ] of Object.entries( bindings ) ) {
 				const a = b.args || {};
-				const klucz = a.rola ? a.key.replace( '_url', '' ) + ':' + a.rola : a.key;
+				const klucz = a.rola ? a.key.replace( /_(url|link)$/, '' ) + ':' + a.rola : a.key;
 				const v = dane.wartosci[ klucz ];
 				out[ attr ] = v ? v : '[' + ( dane.klucze[ a.key ] || a.key ) + ' — uzupełnij w Ustawieniach okręgu]';
 			}

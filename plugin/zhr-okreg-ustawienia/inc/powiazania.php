@@ -68,8 +68,9 @@ add_action(
 			$wartosci[ $k ] = wp_strip_all_tags( zhr_okreg_wartosc( $k ) );
 		}
 		foreach ( zhr_okreg_role() as $r ) {
-			$wartosci[ 'rola_tytul:' . $r['klucz'] ] = $r['tytul'];
-			$wartosci[ 'rola_email:' . $r['klucz'] ] = $r['email'];
+			$wartosci[ 'rola_tytul:' . $r['klucz'] ]   = $r['tytul'];
+			$wartosci[ 'rola_email:' . $r['klucz'] ]   = $r['email'];
+			$wartosci[ 'rola_telefon:' . $r['klucz'] ] = $r['telefon'];
 		}
 		$plik = plugin_dir_path( __DIR__ ) . 'assets/edytor.js';
 		wp_enqueue_script( 'zhr-okreg-edytor', plugins_url( 'assets/edytor.js', __DIR__ ), array( 'wp-blocks' ), (string) filemtime( $plik ), true );
@@ -83,5 +84,32 @@ add_action(
 			) . ';',
 			'before'
 		);
+	}
+);
+
+/**
+ * Kontur regionu dla motywu: zmienna CSS z adresem obrazu (maska ozdoby) i klasa body, gdy kontur jest ustawiony.
+ * Bez konturu motyw nie rysuje tej ozdoby.
+ */
+add_action(
+	'wp_enqueue_scripts',
+	static function () {
+		$url = zhr_okreg_wartosc( 'kontur_url' );
+		if ( '' === $url ) {
+			return;
+		}
+		wp_register_style( 'zhr-okreg-kontur', false, array(), '1' );
+		wp_enqueue_style( 'zhr-okreg-kontur' );
+		// esc_url_raw usuwa cudzysłów, ukośnik wsteczny i znaki końca linii — adres nie wyjdzie z url("…").
+		wp_add_inline_style( 'zhr-okreg-kontur', ':root{--zhr-okreg-kontur:url("' . esc_url_raw( $url ) . '")}' );
+	}
+);
+add_filter(
+	'body_class',
+	static function ( $klasy ) {
+		if ( '' !== zhr_okreg_wartosc( 'kontur_url' ) ) {
+			$klasy[] = 'ma-kontur';
+		}
+		return $klasy;
 	}
 );
