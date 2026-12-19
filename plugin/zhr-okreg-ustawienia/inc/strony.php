@@ -159,7 +159,10 @@ function zhr_okreg_utworz_strony() {
 		$wynik['strony'][] = $s[0];
 	}
 	// Ustawienia → Prywatność: tylko gdy nie wskazują żadnej istniejącej strony.
-	if ( ! empty( $rodzice['polityka-prywatnosci'] ) && ! get_post( (int) get_option( 'wp_page_for_privacy_policy' ) ) ) {
+	$obecna = get_post( (int) get_option( 'wp_page_for_privacy_policy' ) );
+	// Pusta albo domyślny szkic WordPressa („Privacy Policy”, nigdy nieopublikowany) — wskazujemy stronę z kitu.
+	$domyslna = $obecna && 'draft' === $obecna->post_status && 'privacy-policy' === $obecna->post_name;
+	if ( ! empty( $rodzice['polityka-prywatnosci'] ) && ( ! $obecna || $domyslna ) && (int) ( $obecna->ID ?? 0 ) !== (int) $rodzice['polityka-prywatnosci'] ) {
 		update_option( 'wp_page_for_privacy_policy', (int) $rodzice['polityka-prywatnosci'] );
 		$wynik['prywatnosc'] = true;
 	}

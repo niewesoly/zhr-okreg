@@ -30,7 +30,16 @@ $bloki_0    = $ids( 'wp_block' );
 $prywatnosc = get_option( 'wp_page_for_privacy_policy' );
 $wlasna     = 0;
 try {
-	update_option( 'wp_page_for_privacy_policy', 0 );
+	// Świeża instalacja WordPressa: ustawienie wskazuje domyślny szkic „Privacy Policy” — kit ma go zastąpić swoją stroną.
+	$domyslna = wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'draft',
+			'post_name'   => 'privacy-policy',
+			'post_title'  => 'Privacy Policy',
+		)
+	);
+	update_option( 'wp_page_for_privacy_policy', $domyslna );
 	// Istniejąca strona o slugu z kitu (własna treść okręgu) nie może zostać nadpisana.
 	list( $stan, $istniejaca ) = zhr_okreg_stan_strony( 'skladki' );
 	if ( 'brak' === $stan ) {
@@ -51,7 +60,7 @@ try {
 	$ok( in_array( 'Składki', $w1['pominiete'], true ) || in_array( 'Składki okręgu', $w1['pominiete'], true ) || ! in_array( 'Składki', $w1['strony'], true ), 'istniejąca strona pominięta' );
 	$ok( get_post( $istniejaca )->post_content === $przed, 'istniejąca strona bez zmian' );
 	$ok( count( $w1['strony'] ) + count( $w1['pominiete'] ) === count( zhr_okreg_kit() ), 'każda strona kitu: utworzona albo pominięta' );
-	$nowe = array_diff( $ids( 'page' ), $strony_0, array( $wlasna ) );
+	$nowe = array_diff( $ids( 'page' ), $strony_0, array( $wlasna, $domyslna ) );
 	$ok( count( $nowe ) === count( $w1['strony'] ), 'liczba nowych stron = raport' );
 	foreach ( $nowe as $nowa_id ) {
 		$p = get_post( $nowa_id );
