@@ -1,7 +1,15 @@
 # ZHR Okręg — instrukcja dla administratora strony okręgu
 
-Instrukcja jest dla osoby, która prowadzi stronę okręgu w WordPressie i nie jest programistą. Zrzuty pochodzą z fikcyjnego
-„Okręgu Przykładowego” (dane nie są prawdziwe). Potrzebujesz konta **Administrator** w WordPressie 7.2 lub nowszym.
+Instrukcja jest dla osoby, która prowadzi stronę okręgu w WordPressie i nie jest programistą. Każdy krok sprawdziliśmy
+na czystej instalacji WordPressa 7.2 z paczkami 0.9.2. Zrzuty pochodzą z fikcyjnego „Okręgu Przykładowego” — dane, adresy
+i arkusze na zrzutach nie są prawdziwe. Potrzebujesz konta **Administrator** w WordPressie 7.2 lub nowszym (PHP 8.3+).
+
+Spis: [1. Co dostajesz](#1-co-dostajesz) · [2. Instalacja](#2-instalacja-ok-10-minut) ·
+[3. Ustawienia okręgu](#3-ustawienia-okręgu-krok-po-kroku) · [4. Nazwa i logo](#4-nazwa-i-logo) ·
+[5. Wariant kolorystyczny](#5-wariant-kolorystyczny) · [6. Strony startowe](#6-strony-startowe) ·
+[7. Luki i publikacja](#7-uzupełnianie-luk-i-publikacja) · [8. Arkusze i Kalendarz Google](#8-arkusze-i-kalendarz-google) ·
+[9. Menu](#9-menu) · [10. Deklaracja dostępności](#10-deklaracja-dostępności--coroczny-przegląd) ·
+[11. Aktualizacje](#11-aktualizacje) · [12. Czego nie robić](#12-czego-nie-robić)
 
 ## 1. Co dostajesz
 - **Motyw „ZHR Okręg”** (`zhr-okreg-<wersja>.zip`) — wygląd strony.
@@ -9,100 +17,263 @@ Instrukcja jest dla osoby, która prowadzi stronę okręgu w WordPressie i nie j
   tabele z Arkusza Google i kalendarz. Dane trzymamy we wtyczce, żeby nie zginęły przy zmianie albo aktualizacji motywu.
 - Plik `SHA256SUMS` — sumy kontrolne paczek (opcjonalnie: porównaj je z sumą pobranego pliku).
 
-Zanim zaczniesz na działającej stronie: **zrób kopię zapasową** (baza + pliki) u swojego dostawcy hostingu.
+**Nie rozpakowuj plików ZIP** — WordPress wgrywa je w całości.
 
-## 2. Instalacja (ok. 5 minut)
+Zanim zaczniesz na działającej stronie: **zrób kopię zapasową** (baza + pliki) u swojego dostawcy hostingu i sprawdź,
+że umiesz ją przywrócić.
+
+## 2. Instalacja (ok. 10 minut)
 1. **Wtyczka najpierw.** Kokpit → Wtyczki → Dodaj wtyczkę → **Wyślij wtyczkę na serwer** → wybierz plik
    `zhr-okreg-ustawienia-<wersja>.zip` → **Zainstaluj** → **Włącz wtyczkę**.
    ![Wysyłanie wtyczki](img/01-wtyczka-wyslij.png)
    ![Wtyczka zainstalowana](img/02-wtyczka-zainstalowana.png)
+   Po włączeniu na liście wtyczek widać „ZHR Okręg – ustawienia, Wersja 0.9.2”, a w menu Ustawienia pojawia się
+   **Ustawienia okręgu**.
+   ![Wtyczka włączona](img/03-wtyczka-wlaczona.png)
 2. **Motyw.** Wygląd → Motywy → Dodaj motyw → **Wyślij motyw na serwer** → plik `zhr-okreg-<wersja>.zip` → **Zainstaluj** →
    **Włącz**.
    ![Wysyłanie motywu](img/04-motyw-wyslij.png)
    ![Motyw włączony](img/06-motyw-wlaczony.png)
+3. **Adresy stron.** Ustawienia → **Bezpośrednie odnośniki** → zaznacz **Nazwa wpisu** → Zapisz zmiany. Dzięki temu strony
+   mają adresy w rodzaju `…/kontakt/` (u większości dostawców hostingu to ustawienie jest już włączone — wtedy nic nie zmieniaj).
+4. **Sprzątanie po świeżym WordPressie.** Usuń (przenieś do kosza) przykładowe treści WordPressa: stronę
+   „Przykładowa strona” (Sample Page), szkic „Polityka prywatności” utworzony przez WordPress (zostaw tę z kroku 6 —
+   przy niej na liście stron jest dopisek „Strona polityki prywatności”) i wpis „Witaj, świecie!”.
 
 ## 3. Ustawienia okręgu (krok po kroku)
-Ustawienia → **Ustawienia okręgu**. Na górze jest **lista kontrolna** — pokazuje, czego jeszcze brakuje.
+Ustawienia → **Ustawienia okręgu**. Na górze jest **lista kontrolna** — pokazuje, czego jeszcze brakuje
+(✘ = brak, ✔ = gotowe).
 ![Ustawienia okręgu — pusty formularz](img/07-ustawienia-puste.png)
 
-1. **Pełna nazwa** — np. „Związek Harcerstwa Rzeczypospolitej – Okręg …”.
+1. **Pełna nazwa jednostki** — np. „Związek Harcerstwa Rzeczypospolitej – Okręg …”.
 2. **Adres biura, telefon, e-mail** — tylko **funkcyjne** (biuro, sekretariat), nigdy prywatne.
 3. **NIP, REGON.** **KRS okręgu** wpisz tylko, jeśli okręg ma własny wpis w KRS — puste pole = strona poda KRS ZHR
-   (0000057720) i opis „terenowa jednostka organizacyjna ZHR”. Zaznacz **osobowość prawną** i **status OPP** tylko, gdy okręg
+   (0000057720) i opis „terenowa jednostka organizacyjna ZHR”. Zaznacz **Osobowość prawna** i **Status OPP** tylko, gdy okręg
    je ma (od tego zależy administrator danych w polityce prywatności i numer KRS do 1,5%).
 4. **Okręgowy Zespół Kryzysowy** — e-mail (wymagany przez Standardy Ochrony Małoletnich ZHR), opcjonalnie telefon.
-5. **Arkusze Google i kalendarz** — zob. rozdział 8.
-6. **Logo na ciemne tło** (stopka) i **kontur regionu** (ozdoba w pasie „Kim jesteśmy” i w stopce) — najpierw wgraj obrazy
-   w Media. Kontur: PNG z przezroczystym tłem, sam kształt regionu, bez napisów.
-7. **Funkcje i kontakty** — wybierz funkcję i **formę tytułu dla osoby** (np. Przewodnicząca / Przewodniczący), wpisz
+5. **Kalendarz Google i arkusze Google** — zob. [rozdział 8](#8-arkusze-i-kalendarz-google). Możesz je uzupełnić później.
+6. **Facebook, Instagram, YouTube** — pełne adresy profili okręgu (puste = ikona się nie pokazuje).
+7. **Cloudflare** — pole „Wyłącz Rocket Loader Cloudflare…” jest **zaznaczone** i tak ma zostać (także gdy nie wiesz,
+   czy strona stoi za Cloudflare — niczemu nie szkodzi). Bez niego menu na telefonie, przycisk „Kopiuj” i kalendarz mogą
+   działać z opóźnieniem.
+8. **Logo na ciemne tło** (stopka) i **Kontur regionu** (ozdoba w pasie „Kim jesteśmy” i w stopce) — najpierw wgraj obrazy
+   w **Media → Dodaj plik multimedialny**, potem wybierz je z listy. Kontur: PNG z przezroczystym tłem, sam kształt regionu,
+   bez napisów. Logo na ciemne tło: jasna wersja logo (biała albo jasna).
+   ![Media — wysyłanie pliku](img/17-media-wyslij.png)
+   ![Media — lista plików](img/18-media-lista.png)
+9. **Funkcje i kontakty** — wybierz funkcję i **formę tytułu** (np. Przewodnicząca / Przewodniczący), wpisz
    e-mail funkcyjny i, jeśli trzeba, telefon. W kolumnie **„W jakich sprawach”** napisz, z czym pisać do tej osoby —
-   z tych wierszy powstaje tabela „W jakiej sprawie piszesz?” na stronie Kontakt.
-8. **Zapisz ustawienia okręgu.**
+   z tych wierszy powstaje tabela „W jakiej sprawie piszesz?” na stronie Kontakt. Funkcja spoza listy: „Inna funkcja…”
+   i nazwa w kolumnie „Inna funkcja (nazwa)”. Wiersz z pustą funkcją jest pomijany.
+10. Kliknij **Zapisz ustawienia okręgu** (na samym dole). Na górze pojawi się „Ustawienia zostały zapisane.”
 ![Ustawienia okręgu — wypełnione](img/08-ustawienia-wypelnione.png)
 
 Dane z tego ekranu pokazują się same: w stopce, na stronie Kontakt, w polityce prywatności, deklaracji dostępności, pasie 1,5%.
-Puste pole = element znika ze strony (zalogowany administrator widzi w tym miejscu podpowiedź „Uzupełnij w Ustawieniach okręgu”).
+Puste pole = element znika ze strony (zalogowany administrator widzi w tym miejscu link „Uzupełnij w Ustawieniach okręgu: …”;
+odwiedzający nie widzą nic).
 
-## 4. Logo i nazwa
-- **Nazwa okręgu:** Ustawienia → Ogólne → „Nazwa witryny” (np. „Okręg Przykładowy”).
-- **Logo w nagłówku:** Wygląd → Edytor → Szablony → dowolny szablon → kliknij logo w nagłówku → **Wybierz logo**.
-  Logo okręgu wgrywa okręg — motyw nie zawiera znaków ZHR. Zasady używania znaku ustala ZHR.
+## 4. Nazwa i logo
+Najprościej: Wygląd → **Edytor** → **Tożsamość**. Tam są:
+- **Nazwa witryny** — np. „Okręg Przykładowy” (krótko: w nagłówku nad nią motyw sam dopisuje „Związek Harcerstwa
+  Rzeczypospolitej”),
+- **Logo witryny** — kliknij, wybierz **Biblioteka mediów** → logo → **Wybierz**; zmiana zapisuje się od razu,
+- **Ikonka witryny** — mały kwadratowy znak na karcie przeglądarki (min. 512 × 512 px).
+
+![Tożsamość: nazwa i logo](img/33-tozsamosc.png)
+
+Przy pierwszym wejściu do Edytora WordPress pokazuje okno „Edytuj swoją witrynę” — kliknij **Rozpocznij** albo ✕.
+Logo okręgu wgrywa okręg — motyw nie zawiera znaków ZHR. Zasady używania znaku ustala ZHR.
+
+Inna droga do logo: Wygląd → Edytor → Szablony → dowolny szablon → kliknij logo w nagłówku → **Wybierz logo** /
+**Zastąp** → Biblioteka mediów.
+![Wybór logo z biblioteki](img/24-logo-biblioteka.png)
 
 ## 5. Wariant kolorystyczny
-Wygląd → Edytor → **Style** → **Przeglądaj style** → wybierz „Las” (domyślny), „Jezioro”, „Wrzos” albo „Ognisko” → **Zapisz**.
+Wygląd → Edytor → **Style** → **Przeglądaj style**. Kafelki (nazwa pokazuje się po najechaniu myszą), po kolei:
+**Domyślne** (to samo co „Las”), **Jezioro**, **Las**, **Ognisko**, **Wrzos**. Kliknij kafelek → **Zapisz**.
 Zmienia się tylko kolor akcentu i pasów; kroje pisma, układ i odstępy są wspólne dla wszystkich okręgów. Każdy wariant ma
 sprawdzony kontrast (dostępność).
 ![Style](img/13-warianty-stylu.png)
 
 ## 6. Strony startowe
-W Ustawieniach okręgu kliknij **Utwórz brakujące strony (szkice)**. Powstaną szkice: Strona główna, Jak dołączyć, Gromady
-i drużyny, Kalendarz, Dla rodziców, Składki, Bezpieczeństwo dzieci, Dla instruktorów, Dokumenty, 1,5% podatku, Kontakt,
-Polityka prywatności, Deklaracja dostępności — oraz wzorce synchronizowane „Pas 1,5%”, „Logotypy partnerów”, „Kontakt – skrót”,
-a jeśli strona nie ma jeszcze własnego menu — **menu główne** z tymi stronami (Dla rodziców, Kalendarz, Dla instruktorów, 1,5% podatku, Kontakt).
+W Ustawieniach okręgu kliknij **Utwórz brakujące strony (szkice)**. Powstaną szkice: Strona główna, Jak dołączyć do
+harcerstwa, Gromady i drużyny, Kalendarz, Dla rodziców (z podstronami Składki i Bezpieczeństwo dzieci), Dla instruktorek
+i instruktorów (z podstroną Dokumenty), Przekaż 1,5% podatku, Kontakt, Polityka prywatności, Deklaracja dostępności — oraz
+wzorce synchronizowane „Pas 1,5%”, „Logotypy partnerów”, „Kontakt – skrót”, a jeśli strona nie ma jeszcze własnego menu —
+**menu główne** z tymi stronami. Polityka prywatności zostaje od razu wskazana w Ustawienia → Prywatność.
 Przycisk **niczego nie nadpisuje**: strona o tym samym adresie zostaje bez zmian. Można go kliknąć ponownie.
 ![Strony startowe utworzone](img/09-strony-startowe-utworzone.png)
 ![Lista szkiców](img/10-strony-szkice.png)
 
-**Strona główna:** Ustawienia → Czytanie → „Strona główna wyświetla: Stronę statyczną” → Strona główna: „Strona główna” → Zapisz.
+**Strona główna** — kolejność ma znaczenie, bo WordPress pozwala wybrać jako stronę główną tylko stronę **opublikowaną**:
+1. Strony → **Strona główna** → (uzupełnij, zob. rozdział 7) → **Opublikuj**.
+2. Ustawienia → **Czytanie** → „Strona główna wyświetla: **statyczną stronę**” → Strona główna: „Strona główna” →
+   **Zapisz zmiany**. (Jeśli lista „Strona główna” jest pusta — strona nie jest jeszcze opublikowana.)
 ![Ustawienia czytania](img/12-czytanie-strona-glowna.png)
 
 ## 7. Uzupełnianie luk i publikacja
 Otwórz każdy szkic (Strony → nazwa strony). Miejsca do uzupełnienia są oznaczone **[DO UZUPEŁNIENIA …]**
-albo **[DO POTWIERDZENIA …]**. Popraw tekst, usuń nawiasy, kliknij **Opublikuj**.
+albo **[DO POTWIERDZENIA …]**. Popraw tekst, usuń nawiasy, kliknij **Opublikuj**, a w panelu po prawej jeszcze raz
+**Opublikuj**. Przed publikacją przejdź listę kontrolną z [`redakcja.md`](redakcja.md).
 ![Edytor z lukami](img/11-edytor-luki.png)
+![Publikacja](img/22-publikacja.png)
+- Przy pierwszym otwarciu edytora WordPress pokazuje okno „Witaj w edytorze” — zamknij je ✕.
 - Sekcje strony głównej są **zablokowane układem** — zmieniasz teksty, linki i zdjęcia, nie da się przypadkiem rozsypać układu.
 - Zdjęcia: tylko kadry **bez rozpoznawalnych osób** albo z potwierdzoną zgodą na wizerunek; poziome, min. 2400 px; bez napisów
-  na zdjęciu. Bez zdjęcia sekcja pokazuje oliwkowe tło z poziomicami — to pełnoprawny wygląd.
+  na zdjęciu. Bez zdjęcia sekcja pokazuje oliwkowe tło z poziomicami — to pełnoprawny wygląd. Hosting ogranicza wielkość
+  wysyłanego pliku (okno Mediów pokazuje „Maksymalna wielkość dodawanych plików”) — duże zdjęcie zapisz jako JPG o jakości ok. 80%.
 - Daty w deklaracji dostępności i polityce prywatności: popraw też wartość `datetime` (menu bloku → „Edytuj jako HTML”).
+- Lista kontrolna w Ustawieniach okręgu pokazuje ✔ przy stronie dopiero, gdy jest **opublikowana**.
 ![Strona główna](img/15-strona-glowna-1280.png)
 
-## 8. Arkusze i kalendarz Google
-- **Arkusz „Gromady i drużyny” i arkusz kodów 1,5%:** w Arkuszach Google → Udostępnij → „Każda osoba mająca link: przeglądający”
-  (albo Plik → Udostępnij → **Opublikuj w internecie**). Skopiuj adres z paska przeglądarki i wklej w Ustawieniach okręgu.
-  Strona pobiera tabelę co godzinę; gdy Google nie odpowiada, pokazuje ostatnią dobrą kopię z datą „Stan na”.
-  Pierwszy wiersz z największą liczbą wypełnionych komórek to nagłówki tabeli. Nie wpisuj tam danych prywatnych (tylko adresy funkcyjne).
-- **Kalendarz:** Kalendarz Google → Ustawienia kalendarza → „Udostępnij publicznie” → skopiuj **Adres publiczny tego kalendarza**
-  → wklej w Ustawieniach okręgu. Kalendarz wczytuje się dopiero po kliknięciu „Pokaż kalendarz z Google” (bez plików cookies Google wcześniej).
+## 8. Arkusze i Kalendarz Google
+Strona pokazuje dwie tabele z Arkuszy Google (**gromady i drużyny** oraz **kody jednostek do 1,5%**) i **Kalendarz Google**.
+Okręg prowadzi je dalej w Google — strona tylko je wyświetla. Kroki w Google robisz na **swoim koncie Google**, na
+komputerze (nie w aplikacji na telefon). Nazwy przycisków Google podajemy za pomocą Google (support.google.com); Google
+czasem je zmienia — jeśli coś wygląda inaczej, szukaj podobnej nazwy. Tych ekranów Google nie mogliśmy sfotografować
+(wymagają logowania) — zrzuty niżej pokazują tylko stronę WordPress.
+
+### 8.1. Tabela z Arkusza Google (gromady i drużyny, kody do 1,5%)
+**Przygotuj arkusz** (w Google):
+- Każda tabela na **osobnej karcie** arkusza. Pierwszy wiersz tabeli = **nagłówki kolumn** (np. Jednostka, Miejscowość,
+  Wiek, Kontakt). Nad tabelą może być jeden wiersz z notatką — strona sama znajdzie wiersz nagłówków (wiersz z największą
+  liczbą wypełnionych komórek wśród pierwszych pięciu).
+- Puste wiersze i puste kolumny strona pomija. Najwyżej 1000 wierszy.
+- Adresy e-mail i stron www w komórkach stają się na stronie klikalnymi linkami.
+- **Tylko dane funkcyjne** (e-maile drużyn, nie prywatne telefony; żadnych imion i nazwisk dzieci). Opublikowany arkusz
+  może zobaczyć każdy w internecie.
+
+**Opublikuj kartę w internecie** (w Google):
+1. Otwórz arkusz → **Plik** → **Udostępnij** → **Opublikuj w internecie**.
+2. Zamiast „Cały dokument” wybierz **kartę** z tabelą, a jako format — **wartości rozdzielane przecinkami (.csv)**.
+3. Kliknij **Opublikuj** i potwierdź. Skopiuj pokazany link (zaczyna się od `https://docs.google.com/spreadsheets/d/e/…`).
+4. W tym samym oknie, w „Opublikowane materiały i ustawienia”, zostaw zaznaczone **„Automatycznie opublikuj ponownie po
+   wprowadzeniu zmian”** — wtedy poprawki w arkuszu same trafiają na stronę.
+5. Sprawdź: otwórz skopiowany link w oknie prywatnym przeglądarki (bez logowania). Powinny się pokazać albo pobrać dane.
+   Jeśli Google każe się zalogować — arkusz nie jest opublikowany (albo konto organizacji na to nie pozwala; zapytaj
+   administratora Google Workspace).
+
+Inna droga (działa, ale gorsza): Udostępnij → „Każda osoba mająca link: Przeglądający” i link z paska adresu przeglądarki.
+Wtedy każdy z linkiem widzi **wszystkie karty** arkusza — dlatego zalecamy publikację jednej karty.
+
+**Wklej adres na stronie** (WordPress): Ustawienia → Ustawienia okręgu → pole **„Arkusz Google – gromady i drużyny”**
+albo **„Arkusz Google – kody jednostek do 1,5%”** → **Zapisz ustawienia okręgu**. Strona przyjmuje tylko adresy zaczynające
+się od `https://docs.google.com/spreadsheets/` — inny adres zostanie zapisany, ale tabela się nie pokaże.
+![Pola Google w Ustawieniach okręgu](img/19-ustawienia-google.png)
+
+**Gdzie się pokazuje:** blok **„Tabela z Arkusza Google”**. Jest już na stronach startowych *Gromady i drużyny*
+(arkusz jednostek) i *Przekaż 1,5% podatku* (arkusz kodów). Żeby wstawić go gdzie indziej: w edytorze strony **+** →
+wpisz „arkusz” → **Tabela z Arkusza Google** → w panelu po prawej (zakładka **Blok**) wybierz **Który arkusz** i ewentualnie
+**Podpis tabeli** (puste = domyślny, np. „Gromady i drużyny – Okręg …”). W edytorze od razu widać prawdziwą tabelę.
+![Ustawienia bloku tabeli](img/34-blok-arkusz-ustawienia.png)
+
+**Co widzi odwiedzający:** tabelę z podpisem, pod nią „**Stan na:** data, godzina · **Otwórz w Arkuszu Google**”.
+Na telefonie każdy wiersz jest kartą (bez przewijania w bok).
+![Tabela na stronie](img/26-arkusz-strona.png)
+![Tabela na telefonie](img/27-arkusz-telefon.png)
+
+**Odświeżanie:** strona pobiera arkusz z Google **najwyżej raz na godzinę** i pokazuje zapamiętaną kopię. Zmiana w arkuszu
+pojawia się na stronie **do godziny** później (plus czas, w którym Google ponownie publikuje arkusz — zwykle kilka minut).
+Przycisku „odśwież teraz” nie ma. Nowy adres w ustawieniach działa od razu.
+
+**Gdy coś nie działa:**
+| Sytuacja | Co widzi odwiedzający | Co zrobić |
+|---|---|---|
+| Google chwilowo nie odpowiada | ostatnią dobrą kopię tabeli ze starszą datą „Stan na” (strona próbuje ponownie co 15 minut) | nic — samo wróci |
+| Arkusz nieopublikowany, zły link albo adres spoza Google — i nie było wcześniej dobrej kopii | „Tabela jest chwilowo niedostępna. Otwórz ją bezpośrednio w Arkuszu Google.” i link | sprawdź publikację (krok 5 wyżej) i adres w ustawieniach |
+| Puste pole w ustawieniach | nic (administrator widzi link „Uzupełnij w Ustawieniach okręgu: …”) | wklej adres |
+
+![Tabela niedostępna](img/29-arkusz-blad.png)
+
+**Uwaga przy wycofaniu arkusza:** jeśli zakończysz publikowanie w Google (Plik → Udostępnij → Opublikuj w internecie →
+Opublikowane materiały i ustawienia → **Zakończ publikowanie**), strona nadal pokazuje **ostatnią pobraną kopię**.
+Żeby tabela zniknęła ze strony, **wyczyść też pole** w Ustawieniach okręgu albo usuń blok ze strony.
+
+### 8.2. Kalendarz Google
+**Udostępnij kalendarz publicznie** (w Google, tylko na komputerze):
+1. Kalendarz Google → ikona koła zębatego (prawy górny róg) → **Ustawienia**.
+2. Po lewej, w „Ustawienia moich kalendarzy”, kliknij nazwę kalendarza okręgu.
+3. W sekcji **„Uprawnienia dostępu do wydarzeń”** zaznacz **„Udostępnij publicznie”** → **OK**.
+   Publiczny kalendarz może zobaczyć i znaleźć w wyszukiwarce każdy. W opisach wydarzeń nie wpisuj danych osobowych
+   (nazwisk, prywatnych telefonów, danych dzieci).
+4. Na tej samej stronie ustawień kliknij **„Integrowanie kalendarza”** i skopiuj **„Publiczny adres URL kalendarza”**
+   (zaczyna się od `https://calendar.google.com/calendar/embed?src=…`). Adres „Publiczny adres w formacie iCal” też zadziała.
+   **Nigdy nie kopiuj „Tajnego adresu w formacie iCal”** — daje dostęp do kalendarza bez udostępniania.
+
+**Wklej adres na stronie** (WordPress): Ustawienia → Ustawienia okręgu → **„Kalendarz Google – adres publiczny”** →
+**Zapisz ustawienia okręgu**. Strona obsługuje **jeden** kalendarz.
+
+**Gdzie się pokazuje:** blok **„Kalendarz Google (po kliknięciu)”** — jest już na stronie startowej *Kalendarz*
+(strona główna ma przycisk „Kalendarz okręgu”, który do niej prowadzi). Gdzie indziej wstawisz go tak: **+** → wpisz
+„kalendarz” → **Kalendarz Google (po kliknięciu)**. Nie myl go z blokiem WordPressa „Kalendarz” (to kalendarz wpisów).
+![Wstawianie bloku kalendarza](img/35-wstawianie-kalendarza.png)
+
+**Co widzi odwiedzający:**
+- **Przed kliknięciem:** przycisk **„Pokaż kalendarz z Google”**, zdanie „Kalendarz wczytuje się z Google dopiero po
+  kliknięciu. Google może przy tym zapisać swoje pliki cookies.” i link „Otwórz w Kalendarzu Google”. Strona **nie łączy się
+  z Google**, dopóki ktoś nie kliknie (sprawdzone: 0 połączeń z Google przed kliknięciem) — dlatego nie potrzeba baneru
+  cookies. Polityka prywatności ze stron startowych to opisuje.
+- **Po kliknięciu:** w tym samym miejscu wczytuje się kalendarz w widoku **Harmonogram** (lista najbliższych wydarzeń), po
+  polsku, w czasie polskim. Przycisk znika, a kursor klawiatury przechodzi do kalendarza; czytnik ekranu ogłasza go jako
+  „Kalendarz – <nazwa okręgu> (Google)”.
+- Kalendarz jest pokazywany na żywo z Google — nowe wydarzenie widać od razu po odświeżeniu strony (strona niczego nie
+  zapamiętuje).
+![Kalendarz przed kliknięciem](img/28-kalendarz-przed.png)
+
+**Gdy coś nie działa:**
+- Adres nie jest adresem Kalendarza Google (albo pole jest puste): odwiedzający nie widzą bloku wcale, a zalogowany
+  administrator widzi link „Uzupełnij w Ustawieniach okręgu: Kalendarz Google – adres publiczny” — **także wtedy, gdy pole
+  jest wypełnione złym adresem**. Skopiuj adres jeszcze raz (krok 4).
+  ![Zły adres kalendarza — widok administratora](img/30-kalendarz-zly-adres-admin.png)
+- Po kliknięciu Google pokazuje pusty kalendarz albo komunikat o braku dostępu: kalendarz nie jest publiczny (krok 3) —
+  wyłączenie albo włączenie udostępniania może potrwać u Google do kilku godzin.
 
 ## 9. Menu
-Wygląd → Edytor → **Nawigacja**. Najwyżej ok. 6 pozycji głównych (więcej się nie zmieści w jednym wierszu na komputerze);
-resztę wstaw jako pozycje podrzędne. To samo menu działa na telefonie.
+Wygląd → Edytor → **Nawigacja** → „Menu główne”. Najwyżej ok. 6 pozycji głównych (więcej nie zmieści się w jednym wierszu
+na komputerze); resztę wstaw jako pozycje podrzędne. To samo menu działa na telefonie (przycisk „Menu”).
+Pozycje prowadzące do **nieopublikowanych** stron są dla odwiedzających niewidoczne — pojawią się same po publikacji
+strony. Przycisk „Dołącz” w nagłówku jest stały (prowadzi do strony „Jak dołączyć”).
 ![Menu](img/14-menu.png)
 
 ## 10. Deklaracja dostępności — coroczny przegląd
-Ustawa o dostępności cyfrowej wymaga aktualnej deklaracji. **Do 31 marca każdego roku**: przejrzyj stronę (zwłaszcza nowe
-dokumenty PDF i zdjęcia z tekstem), uzupełnij „Data ostatniego przeglądu deklaracji”, opublikuj. Po publikacji sprawdź stronę
-walidatorem deklaracji (deklaracja-dostepnosci.info/walidator). Osoba do kontaktu w deklaracji to funkcja z Ustawień okręgu
-(domyślnie Sekretarz / Sekretarka) — zmiana osoby = zmiana w Ustawieniach, nie w treści.
+Ustawa o dostępności cyfrowej wymaga aktualnej deklaracji. **Do 31 marca każdego roku**:
+1. Przejrzyj stronę, zwłaszcza to, co doszło w ciągu roku: nowe dokumenty PDF, zdjęcia z tekstem, wklejone mapy i filmy,
+   tabele (lista kontrolna w [`redakcja.md`](redakcja.md)).
+2. W treści deklaracji popraw opis niedostępnych elementów, jeśli się zmienił.
+3. Uzupełnij „Data ostatniego przeglądu deklaracji” (tekst **i** `datetime`, zob. rozdział 7) → **Zaktualizuj**.
+4. Sprawdź stronę walidatorem deklaracji (deklaracja-dostepnosci.info/walidator).
+
+Osoba do kontaktu w deklaracji to funkcja z Ustawień okręgu (domyślnie Sekretarz / Sekretarka) — zmiana osoby = zmiana
+w Ustawieniach, nie w treści. Wpisz przypomnienie w kalendarz okręgu.
 
 ## 11. Aktualizacje
-Nowe wersje pojawiają się w Kokpit → Aktualizacje jak zwykłe aktualizacje WordPressa (motyw i wtyczka sprawdzają manifest
-wydań). Przed aktualizacją zrób kopię zapasową. Aktualizacja **nie zmienia** Twoich ustawień, treści stron, szablonów
-zmienionych w edytorze witryny ani wzorców synchronizowanych.
+**Teraz (wersje 0.9.x): ręcznie.** Gdy dostaniesz nowe paczki:
+1. Zrób kopię zapasową (baza + pliki).
+2. Wtyczki → Dodaj wtyczkę → Wyślij wtyczkę na serwer → nowy `zhr-okreg-ustawienia-<wersja>.zip` → Zainstaluj.
+   WordPress pokaże porównanie „Obecnie / Wysłano” → **Zastąp aktualny dodawanym**.
+3. To samo dla motywu: Wygląd → Motywy → Dodaj motyw → Wyślij motyw na serwer → **Zastąp aktualny dodawanym**.
+![Aktualizacja ręczna](img/32-aktualizacja-reczna.png)
+
+**Później: automatycznie.** Gdy ZHR uruchomi stały adres wydań, nowe wersje będą się pojawiać w Kokpit → **Aktualizacje**
+jak zwykłe aktualizacje WordPressa (zrzut z próby lokalnej):
+![Aktualizacje w kokpicie](img/31-aktualizacje.png)
+
+Aktualizacja (ręczna i automatyczna) **nie zmienia** Twoich ustawień okręgu, treści stron, logo, szablonów zmienionych
+w edytorze witryny ani wzorców synchronizowanych. Wtyczka zostaje włączona. Po aktualizacji obejrzyj stronę główną
+i stronę Kontakt.
 
 ## 12. Czego nie robić
 - Nie wpisuj danych okręgu (telefon, adres, KRS) w treść stron ani w szablony — tylko w Ustawienia okręgu.
 - Nie wgrywaj zdjęć dzieci bez zgód; nie używaj grafik z tekstem w obrazku (niedostępne dla czytników ekranu).
 - Nie zmieniaj kolorów pojedynczych bloków — wybierz wariant stylu (kontrast jest sprawdzony tylko dla wariantów).
 - Nie wyłączaj wtyczki „ZHR Okręg – ustawienia” — bez niej znikną dane okręgu ze stopki i stron.
+- Nie odznaczaj pola „Cloudflare” w Ustawieniach okręgu.
+- Nie wklejaj kodu `<iframe>` z Kalendarza Google ani map — używaj bloku „Kalendarz Google (po kliknięciu)” i linków.
+- Nie publikuj w Google arkusza z danymi prywatnymi ani „tajnego adresu iCal”.
 - Nie instaluj innych motywów potomnych ani wtyczek „page builder” — motyw jest blokowy i ich nie potrzebuje.
+- Nie edytuj plików motywu ani wtyczki na serwerze — aktualizacja je nadpisze.
+
+## Konta dla redakcji
+Osobom, które tylko piszą treści, załóż konto z rolą **Redaktor** (Użytkownicy → Dodaj nowego użytkownika). Redaktor nie
+zmieni ustawień okręgu ani wyglądu, a w edytorze ma tylko bloki, które dobrze działają z motywem.
+Co wolno redakcji i lista kontrolna przed publikacją: [`redakcja.md`](redakcja.md).

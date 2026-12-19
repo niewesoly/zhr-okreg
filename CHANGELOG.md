@@ -3,6 +3,13 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+### Dokumentacja
+- Instrukcja administratora sprawdzona krok po kroku na czystej instalacji 0.9.2: nowe zrzuty, Tożsamość (nazwa i logo),
+  bezpośrednie odnośniki, strona główna dopiero po publikacji, pełny rozdział o Arkuszach i Kalendarzu Google (publikacja
+  w Google, gdzie wkleić adres, bloki, widok przed i po kliknięciu, odświeżanie, stany błędów), aktualizacja ręczna.
+- Lista kontrolna redakcji (`docs/redakcja.md`) do przejścia przy każdej stronie: nagłówki, linki bez nazwy, wklejone
+  ramki Google, tabele, teksty z szablonów (FAQ), obrazy i PDF.
+- Nowy `docs/deweloper.md`: układ kodu, podman, powiązania i bloki, testy, wydanie, Update URI i manifest, Cloudflare.
 
 ## [0.9.2] – 2026-12-19 (lokalnie, po drugiej próbie na teście)
 ### Poprawione

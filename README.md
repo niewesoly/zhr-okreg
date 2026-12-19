@@ -12,6 +12,10 @@ i arkuszy — z ekranu „Ustawienia okręgu” (wtyczka).
 Instrukcja instalacji i konfiguracji: [`docs/instrukcja-administratora.md`](docs/instrukcja-administratora.md);
 co wolno redakcji: [`docs/redakcja.md`](docs/redakcja.md).
 
+## Dla dewelopera
+Układ kodu, lokalne środowisko (podman), powiązania i bloki, testy, wydanie, aktualizacje, Cloudflare, czego nie
+trzymać w repozytorium: [`docs/deweloper.md`](docs/deweloper.md).
+
 ## Wymagania
 WordPress 7.2+, PHP 8.3+. Bez innych wtyczek.
 
@@ -22,7 +26,7 @@ WordPress 7.2+, PHP 8.3+. Bez innych wtyczek.
 | `plugin/zhr-okreg-ustawienia/` | `inc/dane.php` (model danych, `zhr_okreg_wartosc()`), `ekran.php` (ustawienia), `powiazania.php` (źródło powiązań `zhr-okreg/ustawienia`), `bloki.php` + `blocks/` (arkusz, kalendarz, podstrony, kontakty), `strony.php` (kit startowy), `seo.php`, `aktualizacje.php`, `bezpieczenstwo.php` |
 | `zhr-okreg.conf` | slug, nazwa, text domain, prefiks, wersja, identyfikator aktualizacji — jedno miejsce |
 | `bin/wydanie.sh` | wydanie: wersja → nagłówki → bramki → `dist/*.zip`, `SHA256SUMS`, notka, `manifest.json` |
-| `bin/zmien-slug.sh` | zmiana nazwy technicznej (tylko przed pierwszym wdrożeniem) |
+| `bin/zmien-slug.sh` | zmiana nazwy technicznej — nieużywana (slug ostateczny) |
 | `bin/testy/` | testy (opis niżej) |
 | `docs/` | instrukcje (PL) |
 

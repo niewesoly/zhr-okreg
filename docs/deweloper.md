@@ -1,0 +1,152 @@
+# ZHR Okręg — dokumentacja dla dewelopera
+
+Motyw blokowy + wtyczka ustawień dla stron okręgów ZHR. Kod, komentarze i dokumenty po polsku (zob. `CONTRIBUTING.md`).
+Wymagania: WordPress 7.2+, PHP 8.3+, bez innych wtyczek. Narzędzia lokalne: podman, node (≥ 22, wbudowany `fetch`
+i `WebSocket`), Google Chrome (testy CDP), python3.
+
+## Układ repozytorium
+| Ścieżka | Zawartość |
+|---|---|
+| `zhr-okreg.conf` | slug, nazwa, slug wtyczki, text domain, prefiks, **wersja**, `UPDATE_URI` — jedno źródło dla skryptów |
+| `theme/zhr-okreg/` | `theme.json` (tokeny: kolory, kroje, skala, odstępy), `templates/`, `parts/` (nagłówek, stopka), `patterns/` (sekcje i strony startowe, kategoria „ZHR Okręg”), `styles/` (warianty: las, jezioro, wrzos, ognisko), `assets/` (CSS, JS kopiowania, czcionki, poziomice), `functions.php` |
+| `plugin/zhr-okreg-ustawienia/` | `zhr-okreg-ustawienia.php` (nagłówki, stałe `ZHR_OKREG_OPCJA`, `ZHR_OKREG_KRS_ZHR`, `require` modułów) i `inc/`: |
+| ├ `inc/dane.php` | model danych: pola (`zhr_okreg_pola()`, `_tak_nie()`, `_obrazy()`), funkcje z formą m/ż, `zhr_okreg_wartosc( $klucz, $args )` — **jedyne** miejsce, które zamienia ustawienia na tekst/HTML |
+| ├ `inc/ekran.php` | ekran Ustawienia → Ustawienia okręgu (Settings API, bez JS), sanitizacja `zhr_okreg_oczysc()`, lista kontrolna |
+| ├ `inc/powiazania.php` | źródło powiązań bloków `zhr-okreg/ustawienia`, ukrywanie bloków z pustym powiązaniem, wartości w edytorze |
+| ├ `inc/bloki.php` + `blocks/` | bloki dynamiczne `zhr-okreg/arkusz`, `/kalendarz`, `/podstrony`, `/kontakty` (render w PHP, edytor w `blocks/edytor.js` z `ServerSideRender`), lista bloków dla Redaktora |
+| ├ `inc/strony.php` | kit startowy (szkice stron ze wzorców motywu, wzorce synchronizowane, menu, strona prywatności) |
+| ├ `inc/seo.php`, `bezpieczenstwo.php` | meta/JSON-LD; nagłówki bezpieczeństwa, wyłączone XML-RPC, lista kont REST dla gości |
+| ├ `inc/aktualizacje.php` | aktualizacje motywu i wtyczki z manifestu (Update URI) |
+| └ `inc/cloudflare.php` | `data-cfasync="false"` na skryptach (Rocket Loader) |
+| `bin/wydanie.sh` | wydanie: nagłówki wersji → bramki → `dist/` |
+| `bin/zmien-slug.sh` | zmiana nazwy technicznej — **nieużywana**: slug jest ostateczny |
+| `bin/testy/` | testy (niżej) |
+| `docs/` | instrukcje (PL), `docs/img/` — zrzuty wyłącznie z fikcyjnego „Okręgu Przykładowego” |
+| `dist/` | wynik `wydanie.sh` (w `.gitignore`) |
+
+## Jak to się łączy
+```
+Ustawienia → Ustawienia okręgu (ekran.php) ──zapis──▶ opcja `zhr_okreg_ustawienia` (tablica)
+                                                         │
+                                  zhr_okreg_wartosc( klucz ) (dane.php)
+                       ┌─────────────────────┼──────────────────────────┐
+  powiązania bloków (powiazania.php)   bloki dynamiczne (blocks/*/render.php)   seo.php
+  "metadata":{"bindings":{"content":     arkusz: CSV z Google, cache           JSON-LD
+   {"source":"zhr-okreg/ustawienia",     kalendarz: iframe po kliknięciu
+    "args":{"key":"adres"}}}}            kontakty, podstrony
+                       │
+  wzorce i części motywu (theme/…/patterns, parts) — bez danych, tylko klucze
+```
+- Motyw **nie zna danych okręgu**. Wzorce i części używają powiązań (`"source":"zhr-okreg/ustawienia","args":{"key":"…"}`)
+  albo bloków wtyczki. Nowe pole = klucz w `zhr_okreg_pola()` (pojawi się na ekranie i w sanitizacji) + ewentualnie
+  przypadek w `zhr_okreg_wartosc()` dla wartości pochodnych (np. `telefon_link`, `krs_1procent_etykieta`, `rola_email_link`).
+- Puste powiązanie ⇒ blok nie jest renderowany (`render_block`), administrator widzi link „Uzupełnij w Ustawieniach okręgu”.
+- Nazwa i logo — rdzeń WordPressa (`blogname`, `site_logo`); logo na ciemne tło i kontur — identyfikatory załączników
+  w opcji (kontur trafia do CSS jako `--zhr-okreg-kontur` + klasa `ma-kontur`).
+- Bez wtyczki motyw działa, ale bez danych (puste miejsca znikają). Aktualizacje motywu też obsługuje wtyczka.
+
+### Bloki Google
+- `zhr-okreg/arkusz` (`render.php`, `zhr_okreg_arkusz_*` w `bloki.php`): adres z ustawień (`arkusz_jednostki` /
+  `arkusz_kody`) → `zhr_okreg_arkusz_csv_url()` — tylko `https://docs.google.com`; `/d/e/ID/pub…` → `pub?output=csv`,
+  `/d/ID/edit` → `export?format=csv`, `gid` z zapytania lub `#gid=`. Pobranie `wp_remote_get` (5 s, 3 przekierowania),
+  odpowiedź HTML (strona logowania) = błąd. Parser CSV RFC 4180, wiersz nagłówków = najpełniejszy z pierwszych 5, bez
+  pustych wierszy/kolumn, limit 1000. Cache: transient 1 h + ostatnia dobra kopia w opcji (bez autoload) pod
+  `zhr_okreg_arkusz_<md5(csv_url)>`; przy błędzie kopia + transient 15 min. Wyjście: `<table>` z `caption`, `th scope`,
+  `data-label` (karty na telefonie), `make_clickable` po `esc_html`.
+- `zhr-okreg/kalendarz`: `zhr_okreg_kalendarz_embed()` — tylko `https://calendar.google.com`, identyfikator z `src=`,
+  `cid=` (base64) albo `/calendar/ical/ID/…`, walidowany wyrażeniem; wynik `embed?src=…&ctz=Europe/Warsaw&mode=AGENDA&hl=pl`.
+  HTML bez iframe; `view.js` tworzy iframe (z `title`) dopiero po kliknięciu i przenosi fokus. 0 żądań do Google przed kliknięciem.
+
+## Lokalne środowisko (podman)
+Wzorzec: pod z MariaDB i WordPressem, repozytorium zamontowane tylko do odczytu, WP-CLI jako osobny kontener w tym samym podzie.
+Hasła trzymaj w pliku env **poza repozytorium**.
+```sh
+podman pod create --name zhrdev -p 127.0.0.1:8090:80
+podman run -d --pod zhrdev --name zhrdev-db --env-file ~/zhrdev.env docker.io/library/mariadb:11
+podman run -d --pod zhrdev --name zhrdev-web --env-file ~/zhrdev.env -v zhrdev-core:/var/www/html \
+  -v "$PWD/theme/zhr-okreg:/var/www/html/wp-content/themes/zhr-okreg:ro,z" \
+  -v "$PWD/plugin/zhr-okreg-ustawienia:/var/www/html/wp-content/plugins/zhr-okreg-ustawienia:ro,z" \
+  docker.io/library/wordpress:php8.3-apache
+wp() { podman run -i --rm --user 33:33 --pod zhrdev --env-file ~/zhrdev.env -v zhrdev-core:/var/www/html \
+  -v "$PWD/theme/zhr-okreg:/var/www/html/wp-content/themes/zhr-okreg:ro,z" \
+  -v "$PWD/plugin/zhr-okreg-ustawienia:/var/www/html/wp-content/plugins/zhr-okreg-ustawienia:ro,z" \
+  -v "$PWD/bin:/bin-zo:ro,z" docker.io/library/wordpress:cli-php8.3 wp "$@"; }
+wp core install --url=http://127.0.0.1:8090 --title="Okręg Przykładowy" --admin_user=… --admin_password=… \
+  --admin_email=admin@okreg-przykladowy.invalid --skip-email
+wp language core install pl_PL --activate && wp rewrite structure '/%postname%/'
+wp plugin activate zhr-okreg-ustawienia && wp theme activate zhr-okreg
+```
+`~/zhrdev.env`: `MARIADB_DATABASE`, `MARIADB_USER`, `MARIADB_PASSWORD`, `MARIADB_RANDOM_ROOT_PASSWORD=1`,
+`WORDPRESS_DB_HOST=127.0.0.1`, `WORDPRESS_DB_NAME`, `WORDPRESS_DB_USER`, `WORDPRESS_DB_PASSWORD`.
+
+**Czysta instalacja z paczek** (jak u okręgu, do instrukcji i testu aktualizacji): ten sam pod **bez** montowania
+`theme/` i `plugin/`; paczki z `dist/` wgrywa się przez wp-admin albo `wp plugin install /ścieżka/….zip`.
+
+**Arkusze bez Google** (lokalnie): mu-plugin z filtrem `pre_http_request`, który dla `https://docs.google.com/…`
+o fikcyjnym identyfikatorze zwraca fikcyjny CSV, a dla innego — HTML (stan „nieopublikowany”) albo `WP_Error` (awaria).
+Nie używaj prawdziwych arkuszy żadnego okręgu ani w testach, ani na zrzutach.
+
+## Testy (`bin/testy/`)
+| Polecenie | Co sprawdza |
+|---|---|
+| `wp eval-file /bin-zo/testy/test-ustawienia.php` | model danych i powiązania (KRS, administrator danych, formy funkcji, ukrywanie pustych, Rocket Loader) |
+| `wp eval-file /bin-zo/testy/test-bloki.php` | CSV z Arkusza, adresy Google, escapowanie, kopia zapasowa, kalendarz, kontakty, SEO |
+| `wp eval-file /bin-zo/testy/test-strony.php` | kit startowy: tworzenie, idempotencja, brak nadpisania, strona prywatności, deklaracja `a11y-*` |
+| `wp eval-file …/test-aktualizacji.php przygotuj\|sprawdz` | aktualizacja N−1 → N z manifestu zachowuje dostosowania (instalacja z paczek, `ZHR_OKREG_MANIFEST`) |
+| `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | nagłówek i nakładka menu z klawiatury, axe |
+| `node bin/testy/budzet.mjs URL…` | LCP ≤ 2,5 s, CLS 0, transfer ≤ 500 KB, JS ≤ 30 KB, 0 obcych domen |
+| `node bin/testy/regresja.mjs --adresy … --baza … --wyniki …` | regresja wizualna + axe 390/1440 (bazę z danymi okręgu trzymaj poza repozytorium) |
+| `bin/testy/wyciek.sh ADRES\|- LISTA` | brak zakazanych ciągów w opublikowanych stronach, plikach i **całej historii git** |
+
+Każdy test PHP kończy się `Success: …` albo `Error: …`. Dodatkowo: PHPCS WordPress-Extra 0 uwag, axe 0 i walidator Nu 0
+na zmienionych szablonach (390 i 1440 px).
+
+## Wydanie (`bin/wydanie.sh`)
+1. Zmień `VERSION` w `zhr-okreg.conf`, przenieś wpisy z `## [Nieopublikowane]` w `CHANGELOG.md` do sekcji wersji.
+2. `ZHR_LISTA_ZAKAZANYCH=/poza/repo/zakazane.txt [ZHR_URL_WYDAN=https://…/wydania] [ZHR_TEST_POD=… ZHR_TEST_ENV=… ZHR_TEST_MOUNTS="-v …"] bin/wydanie.sh`
+
+Skrypt: wpisuje wersję i `Update URI` do `style.css`, nagłówka wtyczki, `README.md` i `*.asset.php` → **bramki**:
+`php -l`, PHPCS WordPress-Extra (obraz `composer:2`, wolumen `zhr-phpcs` z zainstalowanym standardem), test wycieku
+(wymaga `ZHR_LISTA_ZAKAZANYCH`, inaczej przerywa), testy WP-CLI w podzie `ZHR_TEST_POD` (pomijane, gdy brak) →
+powtarzalne ZIP-y (posortowane pliki, stała data, bez plików ukrytych) → `SHA256SUMS`, `NOTKA-<wersja>.md` (sekcja
+z CHANGELOG + sumy), `manifest.json` (adresy paczek z `ZHR_URL_WYDAN`, domyślnie `https://example.invalid/wydania`).
+**Niczego nie publikuje.** `--bez-bramek` tylko do prób lokalnych.
+
+## Aktualizacje (Update URI + manifest)
+- Motyw i wtyczka mają nagłówek `Update URI: https://aktualizacje.zhr-okreg.invalid/`. WordPress nie pyta wtedy
+  wordpress.org, tylko wywołuje filtry `update_plugins_{host}` / `update_themes_{host}` — obsługuje je `inc/aktualizacje.php`
+  (adresu z Update URI nikt nie odwiedza; liczy się sam host).
+- Filtry czytają **manifest** spod stałej `ZHR_OKREG_MANIFEST` (w `wp-config.php`) albo `ZHR_OKREG_MANIFEST_DOMYSLNY`
+  (w 0.9.x **pusty** ⇒ brak sprawdzania; okręgi aktualizują ręcznie przez „Zastąp aktualny dodawanym”). Docelowy adres
+  (publiczne repozytorium wydań) ustala CEO. Cache 6 h (`zhr_okreg_manifest`, site transient); błąd sieci = brak aktualizacji.
+- Format: `{"wersja","wymaga_wp","wymaga_php","notka","motyw":{"paczka"},"wtyczka":{"paczka"}}`; aktualizacja, gdy
+  `wersja` > zainstalowana.
+- Aktualizacja nie rusza opcji, treści, szablonów zmienionych w edytorze (`wp_template*` w bazie) ani `wp_block`.
+
+## Cloudflare: `data-cfasync` (domyślnie włączone)
+Strona produkcyjna stoi za Cloudflare centrali, którego **nie zmieniamy** (nie prosimy o zmiany). Rocket Loader przepisuje
+`type` skryptów i ładuje je z opóźnieniem: walidator HTML zgłasza błędy, a menu, „Kopiuj” i kalendarz startują późno.
+`inc/cloudflare.php` dopisuje `data-cfasync="false"` do wszystkich skryptów WordPressa (`wp_script_attributes`,
+`wp_inline_script_attributes`, zapas `script_loader_tag`) — to wyłącza Rocket Loader per skrypt, bez dostępu do Cloudflare.
+Ustawienie `bez_rocket`: brak klucza w opcji = **włączone** (zapis z kodu, np. migracja, nie może go wyłączyć);
+formularz wysyła jawne `0` dla odznaczonego pola. Bez Cloudflare atrybut jest nieszkodliwy.
+
+## Slug
+`zhr-okreg` (katalog motywu, `zhr-okreg-ustawienia`, text domain, prefiks `zhr_okreg_`, przestrzeń bloków, źródło
+powiązań) jest **ostateczny** (decyzja CEO 19.12.2026). `bin/zmien-slug.sh` nie jest potrzebny i nie wolno go uruchamiać
+po wdrożeniu (osieroca opcję i dostosowania z edytora). Nazwa wyświetlana (`NAME`) i paleta są robocze.
+
+## Nowy okręg — bez kodu
+Okręg instaluje dwie paczki ZIP i konfiguruje wszystko w wp-admin: Ustawienia okręgu (dane, funkcje, arkusze, kalendarz,
+logo na ciemne tło, kontur), Tożsamość (nazwa, logo), wariant stylu, „Utwórz brakujące strony”, luki, menu.
+Instrukcja: [`instrukcja-administratora.md`](instrukcja-administratora.md). Jeśli okręg czegoś potrzebuje „w kodzie”
+(inny kolor, własne pole), to zmiana produktu dla wszystkich okręgów — nie gałąź jednego okręgu.
+
+## Czego nigdy nie ma w repozytorium
+- **Danych żadnego okręgu**: nazw, adresów, telefonów, e-maili, NIP/REGON/KRS okręgu, nazwisk, nazw jednostek, identyfikatorów
+  arkuszy i kalendarzy, logo, konturów regionu, zdjęć — także w testach, zrzutach, opisach commitów i **historii**.
+  Przykłady tylko fikcyjne („Okręg Przykładowy”, `*.invalid`). Lista zakazanych ciągów żyje poza repozytorium;
+  `bin/testy/wyciek.sh - LISTA` przed każdym commitem.
+- Haseł, plików env, kopii baz, ciasteczek logowania, baz regresji ze stron okręgu.
+- `dist/` i ZIP-ów (wynik wydania).
+- Autor commitów: neutralna tożsamość projektu (`ZHR Okręg`), nie prywatne dane.
