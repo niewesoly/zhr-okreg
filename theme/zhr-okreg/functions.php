@@ -38,7 +38,7 @@ add_action(
 	'init',
 	function () {
 		register_block_pattern_category( 'zhr-okreg', array( 'label' => __( 'ZHR Okręg', 'zhr-okreg' ) ) );
-		register_block_pattern_category( 'zhr-okreg-strony', array( 'label' => __( 'ZHR Okręg – całe strony', 'zhr-okreg' ) ) );
+		register_block_pattern_category( 'zhr-okreg-strony', array( 'label' => __( 'ZHR Okręg – strony startowe', 'zhr-okreg' ) ) );
 		register_block_style(
 			'core/group',
 			array(

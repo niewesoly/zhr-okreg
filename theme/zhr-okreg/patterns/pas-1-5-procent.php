@@ -10,6 +10,11 @@
  * @package zhr-okreg
  */
 
+$zhr_ref = function_exists( 'zhr_okreg_synchronizowany' ) ? zhr_okreg_synchronizowany( 'pas-1-5-procent' ) : 0;
+if ( $zhr_ref ) { // Okręg ma wzorzec synchronizowany utworzony z tego wzorca: wstawiamy odwołanie.
+	echo '<!-- wp:block {"ref":' . (int) $zhr_ref . '} /-->';
+	return;
+}
 ?>
 <!-- wp:group {"tagName":"section","align":"full","className":"is-style-pas-oliwka zo-sekcja zo-pit","templateLock":"contentOnly","layout":{"type":"constrained","contentSize":"75rem"}} -->
 <section class="wp-block-group alignfull is-style-pas-oliwka zo-sekcja zo-pit"><!-- wp:columns {"className":"zo-split"} -->

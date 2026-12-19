@@ -10,6 +10,11 @@
  * @package zhr-okreg
  */
 
+$zhr_ref = function_exists( 'zhr_okreg_synchronizowany' ) ? zhr_okreg_synchronizowany( 'partnerzy' ) : 0;
+if ( $zhr_ref ) { // Okręg ma wzorzec synchronizowany utworzony z tego wzorca: wstawiamy odwołanie.
+	echo '<!-- wp:block {"ref":' . (int) $zhr_ref . '} /-->';
+	return;
+}
 ?>
 <!-- wp:group {"align":"full","className":"zo-partnerzy","layout":{"type":"constrained","contentSize":"75rem"}} -->
 <div class="wp-block-group alignfull zo-partnerzy"><!-- wp:image {"sizeSlug":"full","className":"zo-partnerzy__logo"} -->
