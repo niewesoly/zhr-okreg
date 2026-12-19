@@ -1,0 +1,518 @@
+{
+	"$schema": "https://schemas.wp.org/wp/6.9/theme.json",
+	"version": 3,
+	"settings": {
+		"appearanceTools": false,
+		"useRootPaddingAwareAlignments": true,
+		"layout": {
+			"contentSize": "46rem",
+			"wideSize": "75rem"
+		},
+		"color": {
+			"defaultPalette": false,
+			"defaultGradients": false,
+			"defaultDuotone": false,
+			"custom": false,
+			"customGradient": false,
+			"customDuotone": false,
+			"palette": [
+				{
+					"slug": "moss",
+					"name": "Mech (linki, przyciski na jasnym)",
+					"color": "#5a6a04"
+				},
+				{
+					"slug": "moss-dark",
+					"name": "Mech ciemny (najechanie)",
+					"color": "#3b4602"
+				},
+				{
+					"slug": "lime",
+					"name": "Limonka (akcent na ciemnym)",
+					"color": "#acc908"
+				},
+				{
+					"slug": "olive",
+					"name": "Oliwka (ciemne tło)",
+					"color": "#1f2410"
+				},
+				{
+					"slug": "olive-2",
+					"name": "Oliwka jaśniejsza",
+					"color": "#2a3016"
+				},
+				{
+					"slug": "paper",
+					"name": "Papier (tło strony)",
+					"color": "#fafbf5"
+				},
+				{
+					"slug": "n-50",
+					"name": "Tło sekcji",
+					"color": "#f4f6ec"
+				},
+				{
+					"slug": "n-100",
+					"name": "Tło jasne",
+					"color": "#e9ecdd"
+				},
+				{
+					"slug": "line",
+					"name": "Linie",
+					"color": "#d6dbc6"
+				},
+				{
+					"slug": "on-dark-muted",
+					"name": "Tekst drugorzędny na ciemnym",
+					"color": "#c9d0b8"
+				},
+				{
+					"slug": "field",
+					"name": "Obramowanie pól",
+					"color": "#7c8470"
+				},
+				{
+					"slug": "muted",
+					"name": "Tekst pomocniczy",
+					"color": "#5b6150"
+				},
+				{
+					"slug": "ink",
+					"name": "Tekst",
+					"color": "#33372b"
+				},
+				{
+					"slug": "heading",
+					"name": "Nagłówki",
+					"color": "#1c1f15"
+				},
+				{
+					"slug": "white",
+					"name": "Biały",
+					"color": "#ffffff"
+				}
+			]
+		},
+		"typography": {
+			"customFontSize": false,
+			"defaultFontSizes": false,
+			"fluid": false,
+			"dropCap": false,
+			"fontFamilies": [
+				{
+					"slug": "head",
+					"name": "Poppins (nagłówki)",
+					"fontFamily": "Poppins, \"Segoe UI\", system-ui, sans-serif",
+					"fontFace": [
+						{
+							"fontFamily": "Poppins",
+							"fontWeight": "500",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/poppins-latin-500-normal.woff2"
+							],
+							"unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+						},
+						{
+							"fontFamily": "Poppins",
+							"fontWeight": "500",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/poppins-latin-ext-500-normal.woff2"
+							],
+							"unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+						},
+						{
+							"fontFamily": "Poppins",
+							"fontWeight": "600",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/poppins-latin-600-normal.woff2"
+							],
+							"unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+						},
+						{
+							"fontFamily": "Poppins",
+							"fontWeight": "600",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/poppins-latin-ext-600-normal.woff2"
+							],
+							"unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+						},
+						{
+							"fontFamily": "Poppins",
+							"fontWeight": "700",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/poppins-latin-700-normal.woff2"
+							],
+							"unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+						},
+						{
+							"fontFamily": "Poppins",
+							"fontWeight": "700",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/poppins-latin-ext-700-normal.woff2"
+							],
+							"unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+						}
+					]
+				},
+				{
+					"slug": "body",
+					"name": "Arimo (treść)",
+					"fontFamily": "Arimo, Arial, \"Helvetica Neue\", sans-serif",
+					"fontFace": [
+						{
+							"fontFamily": "Arimo",
+							"fontWeight": "400",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/arimo-latin-400-normal.woff2"
+							],
+							"unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+						},
+						{
+							"fontFamily": "Arimo",
+							"fontWeight": "400",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/arimo-latin-ext-400-normal.woff2"
+							],
+							"unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+						},
+						{
+							"fontFamily": "Arimo",
+							"fontWeight": "700",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/arimo-latin-700-normal.woff2"
+							],
+							"unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+						},
+						{
+							"fontFamily": "Arimo",
+							"fontWeight": "700",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/arimo-latin-ext-700-normal.woff2"
+							],
+							"unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+						},
+						{
+							"fontFamily": "Arimo",
+							"fontWeight": "400",
+							"fontStyle": "italic",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/arimo-latin-400-italic.woff2"
+							],
+							"unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+						},
+						{
+							"fontFamily": "Arimo",
+							"fontWeight": "400",
+							"fontStyle": "italic",
+							"fontDisplay": "swap",
+							"src": [
+								"file:./assets/fonts/arimo-latin-ext-400-italic.woff2"
+							],
+							"unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+						}
+					]
+				}
+			],
+			"fontSizes": [
+				{
+					"slug": "xs",
+					"name": "Bardzo mały",
+					"size": ".8125rem"
+				},
+				{
+					"slug": "sm",
+					"name": "Mały",
+					"size": ".9375rem"
+				},
+				{
+					"slug": "base",
+					"name": "Zwykły",
+					"size": "clamp(1rem, .96rem + .18vw, 1.0625rem)"
+				},
+				{
+					"slug": "lead",
+					"name": "Wstęp",
+					"size": "clamp(1.125rem, 1.027rem + .435vw, 1.375rem)"
+				},
+				{
+					"slug": "heading-4",
+					"name": "Nagłówek 4",
+					"size": "clamp(1.125rem, 1.08rem + .2vw, 1.25rem)"
+				},
+				{
+					"slug": "heading-3",
+					"name": "Nagłówek 3",
+					"size": "clamp(1.25rem, 1.15rem + .45vw, 1.5rem)"
+				},
+				{
+					"slug": "heading-2",
+					"name": "Nagłówek 2",
+					"size": "clamp(1.625rem, 1.283rem + 1.522vw, 2.5rem)"
+				},
+				{
+					"slug": "heading-1",
+					"name": "Nagłówek 1",
+					"size": "clamp(2rem, 1.413rem + 2.609vw, 3.5rem)"
+				},
+				{
+					"slug": "display",
+					"name": "Tytuł strony głównej",
+					"size": "clamp(2.5rem, 1.619rem + 3.913vw, 4.75rem)"
+				}
+			]
+		},
+		"spacing": {
+			"units": [
+				"px",
+				"rem",
+				"%"
+			],
+			"defaultSpacingSizes": false,
+			"spacingSizes": [
+				{
+					"slug": "10",
+					"name": "4 px",
+					"size": ".25rem"
+				},
+				{
+					"slug": "20",
+					"name": "8 px",
+					"size": ".5rem"
+				},
+				{
+					"slug": "30",
+					"name": "12 px",
+					"size": ".75rem"
+				},
+				{
+					"slug": "40",
+					"name": "16 px",
+					"size": "1rem"
+				},
+				{
+					"slug": "50",
+					"name": "24 px",
+					"size": "1.5rem"
+				},
+				{
+					"slug": "60",
+					"name": "32 px",
+					"size": "2rem"
+				},
+				{
+					"slug": "70",
+					"name": "48 px",
+					"size": "3rem"
+				},
+				{
+					"slug": "80",
+					"name": "64 px",
+					"size": "4rem"
+				},
+				{
+					"slug": "90",
+					"name": "Sekcja (48–88 px)",
+					"size": "clamp(3rem, 2rem + 4vw, 5.5rem)"
+				},
+				{
+					"slug": "100",
+					"name": "96 px",
+					"size": "6rem"
+				}
+			]
+		},
+		"border": {
+			"radius": false,
+			"color": false,
+			"width": false,
+			"style": false
+		},
+		"custom": {
+			"tap": "44px",
+			"tapLg": "48px",
+			"radius": {
+				"sm": "8px",
+				"base": "12px",
+				"lg": "20px",
+				"pill": "999px"
+			},
+			"shadow": {
+				"sm": "0 1px 2px rgba(31,36,16,.06), 0 2px 8px rgba(31,36,16,.06)",
+				"md": "0 4px 12px rgba(31,36,16,.08), 0 12px 32px rgba(31,36,16,.10)"
+			},
+			"duration": {
+				"fast": "120ms",
+				"base": "200ms"
+			},
+			"ease": "cubic-bezier(.2,.7,.2,1)",
+			"lineHeight": {
+				"tight": "1.15",
+				"head": "1.25",
+				"ui": "1.3",
+				"body": "1.65"
+			},
+			"letterSpacingCaps": ".06em"
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "var(--wp--preset--color--paper)",
+			"text": "var(--wp--preset--color--ink)"
+		},
+		"typography": {
+			"fontFamily": "var(--wp--preset--font-family--body)",
+			"fontSize": "var(--wp--preset--font-size--base)",
+			"lineHeight": "var(--wp--custom--line-height--body)"
+		},
+		"spacing": {
+			"padding": {
+				"left": "var(--wp--preset--spacing--40)",
+				"right": "var(--wp--preset--spacing--40)"
+			},
+			"blockGap": "var(--wp--preset--spacing--40)"
+		},
+		"elements": {
+			"heading": {
+				"color": {
+					"text": "var(--wp--preset--color--heading)"
+				},
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--head)",
+					"fontWeight": "700",
+					"lineHeight": "var(--wp--custom--line-height--head)"
+				}
+			},
+			"h1": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--heading-1)",
+					"lineHeight": "var(--wp--custom--line-height--tight)"
+				}
+			},
+			"h2": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--heading-2)"
+				}
+			},
+			"h3": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--heading-3)",
+					"fontWeight": "600"
+				}
+			},
+			"h4": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--heading-4)",
+					"fontWeight": "600"
+				}
+			},
+			"link": {
+				"color": {
+					"text": "var(--wp--preset--color--moss)"
+				},
+				"typography": {
+					"textDecoration": "underline"
+				},
+				":hover": {
+					"color": {
+						"text": "var(--wp--preset--color--moss-dark)"
+					}
+				}
+			},
+			"button": {
+				"color": {
+					"background": "var(--wp--preset--color--moss)",
+					"text": "var(--wp--preset--color--white)"
+				},
+				"border": {
+					"radius": "var(--wp--custom--radius--pill)",
+					"width": "0"
+				},
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--head)",
+					"fontWeight": "600",
+					"fontSize": "1rem",
+					"lineHeight": "var(--wp--custom--line-height--ui)"
+				},
+				"spacing": {
+					"padding": {
+						"top": ".75rem",
+						"bottom": ".75rem",
+						"left": "1.375rem",
+						"right": "1.375rem"
+					}
+				},
+				":hover": {
+					"color": {
+						"background": "var(--wp--preset--color--moss-dark)",
+						"text": "var(--wp--preset--color--white)"
+					}
+				}
+			}
+		},
+		"blocks": {
+			"core/site-title": {
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--head)",
+					"fontWeight": "600",
+					"fontSize": "1.0625rem",
+					"lineHeight": "1.2"
+				},
+				"elements": {
+					"link": {
+						"color": {
+							"text": "var(--wp--preset--color--heading)"
+						},
+						"typography": {
+							"textDecoration": "none"
+						}
+					}
+				}
+			},
+			"core/navigation": {
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--head)",
+					"fontWeight": "500",
+					"fontSize": "1rem"
+				}
+			}
+		}
+	},
+	"templateParts": [
+		{
+			"name": "header",
+			"title": "Nagłówek",
+			"area": "header"
+		},
+		{
+			"name": "footer",
+			"title": "Stopka",
+			"area": "footer"
+		},
+		{
+			"name": "menu-mobilne",
+			"title": "Menu na telefonie",
+			"area": "navigation-overlay"
+		}
+	]
+}
