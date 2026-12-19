@@ -67,6 +67,7 @@ function zhr_okreg_oczysc( $in ) {
 			'wlasna'  => sanitize_text_field( (string) ( $r['wlasna'] ?? '' ) ),
 			'email'   => sanitize_email( (string) ( $r['email'] ?? '' ) ),
 			'telefon' => sanitize_text_field( (string) ( $r['telefon'] ?? '' ) ),
+			'sprawy'  => sanitize_text_field( (string) ( $r['sprawy'] ?? '' ) ),
 		);
 	}
 	return $out;
@@ -193,8 +194,8 @@ function zhr_okreg_ekran() {
 	}
 	echo '</table>';
 
-	echo '<h2>Funkcje i kontakty</h2><p>Tytuł funkcji wybierz w formie odpowiedniej dla osoby (np. Przewodnicząca / Przewodniczący). Podawaj adresy funkcyjne.</p>';
-	echo '<table class="widefat striped"><thead><tr><th scope="col">Funkcja</th><th scope="col">Forma tytułu</th><th scope="col">Inna funkcja (nazwa)</th><th scope="col">E-mail funkcyjny</th><th scope="col">Telefon funkcyjny</th></tr></thead><tbody>';
+	echo '<h2>Funkcje i kontakty</h2><p>Tytuł funkcji wybierz w formie odpowiedniej dla osoby (np. Przewodnicząca / Przewodniczący). Podawaj adresy funkcyjne. Funkcje z adresem trafiają do tabeli „W jakiej sprawie piszesz?” na stronie Kontakt (kolumna „W jakich sprawach” — puste = sama nazwa funkcji).</p>';
+	echo '<table class="widefat striped"><thead><tr><th scope="col">Funkcja</th><th scope="col">Forma tytułu</th><th scope="col">Inna funkcja (nazwa)</th><th scope="col">E-mail funkcyjny</th><th scope="col">Telefon funkcyjny</th><th scope="col">W jakich sprawach (tabela na stronie Kontakt)</th></tr></thead><tbody>';
 	$role = array_values( (array) ( $o['role'] ?? array() ) );
 	for ( $i = 0; $i < ZHR_OKREG_ROLE_WIERSZE; $i++ ) {
 		$r    = $role[ $i ] ?? array();
@@ -209,7 +210,8 @@ function zhr_okreg_ekran() {
 		echo '<option value="m"' . selected( $r['forma'] ?? 'm', 'm', false ) . '>męska</option><option value="z"' . selected( $r['forma'] ?? '', 'z', false ) . '>żeńska</option></select></td>';
 		echo '<td><input type="text" name="' . esc_attr( $base . '[wlasna]' ) . '" value="' . esc_attr( $r['wlasna'] ?? '' ) . '" aria-label="' . esc_attr( "Inna funkcja, nazwa, wiersz $n" ) . '"></td>';
 		echo '<td><input type="email" name="' . esc_attr( $base . '[email]' ) . '" value="' . esc_attr( $r['email'] ?? '' ) . '" aria-label="' . esc_attr( "E-mail funkcyjny, wiersz $n" ) . '"></td>';
-		echo '<td><input type="tel" name="' . esc_attr( $base . '[telefon]' ) . '" value="' . esc_attr( $r['telefon'] ?? '' ) . '" aria-label="' . esc_attr( "Telefon funkcyjny, wiersz $n" ) . '"></td></tr>';
+		echo '<td><input type="tel" name="' . esc_attr( $base . '[telefon]' ) . '" value="' . esc_attr( $r['telefon'] ?? '' ) . '" aria-label="' . esc_attr( "Telefon funkcyjny, wiersz $n" ) . '"></td>';
+		echo '<td><input type="text" name="' . esc_attr( $base . '[sprawy]' ) . '" value="' . esc_attr( $r['sprawy'] ?? '' ) . '" aria-label="' . esc_attr( "W jakich sprawach, wiersz $n" ) . '" placeholder="np. faktury, składki"></td></tr>';
 	}
 	echo '</tbody></table>';
 	submit_button( 'Zapisz ustawienia okręgu' );

@@ -18,7 +18,7 @@ add_action(
 			(string) filemtime( $dir . 'edytor.js' ),
 			true
 		);
-		foreach ( array( 'arkusz', 'kalendarz', 'podstrony' ) as $b ) {
+		foreach ( array( 'arkusz', 'kalendarz', 'podstrony', 'kontakty' ) as $b ) {
 			register_block_type( $dir . $b );
 		}
 	}
@@ -222,3 +222,43 @@ function zhr_okreg_brak_danych( $co ) {
 	}
 	return '<p class="zhr-okreg-brak"><a href="' . esc_url( admin_url( 'options-general.php?page=zhr-okreg' ) ) . '">' . esc_html( 'Uzupełnij w Ustawieniach okręgu: ' . $co ) . '</a></p>';
 }
+
+/**
+ * Redakcja (bez uprawnień administratora) wstawia tylko bloki z tej listy; administrator bez ograniczeń.
+ * Bloki już obecne w treści zostają, lista dotyczy wstawiania nowych.
+ */
+add_filter(
+	'allowed_block_types_all',
+	static function ( $dozwolone ) {
+		if ( current_user_can( 'manage_options' ) ) {
+			return $dozwolone;
+		}
+		return array(
+			'core/paragraph',
+			'core/heading',
+			'core/list',
+			'core/list-item',
+			'core/image',
+			'core/gallery',
+			'core/quote',
+			'core/table',
+			'core/details',
+			'core/buttons',
+			'core/button',
+			'core/separator',
+			'core/group',
+			'core/columns',
+			'core/column',
+			'core/cover',
+			'core/file',
+			'core/embed',
+			'core/html',
+			'core/block',
+			'core/pattern',
+			'zhr-okreg/arkusz',
+			'zhr-okreg/kalendarz',
+			'zhr-okreg/podstrony',
+			'zhr-okreg/kontakty',
+		);
+	}
+);

@@ -70,7 +70,7 @@ function zhr_okreg_ustawienia() {
 /**
  * Role z ustawień: lista [klucz, tytul, email, telefon]. Tytuł w formie wybranej dla osoby.
  *
- * @return array<int, array{klucz:string, tytul:string, email:string, telefon:string}>
+ * @return array<int, array{klucz:string, tytul:string, email:string, telefon:string, sprawy:string}>
  */
 function zhr_okreg_role() {
 	$out = array();
@@ -90,6 +90,7 @@ function zhr_okreg_role() {
 			'tytul'   => $tytul,
 			'email'   => (string) ( $r['email'] ?? '' ),
 			'telefon' => (string) ( $r['telefon'] ?? '' ),
+			'sprawy'  => (string) ( $r['sprawy'] ?? '' ),
 		);
 	}
 	return $out;

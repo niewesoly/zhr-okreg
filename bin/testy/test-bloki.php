@@ -107,6 +107,30 @@ try {
 	$k = do_blocks( '<!-- wp:zhr-okreg/kalendarz /-->' );
 	$ok( ! str_contains( $k, '<iframe' ) && str_contains( $k, 'data-src="https://calendar.google.com/calendar/embed?src=abc%40group.calendar.google.com' ) && str_contains( $k, 'Pokaż kalendarz z Google' ), 'kalendarz: bez iframe przed kliknięciem' );
 
+	// Kontakty do spraw: prawdziwa tabela z funkcji (forma ż/m), OZK i biuro.
+	update_option(
+		ZHR_OKREG_OPCJA,
+		zhr_okreg_oczysc(
+			array(
+				'email'     => 'biuro@okreg-przykladowy.invalid',
+				'ozk_email' => 'ozk@okreg-przykladowy.invalid',
+				'role'      => array(
+					array(
+						'funkcja' => 'skarbnik',
+						'forma'   => 'z',
+						'email'   => 'skarb@okreg-przykladowy.invalid',
+						'sprawy'  => 'Faktury <b>i</b> składki',
+					),
+					array( 'funkcja' => 'sekretarz' ),
+				),
+			)
+		)
+	);
+	$h = do_blocks( '<!-- wp:zhr-okreg/kontakty /-->' );
+	$ok( str_contains( $h, '<caption>Adresy do konkretnych spraw</caption>' ) && 3 === substr_count( $h, '<th scope="col">' ), 'kontakty: caption i 3 nagłówki kolumn' );
+	$ok( str_contains( $h, '<th scope="row">Faktury i składki</th>' ) && str_contains( $h, 'Skarbniczka Zarządu Okręgu' ), 'kontakty: sprawa bez HTML, forma żeńska' );
+	$ok( str_contains( $h, 'mailto:ozk@okreg-przykladowy.invalid' ) && str_contains( $h, 'Wszystkie inne sprawy' ) && ! str_contains( $h, 'Sekretar' ), 'kontakty: OZK, biuro, funkcja bez kontaktu pominięta' );
+
 	// Karty podstron: kolejność menu_order, zajawka.
 	$rodzic   = wp_insert_post(
 		array(

@@ -113,3 +113,17 @@ add_filter(
 		return $klasy;
 	}
 );
+
+// Edytor (ramka treści): ta sama zmienna z konturem, żeby edytor wyglądał jak strona.
+add_action(
+	'enqueue_block_assets',
+	static function () {
+		$url = zhr_okreg_wartosc( 'kontur_url' );
+		if ( ! is_admin() || '' === $url ) {
+			return;
+		}
+		wp_register_style( 'zhr-okreg-kontur-edytor', false, array(), '1' );
+		wp_enqueue_style( 'zhr-okreg-kontur-edytor' );
+		wp_add_inline_style( 'zhr-okreg-kontur-edytor', ':root{--zhr-okreg-kontur:url("' . esc_url_raw( $url ) . '")}' );
+	}
+);
