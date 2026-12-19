@@ -162,7 +162,7 @@ function zhr_okreg_ekran() {
 	echo '<h2>Strony startowe</h2>';
 	if ( is_array( $kit ) ) {
 		delete_transient( 'zhr_okreg_kit_wynik_' . get_current_user_id() );
-		echo '<div class="notice notice-success" role="status"><p>' . esc_html( sprintf( 'Utworzone szkice stron: %d. Utworzone wzorce synchronizowane: %d. Pominięte (już są): %d.', count( $kit['strony'] ), count( $kit['wzorce'] ), count( $kit['pominiete'] ) ) ) . ( $kit['prywatnosc'] ? ' ' . esc_html( 'Strona polityki prywatności ustawiona w Ustawienia → Prywatność.' ) : '' ) . '</p>';
+		echo '<div class="notice notice-success" role="status"><p>' . esc_html( sprintf( 'Utworzone szkice stron: %d. Utworzone wzorce synchronizowane: %d. Pominięte (już są): %d.', count( $kit['strony'] ), count( $kit['wzorce'] ), count( $kit['pominiete'] ) ) ) . ( $kit['prywatnosc'] ? ' ' . esc_html( 'Strona polityki prywatności ustawiona w Ustawienia → Prywatność.' ) : '' ) . ( ! empty( $kit['menu'] ) ? ' ' . esc_html( 'Utworzono menu główne (Wygląd → Edytor → Nawigacja).' ) : '' ) . '</p>';
 		if ( $kit['strony'] ) {
 			echo '<p>' . esc_html( 'Nowe szkice: ' . implode( ', ', $kit['strony'] ) . '. Uzupełnij miejsca oznaczone [DO UZUPEŁNIENIA] i opublikuj.' ) . '</p>';
 		}

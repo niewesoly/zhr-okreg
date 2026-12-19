@@ -27,6 +27,7 @@ $ids        = static fn( $typ ) => get_posts(
 );
 $strony_0   = $ids( 'page' );
 $bloki_0    = $ids( 'wp_block' );
+$nav_0      = $ids( 'wp_navigation' );
 $prywatnosc = get_option( 'wp_page_for_privacy_policy' );
 $wlasna     = 0;
 try {
@@ -106,14 +107,17 @@ try {
 		}
 	}
 
+	$ok( count( array_diff( $ids( 'wp_navigation' ), $nav_0 ) ) <= 1, 'menu główne: najwyżej jedno nowe' );
+	$ok( $w1['menu'] || array_filter( $nav_0, static fn( $m ) => ! in_array( trim( get_post( $m )->post_content ), array( '', '<!-- wp:page-list /-->' ), true ) ), 'menu główne utworzone, gdy strona miała tylko menu zastępcze albo żadne' );
+
 	// Drugie kliknięcie: nic nowego.
 	$strony_1 = $ids( 'page' );
 	$bloki_1  = $ids( 'wp_block' );
 	$w2       = zhr_okreg_utworz_strony();
-	$ok( array() === $w2['strony'] && array() === $w2['wzorce'], 'idempotencja: raport pusty' );
+	$ok( array() === $w2['strony'] && array() === $w2['wzorce'] && ! $w2['menu'], 'idempotencja: raport pusty' );
 	$ok( $ids( 'page' ) === $strony_1 && $ids( 'wp_block' ) === $bloki_1, 'idempotencja: brak nowych wpisów' );
 } finally {
-	foreach ( array_merge( array_diff( $ids( 'page' ), $strony_0 ), array_diff( $ids( 'wp_block' ), $bloki_0 ) ) as $usun_id ) {
+	foreach ( array_merge( array_diff( $ids( 'page' ), $strony_0 ), array_diff( $ids( 'wp_block' ), $bloki_0 ), array_diff( $ids( 'wp_navigation' ), $nav_0 ) ) as $usun_id ) {
 		wp_delete_post( $usun_id, true );
 	}
 	update_option( 'wp_page_for_privacy_policy', $prywatnosc );

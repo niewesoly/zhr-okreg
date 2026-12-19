@@ -54,6 +54,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 - `bin/zmien-slug.sh` — zmiana nazwy technicznej (slug, text domain, prefiksy, bloki, wzorce) z kontrolą, że nie zostaje stara nazwa.
 - Dokumentacja: `docs/instrukcja-administratora.md` (ze zrzutami z okręgu przykładowego), README dla deweloperów, `CONTRIBUTING.md`.
 ### Zmienione
+- Kit startowy tworzy menu główne, gdy strona ma tylko menu zastępcze WordPressa (lista wszystkich stron przepełniała nagłówek
+  na świeżej instalacji: poziome przewijanie i błąd axe „list”).
 - Kit startowy wskazuje swoją politykę prywatności także wtedy, gdy ustawienie prywatności wskazuje domyślny szkic WordPressa.
 - Licencja czcionki Arimo potwierdzona (SIL OFL 1.1) i dopisana do `LICENSE-OFL.txt`.
 - Czcionki: podzbiory latin-ext ograniczone do Latin Extended-A (polskie znaki), preload czcionek nad zgięciem; obrazy poza

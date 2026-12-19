@@ -57,7 +57,8 @@ sprawdzony kontrast (dostępność).
 ## 6. Strony startowe
 W Ustawieniach okręgu kliknij **Utwórz brakujące strony (szkice)**. Powstaną szkice: Strona główna, Jak dołączyć, Gromady
 i drużyny, Kalendarz, Dla rodziców, Składki, Bezpieczeństwo dzieci, Dla instruktorów, Dokumenty, 1,5% podatku, Kontakt,
-Polityka prywatności, Deklaracja dostępności — oraz wzorce synchronizowane „Pas 1,5%”, „Logotypy partnerów”, „Kontakt – skrót”.
+Polityka prywatności, Deklaracja dostępności — oraz wzorce synchronizowane „Pas 1,5%”, „Logotypy partnerów”, „Kontakt – skrót”,
+a jeśli strona nie ma jeszcze własnego menu — **menu główne** z tymi stronami (Dla rodziców, Kalendarz, Dla instruktorów, 1,5% podatku, Kontakt).
 Przycisk **niczego nie nadpisuje**: strona o tym samym adresie zostaje bez zmian. Można go kliknąć ponownie.
 ![Strony startowe utworzone](img/09-strony-startowe-utworzone.png)
 ![Lista szkiców](img/10-strony-szkice.png)

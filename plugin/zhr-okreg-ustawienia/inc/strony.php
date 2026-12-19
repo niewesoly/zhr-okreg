@@ -102,6 +102,7 @@ function zhr_okreg_utworz_strony() {
 		'wzorce'     => array(),
 		'pominiete'  => array(),
 		'prywatnosc' => false,
+		'menu'       => false,
 	);
 	foreach ( zhr_okreg_kit_synchronizowane() as $slug => $tytul ) {
 		$tresc = zhr_okreg_tresc_wzorca( $slug );
@@ -157,6 +158,51 @@ function zhr_okreg_utworz_strony() {
 		}
 		$rodzice[ $slug ]  = $id;
 		$wynik['strony'][] = $s[0];
+	}
+	// Menu główne, gdy strona nie ma własnego menu blokowego: bez niego nagłówek pokazuje listę wszystkich stron.
+	// WordPress sam zakłada menu zastępcze z samym blokiem „Lista stron” — takie menu uzupełniamy zamiast dokładać drugie.
+	$menus     = get_posts(
+		array(
+			'post_type'   => 'wp_navigation',
+			'post_status' => array( 'publish', 'draft' ),
+			'numberposts' => -1,
+			'orderby'     => 'ID',
+			'order'       => 'DESC',
+		)
+	);
+	$zastepcze = array_filter( $menus, static fn( $m ) => in_array( trim( $m->post_content ), array( '', '<!-- wp:page-list /-->' ), true ) );
+	if ( count( $zastepcze ) === count( $menus ) ) {
+		$link = static function ( $slug, $etykieta, $podmenu = '' ) use ( $rodzice ) {
+			if ( empty( $rodzice[ $slug ] ) ) {
+				return '';
+			}
+			$a = wp_json_encode(
+				array(
+					'label' => $etykieta,
+					'type'  => 'page',
+					'id'    => (int) $rodzice[ $slug ],
+					'url'   => home_url( '/' . get_page_uri( (int) $rodzice[ $slug ] ) . '/' ),
+					'kind'  => 'post-type',
+				),
+				JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+			);
+			return '' === $podmenu ? "<!-- wp:navigation-link $a /-->" : "<!-- wp:navigation-submenu $a -->$podmenu<!-- /wp:navigation-submenu -->";
+		};
+		$menu = $link( 'dla-rodzicow', 'Dla rodziców', $link( 'dla-rodzicow', 'Dla rodziców' ) . $link( 'dolacz', 'Jak dołączyć' ) . $link( 'skladki', 'Składki' ) . $link( 'bezpieczenstwo-dzieci', 'Bezpieczeństwo dzieci' ) . $link( 'jednostki', 'Gromady i drużyny' ) )
+			. $link( 'kalendarz', 'Kalendarz' )
+			. $link( 'dla-instruktorow', 'Dla instruktorów', $link( 'dla-instruktorow', 'Dla instruktorów' ) . $link( 'dokumenty', 'Dokumenty' ) )
+			. $link( '1-5procent', '1,5% podatku' ) . $link( 'kontakt', 'Kontakt' );
+		if ( '' !== $menu ) {
+			$wynik['menu'] = (bool) wp_insert_post(
+				array(
+					'ID'           => $menus ? $menus[0]->ID : 0,
+					'post_type'    => 'wp_navigation',
+					'post_status'  => 'publish',
+					'post_title'   => 'Menu główne',
+					'post_content' => $menu,
+				)
+			);
+		}
 	}
 	// Ustawienia → Prywatność: tylko gdy nie wskazują żadnej istniejącej strony.
 	$obecna = get_post( (int) get_option( 'wp_page_for_privacy_policy' ) );
