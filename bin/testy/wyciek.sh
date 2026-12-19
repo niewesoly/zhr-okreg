@@ -2,6 +2,7 @@
 # Test wycieku danych innego okręgu: opublikowane strony witryny (mapa witryny WP) i pliki repozytorium nie mogą zawierać
 # zakazanych ciągów. Lista ciągów jest trzymana POZA repozytorium (dane konkretnego okręgu nie mogą trafić do produktu).
 # Użycie: bin/testy/wyciek.sh ADRES_WITRYNY PLIK_Z_CIĄGAMI   (plik: jedno wyrażenie ERE w linii, bez rozróżniania wielkości liter)
+#         ADRES_WITRYNY „-” = tylko repozytorium i historia (bramka wydania bez witryny).
 set -euo pipefail
 base=${1%/}
 lista=$2
@@ -10,9 +11,13 @@ repo=$(cd "$(dirname "$0")/../.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 loc() { grep -oE '<loc>[^<]+' | sed 's/<loc>//; s/&amp;/\&/g'; }
-curl -fsS "$base/wp-sitemap.xml" | loc > "$tmp/mapy"
-while read -r m; do curl -fsS "$m" | loc; done < "$tmp/mapy" > "$tmp/adresy"
-{ echo "$base/"; cat "$tmp/adresy"; } | sort -u > "$tmp/wszystkie"
+if [ "$base" = "-" ]; then
+	: > "$tmp/wszystkie"
+else
+	curl -fsS "$base/wp-sitemap.xml" | loc > "$tmp/mapy"
+	while read -r m; do curl -fsS "$m" | loc; done < "$tmp/mapy" > "$tmp/adresy"
+	{ echo "$base/"; cat "$tmp/adresy"; } | sort -u > "$tmp/wszystkie"
+fi
 n=0
 strony=0
 while read -r u; do
