@@ -14,7 +14,8 @@ i `WebSocket`), Google Chrome (testy CDP), python3.
 | ├ `inc/ekran.php` | ekran Ustawienia → Ustawienia okręgu (Settings API, bez JS), sanitizacja `zhr_okreg_oczysc()`, lista kontrolna |
 | ├ `inc/powiazania.php` | źródło powiązań bloków `zhr-okreg/ustawienia`, ukrywanie bloków z pustym powiązaniem, wartości w edytorze |
 | ├ `inc/bloki.php` + `blocks/` | bloki dynamiczne `zhr-okreg/arkusz`, `/kalendarz`, `/podstrony`, `/kontakty`, `/na-tej-stronie` (render w PHP, edytor w `blocks/edytor.js` z `ServerSideRender`), lista bloków dla Redaktora |
-| ├ `inc/strony.php` | kit startowy (szkice stron ze wzorców motywu, wzorce synchronizowane, menu, strona prywatności) |
+| ├ `inc/strony.php` | kit startowy (szkice stron ze wzorców motywu, wzorce synchronizowane, menu, strona prywatności, nieruszona przykładowa treść WordPressa do kosza) |
+| ├ `inc/okruszki.php` + `assets/okruszki.js` | „rodzic w okruszkach” (meta strony, pole w panelu dokumentu) dla bloku Okruszki i Yoast SEO |
 | ├ `inc/seo.php`, `bezpieczenstwo.php` | meta/JSON-LD; nagłówki bezpieczeństwa, wyłączone XML-RPC, lista kont REST dla gości |
 | ├ `inc/aktualizacje.php` | aktualizacje motywu i wtyczki z manifestu (Update URI) |
 | └ `inc/cloudflare.php` | `data-cfasync="false"` na skryptach (Rocket Loader) |
@@ -71,6 +72,26 @@ rozwija `core/pattern` i `core/block`; kotwica = `anchor`/`id` albo `sanitize_ti
 aria-label="Na tej stronie">` z `<ol>`, nic przy < 2 nagłówkach. Układ w `theme.css`: od 1200 px `post-content` z blokiem
 jest siatką (prawa kolumna 16rem, od 1440 px 19rem, `position: sticky`), niżej lista nad treścią. Bez JS.
 
+### Kit startowy: przykładowa treść WordPressa
+`zhr_okreg_przykladowa_tresc()` — przed tworzeniem stron przenosi do kosza ID 1–3 z `wp_install_defaults` („Hello world!” /
+„Witaj, świecie!”, „Sample Page” / „Przykładowa strona”, szkic „Privacy Policy”) tylko gdy: typ, status i slug (en/pl) jak
+po instalacji, `post_modified_gmt` = `post_date_gmt`, bez wersji, najwyżej 1 komentarz, nie strona główna / wpisów;
+szkic polityki prywatności tylko gdy motyw daje wzorzec `strona-polityka-prywatnosci` (polski szkic ma slug strony z kitu).
+Raport: `kosz` (tytuły) w komunikacie po kliknięciu.
+
+### Luki w treści
+`zhr_okreg_luki()` (motyw, filtr `the_content`, priorytet 20): tekst `[DO UZUPEŁNIENIA…]`, `[DO POTWIERDZENIA…]`,
+`[DO WYBORU…]` w `<mark class="zo-luka">`. Tylko węzły tekstowe (`wp_html_split`), bez `script/style/textarea/title/option/svg`
+i istniejącego `<mark>`; atrybuty (np. `href`, `title`, `data-label`) bez zmian. Styl w `theme.css` (5,4:1, bez zmiany wysokości wiersza).
+
+### Rodzic w okruszkach
+Meta strony `_zhr_okreg_rodzic_okruszkow` (ID strony; `show_in_rest`, zapis = `edit_post`), pole „Rodzic w okruszkach”
+w panelu dokumentu (`assets/okruszki.js`). `zhr_okreg_rodzic_okruszkow()` przyjmuje tylko opublikowaną stronę, nie samą
+stronę, nie potomka, nie stronę główną (inaczej 0 = prawdziwy rodzic). `zhr_okreg_okruszki_podmien()` zamienia przodków
+na ślad rodzica (jego przodkowie + on) w `block_core_breadcrumbs_items` (blok rdzenia) i `wpseo_breadcrumb_links`
+(Yoast: okruszki i `BreadcrumbList` w JSON-LD z jednego generatora). Adres strony bez zmian. Kit ustawia go dla
+`dolacz` i `jednostki` → `dla-rodzicow`.
+
 ### Stopka
 `parts/footer.html`: kolumna danych (powiązania `logo_ciemne_url`, `adres`, `telefony_linki` — telefon biura + telefony
 funkcji bez powtórzeń, `email_link`, `profile_linki` — Facebook/Instagram/YouTube) i trzy listy odnośników do stron
@@ -109,8 +130,8 @@ Nie używaj prawdziwych arkuszy żadnego okręgu ani w testach, ani na zrzutach.
 | Polecenie | Co sprawdza |
 |---|---|
 | `wp eval-file /bin-zo/testy/test-ustawienia.php` | model danych i powiązania (KRS, administrator danych, formy funkcji, ukrywanie pustych, Rocket Loader, telefony i profile w stopce, manifest 404/200) |
-| `wp eval-file /bin-zo/testy/test-bloki.php` | CSV z Arkusza, adresy Google i walidacja przy zapisie (tajny iCal), escapowanie, kopia zapasowa (7 dni), „Odśwież teraz”, podpowiedzi administratora, kalendarz, kontakty, „Na tej stronie”, SEO |
-| `wp eval-file /bin-zo/testy/test-strony.php` | kit startowy: tworzenie, idempotencja, brak nadpisania, strona prywatności, deklaracja `a11y-*` |
+| `wp eval-file /bin-zo/testy/test-bloki.php` | CSV z Arkusza, adresy Google i walidacja przy zapisie (tajny iCal), escapowanie, kopia zapasowa (7 dni), „Odśwież teraz”, podpowiedzi administratora, kalendarz, kontakty, „Na tej stronie”, SEO, luki `zo-luka`, rodzic w okruszkach (rdzeń i Yoast) |
+| `wp eval-file /bin-zo/testy/test-strony.php` | kit startowy: tworzenie, idempotencja, brak nadpisania, strona prywatności, deklaracja `a11y-*`, kosz tylko dla nieruszonej przykładowej treści (ID 1–3 przywracane), rodzic w okruszkach |
 | `wp eval-file …/test-aktualizacji.php przygotuj\|sprawdz` | aktualizacja N−1 → N z manifestu zachowuje dostosowania (instalacja z paczek, `ZHR_OKREG_MANIFEST`) |
 | `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | nagłówek i nakładka menu z klawiatury, axe |
 | `node bin/testy/budzet.mjs URL…` | LCP ≤ 2,5 s, CLS 0, transfer ≤ 500 KB, JS ≤ 30 KB, 0 obcych domen |

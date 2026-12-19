@@ -3,6 +3,28 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+### Dodane
+- „Rodzic w okruszkach”: strona może stać w okruszkach pod inną stroną niż w drzewie stron, bez zmiany adresu (np.
+  „Strona główna › Dla rodziców › Jak dołączyć” przy `/dolacz/`). Pole w edytorze strony (panel Strona → Okruszki),
+  meta `_zhr_okreg_rodzic_okruszkow` (REST, zapis z uprawnieniem edycji strony). Ten sam ślad w bloku Okruszki i — gdy
+  działa Yoast SEO — w jego okruszkach i JSON-LD. Kit startowy ustawia „Dla rodziców” dla „Jak dołączyć” i „Gromady
+  i drużyny”. Bez ustawienia (albo z nieprawidłową stroną) — prawdziwy rodzic jak dotąd.
+- Luki w treści widoczne jak w makietach: `[DO UZUPEŁNIENIA…]`, `[DO POTWIERDZENIA…]`, `[DO WYBORU…]` wyróżnione
+  `<mark class="zo-luka">` (żółte tło, przerywana ramka, kontrast 5,4:1), tylko w tekście — linki i atrybuty bez zmian.
+- „Utwórz brakujące strony” przenosi do kosza nieruszoną przykładową treść WordPressa („Witaj, świecie!”, „Przykładowa
+  strona”, szkic „Polityka prywatności”) i wymienia ją w komunikacie; edytowanej nie rusza.
+- Nagłówek `Author: ZHR Okręg` we wtyczce i motywie; „tested” (zgodność z WordPress 7.2) w danych aktualizacji — znika
+  „Zgodność z WordPressem: Nie sprawdzono”. Manifest: nowe pole `testowano_wp`.
+### Zmienione
+- „Na tej stronie” od 1200 px w **prawej** kolumnie (makieta `dolacz.html`: 16rem, od 1440 px 19rem); telefon bez zmian.
+### Poprawione
+- Edytor witryny: okrągły przycisk „Menu” ucinał napis w wąskim podglądzie (komponent edytora zerował odstępy).
+- Nagłówek dokumentu (deklaracja dostępności, polityka prywatności) na komputerze był wyższy niż w makiecie (min. 320 px)
+  — teraz wysokość z treści.
+- Opisy w pierwszej linii `bin/testy/nawigacja.mjs` i `nawigacja-zrzut.mjs`.
+### Dokumentacja
+- Instrukcja administratora: WordPress sprawdza aktualizacje co ok. 12 h („Sprawdź ponownie” wymusza), kosz dla
+  przykładowej treści, wyróżnione luki, rodzic w okruszkach, „Na tej stronie” po prawej.
 
 ## [0.9.3] – 2026-12-19
 ### Dodane

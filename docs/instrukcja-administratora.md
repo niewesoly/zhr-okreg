@@ -103,6 +103,10 @@ i instruktorów (z podstroną Dokumenty), Przekaż 1,5% podatku, Kontakt, Polity
 wzorce synchronizowane „Pas 1,5%”, „Logotypy partnerów”, „Kontakt – skrót”, a jeśli strona nie ma jeszcze własnego menu —
 **menu główne** z tymi stronami. Polityka prywatności zostaje od razu wskazana w Ustawienia → Prywatność.
 Przycisk **niczego nie nadpisuje**: strona o tym samym adresie zostaje bez zmian. Można go kliknąć ponownie.
+Przy okazji przenosi do **kosza** przykładową treść, którą WordPress tworzy przy instalacji — wpis „Witaj, świecie!”,
+„Przykładową stronę” i szkic „Polityka prywatności” — ale **tylko nieruszoną** (nikt jej nie edytował ani nie
+skomentował). Komunikat po kliknięciu wymienia, co trafiło do kosza; przywrócisz to w Strony / Wpisy → **Kosz** →
+„Przywróć”. Zmienionej przykładowej treści przycisk nie rusza.
 ![Strony startowe utworzone](img/09-strony-startowe-utworzone.png)
 ![Lista szkiców](img/10-strony-szkice.png)
 
@@ -119,9 +123,10 @@ gdy są co najmniej dwa); w edytorze widać go po zapisaniu strony. Na innej dł
 stronie” → wstaw blok **na samej górze** treści. Usuwasz go jak każdy blok (⋮ → Usuń).
 
 ## 7. Uzupełnianie luk i publikacja
-Otwórz każdy szkic (Strony → nazwa strony). Miejsca do uzupełnienia są oznaczone **[DO UZUPEŁNIENIA …]**
-albo **[DO POTWIERDZENIA …]**. Popraw tekst, usuń nawiasy, kliknij **Opublikuj**, a w panelu po prawej jeszcze raz
-**Opublikuj**. Przed publikacją przejdź listę kontrolną z [`redakcja.md`](redakcja.md).
+Otwórz każdy szkic (Strony → nazwa strony). Miejsca do uzupełnienia są oznaczone **[DO UZUPEŁNIENIA …]**,
+**[DO POTWIERDZENIA …]** albo **[DO WYBORU …]**. Na stronie (podgląd i po publikacji) takie miejsca są **wyróżnione
+żółtym tłem z przerywaną ramką** — łatwo je znaleźć i nie da się ich przeoczyć. Popraw tekst, usuń nawiasy (wyróżnienie
+zniknie samo), kliknij **Opublikuj**, a w panelu po prawej jeszcze raz **Opublikuj**. Przed publikacją przejdź listę kontrolną z [`redakcja.md`](redakcja.md).
 ![Edytor z lukami](img/11-edytor-luki.png)
 ![Publikacja](img/22-publikacja.png)
 - Przy pierwszym otwarciu edytora WordPress pokazuje okno „Witaj w edytorze” — zamknij je ✕.
@@ -251,6 +256,12 @@ Pozycje prowadzące do **nieopublikowanych** stron są dla odwiedzających niewi
 strony. Przycisk „Dołącz” w nagłówku jest stały (prowadzi do strony „Jak dołączyć”).
 ![Menu](img/14-menu.png)
 
+**Okruszki** („Strona główna › Dla rodziców › Jak dołączyć”) pokazują rodzica strony z Atrybutów strony. Gdy strona
+ma krótki adres bez rodzica (np. `/dolacz/`), a w okruszkach ma stać pod inną stroną: edytor strony → panel **Strona** →
+**Okruszki** → „Rodzic w okruszkach” → wybierz stronę → **Zapisz**. Adres strony się nie zmienia; to samo widzi Yoast SEO
+(jego okruszki i dane dla Google). „Jak dołączyć” i „Gromady i drużyny” z przycisku „Utwórz brakujące strony” stoją
+w okruszkach pod „Dla rodziców”.
+
 **Stopka.** Stopka ma cztery kolumny. **Pierwsza** bierze dane z Ustawień okręgu: logo na ciemne tło, nazwę, adres, telefon biura
 i telefony funkcyjne (z tabeli „Funkcje i kontakty”, z nazwą funkcji), e-mail i profile (Facebook, Instagram, YouTube) —
 puste pola się nie pokazują. **Na skróty**, **Organizacja** i **Strona** to listy odnośników do stron startowych. Zmienisz
@@ -284,6 +295,8 @@ aktualizacja WordPressa (zrzut z próby lokalnej) — kliknij **Aktualizuj**. Za
 prostu nie widzi aktualizacji (bez komunikatów). Inny adres manifestu może wpisać informatyk w `wp-config.php`:
 `define( 'ZHR_OKREG_MANIFEST', 'https://…/manifest.json' );` (pusty tekst wyłącza sprawdzanie). Ręczna aktualizacja
 (wyżej) działa nadal.
+WordPress sprawdza aktualizacje sam **mniej więcej co 12 godzin** — nowa wersja może się pojawić dopiero następnego dnia.
+Żeby sprawdzić od razu: Kokpit → **Aktualizacje** → **Sprawdź ponownie**.
 ![Aktualizacje w kokpicie](img/31-aktualizacje.png)
 
 Aktualizacja (ręczna i automatyczna) **nie zmienia** Twoich ustawień okręgu, treści stron, logo, szablonów zmienionych
