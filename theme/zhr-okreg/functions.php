@@ -60,6 +60,13 @@ add_action(
 				'label' => __( 'Na ciemnym tle', 'zhr-okreg' ),
 			)
 		);
+		register_block_style(
+			'core/list',
+			array(
+				'name'  => 'kroki',
+				'label' => __( 'Kroki (numerowane)', 'zhr-okreg' ),
+			)
+		);
 		add_post_type_support( 'page', 'excerpt' );
 	}
 );

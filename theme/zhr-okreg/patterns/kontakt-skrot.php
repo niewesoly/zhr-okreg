@@ -15,7 +15,7 @@ if ( $zhr_ref ) { // Okręg ma wzorzec synchronizowany utworzony z tego wzorca: 
 	return;
 }
 ?>
-<!-- wp:group {"className":"zo-pomoc","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"center"}} -->
+<!-- wp:group {"className":"zo-pomoc","templateLock":"contentOnly","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"center"}} -->
 <div class="wp-block-group zo-pomoc"><!-- wp:group {"className":"zo-pomoc__tekst","layout":{"type":"default"}} -->
 <div class="wp-block-group zo-pomoc__tekst"><!-- wp:heading {"className":"zo-pomoc__h"} -->
 <h2 class="wp-block-heading zo-pomoc__h"><?php esc_html_e( 'Nie ma tu odpowiedzi?', 'zhr-okreg' ); ?></h2>

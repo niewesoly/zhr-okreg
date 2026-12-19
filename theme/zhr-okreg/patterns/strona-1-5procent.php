@@ -24,32 +24,17 @@
 <!-- wp:heading {"anchor":"kroki"} -->
 <h2 class="wp-block-heading" id="kroki"><?php esc_html_e( 'Jak to zrobić – 3 kroki', 'zhr-okreg' ); ?></h2>
 <!-- /wp:heading -->
-<!-- wp:group {"className":"zo-kroki","layout":{"type":"default"}} -->
-<div class="wp-block-group zo-kroki"><!-- wp:group {"className":"zo-krok","layout":{"type":"default"}} -->
-<div class="wp-block-group zo-krok"><!-- wp:heading {"level":3} -->
-<h3 class="wp-block-heading"><?php esc_html_e( 'Znajdź w PIT wniosek o przekazanie 1,5%', 'zhr-okreg' ); ?></h3>
-<!-- /wp:heading -->
-<!-- wp:paragraph -->
-<p><?php esc_html_e( 'To pozycja „Wniosek o przekazanie 1,5% podatku należnego na rzecz organizacji pożytku publicznego”.', 'zhr-okreg' ); ?></p>
-<!-- /wp:paragraph --></div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"zo-krok","layout":{"type":"default"}} -->
-<div class="wp-block-group zo-krok"><!-- wp:heading {"level":3} -->
-<h3 class="wp-block-heading"><?php esc_html_e( 'Wpisz numer KRS i kwotę', 'zhr-okreg' ); ?></h3>
-<!-- /wp:heading -->
-<!-- wp:paragraph -->
-<p><?php esc_html_e( 'Numer KRS jest w karcie „Do wpisania w PIT”. Kwotę zaokrąglij w dół do pełnych dziesiątek groszy, np. 64,27 zł → 64,20 zł.', 'zhr-okreg' ); ?></p>
-<!-- /wp:paragraph --></div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"zo-krok","layout":{"type":"default"}} -->
-<div class="wp-block-group zo-krok"><!-- wp:heading {"level":3} -->
-<h3 class="wp-block-heading"><?php esc_html_e( 'Wpisz cel szczegółowy i zaznacz zgodę', 'zhr-okreg' ); ?></h3>
-<!-- /wp:heading -->
-<!-- wp:paragraph -->
-<p><?php esc_html_e( 'W polu „cel szczegółowy 1,5%” wpisz kod jednostki. Zaznacz „Wyrażam zgodę” – wtedy urząd skarbowy przekaże dane darczyńcy i będziemy mogli podziękować.', 'zhr-okreg' ); ?></p>
-<!-- /wp:paragraph --></div>
-<!-- /wp:group --></div>
-<!-- /wp:group -->
+<!-- wp:list {"ordered":true,"className":"is-style-kroki"} -->
+<ol class="wp-block-list is-style-kroki"><!-- wp:list-item -->
+<li><strong><?php esc_html_e( 'Znajdź w PIT wniosek o przekazanie 1,5%', 'zhr-okreg' ); ?></strong> <?php esc_html_e( 'To pozycja „Wniosek o przekazanie 1,5% podatku należnego na rzecz organizacji pożytku publicznego”.', 'zhr-okreg' ); ?></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong><?php esc_html_e( 'Wpisz numer KRS i kwotę', 'zhr-okreg' ); ?></strong> <?php esc_html_e( 'Numer KRS jest w karcie „Do wpisania w PIT”. Kwotę zaokrąglij w dół do pełnych dziesiątek groszy, np. 64,27 zł → 64,20 zł.', 'zhr-okreg' ); ?></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong><?php esc_html_e( 'Wpisz cel szczegółowy i zaznacz zgodę', 'zhr-okreg' ); ?></strong> <?php esc_html_e( 'W polu „cel szczegółowy 1,5%” wpisz kod jednostki. Zaznacz „Wyrażam zgodę” – wtedy urząd skarbowy przekaże dane darczyńcy i będziemy mogli podziękować.', 'zhr-okreg' ); ?></li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
 <!-- wp:paragraph -->
 <p><?php echo wp_kses_post( __( '<strong>1,5% to nie darowizna.</strong> Wyliczonej kwoty nie przelewa się na konto – wystarczy wpisać ją w zeznaniu.', 'zhr-okreg' ) ); ?></p>
 <!-- /wp:paragraph -->

@@ -5,7 +5,7 @@
  * Categories: zhr-okreg
  * Keywords: kontakt, e-mail, telefon, funkcje
  * Viewport Width: 1440
- * Description: Dwie kolumny: szybki kontakt i dane organizacji (z Ustawień okręgu, z przyciskami Kopiuj) oraz lista „W jakiej sprawie piszesz?” z funkcjami i adresami funkcyjnymi z Ustawień okręgu. Wiersz bez uzupełnionej funkcji się nie pokazuje.
+ * Description: Dwie kolumny: szybki kontakt i dane organizacji (z Ustawień okręgu, z przyciskami Kopiuj) oraz tabela „W jakiej sprawie piszesz?” z funkcji w Ustawieniach okręgu (blok „Kontakty do spraw”).
  *
  * @package zhr-okreg
  */
@@ -99,56 +99,6 @@
 <div class="wp-block-column"><!-- wp:heading {"className":"zo-bar"} -->
 <h2 class="wp-block-heading zo-bar"><?php esc_html_e( 'W jakiej sprawie piszesz?', 'zhr-okreg' ); ?></h2>
 <!-- /wp:heading -->
-<!-- wp:group {"className":"zo-dokogo","layout":{"type":"default"}} -->
-<div class="wp-block-group zo-dokogo"><!-- wp:group {"className":"zo-dokogo__w","layout":{"type":"default"}} -->
-<div class="wp-block-group zo-dokogo__w"><!-- wp:paragraph {"className":"zo-dokogo__sprawa"} -->
-<p class="zo-dokogo__sprawa"><?php esc_html_e( 'Zapisy dziecka, drużyna w okolicy', 'zhr-okreg' ); ?></p>
-<!-- /wp:paragraph -->
-<!-- wp:paragraph -->
-<p><a href="<?php echo esc_url( home_url( '/dolacz/' ) ); ?>"><?php esc_html_e( 'Jak dołączyć', 'zhr-okreg' ); ?></a></p>
-<!-- /wp:paragraph --></div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"zo-dokogo__w","layout":{"type":"default"}} -->
-<div class="wp-block-group zo-dokogo__w"><!-- wp:paragraph {"className":"zo-dokogo__sprawa"} -->
-<p class="zo-dokogo__sprawa"><?php esc_html_e( 'Bezpieczeństwo dziecka, zgłoszenie krzywdy', 'zhr-okreg' ); ?></p>
-<!-- /wp:paragraph -->
-<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key": "ozk"}}}}} -->
-<p>[Okręgowy Zespół Kryzysowy]</p>
-<!-- /wp:paragraph -->
-<!-- wp:paragraph -->
-<p><?php esc_html_e( 'Zespół Bezpieczny ZHR:', 'zhr-okreg' ); ?> <a href="mailto:bezpieczny@zhr.pl">bezpieczny@zhr.pl</a></p>
-<!-- /wp:paragraph --></div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"zo-dokogo__w","layout":{"type":"default"}} -->
-<div class="wp-block-group zo-dokogo__w"><!-- wp:paragraph {"className":"zo-dokogo__sprawa"} -->
-<p class="zo-dokogo__sprawa"><?php esc_html_e( 'Faktura, płatności, składki, kody 1,5%', 'zhr-okreg' ); ?></p>
-<!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"zo-dokogo__kto","metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key": "rola_tytul", "rola": "skarbnik"}}}}} -->
-<p class="zo-dokogo__kto">[funkcja]</p>
-<!-- /wp:paragraph -->
-<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key": "rola_email_link", "rola": "skarbnik"}}}}} -->
-<p>[e-mail funkcyjny]</p>
-<!-- /wp:paragraph --></div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"zo-dokogo__w","layout":{"type":"default"}} -->
-<div class="wp-block-group zo-dokogo__w"><!-- wp:paragraph {"className":"zo-dokogo__sprawa"} -->
-<p class="zo-dokogo__sprawa"><?php esc_html_e( 'Sprawy do Zarządu Okręgu', 'zhr-okreg' ); ?></p>
-<!-- /wp:paragraph -->
-<!-- wp:paragraph {"className":"zo-dokogo__kto","metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key": "rola_tytul", "rola": "przewodniczacy"}}}}} -->
-<p class="zo-dokogo__kto">[funkcja]</p>
-<!-- /wp:paragraph -->
-<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key": "rola_email_link", "rola": "przewodniczacy"}}}}} -->
-<p>[e-mail funkcyjny]</p>
-<!-- /wp:paragraph --></div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"zo-dokogo__w","layout":{"type":"default"}} -->
-<div class="wp-block-group zo-dokogo__w"><!-- wp:paragraph {"className":"zo-dokogo__sprawa"} -->
-<p class="zo-dokogo__sprawa"><?php esc_html_e( 'Wszystkie inne sprawy', 'zhr-okreg' ); ?></p>
-<!-- /wp:paragraph -->
-<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key": "email_link"}}}}} -->
-<p>[e-mail]</p>
-<!-- /wp:paragraph --></div>
-<!-- /wp:group --></div>
-<!-- /wp:group --></div>
+<!-- wp:zhr-okreg/kontakty /--></div>
 <!-- /wp:column --></div>
 <!-- /wp:columns -->
