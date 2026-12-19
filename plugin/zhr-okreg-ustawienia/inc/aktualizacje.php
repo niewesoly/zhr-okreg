@@ -1,7 +1,7 @@
 <?php
 /**
- * Aktualizacje motywu i wtyczki z manifestu JSON (docelowo plik w GitHub Releases), przez nagłówek „Update URI”.
- * Adres manifestu: stała ZHR_OKREG_MANIFEST w wp-config.php albo domyślny poniżej (pusty = bez sprawdzania).
+ * Aktualizacje motywu i wtyczki z manifestu JSON w GitHub Releases, przez nagłówek „Update URI”.
+ * Adres manifestu: stała ZHR_OKREG_MANIFEST w wp-config.php (pierwszeństwo; pusta = bez sprawdzania) albo domyślny poniżej.
  *
  * Manifest: {"wersja":"0.9.1","wymaga_wp":"7.2","wymaga_php":"8.3","notka":"https://…",
  *            "motyw":{"paczka":"https://…/zhr-okreg-0.9.1.zip"},"wtyczka":{"paczka":"https://…/zhr-okreg-ustawienia-0.9.1.zip"}}
@@ -11,8 +11,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-// shortcut: adres docelowy ustali CEO (publiczne repozytorium wydań); do tego czasu pusty = brak sprawdzania aktualizacji.
-const ZHR_OKREG_MANIFEST_DOMYSLNY = '';
+// Manifest najnowszego wydania: GitHub przekierowuje „latest/download” na plik z ostatniego wydania (wp_safe_remote_get
+// idzie za przekierowaniami). Przed pierwszym wydaniem 404 = brak aktualizacji, bez komunikatów.
+const ZHR_OKREG_MANIFEST_DOMYSLNY = 'https://github.com/niewesoly/zhr-okreg/releases/latest/download/manifest.json';
 
 /**
  * Manifest wydania (cache 6 h; błąd sieci = brak aktualizacji, bez ostrzeżeń dla odwiedzających).

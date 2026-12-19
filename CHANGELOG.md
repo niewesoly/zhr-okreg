@@ -12,6 +12,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 - Podpowiedzi dla administratora na stronie, gdy adres Google jest wpisany, ale nie działa: zły adres / arkusz
   nieopublikowany albo Google chwilowo nie odpowiada. Goście widzą neutralny komunikat.
 ### Zmienione
+- Aktualizacje automatyczne z GitHub Releases: domyślny manifest
+  `https://github.com/niewesoly/zhr-okreg/releases/latest/download/manifest.json` (stała `ZHR_OKREG_MANIFEST`
+  w `wp-config.php` ma pierwszeństwo). Przed pierwszym wydaniem (404) — brak aktualizacji, bez komunikatów.
 - Ostatnia dobra kopia arkusza jest pokazywana (z datą „Stan na”) najwyżej 7 dni od ostatniego udanego pobrania; potem
   komunikat „Tabela jest chwilowo niedostępna”. Błąd pobrania jest zapamiętywany na 15 min (bez pytania Google przy
   każdym wyświetleniu).

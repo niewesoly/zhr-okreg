@@ -96,6 +96,33 @@ try {
 	$o = zhr_okreg_oczysc( array( 'nazwa_pelna' => 'X' ) );
 	$ok( 1 === $o['bez_rocket'] && 0 === $o['osobowosc_prawna'], 'brak klucza: bez_rocket domyślnie 1, inne przełączniki 0' );
 	$ok( 0 === zhr_okreg_oczysc( array( 'bez_rocket' => '0' ) )['bez_rocket'], 'formularz: odznaczone bez_rocket = 0' );
+
+	// Manifest aktualizacji (GitHub Releases): 404 przed pierwszym wydaniem = brak aktualizacji po cichu; poprawny JSON = wersja.
+	if ( ! defined( 'ZHR_OKREG_MANIFEST' ) ) {
+		$ok( str_starts_with( ZHR_OKREG_MANIFEST_DOMYSLNY, 'https://github.com/' ) && str_ends_with( ZHR_OKREG_MANIFEST_DOMYSLNY, '/releases/latest/download/manifest.json' ), 'manifest domyślnie z GitHub Releases' );
+		$manifest_odp = null;
+		$manifest_url = '';
+		$manifest_f   = static function ( $pre, $args, $url ) use ( &$manifest_odp, &$manifest_url ) {
+			$manifest_url = $url;
+			return $manifest_odp;
+		};
+		add_filter( 'pre_http_request', $manifest_f, 10, 3 );
+		delete_site_transient( 'zhr_okreg_manifest' );
+		$manifest_odp = array(
+			'response' => array( 'code' => 404 ),
+			'headers'  => array(),
+			'body'     => 'Not Found',
+		);
+		$ok( null === zhr_okreg_manifest() && false === zhr_okreg_aktualizacja( 'wtyczka', '0.9.2', 'x/x.php' ) && ZHR_OKREG_MANIFEST_DOMYSLNY === $manifest_url, 'manifest 404: brak aktualizacji, bez błędu' );
+		$manifest_odp = array(
+			'response' => array( 'code' => 200 ),
+			'headers'  => array(),
+			'body'     => '{"wersja":"99.0.0","wtyczka":{"paczka":"https://example.invalid/w.zip"}}',
+		);
+		$ok( '99.0.0' === zhr_okreg_aktualizacja( 'wtyczka', '0.9.2', 'x/x.php' )['new_version'], 'manifest 200: aktualizacja' );
+		remove_filter( 'pre_http_request', $manifest_f, 10 );
+		delete_site_transient( 'zhr_okreg_manifest' );
+	}
 } finally {
 	null === $poprzednie ? delete_option( ZHR_OKREG_OPCJA ) : update_option( ZHR_OKREG_OPCJA, $poprzednie );
 }
