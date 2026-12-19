@@ -16,6 +16,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 - Podpowiedzi dla administratora na stronie, gdy adres Google jest wpisany, ale nie działa: zły adres / arkusz
   nieopublikowany albo Google chwilowo nie odpowiada. Goście widzą neutralny komunikat.
 ### Zmienione
+- Zrzut motywu `screenshot.png` (1200×900, 40 KB) z czystej instalacji z fikcyjnym „Okręgiem Przykładowym”.
 - Stopka w 4 kolumnach wg makiet v3.1: dane kontaktowe (logo, nazwa, adres, telefony biura i funkcji, e-mail,
   profile Facebook/Instagram/YouTube — z Ustawień okręgu) oraz „Na skróty”, „Organizacja”, „Strona” (odnośniki do stron
   startowych; redakcja zmienia je w edytorze witryny). Pas partnerów i linia z KRS/NIP/REGON bez zmian. Telefon:
