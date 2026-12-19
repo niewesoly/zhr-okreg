@@ -37,7 +37,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 - Warianty stylu (robocze nazwy): „Las” (domyślny), „Jezioro”, „Wrzos”, „Ognisko” — tylko kolory akcentu i pasów.
 - Test wycieku `bin/testy/wyciek.sh ADRES PLIK_Z_CIĄGAMI` (strony z mapy witryny + pliki repozytorium; lista ciągów spoza repozytorium).
 - Wartości do powiązań: `deklaracja_wstep`, `deklaracja_url`, `deklaracja_kontakt`.
+- Blok „Kontakty do spraw” (`zhr-okreg/kontakty`): tabela sprawa → funkcja (forma ż/m) → e-mail/telefon z ustawień, z OZK
+  i biurem; kolumna „W jakich sprawach” przy funkcjach w Ustawieniach okręgu.
+- Wariant „Kroki” bloku Lista (lista numerowana `<ol>` zamiast grup), data aktualizacji w nagłówku podstrony, szablon `single.html`.
+- Lista bloków dla Redaktora (`allowed_block_types_all`; administrator bez ograniczeń), blokady `contentOnly` w kolejnych
+  wzorcach, opis w `docs/redakcja.md`.
+- SEO bez wtyczki SEO: JSON-LD Organization (KRS/NIP/REGON, `parentOrganization` ZHR dla okręgu bez KRS), Open Graph, opis,
+  `noindex` dla wyszukiwania; pomijane, gdy działa Yoast SEO albo Rank Math.
+- Style druku. Narzędzia: `bin/testy/budzet.mjs` (budżet wydajności), `bin/testy/regresja.mjs` (regresja wizualna + axe);
+  test wycieku skanuje też historię git.
+- Kontur regionu widoczny w edytorze.
 ### Zmienione
+- Czcionki: podzbiory latin-ext ograniczone do Latin Extended-A (polskie znaki), preload czcionek nad zgięciem; obrazy poza
+  pierwszym leniwie; logo w stopce w rozmiarze miniatury.
+- Menu w nakładce bez `aria-label` na elemencie `div` (walidator HTML).
 - Pas „Nie ma tu odpowiedzi?” pochodzi z wzorca „Kontakt – skrót”.
 - Lista kontrolna widzi szkice stron także przy uruchomieniu z WP-CLI.
 - Stopka: pas logotypów partnerów (pokazuje się, gdy okręg wybierze obraz) i kontur regionu jako znak wodny.

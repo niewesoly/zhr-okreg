@@ -41,6 +41,7 @@ async function roznica(p1, p2) {
 
 const wiersze = []; let blad = false;
 for (const u of adresy) for (const w of [390, 1440]) {
+  await send('Page.navigate', { url: 'about:blank' }); await sleep(200); // ta sama sekwencja w trybie bazy i porównania
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 992 });
   await new Promise(r => { onLoad = r; send('Page.navigate', { url: u }); });
   await ev('(async()=>{scrollTo(0,document.body.scrollHeight);await new Promise(r=>setTimeout(r,1200));scrollTo(0,0);await document.fonts.ready;return 1})()');
