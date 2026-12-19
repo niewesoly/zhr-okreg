@@ -369,6 +369,81 @@ try {
 		$ok( zhr_okreg_luki( $lm ) === $lm && '<p>Bez luk</p>' === zhr_okreg_luki( '<p>Bez luk</p>' ), 'luki: drugi przebieg bez zmian' );
 		$ok( str_contains( apply_filters( 'the_content', '<p>[DO UZUPEŁNIENIA]</p>' ), '<mark class="zo-luka">[DO UZUPEŁNIENIA]</mark>' ), 'luki: filtr the_content' );
 	}
+
+	// Rodzic w okruszkach (meta strony): blok „Okruszki” rdzenia i Yoast SEO podają ten sam ślad; adres strony bez zmian.
+	$nowa         = static function ( $tytul, $rodzic = 0, $status = 'publish' ) use ( &$strony ) {
+		$strony[] = wp_insert_post(
+			array(
+				'post_type'   => 'page',
+				'post_status' => $status,
+				'post_title'  => $tytul,
+				'post_parent' => $rodzic,
+			)
+		);
+		return end( $strony );
+	};
+	$okr_dziadek  = $nowa( 'Okr Organizacja' );
+	$okr_rodzic   = $nowa( 'Okr Dla rodziców', $okr_dziadek );
+	$okr_prawdziw = $nowa( 'Okr Prawdziwy rodzic' );
+	$okr_strona   = $nowa( 'Okr Jak dołączyć', $okr_prawdziw );
+	$okr_gorna    = $nowa( 'Okr Górna' );
+	$okr_dziecko  = $nowa( 'Okr Dziecko', $okr_strona );
+	$okr_szkic    = $nowa( 'Okr Szkic', 0, 'draft' );
+	$adres_przed  = get_permalink( $okr_strona );
+	$okruszki     = static function ( $id ) {
+		$q                       = new WP_Query( array( 'page_id' => $id ) );
+		$kopia                   = array( $GLOBALS['wp_query'], $GLOBALS['wp_the_query'], $GLOBALS['post'] ?? null );
+		$GLOBALS['wp_query']     = $q; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test: zapytanie o stronę jak na froncie.
+		$GLOBALS['wp_the_query'] = $q; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- j.w.
+		$GLOBALS['post']         = get_post( $id ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- j.w.
+		$h                       = render_block(
+			array(
+				'blockName'    => 'core/breadcrumbs',
+				'attrs'        => array(),
+				'innerBlocks'  => array(),
+				'innerHTML'    => '',
+				'innerContent' => array(),
+			)
+		);
+		list( $GLOBALS['wp_query'], $GLOBALS['wp_the_query'], $GLOBALS['post'] ) = $kopia; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- przywrócenie.
+		preg_match_all( '#<li[^>]*>(.*?)</li>#s', $h, $li );
+		return array_map( static fn( $x ) => trim( wp_strip_all_tags( $x ) ), $li[1] );
+	};
+	$okr_bez      = $okruszki( $okr_strona );
+	$ok( array( 'Okr Prawdziwy rodzic', 'Okr Jak dołączyć' ) === array_slice( $okr_bez, -2 ), 'okruszki: bez meta — prawdziwy rodzic' );
+	update_post_meta( $okr_strona, ZHR_OKREG_RODZIC_OKRUSZKOW, $okr_rodzic );
+	$okr_z = $okruszki( $okr_strona );
+	$ok( array_slice( $okr_bez, 0, -2 ) === array_slice( $okr_z, 0, -3 ) && array( 'Okr Organizacja', 'Okr Dla rodziców', 'Okr Jak dołączyć' ) === array_slice( $okr_z, -3 ), 'okruszki rdzenia: ślad rodzica okruszków (z jego przodkami) zamiast prawdziwego rodzica' );
+	$ok( get_permalink( $okr_strona ) === $adres_przed, 'okruszki: adres strony bez zmian' );
+	update_post_meta( $okr_gorna, ZHR_OKREG_RODZIC_OKRUSZKOW, $okr_rodzic );
+	$ok( array( 'Okr Organizacja', 'Okr Dla rodziców', 'Okr Górna' ) === array_slice( $okruszki( $okr_gorna ), -3 ), 'okruszki rdzenia: strona bez rodzica — ślad przed bieżącą' );
+	$yoast = apply_filters(
+		'wpseo_breadcrumb_links',
+		array(
+			array(
+				'url'  => home_url( '/' ),
+				'text' => 'Start',
+			),
+			array(
+				'url'  => get_permalink( $okr_prawdziw ),
+				'text' => 'Okr Prawdziwy rodzic',
+				'id'   => $okr_prawdziw,
+			),
+			array(
+				'url'  => get_permalink( $okr_strona ),
+				'text' => 'Okr Jak dołączyć',
+				'id'   => $okr_strona,
+			),
+		)
+	);
+	$ok( array( 'Start', 'Okr Organizacja', 'Okr Dla rodziców', 'Okr Jak dołączyć' ) === array_column( $yoast, 'text' ) && $okr_rodzic === $yoast[2]['id'] && get_permalink( $okr_rodzic ) === $yoast[2]['url'], 'Yoast: ten sam ślad (okruszki i JSON-LD)' );
+	foreach ( array( $okr_strona, $okr_dziecko, $okr_szkic, 999999999 ) as $zly ) {
+		update_post_meta( $okr_strona, ZHR_OKREG_RODZIC_OKRUSZKOW, $zly );
+		$ok( 0 === zhr_okreg_rodzic_okruszkow( $okr_strona ) && $okr_bez === $okruszki( $okr_strona ), "okruszki: nieprawidłowy rodzic ($zly) = prawdziwy rodzic" );
+	}
+	$meta_rest = get_registered_meta_keys( 'post', 'page' )[ ZHR_OKREG_RODZIC_OKRUSZKOW ] ?? array();
+	$ok( ! empty( $meta_rest['show_in_rest'] ) && 'integer' === $meta_rest['type'], 'okruszki: meta zarejestrowana w REST' );
+	$ok( ! current_user_can( 'edit_post', $okr_strona ) && ! call_user_func( $meta_rest['auth_callback'], false, ZHR_OKREG_RODZIC_OKRUSZKOW, $okr_strona ), 'okruszki: gość nie zmieni meta' );
 } finally {
 	remove_filter( 'pre_http_request', $filtr_http, 10 );
 	foreach ( $strony as $strona_id ) {

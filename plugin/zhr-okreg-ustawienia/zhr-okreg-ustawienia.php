@@ -25,6 +25,7 @@ require __DIR__ . '/inc/powiazania.php';
 require __DIR__ . '/inc/bezpieczenstwo.php';
 require __DIR__ . '/inc/bloki.php';
 require __DIR__ . '/inc/strony.php';
+require __DIR__ . '/inc/okruszki.php';
 require __DIR__ . '/inc/seo.php';
 require __DIR__ . '/inc/aktualizacje.php';
 require __DIR__ . '/inc/cloudflare.php';
