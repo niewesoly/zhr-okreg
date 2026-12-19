@@ -3,6 +3,20 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+
+## [0.9.1] – 2026-12-19 (lokalnie, po próbie na teście)
+### Dodane
+- Opcja „Wyłącz Rocket Loader Cloudflare dla skryptów strony” (domyślnie włączona): `data-cfasync="false"` we wszystkich
+  skryptach WordPressa — klasycznych, modułach (Interactivity API), importmap, danych JSON, JSON-LD (filtry
+  `wp_script_attributes`, `wp_inline_script_attributes`, `script_loader_tag`). Rocket Loader przepisywał `type` skryptów
+  (błędy walidatora HTML i opóźnione menu/Kopiuj/kalendarz).
+- Lista kontrolna redakcji w `docs/redakcja.md` (H1, kolejność nagłówków, linki z tekstem, iframe z tytułem, kalendarz blokiem, tabele z nagłówkami, bez tekstów z szablonów).
+### Poprawione
+- Karty podstron bez nagłówka sekcji są nagłówkami h2 (wcześniej h3 bez h2 — skok poziomów).
+- Szerokie tabele ze starej treści (klasyczny edytor, „Własny HTML”) przewijają się w kontenerze z nazwą i fokusem
+  z klawiatury — strona nie poszerza się na telefonie (WCAG 1.4.10).
+
+## [0.9.0] – 2026-12-19 (lokalnie)
 ### Dodane
 - Szkielet motywu blokowego: `theme.json` (kolory, kroje z płynną skalą, odstępy, szerokości, przyciski, linki), nagłówek
   z menu i nakładką na telefonie, stopka, szablony `index`, `page`, `front-page`, `search`, `404`.

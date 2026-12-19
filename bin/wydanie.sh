@@ -64,7 +64,12 @@ paczka plugin "$PLUGIN_SLUG" "dist/$PLUGIN_SLUG-$VERSION.zip"
 {
 	echo "# $NAME $VERSION"
 	echo
-	awk '/^## \[Nieopublikowane\]/{f=1;next} /^## \[/{f=0} f' CHANGELOG.md
+	# Sekcja tej wersji z CHANGELOG, a gdy jej nie ma — „Nieopublikowane”.
+	if grep -q "^## \[$VERSION\]" CHANGELOG.md; then
+		awk -v v="## [$VERSION]" 'index($0, v) == 1 {f=1; next} /^## \[/{f=0} f' CHANGELOG.md
+	else
+		awk '/^## \[Nieopublikowane\]/{f=1;next} /^## \[/{f=0} f' CHANGELOG.md
+	fi
 	echo
 	echo "## Sumy SHA-256"
 	echo '```'

@@ -188,6 +188,34 @@ try {
 	$h        = $blok->render();
 	$ok( strpos( $h, 'Pierwsza' ) < strpos( $h, 'Druga' ) && str_contains( $h, '<h2 class="wp-block-heading">W tej sekcji</h2>' ), 'podstrony: kolejność i nagłówek' );
 	$ok( str_contains( $h, 'Zajawka pierwszej' ) && 1 === substr_count( $h, '<p>' ), 'podstrony: zajawka bez HTML, tylko gdy wpisana' );
+	$blok = new WP_Block(
+		array(
+			'blockName'    => 'zhr-okreg/podstrony',
+			'attrs'        => array( 'naglowek' => '' ),
+			'innerBlocks'  => array(),
+			'innerHTML'    => '',
+			'innerContent' => array(),
+		),
+		array( 'postId' => $rodzic )
+	);
+	$h    = $blok->render();
+	$ok( ! str_contains( $h, '<h3' ) && 2 === substr_count( $h, '<h2 class="zo-karta__t">' ), 'podstrony bez nagłówka sekcji: karty jako h2 (bez skoku h1 → h3)' );
+
+	// Cloudflare Rocket Loader: każdy skrypt z data-cfasync="false" (domyślnie), wyłączalne w ustawieniach.
+	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'bez_rocket' => '1' ) ) );
+	$ok( str_contains( wp_get_script_tag( array( 'src' => 'https://example.invalid/a.js' ) ), 'data-cfasync="false"' ) && str_contains( wp_get_inline_script_tag( '1;', array( 'type' => 'importmap' ) ), 'data-cfasync="false"' ), 'Rocket Loader: atrybut w skryptach i importmap' );
+	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array() ) );
+	$ok( ! str_contains( wp_get_script_tag( array( 'src' => 'https://example.invalid/a.js' ) ), 'data-cfasync' ), 'Rocket Loader: wyłączone w ustawieniach' );
+	delete_option( ZHR_OKREG_OPCJA );
+	$ok( zhr_okreg_bez_rocket_loadera(), 'Rocket Loader: domyślnie wyłączany, zanim ustawienia zapisano' );
+
+	// Stare tabele (klasyczna treść) w kontenerze przewijanym z nazwą i fokusem; tabela bloku bez zmian.
+	if ( function_exists( 'wp_get_theme' ) && 'zhr-okreg' === get_stylesheet() ) {
+		$t = do_blocks( '<p>x</p><table><caption>Składki</caption><tr><td>1</td></tr></table>' );
+		$ok( str_contains( $t, '<div class="zo-przewijana" role="region" tabindex="0" aria-label="Składki (przewiń w poziomie, jeśli się nie mieści)"><table>' ), 'stara tabela w kontenerze przewijanym' );
+		$t = do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>1</td></tr></tbody></table></figure><!-- /wp:table -->' );
+		$ok( ! str_contains( $t, 'zo-przewijana' ), 'tabela bloku bez kontenera' );
+	}
 } finally {
 	remove_filter( 'pre_http_request', $filtr_http, 10 );
 	foreach ( $strony as $strona_id ) {
