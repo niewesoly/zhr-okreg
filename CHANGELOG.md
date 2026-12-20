@@ -3,6 +3,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+
+## [0.12.4] – 2026-12-20
 ### Zmienione
 - Wygląd dopasowany do makiet według pomiaru T434 v5:
   - **Nagłówek:** nazwa organizacji w dwóch liniach; pozycje menu z podmenu z tym samym odstępem co inne; lupa
