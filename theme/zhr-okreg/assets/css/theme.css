@@ -67,7 +67,8 @@ body { -webkit-font-smoothing: antialiased; }
 .zo-header .zo-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__submenu-container a.wp-block-navigation-item__content:hover { background: var(--wp--preset--color--n-50); color: var(--wp--preset--color--moss); text-decoration: none; }
 .zo-header .zo-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__submenu-container .current-menu-item > a.wp-block-navigation-item__content { background: var(--wp--preset--color--n-50); color: var(--wp--preset--color--moss); font-weight: 600; box-shadow: inset 3px 0 0 var(--wp--preset--color--moss); }
 /* Podmenu z grupami (podmenu w podmenu, np. „Dla instruktorów”): dwie kolumny z nagłówkami, 32rem, wyrównane w prawo (M2) */
-.zo-header .zo-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__container > li > .wp-block-navigation__submenu-container:has(> .has-child) { left: auto !important; right: -120px; min-width: 32rem !important; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+.zo-header .zo-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__container > li > .wp-block-navigation__submenu-container:has(> .has-child) { left: auto !important; right: -120px; min-width: 32rem !important; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; } /* M4: równe kolumny 243 px */
+.zo-header .zo-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__container > li:hover > .wp-block-navigation-submenu__toggle[aria-expanded="true"] + .wp-block-navigation__submenu-icon > svg, .zo-header .zo-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__container > li:hover > .wp-block-navigation-submenu__toggle[aria-expanded="true"] > svg { transform: none; } /* A5: po najechaniu strzałka się nie obraca (makieta: tylko po otwarciu kliknięciem lub klawiaturą) */
 .zo-header .zo-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__submenu-container > .has-child > .wp-block-navigation-item__content { min-height: 0; margin: 6px 12px 4px; padding: 0; font: 600 var(--wp--preset--font-size--xs)/1.3 var(--wp--preset--font-family--head); letter-spacing: .06em; text-transform: uppercase; color: var(--wp--preset--color--muted); }
 .zo-header .zo-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__submenu-container > .has-child > .wp-block-navigation__submenu-icon { display: none; }
 .zo-header .zo-nav .wp-block-navigation__responsive-container:not(.is-menu-open) .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container { position: static !important; visibility: visible !important; opacity: 1 !important; width: auto !important; height: auto !important; min-width: 0 !important; overflow: visible !important; padding: 0; border: 0 !important; box-shadow: none; }
@@ -311,8 +312,8 @@ h2 { line-height: var(--wp--custom--line-height--tight); }
 .zo-page .zo-kafle > .zo-kafel { margin-bottom: .5rem; } /* T3: karty jak punkty listy w makiecie (+8 px) */
 .zo-page .wp-block-post-content .wp-block-list:not(.zo-kolumny-odwrocone *) > li { margin-bottom: .5rem; } /* L1: makieta .content li */
 .zo-page .wp-block-post-content :is(p, li):not(.zo-kolumny-odwrocone *, .zo-kontakt li) { max-width: 68ch; } /* P5, L1: makieta p, .content li — 68ch (lista „Szybki kontakt” bez limitu) */
-.zo-page .wp-block-post-content :is(ul, ol):not([class]):not(.zo-toc *, .zo-kolumny-odwrocone *) { padding-left: 1.25rem; } /* L1: listy ze starej treści (bez klasy) jak makieta */
-.zo-page .wp-block-post-content :is(ul, ol):not([class]):not(.zo-toc *, .zo-kolumny-odwrocone *) > li { margin-bottom: .5rem; }
+.zo-page .wp-block-post-content :is(ul, ol):is(:not([class]), [class="wp-block-list"]):not(.zo-toc *, .zo-kolumny-odwrocone *) { padding-left: 1.25rem; } /* L1: zwykłe listy (bez stylu) jak makieta: wcięcie 20 px */
+.zo-page .wp-block-post-content :is(ul, ol):is(:not([class]), [class="wp-block-list"]):not(.zo-toc *, .zo-kolumny-odwrocone *) > li { margin-bottom: .5rem; }
 .wp-block-post-content #a11y-wstep > p:first-child { font-size: var(--wp--preset--font-size--lead); } /* P5: deklaracja — pierwszy akapit większy (makieta) */
 ol.is-style-kroki:not(.zo-kolumny-odwrocone *) > li { padding-bottom: .5rem; } /* K3: makieta .steps p (margines 8 px w punkcie) */
 .zo-page .zo-kafel > .zo-kafel__opis { margin-top: 0 !important; }
@@ -328,7 +329,7 @@ ol.is-style-kroki:not(.zo-kolumny-odwrocone *) > li { padding-bottom: .5rem; } /
 .zo-kafel:has(a:focus-visible) { outline: 3px solid var(--wp--preset--color--moss); outline-offset: 2px; }
 .zo-linki-dzialow { gap: 0 var(--wp--preset--spacing--60); }
 .zo-linki-dzialow p { margin: 0; }
-.zo-kafle + .zo-linki-dzialow { margin-block-start: 1rem !important; } /* B4: makieta 16 px pod kaflami */
+.zo-kafle + .zo-linki-dzialow { margin-block-start: 1rem !important; margin-block-end: 1rem; } /* A1: makieta p.hub-links z dolnym marginesem 16 px */ /* B4: makieta 16 px pod kaflami */
 .zo-linki-dzialow a { display: inline-flex; align-items: center; min-height: var(--zo-tap); font: 600 1rem var(--wp--preset--font-family--head); color: var(--wp--preset--color--moss); text-decoration: none; }
 .zo-linki-dzialow a:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .zo-kafel:hover, .zo-kafel:focus-within { transform: none; } }
@@ -415,7 +416,9 @@ ol.is-style-kroki { --zo-kroki-odstep: var(--wp--preset--spacing--50); counter-r
 .zo-pit::before { left: 0; right: 0; top: 0; height: var(--wp--custom--topo--band-top); opacity: var(--wp--custom--topo--band); }
 .zo-pit > .zo-split { position: relative; z-index: 1; }
 .wp-block-columns.zo-split:not(.zo-kolumny-odwrocone *) { margin-block-end: 0; } /* H6, B3: kolumny bez dolnego marginesu (makieta .split) */
-.zo-split__tekst > .wp-block-buttons + p { margin-block-start: 1rem; } /* B3: przycisk → akapit 16 px */
+.zo-split__tekst > .wp-block-buttons + p { margin-block-start: 1rem; }
+.zo-split__tekst > .wp-block-buttons:not(.zo-kolumny-odwrocone *) { margin-block-end: 1rem; } /* H6: makieta — przycisk w akapicie z marginesem 16 px */
+.zo-split__tekst > p:not(.zo-kolumny-odwrocone *) { max-width: 68ch; } /* A3: makieta p 68ch */ /* B3: przycisk → akapit 16 px */
 .zo-pit .zo-kopiuj { flex-direction: column; align-items: flex-start; row-gap: 1rem; } /* H6: numer KRS nad przyciskiem jak w makiecie */
 /* Telefon i tablet: drugi pas poziomic na dole (N8, makiety v3.1) */
 @media (max-width: 1199px) {
@@ -582,6 +585,7 @@ ol.is-style-kroki { --zo-kroki-odstep: var(--wp--preset--spacing--50); counter-r
 	.zo-tabela td::before { display: block; font: 600 .875rem/1.4 var(--wp--preset--font-family--head); color: var(--wp--preset--color--muted); }
 	.zo-tabela caption { display: block; }
 	.zo-tabela tr td:last-child { border-bottom: 0; }
+	.zo-tabela:not(.zo-kolumny-odwrocone *) tbody tr:last-child { margin-bottom: 0; } /* T4: ostatnia karta bez marginesu (makieta tabela → H2 40 px) */
 }
 
 /* Lista jednostek (spis ZHR): rodzaje jako przyciski-kotwice, nazwy w kolumnach (1 / 2 / 3), bez ruchu poza kolorem linku */
@@ -695,6 +699,7 @@ ol.is-style-kroki { --zo-kroki-odstep: var(--wp--preset--spacing--50); counter-r
 /* W2: strony bez nawigacji sekcji (Kalendarz, dokumenty) od 1200 px w kolumnie 56rem jak makieta .wrap-text; nie strona 1,5% (decyzja CEO) */
 @media (min-width: 1200px) { .zo-page:not(:has(> .zo-sekcja-nav)):not(:has(.zo-kolumny-odwrocone)) > :is(.wp-block-post-content, .wp-block-group) { --wp--style--global--content-size: 56rem; } }
 .zo-kontakt__lista { padding-left: 1.25rem; }
+.wp-block-buttons.zo-kontakt__przyciski { gap: 12px; margin-block-end: 1rem; } /* A4: makieta .contact-btns */
 .zo-dane { margin-block-start: var(--wp--preset--spacing--60) !important; padding: var(--wp--preset--spacing--50); border: 1px solid var(--wp--preset--color--line); border-top: 4px solid var(--wp--preset--color--lime); border-radius: var(--wp--custom--radius--base); background: var(--wp--preset--color--white); }
 .zo-dane h2 { margin-top: 0; font-size: var(--wp--preset--font-size--heading-4); }
 .zo-kontakty tbody th { font: 600 .9375rem/1.35 var(--wp--preset--font-family--head); color: var(--wp--preset--color--heading); }

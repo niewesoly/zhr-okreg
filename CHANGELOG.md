@@ -3,6 +3,17 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+### Poprawione
+- Wygląd dopasowany do makiet według pomiaru T434 v8:
+  - **Strona główna:** pas „Kim jesteśmy” znowu 64 px pod linkami „Wszystko dla …” (regresja z 0.12.6). W pasie
+    „Przekaż 1,5%” 16 px pod przyciskiem, czyli 48 px do „Numer KRS” na telefonie i tablecie. Akapity w sekcjach
+    z kolumnami do 68 znaków szerokości.
+  - **Podmenu „Dla instruktorów”:** dwie równe kolumny (243 px) niezależnie od długości linków.
+  - **Strzałka podmenu** nie obraca się po najechaniu myszą, tylko po otwarciu kliknięciem lub klawiaturą
+    (jak w makiecie).
+  - **Listy w treści** (zwykłe, bez stylu) z wcięciem 20 px, także te z edytora bloków (np. w deklaracji dostępności).
+  - **Tabela wieku na telefonie:** ostatnia karta bez dolnego marginesu, 40 px do następnego nagłówka.
+  - **Kontakt:** przyciski „Zadzwoń” / „Napisz” z odstępem 12 px i 16 px pod spodem.
 
 ## [0.12.6] – 2026-12-20
 ### Poprawione
