@@ -323,9 +323,9 @@ add_filter(
 		if ( ! str_contains( (string) ( $blok['attrs']['className'] ?? '' ), 'zo-aktualizacja' ) || ! is_page() ) {
 			return $html;
 		}
-		$id       = get_queried_object_id();
-		$kontakt  = function_exists( 'zhr_okreg_strona_okregu' ) ? zhr_okreg_strona_okregu( 'kontakt' ) : 0;
-		$szablon  = get_page_template_slug( $id );
+		$id      = get_queried_object_id();
+		$kontakt = function_exists( 'zhr_okreg_strona_okregu' ) ? zhr_okreg_strona_okregu( 'kontakt' ) : 0;
+		$szablon = get_page_template_slug( $id );
 		return ( ( $kontakt && $kontakt === $id ) || 'template-contact' === $szablon ) ? '' : $html;
 	},
 	10,
