@@ -3,6 +3,22 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+### Zmienione
+- Wygląd dopasowany do makiet według pomiaru T434 v5:
+  - **Nagłówek:** nazwa organizacji w dwóch liniach; pozycje menu z podmenu z tym samym odstępem co inne; lupa
+    wyszukiwania 18 px w obrysie; pasek wyszukiwania bez cienia i bez lupy w polu, pole w fokusie z zieloną obwódką.
+  - **Panel menu na telefonie:** niższe pozycje podmenu, pole wyszukiwania w kroju tekstu, przycisk bez ramki.
+  - **Strona główna:** odstępy kroków 24 px, odstęp pod nagłówkami sekcji 12 px, tytuł w nagłówku do 20 znaków
+    szerokości, równe kolumny w pasach „Kim jesteśmy” i „Przekaż 1,5%”.
+  - **Podstrony:** nagłówki H2 z odstępem 40 / 12 px, ograniczona szerokość tytułu i wstępu w nagłówku strony,
+    karty strony zbiorczej na całą szerokość kolumny, gęstsze „Na tej stronie” i „W tej sekcji”.
+  - **Stany:** tytuł karty pozostaje ciemny po najechaniu; fokus linków w stopce i w „Na tej stronie” to sam obrys.
+  - **Link do arkusza:** węższa interlinia i odstęp 10 px.
+- Strona Kontakt nie pokazuje linii „Aktualizacja: …” pod tytułem (jak w makiecie). Inne strony, w tym deklaracja
+  dostępności, pokazują ją jak dotąd.
+### Testy
+- `test-bloki.php`: linia „Aktualizacja” ukryta tylko na stronie Kontakt.
+
 
 ## [0.12.3] – 2026-12-20
 ### Zmienione

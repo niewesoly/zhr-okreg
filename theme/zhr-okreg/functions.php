@@ -312,3 +312,22 @@ add_filter(
 		return $blok;
 	}
 );
+
+/**
+ * Linia „Aktualizacja: …” nie na stronie Kontakt (jak w makiecie, P3). Zostaje na innych stronach, także w deklaracji
+ * dostępności, gdzie data jest wymagana.
+ */
+add_filter(
+	'render_block_core/group',
+	static function ( $html, $blok ) {
+		if ( ! str_contains( (string) ( $blok['attrs']['className'] ?? '' ), 'zo-aktualizacja' ) || ! is_page() ) {
+			return $html;
+		}
+		$id       = get_queried_object_id();
+		$kontakt  = function_exists( 'zhr_okreg_strona_okregu' ) ? zhr_okreg_strona_okregu( 'kontakt' ) : 0;
+		$szablon  = get_page_template_slug( $id );
+		return ( ( $kontakt && $kontakt === $id ) || 'template-contact' === $szablon ) ? '' : $html;
+	},
+	10,
+	2
+);

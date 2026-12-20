@@ -354,6 +354,26 @@ try {
 	do_blocks( '<!-- wp:group {"layout":{"type":"constrained","contentSize":"var(u002du002dzo-szerokosc)"}} --><div class="wp-block-group"><p>x</p></div><!-- /wp:group -->' );
 	$ok( ! str_contains( wp_style_engine_get_stylesheet_from_context( 'block-supports' ), 'u002d' ), 'układ: zepsuta szerokość z kitu 0.12.2 naprawiana przy wyświetlaniu' );
 
+	// Linia „Aktualizacja” w nagłówku strony: bez niej na stronie Kontakt (P3), z nią na innych stronach.
+	$akt             = '<!-- wp:group {"className":"zo-aktualizacja"} --><div class="wp-block-group zo-aktualizacja"><p>Aktualizacja:</p></div><!-- /wp:group -->';
+	$kontakt         = wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'Kontakt test',
+		)
+	);
+	$strony[]        = $kontakt;
+	$ustaw           = zhr_okreg_ustawienia();
+	$ustaw['strony'] = array( 'kontakt' => $kontakt );
+	update_option( ZHR_OKREG_OPCJA, $ustaw );
+	query_posts( array( 'page_id' => $kontakt ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts -- test: główne zapytanie jak na stronie.
+	$akt_kontakt = do_blocks( $akt );
+	query_posts( array( 'page_id' => $toc_id ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts -- test: inna strona.
+	$akt_inna = do_blocks( $akt );
+	wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query -- para do query_posts.
+	$ok( ! str_contains( $akt_kontakt, 'zo-aktualizacja' ) && str_contains( $akt_inna, 'zo-aktualizacja' ), 'nagłówek: data aktualizacji ukryta tylko na stronie Kontakt' );
+
 	// Cloudflare Email Address Obfuscation: blok z adresem e-mail w znacznikach <!--email_off-->, raz (bez zagnieżdżania).
 	$cf_p   = '<!-- wp:paragraph --><p>Napisz: <a href="mailto:biuro@example.invalid">biuro@example.invalid</a></p><!-- /wp:paragraph -->';
 	$cf_txt = '<!-- wp:paragraph --><p>Adres: druzyna.test@example.invalid (bez odnośnika)</p><!-- /wp:paragraph -->';
