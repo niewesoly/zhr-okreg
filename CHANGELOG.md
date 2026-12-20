@@ -3,6 +3,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+
+## [0.12.6] – 2026-12-20
 ### Poprawione
 - Wygląd dopasowany do makiet według pomiaru T434 v7:
   - **Regresje z 0.12.5:** przyciski powitania na telefonie znowu 48 px z odstępem 12 px. Limit 68 znaków nie zwęża
