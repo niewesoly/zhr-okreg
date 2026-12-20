@@ -3,6 +3,21 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+### Zmienione
+- Strona 1,5%: przywrócony układ z 0.12.1 (decyzja CEO 20.12): treść po lewej, karta „Do wpisania w PIT” po prawej
+  (34%), kroki, przycisk „Kopiuj” w karcie i odstęp pod nagłówkiem jak w 0.12.1. Pozostałe strony bez zmian.
+### Poprawione
+- Strona 1,5% w 0.12.2 poszerzała się w poziomie przy 1280 / 1440 px, gdy w wąskiej kolumnie była szeroka tabela
+  z Arkusza (np. 5 kolumn kodów). Szerokie tabele w kolumnach (z Arkusza, kontakty, blok „Tabela”) przewijają się teraz
+  we własnym pudełku z fokusem z klawiatury; strona nigdy nie jest szersza niż okno.
+- Kit startowy 0.12.2 zapisywał w nowych stronach i wzorcach zepsutą szerokość treści („u002du002d” zamiast „--”), przez
+  co treść tych bloków nie miała ograniczonej szerokości. Kit zapisuje treść poprawnie, a strony już utworzone są
+  naprawiane przy wyświetlaniu.
+### Testy
+- Nowy `szerokosc.mjs` (przeglądarka): żadna strona szersza niż okno przy 390 / 768 / 1280 / 1440 px, z danymi
+  `dane/szeroka-tabela.php` (szeroki arkusz kodów i tabele w kolumnach, dane fikcyjne).
+- `test-bloki.php`: tabela z Arkusza w przewijanym regionie z nazwą, tabela bloku z fokusem (bez `role`), naprawa
+  zepsutej szerokości; `test-strony.php`: kit zapisuje „--” w atrybutach poprawnie.
 
 ## [0.12.2] – 2026-12-20
 ### Zmienione

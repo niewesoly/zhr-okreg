@@ -249,7 +249,19 @@ function zhr_okreg_arkusz_tabela( array $wiersze, $podpis ) {
 		}
 		$h .= '</tr>';
 	}
-	return $h . '</tbody></table>';
+	return zhr_okreg_przewijana( $h . '</tbody></table>', $podpis );
+}
+
+/**
+ * Tabela w kontenerze przewijanym w poziomie (klasa motywu `zo-przewijana`): szeroka tabela w wąskiej kolumnie nie
+ * poszerza strony. Region z nazwą i fokusem z klawiatury (WCAG 1.4.10, 2.1.1; axe scrollable-region-focusable).
+ *
+ * @param string $tabela HTML tabeli (już escapowany).
+ * @param string $podpis Podpis tabeli — nazwa regionu.
+ * @return string
+ */
+function zhr_okreg_przewijana( $tabela, $podpis ) {
+	return '<div class="zo-przewijana" role="region" tabindex="0" aria-label="' . esc_attr( $podpis . ' (przewiń w poziomie, jeśli się nie mieści)' ) . '">' . $tabela . '</div>';
 }
 
 /**

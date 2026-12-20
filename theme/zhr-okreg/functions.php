@@ -118,6 +118,18 @@ add_action(
 add_filter(
 	'render_block',
 	function ( $html, $block ) {
+		if ( 'core/table' === $block['blockName'] ) { // Rdzeń przewija <figure> w poziomie (overflow-x: auto): fokus z klawiatury, nazwa.
+			$p = new WP_HTML_Tag_Processor( (string) $html );
+			if ( $p->next_tag( 'figure' ) && null === $p->get_attribute( 'tabindex' ) ) {
+				$p->set_attribute( 'tabindex', '0' ); // Bez role: <figure> z <figcaption> nie może jej mieć (HTML), nazwę daje podpis.
+				if ( ! str_contains( (string) $html, '<figcaption' ) ) {
+					/* translators: %s: słowo „Tabela”. */
+					$p->set_attribute( 'aria-label', sprintf( __( '%s (przewiń w poziomie, jeśli się nie mieści)', 'zhr-okreg' ), __( 'Tabela', 'zhr-okreg' ) ) );
+				}
+				return $p->get_updated_html();
+			}
+			return $html;
+		}
 		if ( ! in_array( $block['blockName'], array( null, 'core/freeform', 'core/html' ), true ) || ! str_contains( (string) $html, '<table' ) ) {
 			return $html;
 		}
@@ -288,12 +300,13 @@ add_filter(
 
 /**
  * Szerokość treści z makiet (zmienna --zo-szerokosc, 1152 / 1248 / 1344 px) także w treści stron sprzed 0.12.2: wzorce
- * kopiowane do stron miały w układzie stałe „75rem”.
+ * kopiowane do stron miały w układzie stałe „75rem” (a w 0.12.2 zepsute „var(u002du002dzo-szerokosc)”).
  */
 add_filter(
 	'render_block_data',
 	static function ( $blok ) {
-		if ( '75rem' === ( $blok['attrs']['layout']['contentSize'] ?? '' ) ) {
+		// „var(u002du002d…)”: strony z kitu 0.12.2 (zapis bez wp_slash zgubił „\” z \u002d\u002d) — naprawa przy wyświetlaniu.
+		if ( in_array( $blok['attrs']['layout']['contentSize'] ?? '', array( '75rem', 'var(u002du002dzo-szerokosc)' ), true ) ) {
 			$blok['attrs']['layout']['contentSize'] = 'var(--zo-szerokosc)';
 		}
 		return $blok;

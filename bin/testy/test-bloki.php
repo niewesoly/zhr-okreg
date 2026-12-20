@@ -190,6 +190,7 @@ try {
 	$odpowiedz = new WP_Error( 'http_request_failed', 'timeout' );
 	$h         = do_blocks( '<!-- wp:zhr-okreg/arkusz {"zrodlo":"arkusz_kody"} /-->' );
 	$ok( str_contains( $h, 'chwilowo niedostępna' ) && str_contains( $h, 'Lista kodów jednostek' ), 'arkusz bez danych i bez kopii: komunikat + link' );
+	$ok( zhr_okreg_arkusz_tabela( array( array( 'A' ), array( '1' ) ), 'Kody <x>' ) === '<div class="zo-przewijana" role="region" tabindex="0" aria-label="Kody &lt;x&gt; (przewiń w poziomie, jeśli się nie mieści)"><table class="zo-tabela"><caption>Kody &lt;x&gt;</caption><thead><tr><th scope="col">A</th></tr></thead><tbody><tr><td data-label="A">1</td></tr></tbody></table></div>', 'tabela z arkusza w przewijanym regionie z nazwą (escapowaną)' );
 	$ok( '' === trim( do_blocks( '<!-- wp:zhr-okreg/arkusz /-->' ) ), 'arkusz bez adresu w ustawieniach: gość nic nie widzi' );
 	$k = do_blocks( '<!-- wp:zhr-okreg/kalendarz /-->' );
 	$ok( ! str_contains( $k, '<iframe' ) && str_contains( $k, 'data-src="https://calendar.google.com/calendar/embed?src=abc%40group.calendar.google.com' ) && str_contains( $k, 'Pokaż kalendarz z Google' ), 'kalendarz: bez iframe przed kliknięciem' );
@@ -350,6 +351,8 @@ try {
 	$sz_inna  = do_blocks( '<!-- wp:group {"layout":{"type":"constrained","contentSize":"40rem"}} --><div class="wp-block-group"><p>x</p></div><!-- /wp:group -->' );
 	$sz_style = wp_style_engine_get_stylesheet_from_context( 'block-supports' );
 	$ok( str_contains( $sz_style, 'max-width:var(--zo-szerokosc)' ) && ! str_contains( $sz_style, 'max-width:75rem' ) && str_contains( $sz_style, 'max-width:40rem' ) && str_contains( $sz_stara . $sz_inna, 'is-layout-constrained' ), 'układ: contentSize 75rem → var(--zo-szerokosc), inne bez zmian' );
+	do_blocks( '<!-- wp:group {"layout":{"type":"constrained","contentSize":"var(u002du002dzo-szerokosc)"}} --><div class="wp-block-group"><p>x</p></div><!-- /wp:group -->' );
+	$ok( ! str_contains( wp_style_engine_get_stylesheet_from_context( 'block-supports' ), 'u002d' ), 'układ: zepsuta szerokość z kitu 0.12.2 naprawiana przy wyświetlaniu' );
 
 	// Cloudflare Email Address Obfuscation: blok z adresem e-mail w znacznikach <!--email_off-->, raz (bez zagnieżdżania).
 	$cf_p   = '<!-- wp:paragraph --><p>Napisz: <a href="mailto:biuro@example.invalid">biuro@example.invalid</a></p><!-- /wp:paragraph -->';
@@ -368,6 +371,9 @@ try {
 		$ok( str_contains( $t, '<div class="zo-przewijana" role="region" tabindex="0" aria-label="Składki (przewiń w poziomie, jeśli się nie mieści)"><table>' ), 'stara tabela w kontenerze przewijanym' );
 		$t = do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>1</td></tr></tbody></table></figure><!-- /wp:table -->' );
 		$ok( ! str_contains( $t, 'zo-przewijana' ), 'tabela bloku bez kontenera' );
+		$ok( 1 === preg_match( '#<figure (?=[^>]*class="wp-block-table")(?![^>]*role=)(?=[^>]*tabindex="0")(?=[^>]*aria-label="Tabela \(przewiń w poziomie, jeśli się nie mieści\)")[^>]*>#', $t ), 'tabela bloku: figure z fokusem i nazwą, bez role' );
+		$t = do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>1</td></tr></tbody></table><figcaption class="wp-element-caption">Wpłaty &amp; kody</figcaption></figure><!-- /wp:table -->' );
+		$ok( str_contains( $t, 'tabindex="0"' ) && ! str_contains( $t, 'aria-label' ) && ! str_contains( $t, 'role=' ), 'tabela bloku z podpisem: fokus, nazwa z podpisu (bez aria-label i role)' );
 		// Tabela z 3 kolumnami: etykiety kolumn w komórkach (karty na telefonie); nagłówek wiersza bez etykiety; 2 kolumny bez zmian.
 		$t = do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><thead><tr><th>A</th><th>B &amp; C</th><th>D</th></tr></thead><tbody><tr><th scope="row">x</th><td>1</td><td>2</td></tr></tbody></table></figure><!-- /wp:table -->' );
 		$ok( str_contains( $t, 'zo-tabela' ) && str_contains( $t, '<td data-label="B &amp; C">1</td>' ) && str_contains( $t, '<td data-label="D">2</td>' ) && str_contains( $t, '<th scope="row">x</th>' ), 'tabela 3 kolumny: data-label' );

@@ -232,7 +232,7 @@ function zhr_okreg_utworz_strony() {
 				'post_type'    => 'wp_block',
 				'post_status'  => 'publish',
 				'post_title'   => $tytul,
-				'post_content' => $tresc,
+				'post_content' => wp_slash( $tresc ), // wp_insert_post() zdejmuje ukośniki: bez tego \u002d\u002d (--) z atrybutów bloków traci „\”.
 				'meta_input'   => array( '_zhr_okreg_wzorzec' => $slug ),
 			)
 		);
@@ -263,7 +263,7 @@ function zhr_okreg_utworz_strony() {
 				'post_name'    => $slug,
 				'post_parent'  => '' !== $s[2] ? (int) ( $rodzice[ $s[2] ] ?? 0 ) : 0,
 				'post_excerpt' => $s[4],
-				'post_content' => $tresc,
+				'post_content' => wp_slash( $tresc ), // wp_insert_post() zdejmuje ukośniki: bez tego \u002d\u002d (--) z atrybutów bloków traci „\”.
 				'menu_order'   => count( $wynik['strony'] ) + 1,
 			),
 			true
@@ -325,7 +325,7 @@ function zhr_okreg_utworz_strony() {
 					'post_type'    => 'wp_navigation',
 					'post_status'  => 'publish',
 					'post_title'   => 'Menu główne',
-					'post_content' => $menu,
+					'post_content' => wp_slash( $menu ),
 				)
 			);
 		}

@@ -164,8 +164,16 @@ jest siatką (prawa kolumna 16rem, od 1440 px 19rem, `position: sticky`), niżej
   nagłówek bez `ref`), `core/navigation-submenu` z linkiem do strony (id albo ścieżka adresu) albo prowadzące do niej;
   bez linku do strony samej grupy. Fallback: drzewo stron. `null`, gdy nie ma linku do innej strony. Od 1200 px
   `.zo-page:has(> .zo-sekcja-nav)` to siatka (kolumna 14rem, od 1440 px 16rem | treść), spis „Na tej stronie” w treści.
-- **Strona 1,5%:** kolumny `zo-kolumny-odwrocone` od 992 px — karta „Do wpisania w PIT” po lewej (szeroka), tekst po
-  prawej (22rem), jak w makiecie; poniżej 992 px jedna pod drugą.
+- **Strona 1,5%:** układ z 0.12.1 (decyzja CEO, wyjątek od pomiaru T434 v4): od 782 px kolumny `zo-kolumny-odwrocone`
+  w odwrotnej kolejności — treść po lewej (66%), karta „Do wpisania w PIT” po prawej (34%, przyklejona); kroki co 24 px,
+  „Kopiuj” w karcie jak zwykłe przyciski, 32 px od nagłówka podstrony. Reguły tylko pod `.zo-kolumny-odwrocone`.
+- **Szerokie tabele w kolumnach** przewijają się w swoim pudełku, strona się nie poszerza: tabela z Arkusza i tabela
+  kontaktów w `div.zo-przewijana` (`role="region"`, `tabindex="0"`, nazwa z podpisu — `zhr_okreg_przewijana()`),
+  blok „Tabela” — `<figure>` rdzenia (`overflow-x: auto`) z `tabindex="0"` (bez `role`: `<figure>` z podpisem nie może
+  jej mieć), stare tabele z klasycznej treści — jak wcześniej; kolumny `min-width: 0`.
+- **Kit zapisuje treść przez `wp_slash()`:** `wp_insert_post()` zdejmuje ukośniki, a rejestr wzorców serializuje „--”
+  w atrybutach jako `\u002d\u002d`; bez tego zostawało „u002du002d” (w 0.12.2 zepsuty `contentSize` — naprawiany przy
+  wyświetlaniu).
 - **Zmiany przy wyświetlaniu treści sprzed 0.12.0** (wzorce stron kopiują się do treści przy tworzeniu, więc same
   zmiany wzorców nie docierają do istniejących stron): `render_block_data` dopina powiązania `telefon_przycisk` /
   `email_przycisk` do przycisków „Zadzwoń”/„Napisz e-mail” z kitu (`inc/powiazania.php`); `functions.php`: pogrubiony tytuł
@@ -250,6 +258,7 @@ Nie używaj prawdziwych arkuszy żadnego okręgu ani w testach, ani na zrzutach.
 | `wp eval-file /bin-zo/testy/test-strony.php` | kit startowy: tworzenie, idempotencja, brak nadpisania, strona prywatności, deklaracja `a11y-*`, kosz tylko dla nieruszonej przykładowej treści (ID 1–3 przywracane), rodzic w okruszkach |
 | `wp eval-file …/test-aktualizacji.php przygotuj\|sprawdz` | aktualizacja N−1 → N z manifestu zachowuje dostosowania (instalacja z paczek, `ZHR_OKREG_MANIFEST`) |
 | `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | nagłówek i nakładka menu z klawiatury, axe |
+| `node bin/testy/szerokosc.mjs URL…` | żadna strona nie jest szersza niż okno przy 390 / 768 / 1280 / 1440 px; dane: `wp eval-file /bin-zo/testy/dane/szeroka-tabela.php` (kit, arkusz kodów z 5 kolumnami bez Google, strona `/test-szeroka-tabela/` z szerokimi tabelami w kolumnach; `… usun` sprząta) — uruchom dla wszystkich stron kitu i tej strony |
 | `node bin/testy/budzet.mjs URL…` | LCP ≤ 2,5 s, CLS 0, transfer ≤ 500 KB, JS ≤ 30 KB, 0 obcych domen |
 | `node bin/testy/regresja.mjs --adresy … --baza … --wyniki …` | regresja wizualna + axe 390/1440 (bazę z danymi okręgu trzymaj poza repozytorium) |
 | `bin/testy/wyciek.sh ADRES\|- LISTA` | brak zakazanych ciągów w opublikowanych stronach, plikach i **całej historii git**; wyjątki ŚCIEŻKA+termin w `bin/testy/wyciek-dozwolone.txt` (nazwy 16 województw tylko w `inc/jednostki.php` i `test-jednostki.php`) |

@@ -621,15 +621,16 @@ ol.is-style-kroki { counter-reset: krok; list-style: none; margin: 0; padding: 0
 .zo-karta-pit__krs { margin: 0; font: 700 var(--wp--preset--font-size--heading-1)/1.05 var(--wp--preset--font-family--head); color: var(--wp--preset--color--lime) !important; font-variant-numeric: tabular-nums; }
 .zo-dl__opis { font-size: var(--wp--preset--font-size--sm); color: var(--wp--preset--color--muted); }
 .zo-dane__nr { margin: 0; font: 600 var(--wp--preset--font-size--heading-4)/1.3 var(--wp--preset--font-family--head); color: var(--wp--preset--color--heading); font-variant-numeric: tabular-nums; }
-/* Strona 1,5% jak makieta (.layout.aside-right): do 991 px jedna kolumna (karta PIT pierwsza), od 992 px karta w szerokiej
-   kolumnie po lewej (przyklejona), treść w kolumnie 22rem po prawej, odstęp 48 px (PIT) */
+/* Strona 1,5% — układ z 0.12.1 (decyzja CEO 20.12: wyjątek od pomiaru T434 v4, pozycje PIT, K2, B1, P4): od 782 px
+   treść po lewej (66%), karta PIT po prawej (34%, przyklejona); poniżej karta nad treścią. */
 .wp-block-columns.zo-kolumny-odwrocone { gap: var(--wp--preset--spacing--60); }
-@media (min-width: 782px) and (max-width: 991.98px) { .wp-block-columns.zo-kolumny-odwrocone { flex-wrap: wrap !important; } .zo-kolumny-odwrocone > .wp-block-column { flex-basis: 100% !important; } }
-@media (min-width: 992px) {
-	.wp-block-columns.zo-kolumny-odwrocone { gap: 3rem; }
-	.zo-kolumny-odwrocone > .wp-block-column:first-child { flex: 1 1 0 !important; }
-	.zo-kolumny-odwrocone > .wp-block-column:last-child { flex: 0 0 22rem !important; }
-	.zo-kolumny-odwrocone .zo-karta-pit { position: sticky; top: calc(var(--zo-naglowek) + var(--wp--preset--spacing--40)); }
+.zo-kolumny-odwrocone > .wp-block-column { min-width: 0; } /* szeroka tabela przewija się w swoim pudełku, nie poszerza strony */
+@media (min-width: 782px) { .wp-block-columns.zo-kolumny-odwrocone { flex-direction: row-reverse; } .zo-kolumny-odwrocone .zo-karta-pit { position: sticky; top: calc(var(--zo-naglowek) + var(--wp--preset--spacing--40)); } }
+.zo-kolumny-odwrocone .zo-karta-pit { padding: var(--wp--preset--spacing--50); border: 0; border-top: var(--wp--custom--accent) solid var(--wp--preset--color--lime); }
+.zo-kolumny-odwrocone .wp-block-button.zo-kopiuj__przycisk > .wp-block-button__link { padding: .625rem 1.5rem; } /* jak przyciski (theme.json), nie B1 */
+.zo-kolumny-odwrocone ol.is-style-kroki { gap: var(--wp--preset--spacing--50); }
+.zo-kolumny-odwrocone .is-style-kroki > li:not(:last-child)::after { bottom: calc(-1 * var(--wp--preset--spacing--50) + .375rem); }
+@media (min-width: 1200px) { .zo-page:has(.zo-kolumny-odwrocone) { padding-top: var(--wp--preset--spacing--60); } }
 }
 
 /* Kontakt */

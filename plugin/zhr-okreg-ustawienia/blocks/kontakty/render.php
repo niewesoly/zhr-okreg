@@ -33,6 +33,7 @@ if ( '' !== $zhr_biuro ) {
 $zhr_kol = array( 'Sprawa', 'Kto', 'Kontakt' );
 ?>
 <div <?php echo get_block_wrapper_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- funkcja rdzenia zwraca bezpieczne atrybuty. ?>>
+	<div class="zo-przewijana" role="region" tabindex="0" aria-label="Adresy do konkretnych spraw (przewiń w poziomie, jeśli się nie mieści)">
 	<table class="zo-tabela zo-kontakty">
 		<caption>Adresy do konkretnych spraw</caption>
 		<thead><tr>
@@ -60,4 +61,5 @@ $zhr_kol = array( 'Sprawa', 'Kto', 'Kontakt' );
 			<?php endforeach; ?>
 		</tbody>
 	</table>
+	</div>
 </div>
