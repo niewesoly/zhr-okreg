@@ -3,6 +3,29 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+### Dodane
+- **Lista jednostek ze Spisu jednostek ZHR** — blok „Lista jednostek (spis ZHR)” (`zhr-okreg/jednostki`): gromady
+  i drużyny, których położenie w spisie (spis-jednostek.zhr.pl) leży w województwach zaznaczonych w Ustawieniach okręgu
+  (nowa sekcja „Spis jednostek ZHR — województwa okręgu”, 16 pól wyboru). Pogrupowane wg rodzaju rozpoznanego z nazwy
+  (gromady zuchowe, drużyny harcerek, harcerzy, wędrownicze, inne), nawigacja po rodzajach, nazwy prowadzą do stron
+  jednostek w spisie, „Stan na”. Bez JS; kolumny 1/2/3 (telefon / od 768 / od 1200 px).
+- Pobieranie spisu **w tle** (WP-Cron dwa razy na dobę, od razu po zmianie województw i po „Pobierz spis teraz”);
+  wyświetlenie strony nigdy nie czeka na spis. Przy awarii spisu — ostatnia pobrana lista do 30 dni i ponowienie co
+  godzinę; przyczyna widoczna tylko dla administratora.
+- Ekran ustawień: data ostatniego i następnego pobrania, liczba jednostek, ostatni błąd, rozwijane listy jednostek bez
+  położenia (lub z błędnym) i poza Polską — z linkami do spisu (dane nie znikają po cichu). Długość geograficzna
+  przesunięta o 360° poprawiana automatycznie.
+- Granice województw z Państwowego Rejestru Granic (GUGiK, dane otwarte), uproszczone do ok. 180 KB
+  (`dane/wojewodztwa.json`, źródło i licencja w `dane/ZRODLO.md`, odtworzenie: `bin/granice-wojewodztw.py`).
+- Test `bin/testy/test-jednostki.php` (fikcyjne nagranie odpowiedzi spisu, bez sieci); w bramce wydania.
+### Zmienione
+- Wzorzec „Strona: Gromady i drużyny” (kit startowy): najpierw lista ze spisu ZHR, pod nią tabela z Arkusza Google;
+  nieskonfigurowany blok jest niewidoczny dla odwiedzających. Istniejące strony bez zmian.
+- Test wycieku: wyjątki ŚCIEŻKA+termin (`bin/testy/wyciek-dozwolone.txt`) — nazwy województw dozwolone tylko w etykietach
+  listy jednostek i jej teście; reszta tych plików (także w historii git) sprawdzana jak dotąd.
+### Dokumentacja
+- Instrukcja administratora: nowy rozdział 9 „Lista jednostek ze spisu ZHR” (kolejne rozdziały przesunięte o jeden).
+  Dokumentacja dewelopera: API spisu (pola, RODO), granice PRG, synchronizacja, test.
 
 ## [0.9.4] – 2026-12-19
 ### Dodane

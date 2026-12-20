@@ -12,7 +12,7 @@ opisuje [`instrukcja-administratora.md`](instrukcja-administratora.md).
   zmienia się raz (Wygląd → Wzorce) i zmiana działa na całej stronie. Układ w środku też jest zablokowany.
 - **Lista bloków dla Redaktora** (rola bez uprawnień administratora): akapit, nagłówek, lista, obraz, galeria, cytat,
   tabela, szczegóły (pytania i odpowiedzi), przyciski, separator, grupa, kolumny, okładka, plik, osadzenie, własny HTML,
-  wzorce oraz bloki wtyczki (Tabela z Arkusza Google, Kalendarz Google (po kliknięciu), Karty podstron, kontakty).
+  wzorce oraz bloki wtyczki (Lista jednostek (spis ZHR), Tabela z Arkusza Google, Kalendarz Google (po kliknięciu), Karty podstron, kontakty).
   Administrator ma wszystkie bloki. Bloki już obecne w starej treści zostają.
 - **Dane okręgu** (adres, telefony, e-maile funkcyjne, KRS, NIP, REGON, OZK, arkusze, kalendarz, funkcje) wpisuje się
   tylko w Ustawienia → Ustawienia okręgu — w treści stron pojawiają się same. Tabele gromad i kodów 1,5% poprawia się
@@ -49,7 +49,8 @@ stałą szerokość (np. 800 px) — na telefonie strona przewija się w bok.
   Adres kalendarza jest w Ustawieniach okręgu (prosi o to administratora). Blok wczytuje kalendarz dopiero po kliknięciu
   i ma tytuł.
 - [ ] **Dokument, arkusz, formularz Google** — zamiast ramki daj link, np. „Lista sprzętu (Dokument Google, otwiera się
-  w nowej karcie)”. Tabele gromad i kodów 1,5% — blok **„Tabela z Arkusza Google”**.
+  w nowej karcie)”. Lista gromad i drużyn ze spisu ZHR — blok **„Lista jednostek (spis ZHR)”**; tabele z arkusza
+  (gromady, kody 1,5%) — blok **„Tabela z Arkusza Google”**.
 - [ ] **Mapa** — link „Pokaż na mapie” do Map Google / OpenStreetMap; adres napisz tekstem.
 - [ ] **Film YouTube** — blok **Osadzenie → YouTube** (wklej sam adres filmu), nie kod `<iframe>`.
 - [ ] Jeśli ramka naprawdę musi zostać: ma atrybut `title` z opisem treści (np. `title="Mapa dojazdu do harcówki"`),

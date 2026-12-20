@@ -13,13 +13,15 @@ i `WebSocket`), Google Chrome (testy CDP), python3.
 | ├ `inc/dane.php` | model danych: pola (`zhr_okreg_pola()`, `_tak_nie()`, `_obrazy()`), funkcje z formą m/ż, `zhr_okreg_wartosc( $klucz, $args )` — **jedyne** miejsce, które zamienia ustawienia na tekst/HTML |
 | ├ `inc/ekran.php` | ekran Ustawienia → Ustawienia okręgu (Settings API, bez JS), sanitizacja `zhr_okreg_oczysc()`, lista kontrolna |
 | ├ `inc/powiazania.php` | źródło powiązań bloków `zhr-okreg/ustawienia`, ukrywanie bloków z pustym powiązaniem, wartości w edytorze |
-| ├ `inc/bloki.php` + `blocks/` | bloki dynamiczne `zhr-okreg/arkusz`, `/kalendarz`, `/podstrony`, `/kontakty`, `/na-tej-stronie` (render w PHP, edytor w `blocks/edytor.js` z `ServerSideRender`), lista bloków dla Redaktora |
+| ├ `inc/jednostki.php` + `dane/` | lista jednostek ze Spisu jednostek ZHR: województwa (TERYT), granice PRG `dane/wojewodztwa.json` (źródło i licencja: `dane/ZRODLO.md`), punkt w wielokącie, mapowanie i walidacja, synchronizacja WP-Cron |
+| ├ `inc/bloki.php` + `blocks/` | bloki dynamiczne `zhr-okreg/arkusz`, `/jednostki`, `/kalendarz`, `/podstrony`, `/kontakty`, `/na-tej-stronie` (render w PHP, edytor w `blocks/edytor.js` z `ServerSideRender`), lista bloków dla Redaktora |
 | ├ `inc/strony.php` | kit startowy (szkice stron ze wzorców motywu, wzorce synchronizowane, menu, strona prywatności, nieruszona przykładowa treść WordPressa do kosza) |
 | ├ `inc/okruszki.php` + `assets/okruszki.js` | „rodzic w okruszkach” (meta strony, pole w panelu dokumentu) dla bloku Okruszki i Yoast SEO |
 | ├ `inc/seo.php`, `bezpieczenstwo.php` | meta/JSON-LD; nagłówki bezpieczeństwa, wyłączone XML-RPC, lista kont REST dla gości |
 | ├ `inc/aktualizacje.php` | aktualizacje motywu i wtyczki z manifestu (Update URI) |
 | └ `inc/cloudflare.php` | `data-cfasync="false"` na skryptach (Rocket Loader) |
 | `bin/wydanie.sh` | wydanie: nagłówki wersji → bramki → `dist/` |
+| `bin/granice-wojewodztw.py` | odtworzenie `dane/wojewodztwa.json` z PRG (GUGiK), tylko biblioteka standardowa Pythona |
 | `bin/zmien-slug.sh` | zmiana nazwy technicznej — **nieużywana**: slug jest ostateczny |
 | `bin/testy/` | testy (niżej) |
 | `docs/` | instrukcje (PL), `docs/img/` — zrzuty wyłącznie z fikcyjnego „Okręgu Przykładowego” |
@@ -64,6 +66,42 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──zapis──▶ opcja `zhr_ok
 - Walidacja przy zapisie: `zhr_okreg_google_blad( $klucz, $adres )` (te same parsery co bloki; tajny iCal
   `/calendar/ical/…/private…` odrzucany). `zhr_okreg_oczysc()` zostawia wtedy poprzednią wartość i dodaje
   `add_settings_error` (tylko gdy jest ekran — zapis z WP-CLI/migracji po cichu zostawia poprzednią wartość).
+
+### Lista jednostek ze Spisu jednostek ZHR (`zhr-okreg/jednostki`, `inc/jednostki.php`)
+- **API:** `GET https://spis-jednostek.zhr.pl/api/index.php/scoutGroup` → `{"status":"OK","list":[…]}` (stan 20.12.2026:
+  ok. 1000 jednostek, ok. 230 KB, wszystko w jednej odpowiedzi — bez stronicowania; Cloudflare, `cache-control: no-store`,
+  bez ETag, bez nagłówków CORS i limitów). Pola (wszystkie tekstem): `id_scout_group`, `sg_url`, `sg_url_qty`, `sg_name`,
+  `sg_lat`, `sg_lng`. Strona jednostki: `https://spis-jednostek.zhr.pl/druzyna/{sg_url}` + `-{sg_url_qty}` gdy > 1.
+- **RODO:** lista nie zawiera danych osób. **Nie wywołujemy** `scoutGroup/get/{id}` (karta jednostki: imię i nazwisko,
+  e-mail, telefon drużynowego). Zapisujemy i pokazujemy tylko: nazwę (`sanitize_text_field`, ≤ 200 znaków), adres strony
+  w spisie (slug `^[a-z0-9-]+$`, inaczej sama nazwa bez linku), rodzaj (z nazwy), liczby, datę „Stan na”. Położenie służy
+  tylko do przypisania województwa i nie jest zapisywane. Spis pyta serwer, nie przeglądarka odwiedzającego.
+- **Województwa:** `zhr_okreg_wojewodztwa()` (kod TERYT ⇒ nazwa), ustawienie `wojewodztwa` (lista kodów; `zhr_okreg_oczysc()`
+  przepuszcza tylko znane kody). Granice: `dane/wojewodztwa.json` z PRG (GUGiK, „bezpłatnie i do dowolnego
+  wykorzystania”), Douglas–Peucker 0,003° (ok. 250 m), 4 miejsca po przecinku, ok. 180 KB, `bbox` na województwo; plik
+  czytany tylko przy synchronizacji. `zhr_okreg_wojewodztwa_punktu()` — `bbox`, potem parzystość przecięć po wszystkich
+  pierścieniach (`zhr_okreg_punkt_w_pierscieniach()`). Klucze JSON „10”… PHP zamienia na liczby — kody zawsze przez
+  `str_pad`/`strval`.
+- **Mapowanie** `zhr_okreg_spis_mapuj()`: `jednostki` (`id`, `nazwa`, `url`, `typ`, `woj[]`), `bledne` (z `powod`: brak
+  id/nazwy, brak współrzędnych, szerokość > 90), `poza` (poza 16 wielokątami), `poprawione` (długość poza ±180
+  sprowadzona o wielokrotność 360° — w spisie zdarzają się wartości typu −340). Nic nie ginie po cichu: `bledne` i `poza`
+  są na ekranie ustawień. Rodzaj `zhr_okreg_typ_jednostki()` — heurystyka z nazwy (hufiec/szczep/związek drużyn|gromad/
+  chorągiew/krąg harcerstwa ⇒ `inne`; gromad/zuch/GZ ⇒ `gromady`; wędrowni ⇒ `wedrownicze`; harcerek/żeńsk/DHek ⇒
+  `harcerek`; harcerzy/DH ⇒ `harcerzy`; reszta `inne`).
+- **Synchronizacja tylko w tle:** zdarzenie WP-Cron `zhr_okreg_spis_sync` (`ZHR_OKREG_SPIS_CRON`) — cykliczne `twicedaily`
+  (planowane na `init`, usuwane przy dezaktywacji wtyczki) + pojedyncze „od razu” przy zmianie `wojewodztwa`
+  (`update_option_`/`add_option_` opcji), przy braku kopii w czasie wyświetlenia i przy „Pobierz spis teraz”
+  (`admin_post_zhr_okreg_odswiez_spis`, nonce + `manage_options`: czyści zaplanowane, planuje teraz, `spawn_cron()`).
+  **Wyświetlenie strony nigdy nie pyta spisu** — `zhr_okreg_spis_dane()` czyta opcję `zhr_okreg_spis` (bez autoload).
+  `zhr_okreg_spis_pobierz()`: `wp_safe_remote_get` (10 s, limit 2 MB). Błąd (WP_Error/0/5xx, inny kod HTTP, nieznany
+  format lub ucięty JSON, 0 jednostek albo mniej niż połowa poprzedniej liczby) ⇒ kopia zostaje, przyczyna w
+  `zhr_okreg_spis_stan` (`blad`, `czas`), ponowienie za 1 h. Kopia starsza niż `ZHR_OKREG_SPIS_KOPIA` (30 dni) nie jest
+  pokazywana. Strony z `DISABLE_WP_CRON` muszą mieć systemowy cron wywołujący `wp-cron.php`.
+- **Render:** bez województw — nic (administrator: link do ustawień). Inaczej: podsumowanie, `<nav aria-label="Rodzaje
+  jednostek">` (gdy ≥ 2 rodzaje), dla rodzaju `<section aria-labelledby>` + `<h2 id="jednostki-…">` + `<ul>` (sortowanie
+  `Collator` pl_PL z liczbami albo `strnatcasecmp`), linki w tej samej karcie, „Stan na” + źródło; przyczyna błędu tylko
+  dla administratora. Bez JS. Style: `theme.css` (`.zo-jednostki*`, kolumny 1/2/3 od 768/1200 px).
+- **Odtworzenie granic:** `python3 -I bin/granice-wojewodztw.py` (albo z pobranym GeoJSON jako argument).
 
 ### Blok „Na tej stronie” (`zhr-okreg/na-tej-stronie`)
 `zhr_okreg_naglowki_h2( $post_id )` — z treści strony (tylko gdy zawiera ten blok) zbiera bloki `core/heading` poziomu 2,
@@ -131,12 +169,13 @@ Nie używaj prawdziwych arkuszy żadnego okręgu ani w testach, ani na zrzutach.
 |---|---|
 | `wp eval-file /bin-zo/testy/test-ustawienia.php` | model danych i powiązania (KRS, administrator danych, formy funkcji, ukrywanie pustych, Rocket Loader, telefony i profile w stopce, manifest 404/200) |
 | `wp eval-file /bin-zo/testy/test-bloki.php` | CSV z Arkusza, adresy Google i walidacja przy zapisie (tajny iCal), escapowanie, kopia zapasowa (7 dni), „Odśwież teraz”, podpowiedzi administratora, kalendarz, kontakty, „Na tej stronie”, SEO, luki `zo-luka`, rodzic w okruszkach (rdzeń i Yoast) |
+| `wp eval-file /bin-zo/testy/test-jednostki.php` | lista jednostek: punkt w wielokącie, granice PRG (znane punkty), mapowanie fikcyjnego nagrania `testy/dane/spis-jednostek.json` (bez współrzędnych, długość −338, zły slug, HTML w nazwie), rodzaje, synchronizacja tylko w WP-Cron (wyświetlenie = 0 zapytań), ostatnia kopia przy błędach i ponowienie za 1 h, 30 dni, „Pobierz spis teraz”, ustawienia, render i ekran |
 | `wp eval-file /bin-zo/testy/test-strony.php` | kit startowy: tworzenie, idempotencja, brak nadpisania, strona prywatności, deklaracja `a11y-*`, kosz tylko dla nieruszonej przykładowej treści (ID 1–3 przywracane), rodzic w okruszkach |
 | `wp eval-file …/test-aktualizacji.php przygotuj\|sprawdz` | aktualizacja N−1 → N z manifestu zachowuje dostosowania (instalacja z paczek, `ZHR_OKREG_MANIFEST`) |
 | `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | nagłówek i nakładka menu z klawiatury, axe |
 | `node bin/testy/budzet.mjs URL…` | LCP ≤ 2,5 s, CLS 0, transfer ≤ 500 KB, JS ≤ 30 KB, 0 obcych domen |
 | `node bin/testy/regresja.mjs --adresy … --baza … --wyniki …` | regresja wizualna + axe 390/1440 (bazę z danymi okręgu trzymaj poza repozytorium) |
-| `bin/testy/wyciek.sh ADRES\|- LISTA` | brak zakazanych ciągów w opublikowanych stronach, plikach i **całej historii git** |
+| `bin/testy/wyciek.sh ADRES\|- LISTA` | brak zakazanych ciągów w opublikowanych stronach, plikach i **całej historii git**; wyjątki ŚCIEŻKA+termin w `bin/testy/wyciek-dozwolone.txt` (nazwy 16 województw tylko w `inc/jednostki.php` i `test-jednostki.php`) |
 
 Każdy test PHP kończy się `Success: …` albo `Error: …`. Dodatkowo: PHPCS WordPress-Extra 0 uwag, axe 0 i walidator Nu 0
 na zmienionych szablonach (390 i 1440 px).

@@ -8,13 +8,14 @@ Spis: [1. Co dostajesz](#1-co-dostajesz) · [2. Instalacja](#2-instalacja-ok-10-
 [3. Ustawienia okręgu](#3-ustawienia-okręgu-krok-po-kroku) · [4. Nazwa i logo](#4-nazwa-i-logo) ·
 [5. Wariant kolorystyczny](#5-wariant-kolorystyczny) · [6. Strony startowe](#6-strony-startowe) ·
 [7. Luki i publikacja](#7-uzupełnianie-luk-i-publikacja) · [8. Arkusze i Kalendarz Google](#8-arkusze-i-kalendarz-google) ·
-[9. Menu i stopka](#9-menu-i-stopka) · [10. Deklaracja dostępności](#10-deklaracja-dostępności--coroczny-przegląd) ·
-[11. Aktualizacje](#11-aktualizacje) · [12. Czego nie robić](#12-czego-nie-robić)
+[9. Lista jednostek ze spisu ZHR](#9-lista-jednostek-ze-spisu-zhr) · [10. Menu i stopka](#10-menu-i-stopka) ·
+[11. Deklaracja dostępności](#11-deklaracja-dostępności--coroczny-przegląd) · [12. Aktualizacje](#12-aktualizacje) ·
+[13. Czego nie robić](#13-czego-nie-robić)
 
 ## 1. Co dostajesz
 - **Motyw „ZHR Okręg”** (`zhr-okreg-<wersja>.zip`) — wygląd strony.
 - **Wtyczkę „ZHR Okręg – ustawienia”** (`zhr-okreg-ustawienia-<wersja>.zip`) — dane okręgu w jednym miejscu, gotowe strony,
-  tabele z Arkusza Google i kalendarz. Dane trzymamy we wtyczce, żeby nie zginęły przy zmianie albo aktualizacji motywu.
+  lista jednostek ze Spisu jednostek ZHR, tabele z Arkusza Google i kalendarz. Dane trzymamy we wtyczce, żeby nie zginęły przy zmianie albo aktualizacji motywu.
 - Plik `SHA256SUMS` — sumy kontrolne paczek (opcjonalnie: porównaj je z sumą pobranego pliku).
 
 **Nie rozpakowuj plików ZIP** — WordPress wgrywa je w całości.
@@ -52,6 +53,8 @@ Ustawienia → **Ustawienia okręgu**. Na górze jest **lista kontrolna** — po
    je ma (od tego zależy administrator danych w polityce prywatności i numer KRS do 1,5%).
 4. **Okręgowy Zespół Kryzysowy** — e-mail (wymagany przez Standardy Ochrony Małoletnich ZHR), opcjonalnie telefon.
 5. **Kalendarz Google i arkusze Google** — zob. [rozdział 8](#8-arkusze-i-kalendarz-google). Możesz je uzupełnić później.
+   **Spis jednostek ZHR — województwa okręgu** (pola wyboru niżej w formularzu) — zob.
+   [rozdział 9](#9-lista-jednostek-ze-spisu-zhr).
 6. **Facebook, Instagram, YouTube** — pełne adresy profili okręgu (puste = ikona się nie pokazuje).
 7. **Cloudflare** — pole „Wyłącz Rocket Loader Cloudflare…” jest **zaznaczone** i tak ma zostać (także gdy nie wiesz,
    czy strona stoi za Cloudflare — niczemu nie szkodzi). Bez niego menu na telefonie, przycisk „Kopiuj” i kalendarz mogą
@@ -249,7 +252,52 @@ Opublikowane materiały i ustawienia → **Zakończ publikowanie**), strona nada
 - Po kliknięciu Google pokazuje pusty kalendarz albo komunikat o braku dostępu: kalendarz nie jest publiczny (krok 3) —
   wyłączenie albo włączenie udostępniania może potrwać u Google do kilku godzin.
 
-## 9. Menu i stopka
+## 9. Lista jednostek ze spisu ZHR
+Strona sama pokazuje gromady i drużyny okręgu ze **[Spisu jednostek ZHR](https://spis-jednostek.zhr.pl/)**. Nie trzeba
+niczego przepisywać: jednostka, która ma w spisie zaznaczone położenie na mapie, pojawia się na liście okręgu, jeśli to
+położenie leży w wybranych województwach.
+
+**Włączenie (raz):**
+1. Ustawienia → **Ustawienia okręgu** → w formularzu sekcja **„Spis jednostek ZHR — województwa okręgu”** → zaznacz
+   województwo albo kilka województw, z których jednostki należą do okręgu.
+2. **Zapisz ustawienia okręgu.** Strona od razu zleca pobranie spisu w tle — po kilku sekundach odśwież ekran ustawień:
+   w sekcji **„Spis jednostek ZHR”** (nad formularzem) zobaczysz datę ostatniego pobrania i liczbę jednostek w wybranych
+   województwach.
+
+**Gdzie się pokazuje:** blok **„Lista jednostek (spis ZHR)”**. Jest już na stronie startowej *Gromady i drużyny* (nad
+tabelą z Arkusza Google). Na innej stronie: **+** → wpisz „jednostki” → **Lista jednostek (spis ZHR)**. Blok nie ma
+ustawień — zawsze pokazuje województwa z Ustawień okręgu.
+
+**Co widzi odwiedzający:** liczbę jednostek, przyciski z rodzajami (Gromady zuchowe, Drużyny harcerek, Drużyny harcerzy,
+Drużyny wędrownicze, Inne jednostki — np. hufce i szczepy) i pod nimi nazwy jednostek w kolumnach. Nazwa prowadzi do
+strony jednostki w Spisie jednostek ZHR (tam są dane kontaktowe, które jednostka sama podała w spisie). Na dole „**Stan
+na:** data, godzina · Źródło: Spis jednostek ZHR”.
+- Rodzaj jednostki strona rozpoznaje **po nazwie** (spis nie podaje rodzaju osobno). Nazwa bez słów „gromada”, „harcerek”,
+  „harcerzy”, „wędrowni…” ani skrótu (GZ, DH, DHek) trafia do „Inne jednostki”.
+- Strona nie pokazuje miejscowości ani mapy — spis nie podaje miejscowości osobno.
+
+**Odświeżanie:** strona pobiera spis w tle **dwa razy na dobę** i od razu po zmianie województw. Odwiedzający nigdy na
+to nie czekają — widzą ostatnią pobraną listę. Po zmianie w spisie możesz kliknąć **Pobierz spis teraz** (sekcja „Spis
+jednostek ZHR”), a po kilku sekundach odświeżyć ekran ustawień. Gdy spis nie odpowiada, strona pokazuje ostatnią pobraną
+listę (z datą „Stan na”) najwyżej przez **30 dni** i sama ponawia próbę co godzinę; zalogowany administrator widzi pod
+listą, co się stało.
+
+**Jednostki bez położenia i poza Polską:** w sekcji „Spis jednostek ZHR” są dwie rozwijane listy (dla całej Polski):
+„Jednostki bez położenia albo z błędnym” i „Jednostki poza granicami Polski”. Tych jednostek nie ma na liście żadnego
+okręgu. Jeśli widzisz tam jednostkę swojego okręgu, poproś jej drużynową / drużynowego albo komendę o ustawienie położenia
+w Spisie jednostek ZHR — na stronie okręgu niczego się nie poprawia. Jednostka „przy granicy” województwa trafia tam,
+gdzie wskazuje jej znacznik w spisie.
+
+**Lista ze spisu czy Arkusz Google?** Lista ze spisu jest automatyczna, ale zawiera tylko nazwy. Tabela z Arkusza Google
+(rozdział 8) może mieć więcej (miejsca i terminy zbiórek, kontakty funkcyjne), ale ktoś musi ją prowadzić. Na stronie
+*Gromady i drużyny* są oba bloki; nieskonfigurowany jest niewidoczny dla odwiedzających. Ten, którego nie używasz, usuń
+(zaznacz blok → ⋮ → Usuń).
+
+**Dane osobowe:** strona pobiera ze spisu tylko listę jednostek (nazwa, adres strony w spisie, położenie). Położenia nie
+pokazuje — służy tylko do wyboru województwa. Nie pobiera danych drużynowych ani nic o odwiedzających (spis pyta serwer
+strony, nie przeglądarka odwiedzającego), więc polityki prywatności nie trzeba zmieniać.
+
+## 10. Menu i stopka
 Wygląd → Edytor → **Nawigacja** → „Menu główne”. Najwyżej ok. 6 pozycji głównych (więcej nie zmieści się w jednym wierszu
 na komputerze); resztę wstaw jako pozycje podrzędne. To samo menu działa na telefonie (przycisk „Menu”).
 Pozycje prowadzące do **nieopublikowanych** stron są dla odwiedzających niewidoczne — pojawią się same po publikacji
@@ -270,7 +318,7 @@ Nad kolumnami jest pas logotypów partnerów (wzorzec „Logotypy partnerów”)
 Jeśli stopka była zmieniana w edytorze przed wersją 0.9.3, WordPress zostawia Twoją wersję; nową dostaniesz przez
 Stopka → ⋮ → **Wyczyść dostosowania** (to usuwa Twoje zmiany w stopce).
 
-## 10. Deklaracja dostępności — coroczny przegląd
+## 11. Deklaracja dostępności — coroczny przegląd
 Ustawa o dostępności cyfrowej wymaga aktualnej deklaracji. **Do 31 marca każdego roku**:
 1. Przejrzyj stronę, zwłaszcza to, co doszło w ciągu roku: nowe dokumenty PDF, zdjęcia z tekstem, wklejone mapy i filmy,
    tabele (lista kontrolna w [`redakcja.md`](redakcja.md)).
@@ -281,7 +329,7 @@ Ustawa o dostępności cyfrowej wymaga aktualnej deklaracji. **Do 31 marca każd
 Osoba do kontaktu w deklaracji to funkcja z Ustawień okręgu (domyślnie Sekretarz / Sekretarka) — zmiana osoby = zmiana
 w Ustawieniach, nie w treści. Wpisz przypomnienie w kalendarz okręgu.
 
-## 11. Aktualizacje
+## 12. Aktualizacje
 **Teraz (wersje 0.9.x): ręcznie.** Gdy dostaniesz nowe paczki:
 1. Zrób kopię zapasową (baza + pliki).
 2. Wtyczki → Dodaj wtyczkę → Wyślij wtyczkę na serwer → nowy `zhr-okreg-ustawienia-<wersja>.zip` → Zainstaluj.
@@ -303,7 +351,7 @@ Aktualizacja (ręczna i automatyczna) **nie zmienia** Twoich ustawień okręgu, 
 w edytorze witryny ani wzorców synchronizowanych. Wtyczka zostaje włączona. Po aktualizacji obejrzyj stronę główną
 i stronę Kontakt.
 
-## 12. Czego nie robić
+## 13. Czego nie robić
 - Nie wpisuj danych okręgu (telefon, adres, KRS) w treść stron ani w szablony — tylko w Ustawienia okręgu.
 - Nie wgrywaj zdjęć dzieci bez zgód; nie używaj grafik z tekstem w obrazku (niedostępne dla czytników ekranu).
 - Nie zmieniaj kolorów pojedynczych bloków — wybierz wariant stylu (kontrast jest sprawdzony tylko dla wariantów).
