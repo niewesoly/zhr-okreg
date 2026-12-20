@@ -3,6 +3,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+
+## [0.10.0] – 2026-12-20
 ### Dodane
 - **Lista jednostek ze Spisu jednostek ZHR** — blok „Lista jednostek (spis ZHR)” (`zhr-okreg/jednostki`): gromady
   i drużyny, których położenie w spisie (spis-jednostek.zhr.pl) leży w województwach zaznaczonych w Ustawieniach okręgu

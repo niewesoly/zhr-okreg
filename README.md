@@ -1,6 +1,6 @@
 # ZHR Okręg — motyw WordPress dla okręgów ZHR
 
-Wersja: 0.9.4
+Wersja: 0.10.0
 
 > Slug `zhr-okreg` (katalog motywu, wtyczka `zhr-okreg-ustawienia`, prefiksy) jest **ostateczny**. Nazwa wyświetlana i paleta są **robocze** — do uzgodnienia z centralą ZHR przed udostępnieniem innym okręgom.
 
