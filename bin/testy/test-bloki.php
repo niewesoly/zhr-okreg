@@ -390,8 +390,8 @@ try {
 	$ok( ! str_contains( $akt_kontakt . $akt_kalendarz . $akt_instr, 'zo-aktualizacja' ) && str_contains( $akt_inna, 'zo-aktualizacja' ), 'nagłówek: data aktualizacji ukryta na stronach Kontakt, Kalendarz i Dla instruktorów, na innych jest' );
 
 	// Tabela wieku z kitu: podpis tylko dla czytników ekranu (T4); inne podpisy widoczne.
-	$tab = static fn( $podpis ) => do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>a</td></tr></tbody></table><figcaption class="wp-element-caption">' . $podpis . '</figcaption></figure><!-- /wp:table -->' );
-	$ok( str_contains( $tab( 'Rodzaje jednostek według wieku' ), 'wp-element-caption screen-reader-text' ) && ! str_contains( $tab( 'Kody jednostek' ), 'screen-reader-text' ), 'tabela wieku: podpis ukryty wizualnie, inne podpisy bez zmian' );
+	$tabela_wieku = static fn( $podpis ) => do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>a</td></tr></tbody></table><figcaption class="wp-element-caption">' . $podpis . '</figcaption></figure><!-- /wp:table -->' );
+	$ok( str_contains( $tabela_wieku( 'Rodzaje jednostek według wieku' ), 'wp-element-caption screen-reader-text' ) && ! str_contains( $tabela_wieku( 'Kody jednostek' ), 'screen-reader-text' ), 'tabela wieku: podpis ukryty wizualnie, inne podpisy bez zmian' );
 
 	// Nazwa w nagłówku: dopisek „ZHR” na telefon, gdy tytułu strony go nie ma (N11).
 	$nazwa = get_option( 'blogname' );
