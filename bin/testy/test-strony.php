@@ -114,8 +114,17 @@ try {
 	}
 	$przed = get_post( $istniejaca )->post_content;
 
-	$w1 = zhr_okreg_utworz_strony();
-	$zepsute = array_filter( get_posts( array( 'post_type' => array( 'page', 'wp_block', 'wp_navigation' ), 'post_status' => 'any', 'numberposts' => -1 ) ), static fn( $p ) => 1 === preg_match( '/(?<!\\\\)u002d/', $p->post_content ) );
+	$w1      = zhr_okreg_utworz_strony();
+	$zepsute = array_filter(
+		get_posts(
+			array(
+				'post_type'   => array( 'page', 'wp_block', 'wp_navigation' ),
+				'post_status' => 'any',
+				'numberposts' => -1,
+			)
+		),
+		static fn( $p ) => 1 === preg_match( '/(?<!\\\\)u002d/', $p->post_content )
+	);
 	$ok( array() === $zepsute, 'kit: atrybuty z „--” zapisane z ukośnikiem (\\u002d), nie „u002d”' );
 	$ok( in_array( 'Składki', $w1['pominiete'], true ) || in_array( 'Składki okręgu', $w1['pominiete'], true ) || ! in_array( 'Składki', $w1['strony'], true ), 'istniejąca strona pominięta' );
 	$ok( get_post( $istniejaca )->post_content === $przed, 'istniejąca strona bez zmian' );

@@ -10,10 +10,10 @@
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- skrypt testowy.
-$adres   = 'https://docs.google.com/spreadsheets/d/e/2PACX-test-szerokosc/pubhtml';
-$klucz   = 'zhr_okreg_arkusz_' . md5( zhr_okreg_arkusz_csv_url( $adres ) );
-$strona  = get_page_by_path( 'test-szeroka-tabela' );
-$o       = get_option( ZHR_OKREG_OPCJA, array() );
+$adres    = 'https://docs.google.com/spreadsheets/d/e/2PACX-test-szerokosc/pubhtml';
+$klucz    = 'zhr_okreg_arkusz_' . md5( zhr_okreg_arkusz_csv_url( $adres ) );
+$strona   = get_page_by_path( 'test-szeroka-tabela' );
+$o        = get_option( ZHR_OKREG_OPCJA, array() );
 $usuwanie = in_array( 'usun', $args ?? array(), true );
 
 if ( $usuwanie ) {
@@ -31,7 +31,13 @@ if ( $usuwanie ) {
 }
 
 zhr_okreg_utworz_strony();
-foreach ( get_posts( array( 'post_type' => 'page', 'post_status' => 'draft', 'numberposts' => -1 ) ) as $p ) {
+foreach ( get_posts(
+	array(
+		'post_type'   => 'page',
+		'post_status' => 'draft',
+		'numberposts' => -1,
+	)
+) as $p ) {
 	if ( $p->ID > 3 ) {
 		wp_publish_post( $p->ID );
 	}
@@ -49,7 +55,7 @@ $dane = array(
 update_option( $klucz, $dane, false );
 set_transient( $klucz, $dane, DAY_IN_SECONDS );
 
-$kom = str_repeat( '<td>Przykładowa długa wartość</td>', 8 );
+$kom   = str_repeat( '<td>Przykładowa długa wartość</td>', 8 );
 $tresc = '<!-- wp:columns {"className":"zo-kolumny-odwrocone"} --><div class="wp-block-columns zo-kolumny-odwrocone">'
 	. '<!-- wp:column {"width":"34%"} --><div class="wp-block-column" style="flex-basis:34%"><!-- wp:pattern {"slug":"zhr-okreg/karta-pit"} /--></div><!-- /wp:column -->'
 	. '<!-- wp:column {"width":"66%"} --><div class="wp-block-column" style="flex-basis:66%">'
@@ -59,7 +65,7 @@ $tresc = '<!-- wp:columns {"className":"zo-kolumny-odwrocone"} --><div class="wp
 	. '<!-- wp:columns --><div class="wp-block-columns"><!-- wp:column --><div class="wp-block-column">'
 	. '<!-- wp:html --><table><tr>' . $kom . '</tr></table><!-- /wp:html -->'
 	. '</div><!-- /wp:column --><!-- wp:column --><div class="wp-block-column"><p>Druga kolumna.</p></div><!-- /wp:column --></div><!-- /wp:columns -->';
-$id = wp_insert_post(
+$nowa  = wp_insert_post(
 	array(
 		'ID'           => $strona ? $strona->ID : 0,
 		'post_type'    => 'page',
@@ -69,4 +75,4 @@ $id = wp_insert_post(
 		'post_content' => $tresc,
 	)
 );
-WP_CLI::success( "strona $id, arkusz kodów: 5 kolumn" );
+WP_CLI::success( "strona $nowa, arkusz kodów: 5 kolumn" );
