@@ -3,6 +3,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+
+## [0.12.5] – 2026-12-20
 ### Zmienione
 - Wygląd dopasowany do makiet według pomiaru T434 v6:
   - **Podmenu na komputerze:** linki 44 px, 15 px, tło po najechaniu zamiast podkreślenia, panel z zaokrągleniem 12 px.
