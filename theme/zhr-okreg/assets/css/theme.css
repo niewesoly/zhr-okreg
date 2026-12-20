@@ -748,8 +748,8 @@ ol.is-style-kroki { --zo-kroki-odstep: var(--wp--preset--spacing--50); counter-r
 	.wp-block-table table { table-layout: fixed; }
 	.wp-block-table :is(th, td) { padding: 10px 8px; overflow-wrap: break-word; hyphens: auto; }
 }
-/* Nagłówek: pozycje menu i „Dołącz” bez łamania wyrazów */
-.zo-nav .wp-block-navigation-item__content, .zo-header__join .wp-block-button__link { white-space: nowrap; }
+/* Nagłówek: pozycje menu (górny poziom) i „Dołącz” bez łamania wyrazów; linki w podmenu się zawijają (makieta, T434 v9) */
+.zo-nav .wp-block-navigation__container > li > .wp-block-navigation-item__content, .zo-header__join .wp-block-button__link { white-space: nowrap; }
 /* Data aktualizacji w nagłówku podstrony (tylko gdy strona była zmieniana po publikacji) */
 .zo-subhero > .zo-aktualizacja { gap: .25rem; width: auto; max-width: var(--wp--style--global--wide-size) !important; margin-block: 0; font-size: var(--wp--preset--font-size--sm); color: var(--wp--preset--color--on-dark-muted); }
 .zo-aktualizacja > * { margin: 0; color: inherit; background: var(--wp--preset--color--olive); }
