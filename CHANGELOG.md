@@ -3,6 +3,10 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+### Poprawione
+- „Sprawdź ponownie” (Kokpit → Aktualizacje) nie widziało nowego wydania motywu i wtyczki nawet przez 6 h: manifest
+  z GitHub Releases był w pamięci podręcznej. Teraz „Sprawdź ponownie” pobiera manifest od razu (tylko dla osób
+  z uprawnieniem do aktualizacji), a zwykła pamięć podręczna trwa 1 h zamiast 6 h. Test w `test-ustawienia.php`.
 
 ## [0.10.0] – 2026-12-20
 ### Dodane

@@ -344,7 +344,8 @@ prostu nie widzi aktualizacji (bez komunikatów). Inny adres manifestu może wpi
 `define( 'ZHR_OKREG_MANIFEST', 'https://…/manifest.json' );` (pusty tekst wyłącza sprawdzanie). Ręczna aktualizacja
 (wyżej) działa nadal.
 WordPress sprawdza aktualizacje sam **mniej więcej co 12 godzin** — nowa wersja może się pojawić dopiero następnego dnia.
-Żeby sprawdzić od razu: Kokpit → **Aktualizacje** → **Sprawdź ponownie**.
+Żeby sprawdzić od razu: Kokpit → **Aktualizacje** → **Sprawdź ponownie** (pyta GitHub o nowe wydanie motywu i wtyczki
+od razu; jeśli klikniesz drugi raz w ciągu minuty, WordPress poczeka z ponownym sprawdzeniem do upływu minuty).
 ![Aktualizacje w kokpicie](img/31-aktualizacje.png)
 
 Aktualizacja (ręczna i automatyczna) **nie zmienia** Twoich ustawień okręgu, treści stron, logo, szablonów zmienionych

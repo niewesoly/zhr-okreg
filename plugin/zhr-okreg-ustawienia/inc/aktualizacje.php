@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 const ZHR_OKREG_MANIFEST_DOMYSLNY = 'https://github.com/niewesoly/zhr-okreg/releases/latest/download/manifest.json';
 
 /**
- * Manifest wydania (cache 6 h; błąd sieci = brak aktualizacji, bez ostrzeżeń dla odwiedzających).
+ * Manifest wydania (cache 1 h — jak sprawdzanie rdzenia na ekranach Wtyczki/Aktualizacje; błąd sieci = brak aktualizacji, bez ostrzeżeń dla odwiedzających).
  *
  * @return array|null
  */
@@ -34,9 +34,20 @@ function zhr_okreg_manifest() {
 	if ( is_wp_error( $odp ) || 200 !== wp_remote_retrieve_response_code( $odp ) || ! is_array( $m ) || empty( $m['wersja'] ) ) {
 		return null;
 	}
-	set_site_transient( 'zhr_okreg_manifest', $m, 6 * HOUR_IN_SECONDS );
+	set_site_transient( 'zhr_okreg_manifest', $m, HOUR_IN_SECONDS );
 	return $m;
 }
+
+/**
+ * „Sprawdź ponownie” (Kokpit → Aktualizacje, update-core.php?force-check=1): usuwa cache manifestu przed sprawdzeniem
+ * aktualizacji przez rdzeń (wp_update_plugins/themes na tej samej akcji z priorytetem 10), więc nowe wydanie widać od razu.
+ */
+function zhr_okreg_manifest_wymus() {
+	if ( ! empty( $_GET['force-check'] ) && ( current_user_can( 'update_plugins' ) || current_user_can( 'update_themes' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- rdzeń też nie sprawdza nonce dla force-check; tylko odświeżenie cache.
+		delete_site_transient( 'zhr_okreg_manifest' );
+	}
+}
+add_action( 'load-update-core.php', 'zhr_okreg_manifest_wymus', 9 );
 
 /**
  * Dane aktualizacji dla WordPressa, gdy manifest ma nowszą wersję.

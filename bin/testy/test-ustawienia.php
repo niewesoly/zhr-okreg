@@ -145,6 +145,34 @@ try {
 		);
 		$manifest_akt = zhr_okreg_aktualizacja( 'wtyczka', '0.9.2', 'x/x.php' );
 		$ok( '99.0.0' === $manifest_akt['new_version'] && '7.2' === $manifest_akt['tested'], 'manifest 200: aktualizacja, „tested” (zgodność z WordPressem)' );
+		$ok( abs( (int) get_site_option( '_site_transient_timeout_zhr_okreg_manifest' ) - time() - HOUR_IN_SECONDS ) < 60, 'manifest w cache 1 h' );
+
+		// „Sprawdź ponownie” (update-core.php?force-check=1): cache manifestu usuwany przed sprawdzeniem rdzenia (priorytet 9 < 10).
+		$manifest_odp = array(
+			'response' => array( 'code' => 200 ),
+			'headers'  => array(),
+			'body'     => '{"wersja":"99.0.1","wtyczka":{"paczka":"https://example.invalid/w2.zip"}}',
+		);
+		$ok( 9 === has_action( 'load-update-core.php', 'zhr_okreg_manifest_wymus' ) && 10 === has_action( 'load-update-core.php', 'wp_update_plugins' ), 'wymuszenie podpięte przed sprawdzeniem rdzenia' );
+		$admin_id = (int) ( get_users(
+			array(
+				'role'   => 'administrator',
+				'number' => 1,
+				'fields' => 'ID',
+			)
+		)[0] ?? 0 );
+		wp_set_current_user( $admin_id );
+		zhr_okreg_manifest_wymus();
+		$ok( '99.0.0' === zhr_okreg_manifest()['wersja'], 'Aktualizacje bez force-check: manifest z cache' );
+		$_GET['force-check'] = '1';
+		wp_set_current_user( 0 );
+		zhr_okreg_manifest_wymus();
+		$ok( '99.0.0' === zhr_okreg_manifest()['wersja'], 'force-check bez uprawnień: cache zostaje' );
+		wp_set_current_user( $admin_id );
+		zhr_okreg_manifest_wymus();
+		$ok( '99.0.1' === zhr_okreg_manifest()['wersja'] && '99.0.1' === zhr_okreg_aktualizacja( 'wtyczka', '0.9.2', 'x/x.php' )['new_version'], 'force-check administratora: nowy manifest od razu' );
+		unset( $_GET['force-check'] );
+		wp_set_current_user( 0 );
 		remove_filter( 'pre_http_request', $manifest_f, 10 );
 		delete_site_transient( 'zhr_okreg_manifest' );
 	}

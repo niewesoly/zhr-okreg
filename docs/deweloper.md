@@ -198,8 +198,10 @@ z CHANGELOG + sumy), `manifest.json` (adresy paczek z `ZHR_URL_WYDAN`, domyślni
 - Filtry czytają **manifest** spod stałej `ZHR_OKREG_MANIFEST` (w `wp-config.php`, pierwszeństwo; pusta = brak
   sprawdzania) albo `ZHR_OKREG_MANIFEST_DOMYSLNY` = `https://github.com/niewesoly/zhr-okreg/releases/latest/download/manifest.json`
   (GitHub Releases; `latest/download` przekierowuje na plik z ostatniego wydania, `wp_safe_remote_get` idzie za
-  przekierowaniami). Cache 6 h (`zhr_okreg_manifest`, site transient); błąd sieci albo 404 (przed pierwszym wydaniem) =
-  brak aktualizacji, bez komunikatów.
+  przekierowaniami). Cache 1 h (`zhr_okreg_manifest`, site transient); błąd sieci albo 404 (przed pierwszym wydaniem) =
+  brak aktualizacji, bez komunikatów. „Sprawdź ponownie” (`update-core.php?force-check=1`) usuwa ten cache:
+  `zhr_okreg_manifest_wymus()` na `load-update-core.php` z priorytetem 9 (przed `wp_update_plugins/themes` rdzenia, 10),
+  tylko dla `update_plugins`/`update_themes`. Rdzeń sprawdza na tym ekranie najwyżej raz na minutę.
 - Wydanie na GitHubie: `ZHR_URL_WYDAN=https://github.com/niewesoly/zhr-okreg/releases/download/v<wersja> bin/wydanie.sh`,
   potem tag `v<wersja>` i wydanie z plikami z `dist/` (oba ZIP-y, `manifest.json`, `SHA256SUMS`, `NOTKA-<wersja>.md`).
 - Format: `{"wersja","wymaga_wp","testowano_wp","wymaga_php","notka","motyw":{"paczka"},"wtyczka":{"paczka"}}`; aktualizacja, gdy
