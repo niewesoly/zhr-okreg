@@ -4,6 +4,31 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Nieopublikowane]
 
+## [0.12.1] – 2026-12-20
+### Dodane
+- Ustawienia okręgu → **Strony okręgu**: wybór stron, do których prowadzą stopka, przycisk „Dołącz” i menu na telefonie
+  (dla stron o innych adresach, np. po migracji). Lista kontrolna i „Utwórz brakujące strony” biorą wybraną stronę.
+### Poprawione
+- Audyt makiet v3.1, wersja 2 (T434):
+  - „Na tej stronie” tylko przy co najmniej trzech nagłówkach H2 — przy wyświetlaniu, więc także na istniejących
+    stronach (wcześniej od dwóch; usunięcie ze wzorca nie obejmowało stron sprzed 0.12.0).
+  - Nawigacja sekcji: pozycja menu z kotwicą do strony grupy (np. „Dokumenty” → `/dla-instruktorow/#dokumenty`) nie
+    jest już zaznaczana jako bieżąca strona i zostaje na liście.
+  - Pod zwiniętą „W tej sekcji” stały odstęp 32 px jak w makiecie (było 72 px przy ukrytym spisie, 40 px bez niego).
+  - Odstęp między linkiem „Lista kodów jednostek” a podpisem tabeli kodów.
+- Arkusz stylów i skrypty motywu mają w `?ver` wersję motywu (np. `0.12.1-…`): nowy adres po każdej aktualizacji
+  (Cloudflare nie poda starego pliku) i wersja widoczna w źródle strony.
+- Stopka nie zakładała już adresów stron z kitu (`/dla-rodzicow/`, `/deklaracja-dostepnosci/` …): odnośniki prowadzą do
+  stron okręgu (wybranych, o slugu z kitu albo polityki z Ustawienia → Prywatność). Pozycja do strony, której okręg nie
+  ma, znika zamiast błędu 404, a kolumna bez żadnej pozycji — razem z nagłówkiem. „Wyczyść dostosowania” stopki nie
+  psuje już odnośników.
+- Logotypy partnerów: stopka używa wzorca synchronizowanego okręgu także wtedy, gdy powstał poza kitem (po tytule
+  „Logotypy partnerów” albo klasie `zo-partnerzy`).
+### Testy
+- `test-bloki.php`: strony okręgu (zapis, lista kontrolna, zapis z kodu), odnośniki stopki (strona wybrana, kotwica,
+  slug z kitu, polityka prywatności, brak strony, pusta kolumna), wzorzec partnerów bez znacznika; spis „Na tej
+  stronie” przy dwóch nagłówkach — nic; nawigacja sekcji z pozycją z kotwicą (nie bieżąca, na liście).
+
 ## [0.12.0] – 2026-12-20
 Wszystkie poprawki z audytu makiet v3.1 (T434).
 ### Dodane
