@@ -62,6 +62,8 @@ function zhr_okreg_oczysc( $in ) {
 		$id        = absint( $in[ $k ] ?? 0 );
 		$out[ $k ] = ( $id && wp_attachment_is_image( $id ) ) ? $id : 0;
 	}
+	// Brak klucza (zapis z kodu) = poprzednia wartość, a bez niej domyślnie włączone.
+	$out['spis_email']  = array_key_exists( 'spis_email', $in ) ? ( empty( $in['spis_email'] ) ? 0 : 1 ) : ( array_key_exists( 'spis_email', $stare ) ? (int) ! empty( $stare['spis_email'] ) : 1 );
 	$out['wojewodztwa'] = array_values( array_intersect( array_map( 'strval', array_keys( zhr_okreg_wojewodztwa() ) ), array_map( 'strval', array_filter( (array) ( $in['wojewodztwa'] ?? array() ), 'is_scalar' ) ) ) );
 	$out['role']        = array();
 	$funkcje            = zhr_okreg_funkcje();
@@ -270,6 +272,8 @@ function zhr_okreg_ekran() {
 		echo '<li><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( ZHR_OKREG_OPCJA . '[wojewodztwa][]' ) . '" value="' . esc_attr( $kod ) . '"' . checked( in_array( $kod, $wybrane, true ), true, false ) . '> <label for="' . esc_attr( $id ) . '">' . esc_html( $nazwa ) . '</label></li>';
 	}
 	echo '</ul></fieldset>';
+	echo '<p><input type="hidden" name="' . esc_attr( ZHR_OKREG_OPCJA . '[spis_email]' ) . '" value="0"><input type="checkbox" id="zhr-okreg-spis-email" name="' . esc_attr( ZHR_OKREG_OPCJA . '[spis_email]' ) . '" value="1" aria-describedby="zhr-okreg-spis-email-opis"' . checked( zhr_okreg_pokaz_email(), true, false ) . '> <label for="zhr-okreg-spis-email">Pokazuj kontakt e-mail jednostek</label></p>';
+	echo '<p class="description" id="zhr-okreg-spis-email-opis">E-mail kontaktowy, który jednostka podała w spisie jako publiczny. Okręg jest administratorem tej kopii danych: przy włączonej opcji polityka prywatności strony powinna mieć akapit o liście jednostek (gotowy tekst: instrukcja administratora, rozdział 9). Po wyłączeniu adresy są od razu usuwane z bazy strony.</p>';
 
 	echo '<h2>Funkcje i kontakty</h2><p>Tytuł funkcji wybierz w formie odpowiedniej dla osoby (np. Przewodnicząca / Przewodniczący). Podawaj adresy funkcyjne. Funkcje z adresem trafiają do tabeli „W jakiej sprawie piszesz?” na stronie Kontakt (kolumna „W jakich sprawach” — puste = sama nazwa funkcji).</p>';
 	echo '<table class="widefat striped"><thead><tr><th scope="col">Funkcja</th><th scope="col">Forma tytułu</th><th scope="col">Inna funkcja (nazwa)</th><th scope="col">E-mail funkcyjny</th><th scope="col">Telefon funkcyjny</th><th scope="col">W jakich sprawach (tabela na stronie Kontakt)</th></tr></thead><tbody>';
@@ -306,13 +310,16 @@ function zhr_okreg_spis_sekcja() {
 	$dane = get_option( 'zhr_okreg_spis', null );
 	$stan = get_option( 'zhr_okreg_spis_stan', array() );
 	$kody = zhr_okreg_wybrane_wojewodztwa();
-	echo '<p>Lista gromad i drużyn pobiera się sama ze <a href="https://spis-jednostek.zhr.pl/">Spisu jednostek ZHR</a> w tle, dwa razy na dobę (i od razu po zmianie województw). Strona bierze z niego tylko nazwę jednostki, adres jej strony w spisie i położenie na mapie (do przypisania województwa). Gdy spis nie odpowiada, strona pokazuje ostatnią pobraną listę (z datą „Stan na”) najwyżej przez 30 dni.</p><ul>';
+	echo '<p>Lista gromad i drużyn pobiera się sama ze <a href="https://spis-jednostek.zhr.pl/">Spisu jednostek ZHR</a> w tle, dwa razy na dobę (i od razu po zmianie województw). Z listy strona bierze nazwę jednostki, adres jej profilu w spisie i położenie na mapie (do przypisania województwa). Potem, raz na dobę, z publicznego profilu każdej jednostki okręgu: jednostkę nadrzędną, e-mail kontaktowy (gdy włączony niżej) i linki do strony i profili społecznościowych. Imienia, nazwiska i telefonu drużynowego publiczny profil nie zawiera, więc ich nie pokazujemy. Gdy spis nie odpowiada, strona pokazuje ostatnie pobrane dane (z datą „Stan na”) najwyżej przez 30 dni.</p><ul>';
 	if ( ! $kody ) {
 		echo '<li>✘ Nie wybrano województw (niżej, w formularzu ustawień) — blok nic nie pokazuje.</li>';
 	}
 	if ( is_array( $dane ) ) {
 		$ile = array_sum( array_map( 'count', zhr_okreg_jednostki_okregu( $dane, $kody ) ) );
 		echo '<li>Ostatnie pobranie: ' . esc_html( wp_date( 'j.m.Y, H:i', $dane['czas'] ) ) . ' — w Polsce ' . (int) count( $dane['jednostki'] ) . ', w wybranych województwach: ' . (int) $ile . '.</li>';
+		if ( $ile ) {
+			echo '<li>Profile jednostek (jednostka nadrzędna, e-mail, linki): pobrane ' . (int) count( zhr_okreg_karty() ) . ' z ' . (int) $ile . ( wp_next_scheduled( ZHR_OKREG_KARTY_CRON ) ? ' — pobieranie trwa, porcjami co minutę' : '' ) . '.</li>';
+		}
 	} else {
 		echo '<li>Spis nie był jeszcze pobrany.</li>';
 	}

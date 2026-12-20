@@ -31,4 +31,10 @@ require __DIR__ . '/inc/seo.php';
 require __DIR__ . '/inc/aktualizacje.php';
 require __DIR__ . '/inc/cloudflare.php';
 
-register_deactivation_hook( __FILE__, static fn() => wp_clear_scheduled_hook( ZHR_OKREG_SPIS_CRON ) );
+register_deactivation_hook(
+	__FILE__,
+	static function () {
+		wp_clear_scheduled_hook( ZHR_OKREG_SPIS_CRON );
+		wp_clear_scheduled_hook( ZHR_OKREG_KARTY_CRON );
+	}
+);

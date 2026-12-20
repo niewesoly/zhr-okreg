@@ -2,7 +2,8 @@
 /**
  * Test listy jednostek ze Spisu jednostek ZHR (wp eval-file): punkt w wielokącie, granice województw (PRG),
  * mapowanie i walidacja odpowiedzi, rodzaje jednostek, synchronizacja w tle (WP-Cron; wyświetlenie strony nigdy nie
- * pyta spisu), ostatnia dobra kopia, „Pobierz spis teraz”, ustawienia, render bloku. Bez sieci: odpowiedź spisu podstawiana filtrem z fikcyjnego nagrania (dane/spis-jednostek.json —
+ * pyta spisu), ostatnia dobra kopia, „Pobierz spis teraz”, ustawienia, render bloku, wizytówki jednostek (jednostka
+ * nadrzędna, e-mail, linki; dane/spis-karty.json), przełącznik „Pokazuj kontakt e-mail”. Bez sieci: odpowiedź spisu podstawiana filtrem z fikcyjnego nagrania (dane/spis-jednostek.json —
  * kształt pól jak w prawdziwej odpowiedzi z 20.12.2026, nazwy fikcyjne). Wynik: „OK n” albo wyjątek.
  *
  * @package zhr-okreg-ustawienia
@@ -28,7 +29,14 @@ $json       = static fn( $body, $kod = 200 ) => array(
 $odpowiedz  = $json( $nagranie );
 $zapytania  = 0;
 $spawny     = 0;
-$filtr_http = static function ( $pre, $args, $url ) use ( &$odpowiedz, &$zapytania, &$spawny ) {
+$karty_odp  = json_decode( (string) file_get_contents( __DIR__ . '/dane/spis-karty.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik testu.
+$karty_url  = array();
+$filtr_http = static function ( $pre, $args, $url ) use ( &$odpowiedz, &$zapytania, &$spawny, &$karty_odp, &$karty_url, $json ) {
+	if ( str_starts_with( (string) $url, ZHR_OKREG_SPIS_URL . '/get/' ) ) {
+		$slug        = substr( (string) $url, strlen( ZHR_OKREG_SPIS_URL . '/get/' ) );
+		$karty_url[] = $slug;
+		return isset( $karty_odp[ $slug ] ) ? ( is_array( $karty_odp[ $slug ] ) ? $json( wp_json_encode( $karty_odp[ $slug ] ) ) : $karty_odp[ $slug ] ) : $json( 'Internal Server Error', 500 );
+	}
 	if ( str_contains( (string) $url, 'wp-cron.php' ) ) { // spawn_cron(): liczymy, nie uruchamiamy prawdziwego WP-Cron.
 		++$spawny;
 		return array(
@@ -47,7 +55,9 @@ add_filter( 'pre_http_request', $filtr_http, 10, 3 );
 $sprzatnij  = static function () {
 	delete_option( 'zhr_okreg_spis' );
 	delete_option( 'zhr_okreg_spis_stan' );
+	delete_option( 'zhr_okreg_spis_karty' );
 	wp_clear_scheduled_hook( ZHR_OKREG_SPIS_CRON );
+	wp_clear_scheduled_hook( ZHR_OKREG_KARTY_CRON );
 };
 $pojedyncze = static function () {
 	// Pojedyncze zdarzenia synchronizacji: lista znaczników czasu.
@@ -153,9 +163,9 @@ try {
 	$ok( array() === $pojedyncze(), 'zapis ustawień bez zmiany województw → bez pobrania' );
 	$ok( str_contains( $h, 'Razem: 4 jednostki (województwo: mazowieckie).' ), 'podsumowanie z odmianą i województwem' );
 	$ok( str_contains( $h, '<nav class="zo-jednostki__rodzaje" aria-label="Rodzaje jednostek">' ) && str_contains( $h, 'href="#jednostki-gromady"' ) && str_contains( $h, '<h2 id="jednostki-gromady"' ) && str_contains( $h, 'aria-labelledby="jednostki-harcerek"' ), 'nawigacja po rodzajach, nagłówki z kotwicami' );
-	$ok( 4 === substr_count( $h, '<li>' ) - 3 && ! str_contains( $h, 'Wędrownicz' ) && ! str_contains( $h, 'jednostki-wedrownicze' ), 'tylko jednostki z wybranego województwa (4 + 3 pozycje nawigacji)' );
+	$ok( 4 === substr_count( $h, '<li class="zo-jednostka"' ) && ! str_contains( $h, 'Wędrownicz' ) && ! str_contains( $h, 'jednostki-wedrownicze' ), 'tylko jednostki z wybranego województwa (4 karty)' );
 	$ok( strpos( $h, '1 Przykładowa Gromada' ) < strpos( $h, '8 Przykładowa Gromada' ), 'sortowanie naturalne' );
-	$ok( ! str_contains( $h, '<script' ) && str_contains( $h, 'Zuchów &amp; Spółka</li>' ) && str_contains( $h, 'href="https://spis-jednostek.zhr.pl/druzyna/2-przykladowa-druzyna-harcerek-zorza-2"' ), 'escapowanie; jednostka bez linku jako tekst' );
+	$ok( ! str_contains( $h, '<script' ) && str_contains( $h, 'Zuchów &amp; Spółka</span>' ) && 3 === substr_count( $h, 'Profil w spisie ZHR' ) && str_contains( $h, 'href="https://spis-jednostek.zhr.pl/druzyna/2-przykladowa-druzyna-harcerek-zorza-2"' ), 'escapowanie; jednostka bez linku jako tekst' );
 	$ok( ! str_contains( $h, 'target=' ) && str_contains( $h, 'Stan na: <time datetime=' ) && ! str_contains( $h, 'zhr-okreg-brak' ), 'linki w tej samej karcie, „Stan na”, gość bez podpowiedzi' );
 	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'wojewodztwa' => array( '12' ) ) ) );
 	$h12 = $render();
@@ -210,6 +220,81 @@ try {
 	$ok( $przed + 1 === $zapytania && '' === zhr_okreg_spis_blad() && time() - get_option( 'zhr_okreg_spis' )['czas'] < 5, 'po synchronizacji: nowe dane, błąd wyczyszczony' );
 	$ok( false === has_action( 'admin_post_nopriv_zhr_okreg_odswiez_spis' ) && false !== has_action( 'admin_post_zhr_okreg_odswiez_spis' ), 'odświeżanie tylko dla zalogowanych (admin_post), bez nopriv' );
 
+	// Wizytówki: po udanym pobraniu listy zdarzenie w tle; tylko jednostki okręgu z adresem w spisie, bez sieci przy wyświetleniu.
+	$karty_ev = static fn() => array_filter( array_keys( (array) _get_cron_array() ), static fn( $t ) => isset( _get_cron_array()[ $t ][ ZHR_OKREG_KARTY_CRON ] ) );
+	$ok( (bool) $karty_ev(), 'po pobraniu listy zaplanowane pobranie wizytówek' );
+	add_filter( 'zhr_okreg_karty_pauza', '__return_zero' );
+	wp_clear_scheduled_hook( ZHR_OKREG_KARTY_CRON );
+	do_action( ZHR_OKREG_KARTY_CRON );
+	sort( $karty_url );
+	$ok( array( '1-przykladowa-gromada-zuchow-lesne-ludki', '2-przykladowa-druzyna-harcerek-zorza-2', '9-pwdh-ognik' ) === $karty_url, 'wizytówki: 3 jednostki okręgu z adresem (adres z -2), bez jednostki bez adresu i spoza województw' );
+	$karty = zhr_okreg_karty();
+	$ok( array( 901, 902 ) === array_keys( $karty ) && 'Przykładowy Hufiec Harcerzy Bór' === $karty['901']['hufiec'] && '' === $karty['902']['email'], 'mapowanie: tagi usunięte, zły e-mail pominięty, błąd 500 bez wizytówki' );
+	$ok( array( 'https://www.facebook.com/przykladowa.gromada', 'https://www.instagram.com/przykladowa', 'https://przykladowa-gromada.example.invalid/', 'https://tiktok.com/@przykladowa' ) === array_keys( $karty['901']['linki'] ) && array( 'Facebook', 'Instagram', 'przykladowa-gromada.example.invalid', 'TikTok' ) === array_values( $karty['901']['linki'] ), 'linki: tylko http(s) z domeną, bez powtórzeń, najwyżej 4, etykiety serwisów i domena strony' );
+	$ok( ! str_contains( wp_json_encode( zhr_okreg_karty_zapisane() ), 'Przykładowy-Testowy' ) && ! str_contains( wp_json_encode( zhr_okreg_karty_zapisane() ), '999' ), 'imię, nazwisko i telefon drużynowego (gdyby były w odpowiedzi) nie są zapisywane' );
+	$karty_url = array();
+	$przed     = $zapytania;
+	$hk        = $render();
+	do_action( ZHR_OKREG_KARTY_CRON );
+	$ok( array() === $karty_url && $przed === $zapytania, 'wyświetlenie i ponowny przebieg w ciągu doby: zero zapytań' );
+	$hd = html_entity_decode( $hk, ENT_QUOTES );
+	$ok( str_contains( $hd, 'href="mailto:gromada.lesne@example.invalid">gromada.lesne@example.invalid</a>' ) && ! str_contains( $hk, 'gromada.lesne@example.invalid' ), 'e-mail widoczny jako odnośnik mailto, zakodowany encjami (ochrona przed zbieraniem, czytelny dla czytnika)' );
+	$ok( str_contains( $hk, '<p class="zo-jednostka__nadrzedna">Przykładowy Hufiec Harcerzy Bór</p>' ) && str_contains( $hk, '>Facebook<span class="screen-reader-text"> – 1 Przykładowa Gromada Zuchów Leśne Ludki</span></a>' ) && str_contains( $hk, '>przykladowa-gromada.example.invalid<span' ) && ! str_contains( $hk, 'YouTube' ) && ! str_contains( $hk, 'javascript:' ), 'karta: jednostka nadrzędna, linki z nazwą jednostki dla czytnika' );
+	$ok( str_contains( $hk, '<span class="zo-jednostka__nr">1</span>' ) && str_contains( $hk, '<p class="zo-jednostka__rodzaj">Gromada zuchowa</p>' ) && ! str_contains( $hk, 'Przykładowy-Testowy' ), 'karta: numer jednostki, rodzaj; bez danych drużynowego' );
+	$ok( 1 === preg_match( '/<div class="zo-jednostki__pasek" role="search" aria-label="Jednostki" hidden>/', $hk ) && str_contains( $hk, '<label for="zo-jednostki-' ) && str_contains( $hk, 'role="status"' ) && str_contains( $hk, 'aria-pressed="true">Wszystkie <span class="zo-jednostki__ile">4</span>' ) && wp_script_is( 'zhr-okreg-jednostki-view-script', 'enqueued' ), 'wyszukiwarka: ukryta bez JS, etykieta, region na żywo, przyciski rodzajów, skrypt tylko z blokiem' );
+	// Błąd przy kolejnym pobraniu: zostaje poprzednia wizytówka.
+	$zapisane                  = zhr_okreg_karty_zapisane();
+	$zapisane['901']['proba']  = time() - DAY_IN_SECONDS;
+	$zapisane['901']['hufiec'] = 'Stary Hufiec';
+	update_option( 'zhr_okreg_spis_karty', $zapisane, false );
+	$karty_odp['1-przykladowa-gromada-zuchow-lesne-ludki'] = new WP_Error( 'http_request_failed', 'timeout' );
+	do_action( ZHR_OKREG_KARTY_CRON );
+	$ok( array( '1-przykladowa-gromada-zuchow-lesne-ludki' ) === $karty_url && 'Stary Hufiec' === zhr_okreg_karty()['901']['hufiec'] && zhr_okreg_karty_zapisane()['901']['proba'] > time() - 60, 'błąd wizytówki: poprzednia zostaje, kolejna próba za dobę' );
+	$karty_odp               = json_decode( (string) file_get_contents( __DIR__ . '/dane/spis-karty.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik testu.
+	$zapisane                = zhr_okreg_karty_zapisane();
+	$zapisane['901']['czas'] = time() - 31 * DAY_IN_SECONDS;
+	update_option( 'zhr_okreg_spis_karty', $zapisane, false );
+	$ok( ! isset( zhr_okreg_karty()['901'] ), 'wizytówka starsza niż 30 dni nie jest pokazywana' );
+	$zapisane['901']['proba'] = 0;
+	update_option( 'zhr_okreg_spis_karty', $zapisane, false );
+	do_action( ZHR_OKREG_KARTY_CRON );
+	// Przełącznik „Pokazuj kontakt e-mail”: domyślnie włączony; wyłączenie usuwa adresy z bazy, włączenie pobiera je ponownie.
+	$ok( zhr_okreg_pokaz_email() && 1 === zhr_okreg_oczysc( array( 'wojewodztwa' => array( '14' ) ) )['spis_email'], 'e-mail domyślnie pokazywany' );
+	update_option(
+		ZHR_OKREG_OPCJA,
+		zhr_okreg_oczysc(
+			array(
+				'wojewodztwa' => array( '14' ),
+				'spis_email'  => '0',
+			)
+		)
+	);
+	$hk = $render();
+	$ok( ! zhr_okreg_pokaz_email() && ! str_contains( wp_json_encode( zhr_okreg_karty_zapisane() ), 'gromada.lesne@' ) && '' === zhr_okreg_karty_zapisane()['901']['email'] && ! str_contains( $hk, 'mailto:' ) && str_contains( $hk, 'nazwy i linki podały' ) && ! $karty_ev(), 'wyłączony: adresy usunięte z bazy, bez mailto, linki zostają' );
+	$ok( 0 === zhr_okreg_oczysc( array( 'wojewodztwa' => array( '14' ) ) )['spis_email'], 'zapis bez pola (np. z kodu) zachowuje wyłączenie' );
+	do_action( ZHR_OKREG_KARTY_CRON );
+	$ok( '' === zhr_okreg_karty_zapisane()['901']['email'], 'wyłączony: pobieranie nie zapisuje adresów' );
+	$karty_url = array();
+	update_option(
+		ZHR_OKREG_OPCJA,
+		zhr_okreg_oczysc(
+			array(
+				'wojewodztwa' => array( '14' ),
+				'spis_email'  => '1',
+			)
+		)
+	);
+	$ok( (bool) $karty_ev(), 'włączony ponownie: pobranie wizytówek zaplanowane' );
+	do_action( ZHR_OKREG_KARTY_CRON );
+	$ok( 3 === count( $karty_url ) && 'gromada.lesne@example.invalid' === zhr_okreg_karty()['901']['email'], 'włączony ponownie: wizytówki pobrane od nowa, z adresem' );
+	// Zmiana województw: wizytówki jednostek spoza okręgu usuwane przy następnym przebiegu.
+	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'wojewodztwa' => array( '12' ) ) ) );
+	do_action( ZHR_OKREG_KARTY_CRON );
+	$ok( array( 903 ) === array_keys( zhr_okreg_karty_zapisane() ), 'inne województwa: wizytówki spoza okręgu usunięte' );
+	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'wojewodztwa' => array( '14' ) ) ) );
+	do_action( ZHR_OKREG_KARTY_CRON );
+	remove_filter( 'zhr_okreg_karty_pauza', '__return_zero' );
+
 	// Ekran ustawień: sekcja spisu i pola województw.
 	wp_set_current_user( $admin );
 	ob_start();
@@ -217,6 +302,7 @@ try {
 	$e = (string) ob_get_clean();
 	$ok( str_contains( $e, 'Następne pobranie:' ) && str_contains( $e, 'id="spis"' ) && str_contains( $e, 'value="zhr_okreg_odswiez_spis"' ) && str_contains( $e, 'Jednostki bez położenia albo z błędnym (3)' ) && str_contains( $e, 'Jednostki poza granicami Polski (1)' ), 'ekran: stan, przycisk, raport błędnych i poza Polską' );
 	$ok( 16 === substr_count( $e, 'name="' . ZHR_OKREG_OPCJA . '[wojewodztwa][]"' ) && str_contains( $e, 'id="zhr-okreg-woj-14" name="' . ZHR_OKREG_OPCJA . '[wojewodztwa][]" value="14" checked' ) && str_contains( $e, '<label for="zhr-okreg-woj-02">dolnośląskie</label>' ), 'ekran: 16 pól z etykietami, zaznaczone wybrane' );
+	$ok( str_contains( $e, 'id="zhr-okreg-spis-email" name="' . ZHR_OKREG_OPCJA . '[spis_email]" value="1" aria-describedby="zhr-okreg-spis-email-opis" checked' ) && str_contains( $e, 'Profile jednostek (jednostka nadrzędna, e-mail, linki): pobrane 2 z 4' ), 'ekran: przełącznik e-maila (włączony), stan wizytówek' );
 	wp_set_current_user( 0 );
 } finally {
 	remove_filter( 'pre_http_request', $filtr_http, 10 );

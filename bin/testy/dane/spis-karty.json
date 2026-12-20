@@ -1,0 +1,4 @@
+{
+	"1-przykladowa-gromada-zuchow-lesne-ludki": {"scout_group": {"id_scout_group": "901", "sg_name": "1 Przykładowa Gromada Zuchów Leśne Ludki", "parent_name": "Przykładowy Hufiec Harcerzy <b>Bór</b>", "sg_email_main": "gromada.lesne@example.invalid", "sg_links": "https://www.facebook.com/przykladowa.gromada\r\nwww.instagram.com/przykladowa\r\njavascript:alert(1)\r\nhttps://przykladowa-gromada.example.invalid/\r\nhttps://www.facebook.com/przykladowa.gromada\r\nftp://example.invalid/x\r\nhttps://tiktok.com/@przykladowa\r\nhttps://youtube.com/@przykladowa", "sg_team_leader_name": "Jan Przykładowy-Testowy", "sg_phone": "500 000 999", "sg_lat": "52.2297", "sg_lng": "21.0122", "sg_zoom": "12", "sg_data_update": "1766200000"}},
+	"2-przykladowa-druzyna-harcerek-zorza-2": {"scout_group": {"id_scout_group": "902", "sg_name": "2 Przykładowa Drużyna Harcerek Zorza", "parent_name": "Przykładowy Hufiec Harcerek", "sg_email_main": "to nie e-mail", "sg_links": ""}}
+}

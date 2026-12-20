@@ -3,7 +3,9 @@
  * Lista jednostek ze Spisu jednostek ZHR (spis-jednostek.zhr.pl): pobranie na serwerze w tle (WP-Cron), przypisanie
  * do województw po współrzędnych (granice PRG, dane/wojewodztwa.json), ostatnia dobra kopia, „Pobierz spis teraz”.
  * Wyświetlenie strony nigdy nie pyta spisu — czyta tylko zapisaną kopię.
- * Używamy tylko listy (nazwa, adres strony w spisie, współrzędne) — nie pobieramy kart jednostek z danymi osób.
+ * Z listy: nazwa, adres strony w spisie, współrzędne. Z publicznej wizytówki jednostek okręgu (osobne zdarzenie, porcjami):
+ * jednostka nadrzędna, e-mail kontaktowy (gdy włączone „Pokazuj kontakt e-mail”) i linki. Publiczna wizytówka nie ma
+ * imienia, nazwiska ani telefonu drużynowego — nie pobieramy ich (formularz edycji po zalogowaniu jest poza zasięgiem).
  *
  * @package zhr-okreg-ustawienia
  */
@@ -16,8 +18,15 @@ const ZHR_OKREG_SPIS_STRONA = 'https://spis-jednostek.zhr.pl/druzyna/';
 const ZHR_OKREG_SPIS_KOPIA = 30 * DAY_IN_SECONDS;
 /** Zdarzenie WP-Cron synchronizacji (cykliczne twicedaily + pojedyncze „od razu” / ponowienie po błędzie). */
 const ZHR_OKREG_SPIS_CRON = 'zhr_okreg_spis_sync';
+/** Zdarzenie WP-Cron pobierania wizytówek (po każdym udanym pobraniu listy; dalsze porcje co minutę). */
+const ZHR_OKREG_KARTY_CRON = 'zhr_okreg_karty_sync';
+/** Wizytówka jest pobierana ponownie, gdy ostatnia próba była dawniej niż tyle (lista pobiera się co ~12 h). */
+const ZHR_OKREG_KARTY_WIEK = 20 * HOUR_IN_SECONDS;
+/** Ile sekund najwyżej trwa jeden przebieg pobierania wizytówek (limit czasu PHP na hostingu bywa 30 s). */
+const ZHR_OKREG_KARTY_PRZEBIEG = 20;
 
 add_action( ZHR_OKREG_SPIS_CRON, 'zhr_okreg_spis_pobierz' );
+add_action( ZHR_OKREG_KARTY_CRON, 'zhr_okreg_karty_pobierz' );
 add_action(
 	'init',
 	static function () {
@@ -42,6 +51,13 @@ add_action(
 	static function ( $stare, $nowe ) {
 		if ( ( (array) ( $stare['wojewodztwa'] ?? array() ) ) !== ( (array) ( $nowe['wojewodztwa'] ?? array() ) ) ) {
 			zhr_okreg_spis_zaplanuj();
+		}
+		$byl = ! array_key_exists( 'spis_email', (array) $stare ) || ! empty( $stare['spis_email'] );
+		if ( $byl && empty( $nowe['spis_email'] ) ) {
+			zhr_okreg_karty_wyczysc( 'email' ); // Wyłączone: adresy usuwane z bazy od razu, nie tylko ukrywane.
+		} elseif ( ! $byl && ! empty( $nowe['spis_email'] ) ) {
+			zhr_okreg_karty_wyczysc( 'proba' ); // Włączone: wszystkie wizytówki pobierane ponownie (z adresami).
+			wp_schedule_single_event( time(), ZHR_OKREG_KARTY_CRON );
 		}
 	},
 	10,
@@ -248,6 +264,7 @@ function zhr_okreg_spis_pobierz() {
 		$nowe['czas'] = time();
 		update_option( 'zhr_okreg_spis', $nowe, false );
 		update_option( 'zhr_okreg_spis_stan', array( 'blad' => '' ), false );
+		wp_schedule_single_event( time(), ZHR_OKREG_KARTY_CRON );
 		return $nowe;
 	}
 	$blad = match ( true ) {
@@ -357,3 +374,141 @@ add_action(
 		exit;
 	}
 );
+
+/** Czy pokazywać (i przechowywać) e-maile jednostek. Domyślnie tak; każdy okręg decyduje w ustawieniach. */
+function zhr_okreg_pokaz_email() {
+	$o = zhr_okreg_ustawienia();
+	return ! array_key_exists( 'spis_email', $o ) || ! empty( $o['spis_email'] );
+}
+
+/**
+ * Linki z wizytówki (jeden w wierszu): tylko http(s) z prawdziwą domeną, bez powtórzeń, najwyżej 4.
+ *
+ * @param string $tekst Pole sg_links.
+ * @return array<string, string> Adres => etykieta (nazwa serwisu albo domena strony).
+ */
+function zhr_okreg_linki_jednostki( $tekst ) {
+	$out = array();
+	foreach ( preg_split( '/\s+/', (string) $tekst, -1, PREG_SPLIT_NO_EMPTY ) as $l ) {
+		$url  = esc_url_raw( preg_match( '#^https?://#i', $l ) ? $l : 'https://' . $l, array( 'http', 'https' ) );
+		$host = preg_replace( '/^(www|m)\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) );
+		if ( '' === $url || ! preg_match( '/^[a-z0-9.-]+\.[a-z]{2,}$/', $host ) || isset( $out[ $url ] ) ) {
+			continue;
+		}
+		$out[ $url ] = match ( $host ) {
+			'facebook.com', 'fb.com', 'fb.me' => 'Facebook',
+			'instagram.com' => 'Instagram',
+			'tiktok.com' => 'TikTok',
+			'youtube.com', 'youtu.be' => 'YouTube',
+			default => $host,
+		};
+		if ( count( $out ) >= 4 ) {
+			break;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Publiczna wizytówka jednostki (scoutGroup/get/…) → dane na kartę. Tylko te pola; reszta odpowiedzi jest pomijana.
+ *
+ * @param mixed $dane Zdekodowany JSON.
+ * @return array{hufiec: string, email: string, linki: array}|null
+ */
+function zhr_okreg_karta_mapuj( $dane ) {
+	$g = is_array( $dane ) && is_array( $dane['scout_group'] ?? null ) ? $dane['scout_group'] : null;
+	if ( ! $g ) {
+		return null;
+	}
+	$email = sanitize_email( (string) ( $g['sg_email_main'] ?? '' ) );
+	return array(
+		'hufiec' => mb_substr( sanitize_text_field( (string) ( $g['parent_name'] ?? '' ) ), 0, 200 ),
+		'email'  => ( zhr_okreg_pokaz_email() && is_email( $email ) ) ? $email : '',
+		'linki'  => zhr_okreg_linki_jednostki( is_string( $g['sg_links'] ?? null ) ? $g['sg_links'] : '' ),
+	);
+}
+
+/** Jednostki okręgu (z wybranych województw) jako jedna lista. */
+function zhr_okreg_jednostki_lista() {
+	$dane = zhr_okreg_spis_dane();
+	$kody = zhr_okreg_wybrane_wojewodztwa();
+	return ( $dane && $kody ) ? array_merge( ...array_values( zhr_okreg_jednostki_okregu( $dane, $kody ) ) ) : array();
+}
+
+/**
+ * Pobiera wizytówki jednostek okręgu (WP-Cron): po jednej, z przerwą, przez najwyżej ZHR_OKREG_KARTY_PRZEBIEG s;
+ * resztę zostawia na kolejny przebieg za minutę. Błąd = zostaje poprzednia wizytówka. Wizytówki jednostek spoza
+ * okręgu są usuwane.
+ */
+function zhr_okreg_karty_pobierz() {
+	$start = time();
+	$lista = zhr_okreg_jednostki_lista();
+	$karty = array_intersect_key( zhr_okreg_karty_zapisane(), array_flip( array_column( $lista, 'id' ) ) );
+	$pauza = (int) apply_filters( 'zhr_okreg_karty_pauza', 1 ); // Grzecznie wobec serwera spisu; testy ustawiają 0.
+	$n     = 0;
+	foreach ( $lista as $j ) {
+		if ( '' === $j['url'] || (int) ( $karty[ $j['id'] ]['proba'] ?? 0 ) + ZHR_OKREG_KARTY_WIEK > time() ) {
+			continue;
+		}
+		if ( time() - $start >= ZHR_OKREG_KARTY_PRZEBIEG ) {
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, ZHR_OKREG_KARTY_CRON );
+			break;
+		}
+		if ( $n++ && $pauza > 0 ) {
+			sleep( $pauza );
+		}
+		$odp                        = wp_safe_remote_get(
+			ZHR_OKREG_SPIS_URL . '/get/' . rawurlencode( substr( $j['url'], strlen( ZHR_OKREG_SPIS_STRONA ) ) ),
+			array(
+				'timeout'             => 5,
+				'limit_response_size' => 64 * KB_IN_BYTES,
+				'headers'             => array( 'Accept' => 'application/json' ),
+			)
+		);
+		$nowa                       = 200 === (int) wp_remote_retrieve_response_code( $odp ) ? zhr_okreg_karta_mapuj( json_decode( (string) wp_remote_retrieve_body( $odp ), true ) ) : null;
+		$karty[ $j['id'] ]          = ( $nowa ? $nowa + array( 'czas' => time() ) : ( $karty[ $j['id'] ] ?? array() ) ) + array( 'proba' => 0 );
+		$karty[ $j['id'] ]['proba'] = time();
+		update_option( 'zhr_okreg_spis_karty', $karty, false ); // Po każdej: przerwany przebieg nie traci pobranych.
+	}
+	update_option( 'zhr_okreg_spis_karty', $karty, false );
+}
+
+/** Zapisane wizytówki: id jednostki => {hufiec, email, linki, czas, proba}. */
+function zhr_okreg_karty_zapisane() {
+	$k = get_option( 'zhr_okreg_spis_karty', array() );
+	return is_array( $k ) ? $k : array();
+}
+
+/**
+ * Wizytówki do wyświetlenia: nie starsze niż ZHR_OKREG_SPIS_KOPIA, e-mail tylko przy włączonym przełączniku.
+ *
+ * @return array<string, array>
+ */
+function zhr_okreg_karty() {
+	$email = zhr_okreg_pokaz_email();
+	$out   = array();
+	foreach ( zhr_okreg_karty_zapisane() as $id => $k ) {
+		if ( (int) ( $k['czas'] ?? 0 ) + ZHR_OKREG_SPIS_KOPIA > time() ) {
+			$out[ (string) $id ] = array(
+				'hufiec' => (string) ( $k['hufiec'] ?? '' ),
+				'email'  => $email ? (string) ( $k['email'] ?? '' ) : '',
+				'linki'  => (array) ( $k['linki'] ?? array() ),
+			);
+		}
+	}
+	return $out;
+}
+
+/**
+ * Czyści jedno pole we wszystkich wizytówkach ('email' po wyłączeniu przełącznika, 'proba' = pobierz wszystkie ponownie).
+ *
+ * @param string $pole Nazwa pola.
+ */
+function zhr_okreg_karty_wyczysc( $pole ) {
+	$karty = zhr_okreg_karty_zapisane();
+	foreach ( $karty as &$k ) {
+		$k[ $pole ] = 'email' === $pole ? '' : 0;
+	}
+	unset( $k );
+	update_option( 'zhr_okreg_spis_karty', $karty, false );
+}

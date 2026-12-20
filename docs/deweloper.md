@@ -72,10 +72,19 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──zapis──▶ opcja `zhr_ok
   ok. 1000 jednostek, ok. 230 KB, wszystko w jednej odpowiedzi — bez stronicowania; Cloudflare, `cache-control: no-store`,
   bez ETag, bez nagłówków CORS i limitów). Pola (wszystkie tekstem): `id_scout_group`, `sg_url`, `sg_url_qty`, `sg_name`,
   `sg_lat`, `sg_lng`. Strona jednostki: `https://spis-jednostek.zhr.pl/druzyna/{sg_url}` + `-{sg_url_qty}` gdy > 1.
-- **RODO:** lista nie zawiera danych osób. **Nie wywołujemy** `scoutGroup/get/{id}` (karta jednostki: imię i nazwisko,
-  e-mail, telefon drużynowego). Zapisujemy i pokazujemy tylko: nazwę (`sanitize_text_field`, ≤ 200 znaków), adres strony
-  w spisie (slug `^[a-z0-9-]+$`, inaczej sama nazwa bez linku), rodzaj (z nazwy), liczby, datę „Stan na”. Położenie służy
-  tylko do przypisania województwa i nie jest zapisywane. Spis pyta serwer, nie przeglądarka odwiedzającego.
+- **Publiczny profil jednostki:** `GET …/scoutGroup/get/{sg_url}[-{qty}]` → `{"scout_group":{…}}` z polami
+  `id_scout_group`, `sg_name`, `parent_name` (jednostka nadrzędna), `sg_email_main` (e-mail kontaktowy — w formularzu
+  spisu opisany jako publiczny), `sg_links` (linki, jeden w wierszu), `sg_lat`, `sg_lng`, `sg_zoom`, `sg_data_update`
+  (stan 20.12.2026, ok. 0,3–0,5 KB, 0,15–0,6 s). **Imienia, nazwiska, stopni i telefonu drużynowego publiczny profil
+  nie ma** — są tylko w formularzu edycji po zalogowaniu; tego nie używamy (decyzja CEO 20.12.2026: dane drużynowego
+  tylko, gdyby były publiczne).
+- **RODO (decyzja CEO 20.12.2026):** dane członków organizacji, okręg może je przetwarzać; każdy okręg jest osobnym
+  administratorem i decyduje przełącznikiem `spis_email` („Pokazuj kontakt e-mail jednostek”, domyślnie włączony;
+  `zhr_okreg_pokaz_email()`). Zapisujemy tylko: nazwę (`sanitize_text_field`, ≤ 200 znaków), adres profilu w spisie (slug
+  `^[a-z0-9-]+$`, inaczej bez linku), rodzaj (z nazwy), jednostkę nadrzędną, e-mail (`is_email`, tylko przy włączonym
+  przełączniku — wyłączenie od razu czyści adresy w bazie, włączenie pobiera profile ponownie) i linki. Położenie służy
+  tylko do przypisania województwa. Wzorzec polityki prywatności ma akapit „Lista gromad i drużyn (Spis jednostek ZHR)”.
+  Spis pyta serwer, nie przeglądarka odwiedzającego.
 - **Województwa:** `zhr_okreg_wojewodztwa()` (kod TERYT ⇒ nazwa), ustawienie `wojewodztwa` (lista kodów; `zhr_okreg_oczysc()`
   przepuszcza tylko znane kody). Granice: `dane/wojewodztwa.json` z PRG (GUGiK, „bezpłatnie i do dowolnego
   wykorzystania”), Douglas–Peucker 0,003° (ok. 250 m), 4 miejsca po przecinku, ok. 180 KB, `bbox` na województwo; plik
@@ -97,10 +106,30 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──zapis──▶ opcja `zhr_ok
   format lub ucięty JSON, 0 jednostek albo mniej niż połowa poprzedniej liczby) ⇒ kopia zostaje, przyczyna w
   `zhr_okreg_spis_stan` (`blad`, `czas`), ponowienie za 1 h. Kopia starsza niż `ZHR_OKREG_SPIS_KOPIA` (30 dni) nie jest
   pokazywana. Strony z `DISABLE_WP_CRON` muszą mieć systemowy cron wywołujący `wp-cron.php`.
+- **Profile w tle:** po udanym pobraniu listy pojedyncze zdarzenie `zhr_okreg_karty_sync` (`ZHR_OKREG_KARTY_CRON`) →
+  `zhr_okreg_karty_pobierz()`: tylko jednostki z wybranych województw z adresem w spisie, profil ponownie dopiero po
+  `ZHR_OKREG_KARTY_WIEK` (20 h) od ostatniej próby, po jednym z przerwą 1 s (filtr `zhr_okreg_karty_pauza`, testy: 0),
+  5 s na żądanie, limit 64 KB; przebieg trwa najwyżej `ZHR_OKREG_KARTY_PRZEBIEG` (20 s — limit czasu PHP na hostingu),
+  resztę robi kolejny przebieg za minutę (okręg z 38 jednostkami: 3 przebiegi). Opcja `zhr_okreg_spis_karty` (bez
+  autoload, zapis po każdym profilu): id ⇒ `hufiec`, `email`, `linki` (adres ⇒ etykieta), `czas` (ostatni sukces),
+  `proba`. Błąd profilu ⇒ zostaje poprzedni; profil starszy niż 30 dni nie jest pokazywany; jednostki spoza okręgu są
+  usuwane przy przebiegu. `zhr_okreg_karta_mapuj()` bierze tylko te pola (reszta odpowiedzi pomijana);
+  `zhr_okreg_linki_jednostki()`: tylko http(s) z domeną (`javascript:`, `ftp:` itp. odrzucone), bez `https://` —
+  dopisany, bez powtórzeń, najwyżej 4; etykieta: Facebook / Instagram / TikTok / YouTube albo domena strony.
 - **Render:** bez województw — nic (administrator: link do ustawień). Inaczej: podsumowanie, `<nav aria-label="Rodzaje
-  jednostek">` (gdy ≥ 2 rodzaje), dla rodzaju `<section aria-labelledby>` + `<h2 id="jednostki-…">` + `<ul>` (sortowanie
-  `Collator` pl_PL z liczbami albo `strnatcasecmp`), linki w tej samej karcie, „Stan na” + źródło; przyczyna błędu tylko
-  dla administratora. Bez JS. Style: `theme.css` (`.zo-jednostki*`, kolumny 1/2/3 od 768/1200 px).
+  jednostek">` (gdy ≥ 2 rodzaje; bez JS), dla rodzaju `<section aria-labelledby>` + `<h2 id="jednostki-…">` (liczba
+  w `.zo-jednostki__ile`) + `<ul class="zo-jednostki__karty">` (sortowanie `Collator` pl_PL z liczbami albo
+  `strnatcasecmp`). Karta `li.zo-jednostka[data-szukaj]`: rodzaj (eyebrow), `<h3>` z numerem z początku nazwy
+  w `.zo-jednostka__nr`, jednostka nadrzędna, „E-mail:” z `mailto:` (`antispambot()` — encje HTML, losowo; czytnik
+  ekranu i przeglądarka czytają normalnie, prosty robot nie), linki (`screen-reader-text` z nazwą jednostki), „Profil
+  w spisie ZHR”. Linki w tej samej karcie, „Stan na” + źródło; przyczyna błędu tylko dla administratora.
+- **Wyszukiwarka** (`blocks/jednostki/view.js`, `viewScript` — tylko na stronach z blokiem, ok. 3 KB, bez zależności):
+  pasek `role="search"` jest w HTML z `hidden` (etykieta, `input type=search`, przycisk „Wyczyść”, grupa przycisków
+  rodzaju z `aria-pressed`); skrypt go pokazuje i ukrywa `<nav>`. Szukanie po `data-szukaj` (nazwa + jednostka
+  nadrzędna), bez polskich znaków („l” = „ł”), wszystkie słowa; liczby w nagłówkach i na przyciskach rodzajów pokazują
+  pasujące jednostki; `<p role="status">` po 400 ms bez pisania; Esc czyści; brak wyników ⇒ komunikat. Pasek nie jest
+  przyklejony (na telefonie zasłaniałby listę i fokus — WCAG 2.4.11). Style: `theme.css` (`.zo-jednostki*`,
+  `.zo-jednostka*`, akcent rodzaju z palety, karty 1/2/3 kolumny od 768/1200 px).
 - **Odtworzenie granic:** `python3 -I bin/granice-wojewodztw.py` (albo z pobranym GeoJSON jako argument).
 
 ### Blok „Na tej stronie” (`zhr-okreg/na-tej-stronie`)
@@ -169,7 +198,8 @@ Nie używaj prawdziwych arkuszy żadnego okręgu ani w testach, ani na zrzutach.
 |---|---|
 | `wp eval-file /bin-zo/testy/test-ustawienia.php` | model danych i powiązania (KRS, administrator danych, formy funkcji, ukrywanie pustych, Rocket Loader, telefony i profile w stopce, manifest 404/200) |
 | `wp eval-file /bin-zo/testy/test-bloki.php` | CSV z Arkusza, adresy Google i walidacja przy zapisie (tajny iCal), escapowanie, kopia zapasowa (7 dni), „Odśwież teraz”, podpowiedzi administratora, kalendarz, kontakty, „Na tej stronie”, SEO, luki `zo-luka`, rodzic w okruszkach (rdzeń i Yoast) |
-| `wp eval-file /bin-zo/testy/test-jednostki.php` | lista jednostek: punkt w wielokącie, granice PRG (znane punkty), mapowanie fikcyjnego nagrania `testy/dane/spis-jednostek.json` (bez współrzędnych, długość −338, zły slug, HTML w nazwie), rodzaje, synchronizacja tylko w WP-Cron (wyświetlenie = 0 zapytań), ostatnia kopia przy błędach i ponowienie za 1 h, 30 dni, „Pobierz spis teraz”, ustawienia, render i ekran |
+| `wp eval-file /bin-zo/testy/test-jednostki.php` | lista jednostek: punkt w wielokącie, granice PRG (znane punkty), mapowanie fikcyjnego nagrania `testy/dane/spis-jednostek.json` (bez współrzędnych, długość −338, zły slug, HTML w nazwie), rodzaje, synchronizacja tylko w WP-Cron (wyświetlenie = 0 zapytań), ostatnia kopia przy błędach i ponowienie za 1 h, 30 dni, „Pobierz spis teraz”, ustawienia, render i ekran; profile jednostek (`testy/dane/spis-karty.json`: tagi, zły e-mail, `javascript:`, `ftp:`, powtórzenia, > 4 linki, dane drużynowego w odpowiedzi — niezapisywane), błąd 500 i stara kopia, 30 dni, przełącznik e-maila (czyszczenie bazy, ponowne pobranie), zmiana województw |
+| `node bin/testy/jednostki.mjs URL SZER [axe.js]` | wyszukiwarka bloku w przeglądarce: bez JS lista i nawigacja, z JS pasek z etykietą, szukanie bez polskich znaków, liczby na przyciskach i w nagłówkach, region na żywo z odmianą, brak wyników, Esc, rodzaj z klawiatury, axe; działa na dowolnych danych |
 | `wp eval-file /bin-zo/testy/test-strony.php` | kit startowy: tworzenie, idempotencja, brak nadpisania, strona prywatności, deklaracja `a11y-*`, kosz tylko dla nieruszonej przykładowej treści (ID 1–3 przywracane), rodzic w okruszkach |
 | `wp eval-file …/test-aktualizacji.php przygotuj\|sprawdz` | aktualizacja N−1 → N z manifestu zachowuje dostosowania (instalacja z paczek, `ZHR_OKREG_MANIFEST`) |
 | `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | nagłówek i nakładka menu z klawiatury, axe |

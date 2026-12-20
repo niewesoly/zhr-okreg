@@ -72,6 +72,23 @@
 <p><?php esc_html_e( 'Niektóre sprawy zgłasza się przez Formularze Google, do których prowadzą linki z tej strony. Dane wpisane w formularz trafiają do Google i do osób w okręgu, które ten formularz prowadzą. Sama strona tych danych nie zbiera. Każdy formularz ma na początku informację, kto jest administratorem danych, po co je zbiera i jak długo przechowuje. [DO POTWIERDZENIA]', 'zhr-okreg' ); ?></p>
 <!-- /wp:paragraph -->
 <!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading"><?php esc_html_e( 'Lista gromad i drużyn (Spis jednostek ZHR)', 'zhr-okreg' ); ?></h3>
+<!-- /wp:heading -->
+<!-- wp:paragraph -->
+<p><?php echo wp_kses_post( __( 'Na stronie „Gromady i drużyny” pokazujemy jednostki ZHR z naszego obszaru. Dane pochodzą z publicznego <a href="https://spis-jednostek.zhr.pl/">Spisu jednostek ZHR</a>: nazwa jednostki, jednostka nadrzędna, adres e-mail kontaktowy i linki do strony i profili jednostki – tak, jak jednostka podała je w spisie do publicznego wglądu. Adres e-mail bywa adresem osoby prowadzącej jednostkę (np. imię i nazwisko w adresie). Używamy tych danych tylko po to, żeby rodzice i kandydaci mogli skontaktować się z jednostką.', 'zhr-okreg' ) ); ?></p>
+<!-- /wp:paragraph -->
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><?php esc_html_e( 'Podstawa prawna: [DO POTWIERDZENIA przez osobę od RODO: art. 6 ust. 1 lit. f RODO – prawnie uzasadniony interes, czyli informowanie o jednostkach ZHR i umożliwienie kontaktu z nimi].', 'zhr-okreg' ); ?></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><?php esc_html_e( 'Aktualność i usuwanie: strona pobiera dane ze spisu automatycznie, raz na dobę. Zmiana albo usunięcie danych w spisie zmienia je na tej stronie przy najbliższym pobraniu (zwykle w ciągu doby), a dane jednostki, której nie ma już w spisie lub na naszym obszarze, są usuwane. Gdy spis jest niedostępny, pokazujemy ostatnie pobrane dane najwyżej przez 30 dni.', 'zhr-okreg' ); ?></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><?php esc_html_e( 'Poprawienie danych: dane zmienia się w Spisie jednostek ZHR (robi to drużynowy albo komenda jednostki). W sprawie tych danych na tej stronie można też napisać do nas – adres jest wyżej.', 'zhr-okreg' ); ?></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+<!-- wp:heading {"level":3} -->
 <h3 class="wp-block-heading"><?php esc_html_e( 'Konta redakcji strony', 'zhr-okreg' ); ?></h3>
 <!-- /wp:heading -->
 <!-- wp:paragraph -->

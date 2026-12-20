@@ -4,10 +4,11 @@
 	"name": "zhr-okreg/jednostki",
 	"title": "Lista jednostek (spis ZHR)",
 	"category": "widgets",
-	"description": "Gromady i drużyny z województw wybranych w Ustawieniach okręgu, ze Spisu jednostek ZHR. Odświeża się w tle dwa razy na dobę.",
+	"description": "Karty gromad i drużyn z województw wybranych w Ustawieniach okręgu, ze Spisu jednostek ZHR: jednostka nadrzędna, e-mail, linki, wyszukiwarka. Odświeża się w tle.",
 	"keywords": [ "jednostki", "drużyny", "gromady", "spis" ],
 	"textdomain": "zhr-okreg",
 	"supports": { "html": false, "align": [ "wide" ] },
 	"editorScript": "zhr-okreg-bloki-edytor",
+	"viewScript": "file:./view.js",
 	"render": "file:./render.php"
 }

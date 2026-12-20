@@ -268,15 +268,23 @@ położenie leży w wybranych województwach.
 tabelą z Arkusza Google). Na innej stronie: **+** → wpisz „jednostki” → **Lista jednostek (spis ZHR)**. Blok nie ma
 ustawień — zawsze pokazuje województwa z Ustawień okręgu.
 
-**Co widzi odwiedzający:** liczbę jednostek, przyciski z rodzajami (Gromady zuchowe, Drużyny harcerek, Drużyny harcerzy,
-Drużyny wędrownicze, Inne jednostki — np. hufce i szczepy) i pod nimi nazwy jednostek w kolumnach. Nazwa prowadzi do
-strony jednostki w Spisie jednostek ZHR (tam są dane kontaktowe, które jednostka sama podała w spisie). Na dole „**Stan
-na:** data, godzina · Źródło: Spis jednostek ZHR”.
+**Co widzi odwiedzający:** liczbę jednostek, pole **„Szukaj jednostki”** i przyciski z rodzajami (Wszystkie, Gromady,
+Harcerek, Harcerzy, Wędrownicze, Inne — np. hufce i szczepy) z liczbami. Pod nimi karty jednostek pogrupowane wg rodzaju.
+Na karcie: rodzaj, numer i nazwa, jednostka nadrzędna (hufiec, szczep), **e-mail** jednostki (kliknięcie otwiera
+pocztę), linki do strony www i profili (Facebook, Instagram, TikTok, YouTube) i **Profil w spisie ZHR**. Na dole
+„**Stan na:** data, godzina · Źródło: Spis jednostek ZHR”.
+- Wyszukiwanie działa od razu przy pisaniu (nazwa, numer, hufiec; polskie znaki można pominąć), liczby na przyciskach
+  pokazują, ile jednostek każdego rodzaju pasuje. **Esc** czyści pole. Bez JavaScriptu (rzadko) zamiast pola i przycisków
+  są odnośniki do grup.
+- Wszystkie dane na karcie (e-mail, linki, jednostka nadrzędna) jednostka sama wpisała w spisie jako publiczne. **Imienia,
+  nazwiska ani telefonu drużynowego** publiczny spis nie podaje, więc strona ich nie pokazuje.
 - Rodzaj jednostki strona rozpoznaje **po nazwie** (spis nie podaje rodzaju osobno). Nazwa bez słów „gromada”, „harcerek”,
   „harcerzy”, „wędrowni…” ani skrótu (GZ, DH, DHek) trafia do „Inne jednostki”.
 - Strona nie pokazuje miejscowości ani mapy — spis nie podaje miejscowości osobno.
 
-**Odświeżanie:** strona pobiera spis w tle **dwa razy na dobę** i od razu po zmianie województw. Odwiedzający nigdy na
+**Odświeżanie:** strona pobiera spis w tle **dwa razy na dobę** i od razu po zmianie województw. Zaraz potem, też w tle,
+pobiera publiczne profile jednostek okręgu (e-mail, linki, jednostka nadrzędna) — każdy raz na dobę, po kolei, z przerwami
+(przy ok. 40 jednostkach trwa to ok. minuty). Na ekranie ustawień: „Profile jednostek …: pobrane N z M”. Odwiedzający nigdy na
 to nie czekają — widzą ostatnią pobraną listę. Po zmianie w spisie możesz kliknąć **Pobierz spis teraz** (sekcja „Spis
 jednostek ZHR”), a po kilku sekundach odświeżyć ekran ustawień. Gdy spis nie odpowiada, strona pokazuje ostatnią pobraną
 listę (z datą „Stan na”) najwyżej przez **30 dni** i sama ponawia próbę co godzinę; zalogowany administrator widzi pod
@@ -288,14 +296,22 @@ okręgu. Jeśli widzisz tam jednostkę swojego okręgu, poproś jej drużynową 
 w Spisie jednostek ZHR — na stronie okręgu niczego się nie poprawia. Jednostka „przy granicy” województwa trafia tam,
 gdzie wskazuje jej znacznik w spisie.
 
-**Lista ze spisu czy Arkusz Google?** Lista ze spisu jest automatyczna, ale zawiera tylko nazwy. Tabela z Arkusza Google
-(rozdział 8) może mieć więcej (miejsca i terminy zbiórek, kontakty funkcyjne), ale ktoś musi ją prowadzić. Na stronie
+**Lista ze spisu czy Arkusz Google?** Lista ze spisu jest automatyczna (nazwy, e-maile, linki). Tabela z Arkusza Google
+(rozdział 8) może mieć więcej (miejsca i terminy zbiórek, telefony), ale ktoś musi ją prowadzić. Na stronie
 *Gromady i drużyny* są oba bloki; nieskonfigurowany jest niewidoczny dla odwiedzających. Ten, którego nie używasz, usuń
 (zaznacz blok → ⋮ → Usuń).
 
-**Dane osobowe:** strona pobiera ze spisu tylko listę jednostek (nazwa, adres strony w spisie, położenie). Położenia nie
-pokazuje — służy tylko do wyboru województwa. Nie pobiera danych drużynowych ani nic o odwiedzających (spis pyta serwer
-strony, nie przeglądarka odwiedzającego), więc polityki prywatności nie trzeba zmieniać.
+**E-maile jednostek i polityka prywatności:** adres e-mail jednostki bywa adresem osoby (np. imię i nazwisko w adresie).
+To dane członków organizacji, które okręg może przetwarzać, ale **każdy okręg jest osobnym administratorem tej kopii** i sam
+decyduje: w formularzu ustawień, pod województwami, pole **„Pokazuj kontakt e-mail jednostek”** (domyślnie włączone).
+- Gdy jest włączone, polityka prywatności strony powinna mieć akapit o liście jednostek. Strona *Polityka prywatności*
+  zakładana przez zestaw startowy już go ma (sekcja „Lista gromad i drużyn (Spis jednostek ZHR)”). Jeśli Twoja strona
+  polityki powstała wcześniej, dopisz go (Strony → Polityka prywatności → **+** → Wzorce → „Strona: Polityka prywatności”
+  pokazuje gotowy tekst — skopiuj tylko tę sekcję) i daj osobie od RODO do sprawdzenia fragment `[DO POTWIERDZENIA]`.
+- Gdy wyłączysz pole i zapiszesz, adresy e-mail są od razu **usuwane** z bazy strony, a karty pokazują tylko linki
+  i „Profil w spisie ZHR”. Po ponownym włączeniu strona pobierze profile od nowa.
+- Położenia jednostek strona nie pokazuje — służy tylko do wyboru województwa. O odwiedzających nic do spisu nie trafia
+  (spis pyta serwer strony, nie przeglądarka odwiedzającego).
 
 ## 10. Menu i stopka
 Wygląd → Edytor → **Nawigacja** → „Menu główne”. Najwyżej ok. 6 pozycji głównych (więcej nie zmieści się w jednym wierszu

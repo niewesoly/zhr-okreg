@@ -3,7 +3,27 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+### Dodane
+- **Karty jednostek** w bloku „Lista jednostek (spis ZHR)” (decyzja CEO 20.12.2026, wariant B): numer i nazwa, rodzaj,
+  jednostka nadrzędna, **e-mail jednostki** (mailto, zakodowany encjami przeciw prostym robotom, czytelny dla czytnika
+  ekranu), linki jednostki (www, Facebook, Instagram, TikTok, YouTube) i „Profil w spisie ZHR”. Akcent rodzaju z palety,
+  karty 1/2/3 kolumny. Dane z publicznego profilu jednostki w spisie, pobierane **w tle** raz na dobę, po kolei
+  z przerwą, porcjami do 20 s (kolejna porcja za minutę); błąd = poprzedni profil, do 30 dni. Imienia, nazwiska
+  i telefonu drużynowego publiczny spis nie podaje — strona ich nie pokazuje ani nie pobiera.
+- **Wyszukiwarka** nad listą (bez JS zostaje lista z odnośnikami do grup): pole z etykietą, szukanie od razu przy pisaniu
+  (nazwa, numer, jednostka nadrzędna; polskie znaki można pominąć), przyciski rodzaju z liczbami pasujących jednostek,
+  liczba wyników ogłaszana czytnikowi ekranu, Esc czyści, komunikat przy braku wyników. Skrypt ok. 3 KB tylko na
+  stronach z blokiem.
+- Ustawienie **„Pokazuj kontakt e-mail jednostek”** (domyślnie włączone; każdy okręg decyduje jako osobny administrator
+  danych). Wyłączenie od razu usuwa adresy z bazy strony. Ekran ustawień pokazuje, ile profili jednostek pobrano.
+- Wzorzec „Strona: Polityka prywatności”: sekcja „Lista gromad i drużyn (Spis jednostek ZHR)” (źródło, cel, aktualizacja
+  raz na dobę, usuwanie po zmianie w spisie, poprawianie danych).
+- Test przeglądarkowy `bin/testy/jednostki.mjs` (wyszukiwarka z klawiatury, bez JS, axe).
+### Zmienione
+- Wzorzec „Gromady i drużyny”: wstęp o wyszukiwaniu i e-mailu. Dokumentacja: rozdział 9 instrukcji administratora
+  (karty, wyszukiwarka, przełącznik e-maila, polityka prywatności), deweloper (profil jednostki, RODO, pobieranie w tle).
 ### Poprawione
+- Dokumentacja dewelopera błędnie podawała, że publiczny profil jednostki w spisie zawiera dane drużynowego.
 - „Sprawdź ponownie” (Kokpit → Aktualizacje) nie widziało nowego wydania motywu i wtyczki nawet przez 6 h: manifest
   z GitHub Releases był w pamięci podręcznej. Teraz „Sprawdź ponownie” pobiera manifest od razu (tylko dla osób
   z uprawnieniem do aktualizacji), a zwykła pamięć podręczna trwa 1 h zamiast 6 h. Test w `test-ustawienia.php`.
