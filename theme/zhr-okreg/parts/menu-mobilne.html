@@ -1,10 +1,26 @@
 <!-- wp:group {"className":"zo-overlay","layout":{"type":"default"}} -->
-<div class="wp-block-group zo-overlay"><!-- wp:navigation-overlay-close {"displayMode":"both","text":"Zamknij"} /-->
-<!-- wp:search {"label":"Szukaj w serwisie","buttonText":"Szukaj","placeholder":"Czego szukasz?","className":"zo-overlay__search"} /-->
+<div class="wp-block-group zo-overlay"><!-- wp:group {"className":"zo-overlay__top","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between"}} -->
+<div class="wp-block-group zo-overlay__top"><!-- wp:image {"width":"44px","sizeSlug":"medium","className":"zo-overlay__logo","metadata":{"bindings":{"url":{"source":"zhr-okreg/ustawienia","args":{"key":"logo_ciemne_url"}}}}} -->
+<figure class="wp-block-image size-medium is-resized zo-overlay__logo"><img src="" alt="" style="width:44px"/></figure>
+<!-- /wp:image -->
+<!-- wp:navigation-overlay-close {"displayMode":"both","text":"Zamknij menu"} /--></div>
+<!-- /wp:group -->
+<!-- wp:search {"label":"Szukaj na stronie","showLabel":false,"buttonText":"Szukaj","placeholder":"Szukaj na stronie…","className":"zo-overlay__search"} /-->
 <!-- wp:buttons {"className":"zo-overlay__join"} -->
 <div class="wp-block-buttons zo-overlay__join"><!-- wp:button {"width":100} -->
-<div class="wp-block-button has-custom-width wp-block-button__width-100"><a class="wp-block-button__link wp-element-button" href="/dolacz/">Dołącz do harcerstwa</a></div>
+<div class="wp-block-button has-custom-width wp-block-button__width-100"><a class="wp-block-button__link wp-element-button" href="/dolacz/">Jak dołączyć</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons -->
-<!-- wp:navigation {"overlayMenu":"never","submenuVisibility":"hover","showSubmenuIcon":true,"className":"zo-overlay__nav","layout":{"type":"flex","orientation":"vertical"}} /--></div>
+<!-- wp:navigation {"overlayMenu":"never","submenuVisibility":"hover","showSubmenuIcon":true,"className":"zo-overlay__nav","layout":{"type":"flex","orientation":"vertical"}} /-->
+<!-- wp:group {"className":"zo-overlay__kontakt","layout":{"type":"default"}} -->
+<div class="wp-block-group zo-overlay__kontakt"><!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key":"adres"}}}}} -->
+<p>[adres]</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key":"email_link"}}}}} -->
+<p>[e-mail]</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key":"telefon_link"}}}}} -->
+<p>[telefon]</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
 <!-- /wp:group -->

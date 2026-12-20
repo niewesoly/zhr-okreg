@@ -19,17 +19,19 @@ add_action(
 	function () {
 		$rel = 'assets/css/theme.css';
 		wp_enqueue_style( 'zhr-okreg', get_theme_file_uri( $rel ), array(), (string) filemtime( get_theme_file_path( $rel ) ) );
-		$js = 'assets/js/kopiuj.js';
-		wp_enqueue_script(
-			'zhr-okreg-kopiuj',
-			get_theme_file_uri( $js ),
-			array(),
-			(string) filemtime( get_theme_file_path( $js ) ),
-			array(
-				'in_footer' => true,
-				'strategy'  => 'defer',
-			)
-		);
+		foreach ( array( 'kopiuj', 'naglowek' ) as $nazwa ) {
+			$js = 'assets/js/' . $nazwa . '.js';
+			wp_enqueue_script(
+				'zhr-okreg-' . $nazwa,
+				get_theme_file_uri( $js ),
+				array(),
+				(string) filemtime( get_theme_file_path( $js ) ),
+				array(
+					'in_footer' => true,
+					'strategy'  => 'defer',
+				)
+			);
+		}
 	}
 );
 
@@ -202,3 +204,81 @@ function zhr_okreg_luki( $html ) {
 	return implode( '', $czesci );
 }
 add_filter( 'the_content', 'zhr_okreg_luki', 20 );
+
+// Linki otwierane w nowej karcie: opis dla czytników ekranu, gdy go nie ma (ikonę ↗ dodaje CSS). Też w menu i blokach wtyczki.
+add_filter(
+	'render_block',
+	static function ( $html ) {
+		if ( ! str_contains( (string) $html, '_blank' ) ) {
+			return $html;
+		}
+		return preg_replace_callback(
+			'#(<a\s[^>]*target=(["\'])_blank\2[^>]*>)(.*?)</a>#is',
+			static fn( $m ) => str_contains( $m[3], 'nowej karcie' ) ? $m[0] : $m[1] . $m[3] . '<span class="screen-reader-text"> (otwiera się w nowej karcie)</span></a>',
+			(string) $html
+		);
+	}
+);
+
+// Kolumny linków w stopce jako obszary nawigacji z nazwą („Stopka: Na skróty”) — blok kolumny nie ma znacznika <nav>.
+add_filter(
+	'render_block_core/column',
+	static function ( $html, $block ) {
+		if ( ! str_contains( (string) ( $block['attrs']['className'] ?? '' ), 'zo-footer__links' ) || ! preg_match( '#<h2[^>]*>(.*?)</h2>#s', $html, $h ) ) {
+			return $html;
+		}
+		$html = preg_replace( '#^(\s*)<div\b#', '$1<nav aria-label="' . esc_attr( 'Stopka: ' . wp_strip_all_tags( $h[1] ) ) . '"', $html, 1 );
+		return preg_replace( '#</div>(\s*)$#', '</nav>$1', $html, 1 );
+	},
+	10,
+	2
+);
+
+// Kroki (styl listy „kroki”): tytuł kroku jako nagłówek H3 (makiety v3.1, czytniki ekranu), także na stronach sprzed 0.12.0
+// — pogrubienie na początku punktu staje się nagłówkiem. Tylko punkty listy kroków, nie list zagnieżdżonych.
+add_filter(
+	'render_block_core/list',
+	static function ( $html, $block ) {
+		if ( ! str_contains( (string) ( $block['attrs']['className'] ?? '' ), 'is-style-kroki' ) ) {
+			return $html;
+		}
+		$poziom = 0;
+		return preg_replace_callback(
+			'#<(/?)(ol|ul)\b[^>]*>|(<li\b[^>]*>)\s*<strong>(.*?)</strong>#s',
+			static function ( $m ) use ( &$poziom ) {
+				if ( '' !== ( $m[2] ?? '' ) ) {
+					$poziom += '/' === $m[1] ? -1 : 1;
+					return $m[0];
+				}
+				return 1 === $poziom ? $m[3] . '<h3 class="zo-krok__t">' . $m[4] . '</h3>' : $m[0];
+			},
+			$html
+		);
+	},
+	10,
+	2
+);
+
+// Dane organizacji na stronie Kontakt: „NIP Okręgu”, „REGON Okręgu” (makiety v3.1), także na stronach sprzed 0.12.0.
+add_filter(
+	'render_block_core/paragraph',
+	static function ( $html, $block ) {
+		return str_contains( (string) ( $block['attrs']['className'] ?? '' ), 'zo-dl__dt' )
+			? preg_replace( '#>\s*(NIP|REGON)\s*</p>#', '>$1 Okręgu</p>', $html, 1 )
+			: $html;
+	},
+	10,
+	2
+);
+
+// Link do arkusza kodów (przycisk „zo-arkusz-link”): tytuł w osobnym elemencie, żeby podkreślenie nie obejmowało podtytułu.
+add_filter(
+	'render_block_core/button',
+	static function ( $html, $block ) {
+		return str_contains( (string) ( $block['attrs']['className'] ?? '' ), 'zo-arkusz-link' ) && ! str_contains( $html, 'zo-arkusz-link__t' )
+			? preg_replace( '#(<a\b[^>]*>)\s*([^<]*?)\s*<em>#', '$1<span class="zo-arkusz-link__t">$2</span> <em>', $html, 1 )
+			: $html;
+	},
+	10,
+	2
+);

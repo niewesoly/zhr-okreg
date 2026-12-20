@@ -31,6 +31,27 @@ add_filter(
 	}
 );
 
+// Przyciski „Zadzwoń” i „Napisz e-mail” na stronach z kitu sprzed 0.12.0: tekst z numerem i adresem (makiety v3.1), jak
+// we wzorcu — bez zmiany treści strony. Przycisk z własnym tekstem albo własnym powiązaniem tekstu zostaje bez zmian.
+add_filter(
+	'render_block_data',
+	static function ( $blok ) {
+		$b     = $blok['attrs']['metadata']['bindings'] ?? array();
+		$tekst = array(
+			'telefon_url' => array( 'Zadzwoń', 'telefon_przycisk' ),
+			'email_url'   => array( 'Napisz e-mail', 'email_przycisk' ),
+		)[ $b['url']['args']['key'] ?? '' ] ?? null;
+		if ( 'core/button' === $blok['blockName'] && $tekst && 'zhr-okreg/ustawienia' === ( $b['url']['source'] ?? '' ) && ! isset( $b['text'] )
+			&& wp_strip_all_tags( (string) ( $blok['innerHTML'] ?? '' ) ) === $tekst[0] ) {
+			$blok['attrs']['metadata']['bindings']['text'] = array(
+				'source' => 'zhr-okreg/ustawienia',
+				'args'   => array( 'key' => $tekst[1] ),
+			);
+		}
+		return $blok;
+	}
+);
+
 /**
  * Ukrywa blok, którego powiązanie z ustawieniami okręgu jest puste (zamiast pustego akapitu albo linku „tel:”).
  * Zalogowany administrator widzi w tym miejscu krótką podpowiedź.

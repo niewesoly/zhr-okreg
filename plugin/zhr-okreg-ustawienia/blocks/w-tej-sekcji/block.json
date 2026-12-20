@@ -1,0 +1,14 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "zhr-okreg/w-tej-sekcji",
+	"title": "Nawigacja sekcji",
+	"category": "widgets",
+	"description": "Strony tej samej sekcji co bieżąca: z grupy menu głównego, w której jest strona, a gdy jej tam nie ma — z drzewa stron. Na komputerze lewa kolumna, na telefonie zwinięte „W tej sekcji”.",
+	"keywords": [ "sekcja", "nawigacja", "menu" ],
+	"textdomain": "zhr-okreg",
+	"usesContext": [ "postId" ],
+	"supports": { "html": false, "inserter": false },
+	"editorScript": "zhr-okreg-bloki-edytor",
+	"render": "file:./render.php"
+}

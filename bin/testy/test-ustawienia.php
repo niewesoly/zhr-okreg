@@ -57,9 +57,38 @@ try {
 	);
 	$ok( '0000999999' === zhr_okreg_wartosc( 'krs' ), 'własny KRS bez spacji' );
 	$ok( '0000057720' === zhr_okreg_wartosc( 'krs_1procent' ), '1,5% na KRS ZHR bez własnego OPP' );
-	$ok( 'KRS 0000999999 · NIP 000-000-00-00 · REGON 000000000' === zhr_okreg_wartosc( 'dane_formalne' ), 'dane formalne z własnym KRS' );
+	$ok( str_ends_with( zhr_okreg_wartosc( 'dane_formalne' ), ' · NIP Okręgu 000-000-00-00 · REGON Okręgu 000000000 · KRS 0000999999' ) && str_starts_with( zhr_okreg_wartosc( 'dane_formalne' ), '© ' . wp_date( 'Y' ) . ' ' ), 'dane formalne z własnym KRS: ©, NIP i REGON Okręgu, KRS na końcu' );
 	$ok( str_starts_with( zhr_okreg_wartosc( 'administrator' ), 'Związek Harcerstwa Rzeczypospolitej – Okręg Przykładowy, ul. Przykładowa' ), 'administrator = okręg z osobowością' );
 	$ok( 'tel:+48500000000' === zhr_okreg_wartosc( 'telefon_url' ), 'tel: bez spacji' );
+	// Pole z kilkoma numerami: każdy numer osobnym odnośnikiem tel:, opisy jako tekst (T434 M2: tel:500000911500000913).
+	$tel_przypadki = array(
+		'500 000 911'                     => '<a href="tel:500000911">500 000 911</a>',
+		'500 000 911 (Przewodniczący), 500 000 913 (Skarbnik)' => '<a href="tel:500000911">500 000 911</a> (Przewodniczący), <a href="tel:500000913">500 000 913</a> (Skarbnik)',
+		'500000911 500000913'             => '<a href="tel:500000911">500000911</a> <a href="tel:500000913">500000913</a>',
+		'500 000 911 500 000 913'         => '<a href="tel:500000911">500 000 911</a> <a href="tel:500000913">500 000 913</a>',
+		'500-000-911 / 500.000.913'       => '<a href="tel:500000911">500-000-911</a> / <a href="tel:500000913">500.000.913</a>',
+		'+48 500 000 911 +48 500 000 913' => '<a href="tel:+48500000911">+48 500 000 911</a> <a href="tel:+48500000913">+48 500 000 913</a>',
+		'+48 (00) 850 00 00 wew. 12'      => '<a href="tel:+48008500000">+48 (00) 850 00 00</a> wew. 12',
+		'tel. 500 000 911; w godz. 16–18' => 'tel. <a href="tel:500000911">500 000 911</a>; w godz. 16–18',
+		'brak <b>numeru</b> 2026'         => 'brak &lt;b&gt;numeru&lt;/b&gt; 2026',
+		''                                => '',
+	);
+	foreach ( $tel_przypadki as $tel_we => $tel_wy ) {
+		$ok( zhr_okreg_tel_linki( $tel_we ) === $tel_wy, 'telefony w polu: ' . $tel_we . ' → ' . zhr_okreg_tel_linki( $tel_we ) );
+	}
+	$tel_zapis = get_option( ZHR_OKREG_OPCJA );
+	update_option(
+		ZHR_OKREG_OPCJA,
+		zhr_okreg_oczysc(
+			array(
+				'telefon' => '500 000 911 (Przewodniczący), 500 000 913',
+				'email'   => 'biuro@example.invalid',
+			)
+		)
+	);
+	$ok( 'Zadzwoń: 500 000 911' === zhr_okreg_wartosc( 'telefon_przycisk' ) && 'Napisz: biuro@example.invalid' === zhr_okreg_wartosc( 'email_przycisk' ), 'Kontakt: przyciski z pierwszym numerem i adresem' );
+	update_option( ZHR_OKREG_OPCJA, $tel_zapis );
+	$ok( 'tel:500000911' === zhr_okreg_tel( '500 000 911 (Przewodniczący), 500 000 913' ) && '' === zhr_okreg_tel( 'wew. 12' ), 'tel: pierwszy numer z pola (przycisk), bez numeru pusto' );
 	$ok( 'Przewodnicząca Zarządu Okręgu' === zhr_okreg_wartosc( 'rola_tytul', array( 'rola' => 'przewodniczacy' ) ), 'forma żeńska' );
 	$ok( 'Skarbnik Zarządu Okręgu' === zhr_okreg_wartosc( 'rola_tytul', array( 'rola' => 'skarbnik' ) ), 'forma męska' );
 	$ok( 'tel:500000001' === zhr_okreg_wartosc( 'rola_telefon_url', array( 'rola' => 'skarbnik' ) ), 'telefon roli' );
@@ -72,7 +101,7 @@ try {
 	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'adres' => '<b>ul. Testowa 2</b>' ) ) );
 	$ok( '0000057720' === zhr_okreg_wartosc( 'krs' ), 'KRS ZHR jako zapas' );
 	$ok( str_contains( zhr_okreg_wartosc( 'krs_opis' ), 'terenową jednostką organizacyjną' ), 'opis bez własnego KRS' );
-	$ok( 'KRS Związku Harcerstwa Rzeczypospolitej 0000057720' === zhr_okreg_wartosc( 'dane_formalne' ), 'dane formalne bez NIP/REGON' );
+	$ok( '© ' . wp_date( 'Y' ) . ' Związek Harcerstwa Rzeczypospolitej – ' . esc_html( get_bloginfo( 'name' ) ) . ' · KRS 0000057720 (Związek Harcerstwa Rzeczypospolitej)' === zhr_okreg_wartosc( 'dane_formalne' ), 'dane formalne bez NIP/REGON' );
 	$ok( str_starts_with( zhr_okreg_wartosc( 'administrator' ), 'Związek Harcerstwa Rzeczypospolitej z siedzibą w Warszawie' ), 'administrator = ZHR' );
 	$ok( 'ul. Testowa 2' === zhr_okreg_wartosc( 'adres' ), 'HTML z pola usunięty' );
 	$ok( '' === zhr_okreg_wartosc( 'telefon_url' ) && '' === zhr_okreg_wartosc( 'ozk' ), 'puste pola dają pustą wartość' );
@@ -120,6 +149,25 @@ try {
 	);
 	$ok( 'tel. <a href="tel:+48500000000">+48 500 000 000</a><br>tel. <a href="tel:+48500000001">+48 500 000 001</a> – Skarbniczka Zarządu Okręgu' === zhr_okreg_wartosc( 'telefony_linki' ), 'stopka: telefony bez powtórzeń, z funkcją' );
 	$ok( '<a href="https://example.invalid/ig">Instagram</a>' === zhr_okreg_wartosc( 'profile_linki' ), 'stopka: tylko wpisane profile' );
+	update_option(
+		ZHR_OKREG_OPCJA,
+		zhr_okreg_oczysc(
+			array(
+				'telefon' => '500 000 911 (Przewodniczący), 500 000 913',
+				'role'    => array(
+					array(
+						'funkcja' => 'skarbnik',
+						'telefon' => '500 000 913',
+					),
+					array(
+						'funkcja' => 'sekretarz',
+						'telefon' => '500 000 914',
+					),
+				),
+			)
+		)
+	);
+	$ok( 'tel. <a href="tel:500000911">500 000 911</a> (Przewodniczący), <a href="tel:500000913">500 000 913</a><br>tel. <a href="tel:500000914">500 000 914</a> – Sekretarz Okręgu' === zhr_okreg_wartosc( 'telefony_linki' ), 'stopka: pole z dwoma numerami — osobne linki, numer funkcji już podany nie powtarza się' );
 
 	// Manifest aktualizacji (GitHub Releases): 404 przed pierwszym wydaniem = brak aktualizacji po cichu; poprawny JSON = wersja.
 	if ( ! defined( 'ZHR_OKREG_MANIFEST' ) ) {

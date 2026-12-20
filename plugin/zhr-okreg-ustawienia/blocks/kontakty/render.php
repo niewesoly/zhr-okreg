@@ -13,7 +13,7 @@ $zhr_link      = static fn( $e, $t ) => implode(
 	array_filter(
 		array(
 			'' !== $e ? '<a href="' . esc_attr( 'mailto:' . sanitize_email( $e ) ) . '">' . esc_html( $e ) . '</a>' : '',
-			'' !== $t ? '<a href="' . esc_attr( zhr_okreg_tel( $t ) ) . '">' . esc_html( $t ) . '</a>' : '',
+			'' !== $t ? zhr_okreg_tel_linki( $t ) : '',
 		)
 	)
 );

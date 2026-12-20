@@ -18,7 +18,7 @@ add_action(
 			(string) filemtime( $dir . 'edytor.js' ),
 			true
 		);
-		foreach ( array( 'arkusz', 'jednostki', 'kalendarz', 'podstrony', 'kontakty', 'na-tej-stronie' ) as $b ) {
+		foreach ( array( 'arkusz', 'jednostki', 'kalendarz', 'podstrony', 'kontakty', 'na-tej-stronie', 'w-tej-sekcji' ) as $b ) {
 			register_block_type( $dir . $b );
 		}
 	}
@@ -278,6 +278,18 @@ function zhr_okreg_kalendarz_embed( $adres ) {
 }
 
 /**
+ * Publiczny adres iCal kalendarza (link „Dodaj do swojego kalendarza”): ten sam kalendarz co w osadzeniu, plik .ics
+ * do subskrypcji w Google, Apple i Outlooku. Działa dla kalendarza publicznego, a tylko taki da się osadzić.
+ *
+ * @param string $adres Adres kalendarza z ustawień.
+ * @return string Adres albo ''.
+ */
+function zhr_okreg_kalendarz_ical( $adres ) {
+	parse_str( (string) wp_parse_url( zhr_okreg_kalendarz_embed( $adres ), PHP_URL_QUERY ), $q );
+	return '' === (string) ( $q['src'] ?? '' ) ? '' : 'https://calendar.google.com/calendar/ical/' . rawurlencode( (string) $q['src'] ) . '/public/basic.ics';
+}
+
+/**
  * Sprawdza adres Google z ustawień. Zwraca '' (adres w porządku albo pusty) albo opis błędu z tym, gdzie w Google
  * znaleźć właściwy adres.
  *
@@ -442,6 +454,93 @@ add_filter(
 			'zhr-okreg/podstrony',
 			'zhr-okreg/kontakty',
 			'zhr-okreg/na-tej-stronie',
+			'zhr-okreg/w-tej-sekcji',
 		);
 	}
 );
+
+/**
+ * Sekcja strony dla nawigacji sekcji. Najpierw menu główne (najnowsze opublikowane menu nawigacji — to samo, którego
+ * używa nagłówek bez wskazanego menu): grupa (podmenu), w której jest link do strony albo która sama do niej prowadzi;
+ * linki grupy bez linku do strony samej grupy (jej nazwa jest tytułem). Gdy strony nie ma w menu — drzewo stron:
+ * rodzic i rodzeństwo, a strona bez rodzica — jej dzieci. Bez linku do innej strony = brak nawigacji.
+ *
+ * @param int $post_id Strona.
+ * @return array{tytul: string, linki: array<int, array{etykieta: string, url: string, biezaca: bool}>}|null
+ */
+function zhr_okreg_sekcja( $post_id ) {
+	$post_id = (int) $post_id;
+	if ( ! $post_id || 'page' !== get_post_type( $post_id ) || (int) get_option( 'page_on_front' ) === $post_id ) {
+		return null;
+	}
+	$tu     = untrailingslashit( (string) wp_parse_url( (string) get_permalink( $post_id ), PHP_URL_PATH ) );
+	$jest   = static fn( $a ) => ( (int) ( $a['id'] ?? 0 ) === $post_id && 'post-type' === ( $a['kind'] ?? 'post-type' ) )
+		|| ( '' !== (string) ( $a['url'] ?? '' ) && untrailingslashit( (string) wp_parse_url( (string) $a['url'], PHP_URL_PATH ) ) === $tu );
+	$menu   = get_posts(
+		array(
+			'post_type'   => 'wp_navigation',
+			'post_status' => 'publish',
+			'numberposts' => 1,
+			'orderby'     => 'date',
+			'order'       => 'DESC',
+		)
+	);
+	$szukaj = static function ( $bloki ) use ( &$szukaj, $jest ) {
+		foreach ( $bloki as $b ) {
+			if ( 'core/navigation-submenu' === $b['blockName'] ) {
+				$linki = array();
+				$tak   = $jest( $b['attrs'] );
+				foreach ( $b['innerBlocks'] as $d ) {
+					if ( 'core/navigation-link' !== $d['blockName'] || '' === trim( wp_strip_all_tags( (string) ( $d['attrs']['label'] ?? '' ) ) ) ) {
+						continue;
+					}
+					$wlasna = ( (int) ( $d['attrs']['id'] ?? 0 ) && (int) ( $d['attrs']['id'] ?? 0 ) === (int) ( $b['attrs']['id'] ?? -1 ) )
+						|| ( '' !== (string) ( $d['attrs']['url'] ?? '' ) && ( $d['attrs']['url'] ?? '' ) === ( $b['attrs']['url'] ?? '' ) );
+					$tak    = $tak || $jest( $d['attrs'] );
+					if ( ! $wlasna ) {
+						$linki[] = array(
+							'etykieta' => wp_strip_all_tags( (string) $d['attrs']['label'] ),
+							'url'      => (string) ( $d['attrs']['url'] ?? '' ),
+							'biezaca'  => $jest( $d['attrs'] ),
+						);
+					}
+				}
+				if ( $tak ) {
+					return array(
+						'tytul' => wp_strip_all_tags( (string) ( $b['attrs']['label'] ?? '' ) ),
+						'linki' => $linki,
+					);
+				}
+			}
+			$w = $szukaj( $b['innerBlocks'] ?? array() );
+			if ( $w ) {
+				return $w;
+			}
+		}
+		return null;
+	};
+	$s      = $menu ? $szukaj( parse_blocks( $menu[0]->post_content ) ) : null;
+	if ( ! $s ) {
+		$rodzic = (int) wp_get_post_parent_id( $post_id );
+		$glowna = $rodzic ? $rodzic : $post_id;
+		$strony = get_pages(
+			array(
+				'parent'       => $glowna,
+				'hierarchical' => false,
+				'sort_column'  => 'menu_order,post_title',
+			)
+		);
+		$s      = array(
+			'tytul' => get_the_title( $glowna ),
+			'linki' => array_map(
+				static fn( $p ) => array(
+					'etykieta' => get_the_title( $p ),
+					'url'      => get_permalink( $p ),
+					'biezaca'  => $p->ID === $post_id,
+				),
+				$strony
+			),
+		);
+	}
+	return '' !== $s['tytul'] && array_filter( $s['linki'], static fn( $l ) => ! $l['biezaca'] ) ? $s : null;
+}

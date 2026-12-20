@@ -24,5 +24,5 @@ if ( '' === $zhr_src ) { // Adres wpisany, ale nie da się go osadzić: gość �
 		<p>Kalendarz wczytuje się z Google dopiero po kliknięciu. Google może przy tym zapisać swoje pliki cookies.</p>
 		<div class="zo-kalendarz__ramka" hidden></div>
 	</section>
-	<p><a href="<?php echo esc_url( $zhr_src ); ?>" target="_blank" rel="noopener">Otwórz w Kalendarzu Google<span class="screen-reader-text"> (otwiera się w nowej karcie)</span></a></p>
+	<p class="zo-kalendarz__linki"><a href="<?php echo esc_url( $zhr_src ); ?>" target="_blank" rel="noopener">Otwórz w Kalendarzu Google<span class="screen-reader-text"> (otwiera się w nowej karcie)</span></a> · <a href="<?php echo esc_url( zhr_okreg_kalendarz_ical( $zhr_adres ) ); ?>">Dodaj do swojego kalendarza</a></p>
 </div>

@@ -17,10 +17,10 @@
 <h2 class="wp-block-heading zo-bar"><?php esc_html_e( 'Napisz lub zadzwoń', 'zhr-okreg' ); ?></h2>
 <!-- /wp:heading -->
 <!-- wp:buttons {"className":"zo-kontakt__przyciski"} -->
-<div class="wp-block-buttons zo-kontakt__przyciski"><!-- wp:button {"metadata":{"bindings":{"url":{"source":"zhr-okreg/ustawienia","args":{"key":"telefon_url"}}}}} -->
+<div class="wp-block-buttons zo-kontakt__przyciski"><!-- wp:button {"metadata":{"bindings":{"url":{"source":"zhr-okreg/ustawienia","args":{"key":"telefon_url"}},"text":{"source":"zhr-okreg/ustawienia","args":{"key":"telefon_przycisk"}}}}} -->
 <div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#"><?php esc_html_e( 'Zadzwoń', 'zhr-okreg' ); ?></a></div>
 <!-- /wp:button -->
-<!-- wp:button {"className":"is-style-outline","metadata":{"bindings":{"url":{"source":"zhr-okreg/ustawienia","args":{"key":"email_url"}}}}} -->
+<!-- wp:button {"className":"is-style-outline","metadata":{"bindings":{"url":{"source":"zhr-okreg/ustawienia","args":{"key":"email_url"}},"text":{"source":"zhr-okreg/ustawienia","args":{"key":"email_przycisk"}}}}} -->
 <div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="#"><?php esc_html_e( 'Napisz e-mail', 'zhr-okreg' ); ?></a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons -->
@@ -47,7 +47,7 @@
 <!-- /wp:paragraph -->
 <!-- wp:group {"className":"zo-dl__w","layout":{"type":"default"}} -->
 <div class="wp-block-group zo-dl__w"><!-- wp:paragraph {"className":"zo-dl__dt"} -->
-<p class="zo-dl__dt"><?php esc_html_e( 'NIP', 'zhr-okreg' ); ?></p>
+<p class="zo-dl__dt"><?php esc_html_e( 'NIP Okręgu', 'zhr-okreg' ); ?></p>
 <!-- /wp:paragraph -->
 <!-- wp:group {"className":"zo-kopiuj","layout":{"type":"flex","flexWrap":"wrap","verticalAlignment":"center"}} -->
 <div class="wp-block-group zo-kopiuj"><!-- wp:paragraph {"className":"zo-kopiuj__wartosc zo-dane__nr","metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key": "nip"}}}}} -->
@@ -62,7 +62,7 @@
 <!-- /wp:group -->
 <!-- wp:group {"className":"zo-dl__w","layout":{"type":"default"}} -->
 <div class="wp-block-group zo-dl__w"><!-- wp:paragraph {"className":"zo-dl__dt"} -->
-<p class="zo-dl__dt"><?php esc_html_e( 'REGON', 'zhr-okreg' ); ?></p>
+<p class="zo-dl__dt"><?php esc_html_e( 'REGON Okręgu', 'zhr-okreg' ); ?></p>
 <!-- /wp:paragraph -->
 <!-- wp:group {"className":"zo-kopiuj","layout":{"type":"flex","flexWrap":"wrap","verticalAlignment":"center"}} -->
 <div class="wp-block-group zo-kopiuj"><!-- wp:paragraph {"className":"zo-kopiuj__wartosc zo-dane__nr","metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key": "regon"}}}}} -->

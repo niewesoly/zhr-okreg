@@ -185,14 +185,16 @@ try {
 	);
 	$h         = do_blocks( '<!-- wp:zhr-okreg/arkusz {"zrodlo":"arkusz_kody"} /-->' );
 	$ok( str_contains( $h, '<caption>Kody jednostek do celu szczegółowego 1,5%</caption>' ) && str_contains( $h, 'Stan na:' ), 'arkusz: podpis i „Stan na”' );
-	$ok( str_contains( $h, 'Otwórz w Arkuszu Google<span class="screen-reader-text"> (otwiera się w nowej karcie)</span>' ) && str_contains( $h, 'target="_blank"' ), 'arkusz: link do Arkusza w nowej karcie' );
+	$ok( str_contains( $h, 'zo-arkusz-link--nad' ) && strpos( $h, 'Lista kodów jednostek</span> <em>Arkusz Google · otwiera się w nowej karcie</em>' ) < strpos( $h, '<table' ) && str_contains( $h, 'target="_blank"' ) && ! str_contains( $h, 'Otwórz w Arkuszu Google' ), 'arkusz kodów: wyróżniony link do Arkusza nad tabelą (w nowej karcie), bez drugiego pod nią' );
 	$sprzatnij();
 	$odpowiedz = new WP_Error( 'http_request_failed', 'timeout' );
 	$h         = do_blocks( '<!-- wp:zhr-okreg/arkusz {"zrodlo":"arkusz_kody"} /-->' );
-	$ok( str_contains( $h, 'chwilowo niedostępna' ) && str_contains( $h, 'Otwórz w Arkuszu Google' ), 'arkusz bez danych i bez kopii: komunikat + link' );
+	$ok( str_contains( $h, 'chwilowo niedostępna' ) && str_contains( $h, 'Lista kodów jednostek' ), 'arkusz bez danych i bez kopii: komunikat + link' );
 	$ok( '' === trim( do_blocks( '<!-- wp:zhr-okreg/arkusz /-->' ) ), 'arkusz bez adresu w ustawieniach: gość nic nie widzi' );
 	$k = do_blocks( '<!-- wp:zhr-okreg/kalendarz /-->' );
 	$ok( ! str_contains( $k, '<iframe' ) && str_contains( $k, 'data-src="https://calendar.google.com/calendar/embed?src=abc%40group.calendar.google.com' ) && str_contains( $k, 'Pokaż kalendarz z Google' ), 'kalendarz: bez iframe przed kliknięciem' );
+	$ok( str_contains( $k, '<a href="https://calendar.google.com/calendar/ical/abc%40group.calendar.google.com/public/basic.ics">Dodaj do swojego kalendarza</a>' ), 'kalendarz: „Dodaj do swojego kalendarza” — publiczny iCal tego kalendarza' );
+	$ok( '' === zhr_okreg_kalendarz_ical( 'https://example.invalid/x' ), 'kalendarz: bez kalendarza Google nie ma adresu iCal' );
 
 	// Kontakty do spraw: prawdziwa tabela z funkcji (forma ż/m), OZK i biuro.
 	update_option(
@@ -455,6 +457,95 @@ try {
 	$meta_rest = get_registered_meta_keys( 'post', 'page' )[ ZHR_OKREG_RODZIC_OKRUSZKOW ] ?? array();
 	$ok( ! empty( $meta_rest['show_in_rest'] ) && 'integer' === $meta_rest['type'], 'okruszki: meta zarejestrowana w REST' );
 	$ok( ! current_user_can( 'edit_post', $okr_strona ) && ! call_user_func( $meta_rest['auth_callback'], false, ZHR_OKREG_RODZIC_OKRUSZKOW, $okr_strona ), 'okruszki: gość nie zmieni meta' );
+
+	// Nawigacja sekcji (T434 S1): grupa menu głównego z bieżącą stroną, bez linku do strony samej grupy; drzewo stron, gdy
+	// strony nie ma w menu; brak na stronie głównej i gdy nie ma innej strony w sekcji.
+	$sek_rodzic = wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'Sek Rodzice',
+		)
+	);
+	$sek_a      = wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'Sek Jak dołączyć',
+			'post_parent' => $sek_rodzic,
+		)
+	);
+	$sek_b      = wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'Sek Składki',
+			'post_parent' => $sek_rodzic,
+			'menu_order'  => 2,
+		)
+	);
+	$sek_poza   = wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'Sek Samotna',
+		)
+	);
+	array_push( $strony, $sek_rodzic, $sek_a, $sek_b, $sek_poza );
+	$sek_link = static fn( $id, $label ) => '<!-- wp:navigation-link {"label":"' . $label . '","type":"page","id":' . $id . ',"url":"' . get_permalink( $id ) . '","kind":"post-type"} /-->';
+	$sek_menu = wp_insert_post(
+		array(
+			'post_type'    => 'wp_navigation',
+			'post_status'  => 'publish',
+			'post_title'   => 'Menu testowe',
+			'post_content' => '<!-- wp:navigation-submenu {"label":"Dla rodziców","type":"page","id":' . $sek_rodzic . ',"url":"' . get_permalink( $sek_rodzic ) . '","kind":"post-type"} -->'
+				. $sek_link( $sek_rodzic, 'Dla rodziców' ) . $sek_link( $sek_a, 'Jak dołączyć' ) . '<!-- wp:navigation-link {"label":"Zewnętrzny","url":"https://example.invalid/","kind":"custom"} /-->'
+				. '<!-- /wp:navigation-submenu -->' . $sek_link( $sek_poza, 'Samotna' ),
+		)
+	);
+	$strony[] = $sek_menu;
+	$sek      = zhr_okreg_sekcja( $sek_a );
+	$ok( 'Dla rodziców' === $sek['tytul'] && array( 'Jak dołączyć', 'Zewnętrzny' ) === array_column( $sek['linki'], 'etykieta' ) && array( true, false ) === array_column( $sek['linki'], 'biezaca' ), 'sekcja z menu: grupa strony, bez linku do strony grupy, bieżąca oznaczona' );
+	$ok( 'Dla rodziców' === zhr_okreg_sekcja( $sek_rodzic )['tytul'] && ! in_array( true, array_column( zhr_okreg_sekcja( $sek_rodzic )['linki'], 'biezaca' ), true ), 'sekcja z menu: strona samej grupy też ma nawigację' );
+	$sek_drzewo = zhr_okreg_sekcja( $sek_b );
+	$ok( 'Sek Rodzice' === $sek_drzewo['tytul'] && array( 'Sek Jak dołączyć', 'Sek Składki' ) === array_column( $sek_drzewo['linki'], 'etykieta' ), 'sekcja bez strony w menu: rodzic i rodzeństwo z drzewa stron' );
+	$ok( null === zhr_okreg_sekcja( $sek_poza ) && null === zhr_okreg_sekcja( 0 ), 'sekcja: strona bez innych stron w sekcji (pozycja menu bez grupy, bez dzieci) — brak' );
+	$sek_html = do_blocks( '<!-- wp:zhr-okreg/w-tej-sekcji {"metadata":{}} /-->' );
+	$ok( '' === trim( $sek_html ), 'blok nawigacji sekcji poza stroną: nic' );
+	$sek_blok = new WP_Block(
+		array(
+			'blockName'    => 'zhr-okreg/w-tej-sekcji',
+			'attrs'        => array(),
+			'innerBlocks'  => array(),
+			'innerHTML'    => '',
+			'innerContent' => array(),
+		),
+		array( 'postId' => $sek_a )
+	);
+	$sek_html = $sek_blok->render();
+	$ok( str_contains( $sek_html, '<summary>W tej sekcji: Jak dołączyć</summary>' ) && str_contains( $sek_html, 'aria-label="W tej sekcji: Dla rodziców (telefon)"' ) && str_contains( $sek_html, 'aria-label="W tej sekcji: Dla rodziców"' ) && 2 === substr_count( $sek_html, 'aria-current="page"' ), 'blok nawigacji sekcji: zwinięta lista na telefon i lista na komputer, różne nazwy obszarów, bieżąca strona' );
+
+	// Treść stron sprzed 0.12.0 przy wyświetlaniu (T434): przyciski Kontaktu z numerem i adresem, H3 w krokach, „NIP Okręgu”,
+	// opis linku w nowej karcie, kolumny stopki jako <nav>.
+	update_option(
+		ZHR_OKREG_OPCJA,
+		zhr_okreg_oczysc(
+			array(
+				'telefon' => '500 000 911 (biuro), 500 000 913',
+				'email'   => 'biuro@example.invalid',
+			)
+		)
+	);
+	$tr = do_blocks( '<!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button {"metadata":{"bindings":{"url":{"source":"zhr-okreg/ustawienia","args":{"key":"telefon_url"}}}}} --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#">Zadzwoń</a></div><!-- /wp:button --><!-- wp:button {"metadata":{"bindings":{"url":{"source":"zhr-okreg/ustawienia","args":{"key":"email_url"}}}}} --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#">Napisz e-mail</a></div><!-- /wp:button --><!-- wp:button {"metadata":{"bindings":{"url":{"source":"zhr-okreg/ustawienia","args":{"key":"telefon_url"}}}}} --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#">Biuro</a></div><!-- /wp:button --></div><!-- /wp:buttons -->' );
+	$ok( str_contains( $tr, 'href="tel:500000911">Zadzwoń: 500 000 911</a>' ) && str_contains( $tr, 'Napisz: biuro@example.invalid</a>' ) && str_contains( $tr, '>Biuro</a>' ), 'Kontakt: przyciski z kitu z numerem i adresem, przycisk z własnym tekstem bez zmian' );
+	$tr = do_blocks( '<!-- wp:list {"ordered":true,"className":"is-style-kroki"} --><ol class="wp-block-list is-style-kroki"><!-- wp:list-item --><li><strong>Krok A</strong> opis <!-- wp:list {"ordered":false} --><ul class="wp-block-list"><!-- wp:list-item --><li><strong>Nie nagłówek</strong> x</li><!-- /wp:list-item --></ul><!-- /wp:list --></li><!-- /wp:list-item --></ol><!-- /wp:list -->' );
+	$ok( str_contains( $tr, '<h3 class="zo-krok__t">Krok A</h3>' ) && str_contains( $tr, '<li><strong>Nie nagłówek</strong>' ), 'kroki: tytuł kroku jako H3, lista zagnieżdżona bez zmian' );
+	$tr = do_blocks( '<!-- wp:paragraph {"className":"zo-dl__dt"} --><p class="zo-dl__dt">NIP</p><!-- /wp:paragraph --><!-- wp:paragraph {"className":"zo-dl__dt"} --><p class="zo-dl__dt">KRS</p><!-- /wp:paragraph -->' );
+	$ok( str_contains( $tr, '>NIP Okręgu</p>' ) && str_contains( $tr, '>KRS</p>' ), 'Dane organizacji: „NIP Okręgu”, KRS bez zmian' );
+	$tr = do_blocks( '<!-- wp:paragraph --><p><a href="https://example.invalid/" target="_blank" rel="noopener">Zewn</a> <a href="https://example.invalid/b" target="_blank">B<span class="screen-reader-text"> (otwiera się w nowej karcie)</span></a></p><!-- /wp:paragraph -->' );
+	$ok( 2 === substr_count( $tr, 'nowej karcie' ) && str_contains( $tr, 'Zewn<span class="screen-reader-text"> (otwiera się w nowej karcie)</span></a>' ), 'link w nowej karcie: opis dla czytników dopisany raz' );
+	$tr = do_blocks( '<!-- wp:columns --><div class="wp-block-columns"><!-- wp:column {"className":"zo-footer__links"} --><div class="wp-block-column zo-footer__links"><!-- wp:heading --><h2 class="wp-block-heading">Na skróty</h2><!-- /wp:heading --></div><!-- /wp:column --></div><!-- /wp:columns -->' );
+	$ok( 1 === preg_match( '#^\s*<div class="wp-block-columns[^>]*>\s*<nav aria-label="Stopka: Na skróty" class="wp-block-column zo-footer__links[^>]*>.*</h2>\s*</nav>\s*</div>\s*$#s', $tr ), 'stopka: kolumna linków jako <nav> z nazwą' );
 } finally {
 	remove_filter( 'pre_http_request', $filtr_http, 10 );
 	foreach ( $strony as $strona_id ) {

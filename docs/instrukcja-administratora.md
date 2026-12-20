@@ -47,7 +47,9 @@ Ustawienia → **Ustawienia okręgu**. Na górze jest **lista kontrolna** — po
 ![Ustawienia okręgu — pusty formularz](img/07-ustawienia-puste.png)
 
 1. **Pełna nazwa jednostki** — np. „Związek Harcerstwa Rzeczypospolitej – Okręg …”.
-2. **Adres biura, telefon, e-mail** — tylko **funkcyjne** (biuro, sekretariat), nigdy prywatne.
+2. **Adres biura, telefon, e-mail** — tylko **funkcyjne** (biuro, sekretariat), nigdy prywatne. W polu telefonu najlepiej
+   jeden numer; gdy wpiszesz kilka (z opisami w nawiasach, po przecinku albo ukośniku), każdy numer będzie osobnym
+   linkiem do zadzwonienia, a przycisk „Zadzwoń: …” na stronie Kontakt weźmie pierwszy.
 3. **NIP, REGON.** **KRS okręgu** wpisz tylko, jeśli okręg ma własny wpis w KRS — puste pole = strona poda KRS ZHR
    (0000057720) i opis „terenowa jednostka organizacyjna ZHR”. Zaznacz **Osobowość prawna** i **Status OPP** tylko, gdy okręg
    je ma (od tego zależy administrator danych w polityce prywatności i numer KRS do 1,5%).
@@ -226,7 +228,9 @@ Opublikowane materiały i ustawienia → **Zakończ publikowanie**), strona nada
    nie zapisze (komunikat na ekranie ustawień); jeśli mógł trafić do innych osób, zresetuj go w Google w tym samym miejscu.
 
 **Wklej adres na stronie** (WordPress): Ustawienia → Ustawienia okręgu → **„Kalendarz Google – adres publiczny”** →
-**Zapisz ustawienia okręgu**. Strona obsługuje **jeden** kalendarz.
+**Zapisz ustawienia okręgu**. Strona obsługuje **jeden** kalendarz. Pod kalendarzem są dwa linki: „Otwórz w Kalendarzu
+Google” i **„Dodaj do swojego kalendarza”** — publiczny adres iCal tego samego kalendarza (subskrypcja w Google, Apple,
+Outlooku); strona tworzy go sama z adresu w ustawieniach.
 
 **Gdzie się pokazuje:** blok **„Kalendarz Google (po kliknięciu)”** — jest już na stronie startowej *Kalendarz*
 (strona główna ma przycisk „Kalendarz okręgu”, który do niej prowadzi). Gdzie indziej wstawisz go tak: **+** → wpisz
@@ -318,10 +322,21 @@ decyduje: w formularzu ustawień, pod województwami, pole **„Pokazuj kontakt 
 Wygląd → Edytor → **Nawigacja** → „Menu główne”. Najwyżej ok. 6 pozycji głównych (więcej nie zmieści się w jednym wierszu
 na komputerze); resztę wstaw jako pozycje podrzędne. To samo menu działa na telefonie (przycisk „Menu”).
 Pozycje prowadzące do **nieopublikowanych** stron są dla odwiedzających niewidoczne — pojawią się same po publikacji
-strony. Przycisk „Dołącz” w nagłówku jest stały (prowadzi do strony „Jak dołączyć”).
+strony. Przycisk „Dołącz” w nagłówku jest stały (prowadzi do strony „Jak dołączyć”). Nagłówek zostaje u góry ekranu
+przy przewijaniu. Lupa obok „Dołącz” otwiera pod nagłówkiem pasek wyszukiwania z przyciskiem „Szukaj” (Esc zamyka).
+
+**Menu na telefonie** to ciemny panel: logo na ciemne tło, wyszukiwarka, przycisk „Jak dołączyć”, menu (grupy rozwija
+strzałka obok nazwy) i na dole adres, e-mail i telefon z Ustawień okręgu.
+
+**Nawigacja sekcji.** Na podstronach z grupy menu (np. „Dla rodziców” → „Jak dołączyć”, „Składki”) po lewej stronie
+(na telefonie zwinięte „W tej sekcji: …” nad treścią) są pozostałe strony tej grupy. Bierze się **z menu głównego**:
+nazwa grupy jest tytułem, pozycje grupy to lista (bez pozycji prowadzącej do strony samej grupy). Strona, której nie ma
+w menu, pokazuje rodzeństwo z drzewa stron (Atrybuty strony → Rodzic). Strona bez innych stron w sekcji nie ma tej
+nawigacji. Spis „Na tej stronie” jest tylko na komputerze (od 1200 px).
 ![Menu](img/14-menu.png)
 
-**Okruszki** („Strona główna › Dla rodziców › Jak dołączyć”) pokazują rodzica strony z Atrybutów strony. Gdy strona
+**Okruszki** („Strona główna › Dla rodziców › Jak dołączyć”; na telefonie skrót „‹ Dla rodziców”) pokazują rodzica
+strony z Atrybutów strony. Gdy strona
 ma krótki adres bez rodzica (np. `/dolacz/`), a w okruszkach ma stać pod inną stroną: edytor strony → panel **Strona** →
 **Okruszki** → „Rodzic w okruszkach” → wybierz stronę → **Zapisz**. Adres strony się nie zmienia; to samo widzi Yoast SEO
 (jego okruszki i dane dla Google). „Jak dołączyć” i „Gromady i drużyny” z przycisku „Utwórz brakujące strony” stoją
@@ -331,9 +346,12 @@ w okruszkach pod „Dla rodziców”.
 i telefony funkcyjne (z tabeli „Funkcje i kontakty”, z nazwą funkcji), e-mail i profile (Facebook, Instagram, YouTube) —
 puste pola się nie pokazują. **Na skróty**, **Organizacja** i **Strona** to listy odnośników do stron startowych. Zmienisz
 je w Wygląd → Edytor → **Wzorce** → Części szablonu → **Stopka** (kliknij odnośnik, popraw tekst albo adres → **Zapisz**).
-Nad kolumnami jest pas logotypów partnerów (wzorzec „Logotypy partnerów”), pod nimi linia z KRS/NIP/REGON.
-Jeśli stopka była zmieniana w edytorze przed wersją 0.9.3, WordPress zostawia Twoją wersję; nową dostaniesz przez
-Stopka → ⋮ → **Wyczyść dostosowania** (to usuwa Twoje zmiany w stopce).
+Nad kolumnami jest pas logotypów partnerów (wzorzec „Logotypy partnerów”), pod nimi linia formalna:
+„© rok nazwa · NIP Okręgu · REGON Okręgu · KRS” (z Ustawień okręgu).
+**Nagłówek, stopka i menu na telefonie zmienione w edytorze witryny** zostają w Twojej wersji — WordPress nie podmienia
+ich przy aktualizacji motywu. Nowy wygląd (np. z 0.12.0: pasek wyszukiwania, ciemny panel menu) dostaniesz przez
+Wygląd → Edytor → **Wzorce** → Części szablonu → **Nagłówek** / **Stopka** / **Menu mobilne** → ⋮ →
+**Wyczyść dostosowania** (to usuwa Twoje zmiany w tej części).
 
 ## 11. Deklaracja dostępności — coroczny przegląd
 Ustawa o dostępności cyfrowej wymaga aktualnej deklaracji. **Do 31 marca każdego roku**:

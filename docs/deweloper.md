@@ -144,6 +144,32 @@ rozwija `core/pattern` i `core/block`; kotwica = `anchor`/`id` albo `sanitize_ti
 aria-label="Na tej stronie">` z `<ol>`, nic przy < 2 nagłówkach. Układ w `theme.css`: od 1200 px `post-content` z blokiem
 jest siatką (prawa kolumna 16rem, od 1440 px 19rem, `position: sticky`), niżej lista nad treścią. Bez JS.
 
+### Nagłówek, nawigacja sekcji, wygląd z makiet v3.1 (0.12.0, audyt T434)
+- **Nagłówek** (`parts/header.html`) przyklejony (`.zo-header-wrap`, `--zo-naglowek` = 4,5rem; `scroll-padding-top`,
+  `top` spisu i nawigacji sekcji liczą tę wysokość). Wyszukiwarka to blok **Szczegóły** (`core/details`, klasa
+  `zo-szukaj`) z blokiem Szukaj: bez JS działa `<details>`, `assets/js/naglowek.js` daje fokus w polu, Esc i zamknięcie
+  kliknięciem obok. Otwarty pasek wydłuża nagłówek (`:has(.zo-szukaj[open])`), nie zasłania treści. Style FAQ
+  (`.wp-block-details`) wyłączają `.zo-szukaj`.
+- **Panel menu** (`parts/menu-mobilne.html`): logo z powiązania `logo_ciemne_url`, Szukaj, „Jak dołączyć”, menu
+  (`overlayMenu: never`; podmenu ukryte, pokazuje je `aria-expanded="true"` przycisku rdzenia), kontakt z powiązań
+  `adres`, `email_link`, `telefon_link`. Bez `ariaLabel` w menu w panelu — rdzeń renderuje je jako `<div>`.
+- **Nawigacja sekcji** — blok `zhr-okreg/w-tej-sekcji` (bez wstawiania, w `templates/page.html` i `template-about.html`),
+  dane z `zhr_okreg_sekcja( $post_id )` (`inc/bloki.php`): najnowsze opublikowane `wp_navigation` (to, którego używa
+  nagłówek bez `ref`), `core/navigation-submenu` z linkiem do strony (id albo ścieżka adresu) albo prowadzące do niej;
+  bez linku do strony samej grupy. Fallback: drzewo stron. `null`, gdy nie ma linku do innej strony. Od 1200 px
+  `.zo-page:has(> .zo-sekcja-nav)` to siatka (kolumna 14rem | treść), spis „Na tej stronie” w treści.
+- **Zmiany przy wyświetlaniu treści sprzed 0.12.0** (wzorce stron kopiują się do treści przy tworzeniu, więc same
+  zmiany wzorców nie docierają do istniejących stron): `render_block_data` dopina powiązania `telefon_przycisk` /
+  `email_przycisk` do przycisków „Zadzwoń”/„Napisz e-mail” z kitu (`inc/powiazania.php`); `functions.php`: pogrubiony tytuł
+  punktu listy `is-style-kroki` → `<h3 class="zo-krok__t">` (tylko poziom 1), „NIP”/„REGON” w `.zo-dl__dt` → „… Okręgu”,
+  tytuł linku `zo-arkusz-link` w `<span class="zo-arkusz-link__t">` (podkreślenie bez podtytułu), kolumny
+  `zo-footer__links` jako `<nav aria-label="Stopka: …">`, opis „(otwiera się w nowej karcie)” dla każdego linku
+  `target="_blank"` bez niego (ikonę ↗ daje CSS).
+- **Telefony:** `zhr_okreg_numery()` dzieli pole na numery (≥ 9 cyfr; ciąg kilku numerów oddzielonych samymi spacjami
+  po 9 cyfr, 11 z „+”), `zhr_okreg_tel_linki()` — każdy numer osobnym `tel:`, `zhr_okreg_tel()` — pierwszy numer.
+- Blok arkusza kodów (`arkusz_kody`) ma wyróżniony link „Lista kodów jednostek” nad tabelą; kalendarz — „Dodaj do swojego
+  kalendarza” (`zhr_okreg_kalendarz_ical()`: `…/calendar/ical/{id}/public/basic.ics`).
+
 ### Kit startowy: przykładowa treść WordPressa
 `zhr_okreg_przykladowa_tresc()` — przed tworzeniem stron przenosi do kosza ID 1–3 z `wp_install_defaults` („Hello world!” /
 „Witaj, świecie!”, „Sample Page” / „Przykładowa strona”, szkic „Privacy Policy”) tylko gdy: typ, status i slug (en/pl) jak
