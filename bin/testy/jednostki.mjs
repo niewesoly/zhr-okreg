@@ -1,6 +1,7 @@
 // Test wyszukiwarki bloku „Lista jednostek” w przeglądarce (headless Chrome): bez JS lista z odnośnikami do grup,
 // z JS pasek z etykietą, filtr tekstu (bez polskich znaków), liczby na przyciskach, region na żywo, Esc, filtr rodzaju;
-// opcjonalnie axe. Działa na dowolnych danych (strona z blokiem, co najmniej 2 rodzaje jednostek).
+// układ wg szerokości bloku (kolumny, nic nie wystaje, bez łamania słów), opcjonalnie axe. Działa na dowolnych danych
+// (strona z blokiem, co najmniej 2 rodzaje jednostek) — sprawdź blok szeroki i w zwykłej kolumnie treści.
 // Użycie: node jednostki.mjs <URL strony z blokiem> <szerokość> [axe.min.js]
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';
@@ -60,6 +61,18 @@ s = await stan();
 ok(s.widoczne === s.przyciski[0][1] && s.przyciski.slice(1).reduce((a, p) => a + p[1], 0) === s.widoczne, 'liczby na przyciskach = pasujące jednostki');
 ok(s.grupy.every(([, ukryta, ile, widoczne]) => ile === widoczne && ukryta === (widoczne === 0)), 'grupy: liczba w nagłówku = widoczne karty, puste grupy ukryte');
 ok(s.widoczne === s.wszystkie ? s.wynik.startsWith('Wszystkie jednostki') : s.wynik === `Znaleziono ${s.widoczne} ${s.widoczne === 1 ? 'jednostkę' : (s.widoczne % 10 >= 2 && s.widoczne % 10 <= 4 && (s.widoczne % 100 < 12 || s.widoczne % 100 > 14)) ? 'jednostki' : 'jednostek'} z ${s.wszystkie}.`, 'region na żywo: liczba wyników z odmianą');
+
+// Układ wg szerokości bloku (zapytania kontenerowe): 1 kolumna < 40rem, 2 < 60rem, 3 kolumny; nic nie wystaje;
+// nazwy bez łamania w środku słowa (tylko dzielenie wyrazów); przyciski rodzaju w jednej linii każdy.
+const uklad = await ev(`(() => { const b = document.querySelector('.zo-jednostki'); const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const szer = b.clientWidth; const k = getComputedStyle(b.querySelector('.zo-jednostki__karty')).gridTemplateColumns.split(' ').length;
+  const tap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--zo-tap'));
+  const t = getComputedStyle(b.querySelector('.zo-jednostka__nazwa'));
+  return { szer, k, oczekiwane: szer < 40 * rem ? 1 : szer < 60 * rem ? 2 : 3, kontener: getComputedStyle(b).containerType,
+    wystaje: [...b.querySelectorAll('.zo-jednostka, .zo-jednostka__nazwa, .zo-jednostka__linki a, .zo-jednostki__pasek')].filter(e => e.scrollWidth > e.clientWidth + 1).length,
+    nazwy: t.overflowWrap + '/' + t.hyphens, przyciski: [...b.querySelectorAll('.zo-jednostki__typy button')].filter(x => x.getBoundingClientRect().height > tap + 4).length }; })()`);
+ok(uklad.kontener === 'inline-size' && uklad.k === uklad.oczekiwane, `kolumny wg szerokości bloku (${uklad.szer} px → ${uklad.k}, oczekiwane ${uklad.oczekiwane})`);
+ok(uklad.wystaje === 0 && uklad.nazwy === 'normal/auto' && uklad.przyciski === 0, `nic nie wystaje (${uklad.wystaje}), nazwy ${uklad.nazwy}, przyciski w jednej linii (${uklad.przyciski} złamanych)`);
 
 // Brak wyników: komunikat; Esc czyści.
 await send('Input.insertText', { text: 'qqqxyz' });

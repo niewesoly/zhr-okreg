@@ -40,3 +40,22 @@ add_filter(
 		return preg_replace( '/<script(?![^>]*\bdata-cfasync=)/i', '<script data-cfasync="false"', (string) $tag );
 	}
 );
+
+/**
+ * Cloudflare „Email Address Obfuscation” podmienia adresy e-mail i odnośniki mailto na stronę Cloudflare, która działa
+ * tylko z JavaScriptem (bez JS odnośnik nie otwiera poczty, a adres pokazuje się jako „[email protected]”). Znaczniki
+ * <!--email_off--> … <!--/email_off--> wyłączają to dla fragmentu, bez dostępu do panelu Cloudflare. Otaczamy nimi
+ * każdy blok z adresem; blok, który ma już znaczniki (np. wewnętrzny albo lista jednostek), zostaje bez zmian, więc
+ * pary nigdy się nie zagnieżdżają (zagnieżdżona para kończyłaby wyłączenie za wcześnie).
+ *
+ * @param string $html HTML bloku.
+ * @return string
+ */
+function zhr_okreg_bez_ukrywania_email( $html ) {
+	$html = (string) $html;
+	if ( str_contains( $html, '<!--email_off-->' ) || ! preg_match( '/mailto:|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/', $html ) ) {
+		return $html;
+	}
+	return '<!--email_off-->' . $html . '<!--/email_off-->';
+}
+add_filter( 'render_block', 'zhr_okreg_bez_ukrywania_email', 100 );

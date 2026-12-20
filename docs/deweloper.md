@@ -129,7 +129,12 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──zapis──▶ opcja `zhr_ok
   nadrzędna), bez polskich znaków („l” = „ł”), wszystkie słowa; liczby w nagłówkach i na przyciskach rodzajów pokazują
   pasujące jednostki; `<p role="status">` po 400 ms bez pisania; Esc czyści; brak wyników ⇒ komunikat. Pasek nie jest
   przyklejony (na telefonie zasłaniałby listę i fokus — WCAG 2.4.11). Style: `theme.css` (`.zo-jednostki*`,
-  `.zo-jednostka*`, akcent rodzaju z palety, karty 1/2/3 kolumny od 768/1200 px).
+  `.zo-jednostka*`, akcent rodzaju z palety). **Układ wg szerokości bloku, nie okna:** `.zo-jednostki { container:
+  zo-jednostki / inline-size }`, karty 1 / 2 kolumny od 40rem / 3 od 60rem szerokości bloku, pasek w dwóch kolumnach od
+  60rem — ten sam blok w kolumnie treści (46rem) i szeroki (75rem) układa się poprawnie. **Łamanie tekstu:** nazwy
+  i jednostka nadrzędna bez łamania w środku słowa (`hyphens: auto` — tylko dzielenie wyrazów po polsku, `lang` strony);
+  adres e-mail może się złamać gdziekolwiek (to nie słowo); etykiety linków w jednej linii z wielokropkiem; przyciski
+  rodzaju `white-space: nowrap` (zawijają się całe, jak chipy). Wzorzec „Gromady i drużyny” wstawia blok jako szeroki.
 - **Odtworzenie granic:** `python3 -I bin/granice-wojewodztw.py` (albo z pobranym GeoJSON jako argument).
 
 ### Blok „Na tej stronie” (`zhr-okreg/na-tej-stronie`)
@@ -199,7 +204,7 @@ Nie używaj prawdziwych arkuszy żadnego okręgu ani w testach, ani na zrzutach.
 | `wp eval-file /bin-zo/testy/test-ustawienia.php` | model danych i powiązania (KRS, administrator danych, formy funkcji, ukrywanie pustych, Rocket Loader, telefony i profile w stopce, manifest 404/200) |
 | `wp eval-file /bin-zo/testy/test-bloki.php` | CSV z Arkusza, adresy Google i walidacja przy zapisie (tajny iCal), escapowanie, kopia zapasowa (7 dni), „Odśwież teraz”, podpowiedzi administratora, kalendarz, kontakty, „Na tej stronie”, SEO, luki `zo-luka`, rodzic w okruszkach (rdzeń i Yoast) |
 | `wp eval-file /bin-zo/testy/test-jednostki.php` | lista jednostek: punkt w wielokącie, granice PRG (znane punkty), mapowanie fikcyjnego nagrania `testy/dane/spis-jednostek.json` (bez współrzędnych, długość −338, zły slug, HTML w nazwie), rodzaje, synchronizacja tylko w WP-Cron (wyświetlenie = 0 zapytań), ostatnia kopia przy błędach i ponowienie za 1 h, 30 dni, „Pobierz spis teraz”, ustawienia, render i ekran; profile jednostek (`testy/dane/spis-karty.json`: tagi, zły e-mail, `javascript:`, `ftp:`, powtórzenia, > 4 linki, dane drużynowego w odpowiedzi — niezapisywane), błąd 500 i stara kopia, 30 dni, przełącznik e-maila (czyszczenie bazy, ponowne pobranie), zmiana województw |
-| `node bin/testy/jednostki.mjs URL SZER [axe.js]` | wyszukiwarka bloku w przeglądarce: bez JS lista i nawigacja, z JS pasek z etykietą, szukanie bez polskich znaków, liczby na przyciskach i w nagłówkach, region na żywo z odmianą, brak wyników, Esc, rodzaj z klawiatury, axe; działa na dowolnych danych |
+| `node bin/testy/jednostki.mjs URL SZER [axe.js]` | układ wg szerokości bloku (liczba kolumn, nic nie wystaje, nazwy bez łamania słów, przyciski w jednej linii — uruchom dla bloku szerokiego i w kolumnie treści); wyszukiwarka bloku w przeglądarce: bez JS lista i nawigacja, z JS pasek z etykietą, szukanie bez polskich znaków, liczby na przyciskach i w nagłówkach, region na żywo z odmianą, brak wyników, Esc, rodzaj z klawiatury, axe; działa na dowolnych danych |
 | `wp eval-file /bin-zo/testy/test-strony.php` | kit startowy: tworzenie, idempotencja, brak nadpisania, strona prywatności, deklaracja `a11y-*`, kosz tylko dla nieruszonej przykładowej treści (ID 1–3 przywracane), rodzic w okruszkach |
 | `wp eval-file …/test-aktualizacji.php przygotuj\|sprawdz` | aktualizacja N−1 → N z manifestu zachowuje dostosowania (instalacja z paczek, `ZHR_OKREG_MANIFEST`) |
 | `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | nagłówek i nakładka menu z klawiatury, axe |
@@ -245,6 +250,16 @@ Strona produkcyjna stoi za Cloudflare centrali, którego **nie zmieniamy** (nie 
 `wp_inline_script_attributes`, zapas `script_loader_tag`) — to wyłącza Rocket Loader per skrypt, bez dostępu do Cloudflare.
 Ustawienie `bez_rocket`: brak klucza w opcji = **włączone** (zapis z kodu, np. migracja, nie może go wyłączyć);
 formularz wysyła jawne `0` dla odznaczonego pola. Bez Cloudflare atrybut jest nieszkodliwy.
+
+**Email Address Obfuscation** (Cloudflare) podmienia adresy e-mail i odnośniki `mailto:` na
+`/cdn-cgi/l/email-protection`, co działa tylko z JS (bez JS odnośnik prowadzi na stronę Cloudflare, adres widać jako
+„[email protected]”). Filtr `render_block` (priorytet 100, `zhr_okreg_bez_ukrywania_email()`) otacza każdy blok, którego HTML ma
+`mailto:` albo adres e-mail tekstem, znacznikami `<!--email_off-->` … `<!--/email_off-->` (Cloudflare pomija taki
+fragment). Blok, który ma już znaczniki (wewnętrzny blok grupy, lista jednostek — tam para jest wokół samego akapitu
+z e-mailem), zostaje bez zmian, więc pary się nie zagnieżdżają. WordPress nie usuwa komentarzy HTML z wyjścia; motyw
+i wtyczka niczego nie minifikują (Auto Minify Cloudflare wycofano w 2024 r.). Adresy w liście jednostek mają dodatkowo
+własne kodowanie encjami (`antispambot()`). Bez Cloudflare znaczniki są nieszkodliwe. Nie obejmuje adresów poza blokami
+(np. w atrybutach elementów spoza treści) — w motywie takich nie ma.
 
 ## Slug
 `zhr-okreg` (katalog motywu, `zhr-okreg-ustawienia`, text domain, prefiks `zhr_okreg_`, przestrzeń bloków, źródło

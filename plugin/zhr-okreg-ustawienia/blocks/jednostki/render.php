@@ -103,7 +103,7 @@ $zhr_id    = wp_unique_id( 'zo-jednostki-' );
 								<p class="zo-jednostka__nadrzedna"><?php echo esc_html( $zhr_k['hufiec'] ); ?></p>
 							<?php endif; ?>
 							<?php if ( '' !== $zhr_k['email'] ) : ?>
-								<p class="zo-jednostka__email">E-mail: <a href="<?php echo esc_attr( 'mailto:' . antispambot( $zhr_k['email'] ) ); ?>"><?php echo esc_html( antispambot( $zhr_k['email'] ) ); ?></a></p>
+								<!--email_off--><p class="zo-jednostka__email">E-mail: <a href="<?php echo esc_attr( 'mailto:' . antispambot( $zhr_k['email'] ) ); ?>"><?php echo esc_html( antispambot( $zhr_k['email'] ) ); ?></a></p><!--/email_off-->
 							<?php endif; ?>
 							<?php if ( $zhr_k['linki'] ) : ?>
 								<ul class="zo-jednostka__linki">

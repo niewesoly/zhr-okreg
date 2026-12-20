@@ -3,6 +3,18 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+### Poprawione
+- Lista jednostek w zwykłej kolumnie treści (nie szeroka) na dużym ekranie: trzy wąskie kolumny kart łamały nazwy
+  w środku słów. Układ zależy teraz od **szerokości samego bloku** (zapytania kontenerowe): 1 kolumna, 2 od 40rem,
+  3 od 60rem; pasek wyszukiwania w dwóch kolumnach dopiero przy szerokim bloku. Nazwy bez łamania w środku słowa
+  (tylko dzielenie wyrazów), przyciski rodzaju zawijają się w całości, długie etykiety linków z wielokropkiem.
+- **Cloudflare Email Address Obfuscation** podmieniał odnośniki e-mail na stronę Cloudflare (bez JS nie działały).
+  Bloki z adresem e-mail są teraz w znacznikach `<!--email_off-->` (wyłącza to bez dostępu do panelu Cloudflare);
+  własne kodowanie adresów na liście jednostek zostaje.
+### Testy
+- `test-bloki.php`: znaczniki email_off (odnośnik, adres tekstem, „@” bez adresu, grupa bez zagnieżdżeń);
+  `test-jednostki.php`: para wokół e-maila jednostki; `jednostki.mjs`: kolumny wg szerokości bloku, nic nie wystaje,
+  nazwy bez łamania słów, przyciski w jednej linii.
 
 ## [0.11.0] – 2026-12-20
 ### Dodane

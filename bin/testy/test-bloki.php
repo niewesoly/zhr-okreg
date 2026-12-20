@@ -343,6 +343,17 @@ try {
 	delete_option( ZHR_OKREG_OPCJA );
 	$ok( zhr_okreg_bez_rocket_loadera(), 'Rocket Loader: domyślnie wyłączany, zanim ustawienia zapisano' );
 
+	// Cloudflare Email Address Obfuscation: blok z adresem e-mail w znacznikach <!--email_off-->, raz (bez zagnieżdżania).
+	$cf_p   = '<!-- wp:paragraph --><p>Napisz: <a href="mailto:biuro@example.invalid">biuro@example.invalid</a></p><!-- /wp:paragraph -->';
+	$cf_txt = '<!-- wp:paragraph --><p>Adres: druzyna.test@example.invalid (bez odnośnika)</p><!-- /wp:paragraph -->';
+	$cf_bez = '<!-- wp:paragraph --><p>Bez adresu: spotkanie @ harcówka, 10:00.</p><!-- /wp:paragraph -->';
+	$cf_1   = do_blocks( $cf_p );
+	$ok( 1 === substr_count( $cf_1, '<!--email_off-->' ) && str_starts_with( trim( $cf_1 ), '<!--email_off--><p' ) && str_ends_with( trim( $cf_1 ), '</p><!--/email_off-->' ), 'e-mail: odnośnik mailto w znacznikach email_off' );
+	$ok( 1 === substr_count( do_blocks( $cf_txt ), '<!--email_off-->' ) && ! str_contains( do_blocks( $cf_bez ), 'email_off' ), 'e-mail: adres tekstem też; „@” bez adresu — bez znaczników' );
+	$cf_g = do_blocks( '<!-- wp:group --><div class="wp-block-group">' . $cf_p . $cf_bez . $cf_txt . '</div><!-- /wp:group -->' );
+	$ok( 2 === substr_count( $cf_g, '<!--email_off-->' ) && 2 === substr_count( $cf_g, '<!--/email_off-->' ) && ! str_starts_with( trim( $cf_g ), '<!--email_off-->' ), 'e-mail: grupa — znaczniki tylko wokół bloków z adresem, bez zagnieżdżenia' );
+	$ok( zhr_okreg_bez_ukrywania_email( '<!--email_off-->x@example.invalid<!--/email_off-->' ) === '<!--email_off-->x@example.invalid<!--/email_off-->', 'e-mail: blok z własnymi znacznikami bez zmian' );
+
 	// Stare tabele (klasyczna treść) w kontenerze przewijanym z nazwą i fokusem; tabela bloku bez zmian.
 	if ( function_exists( 'wp_get_theme' ) && 'zhr-okreg' === get_stylesheet() ) {
 		$t = do_blocks( '<p>x</p><table><caption>Składki</caption><tr><td>1</td></tr></table>' );

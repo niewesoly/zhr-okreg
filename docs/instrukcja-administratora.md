@@ -58,7 +58,8 @@ Ustawienia → **Ustawienia okręgu**. Na górze jest **lista kontrolna** — po
 6. **Facebook, Instagram, YouTube** — pełne adresy profili okręgu (puste = ikona się nie pokazuje).
 7. **Cloudflare** — pole „Wyłącz Rocket Loader Cloudflare…” jest **zaznaczone** i tak ma zostać (także gdy nie wiesz,
    czy strona stoi za Cloudflare — niczemu nie szkodzi). Bez niego menu na telefonie, przycisk „Kopiuj” i kalendarz mogą
-   działać z opóźnieniem.
+   działać z opóźnieniem. Adresów e-mail na stronie Cloudflare też nie „ukrywa” (inaczej bez JavaScriptu nie dałoby się
+   w nie kliknąć) — tego nie trzeba włączać, działa samo.
 8. **Logo na ciemne tło** (stopka) i **Kontur regionu** (ozdoba w pasie „Kim jesteśmy” i w stopce) — najpierw wgraj obrazy
    w **Media → Dodaj plik multimedialny**, potem wybierz je z listy. Kontur: PNG z przezroczystym tłem, sam kształt regionu,
    bez napisów. Logo na ciemne tło: jasna wersja logo (biała albo jasna).
