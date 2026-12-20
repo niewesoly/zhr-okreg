@@ -141,7 +141,7 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──zapis──▶ opcja `zhr_ok
 `zhr_okreg_naglowki_h2( $post_id )` — z treści strony (tylko gdy zawiera ten blok) zbiera bloki `core/heading` poziomu 2,
 rozwija `core/pattern` i `core/block`; kotwica = `anchor`/`id` albo `sanitize_title( tekst )` (unikalna, `-2`…). Filtr
 `render_block_core/heading` dopisuje `id` nagłówkom H2 bez `id` o tym samym tekście (każda kotwica raz). Render: `<nav
-aria-label="Na tej stronie">` z `<ol>`, nic przy < 2 nagłówkach. Układ w `theme.css`: od 1200 px `post-content` z blokiem
+aria-label="Na tej stronie">` z `<ol>`, nic przy < 3 nagłówkach. Układ w `theme.css`: od 1200 px `post-content` z blokiem
 jest siatką (prawa kolumna 16rem, od 1440 px 19rem, `position: sticky`), niżej lista nad treścią. Bez JS.
 
 ### Nagłówek, nawigacja sekcji, wygląd z makiet v3.1 (0.12.0, audyt T434)
@@ -193,7 +193,15 @@ na ślad rodzica (jego przodkowie + on) w `block_core_breadcrumbs_items` (blok r
 ### Stopka
 `parts/footer.html`: kolumna danych (powiązania `logo_ciemne_url`, `adres`, `telefony_linki` — telefon biura + telefony
 funkcji bez powtórzeń, `email_link`, `profile_linki` — Facebook/Instagram/YouTube) i trzy listy odnośników do stron
-startowych (względne adresy; okręg zmienia je w edytorze witryny). Siatka CSS: 1 / 3 / 4 kolumny (< 600, ≥ 600, ≥ 1200 px).
+startowych. Siatka CSS: 1 / 3 / 4 kolumny (< 600, ≥ 600, ≥ 1200 px).
+Odnośniki motywu do stron z kitu (`href="/{slug}/"`, też z kotwicą) zamienia filtr `render_block` w `inc/strony.php` na
+adres z `zhr_okreg_strona_okregu( $slug )`: strona wybrana w ustawieniu `strony` (slug ⇒ ID, ekran „Strony okręgu”),
+inaczej opublikowana strona o slugu z kitu, dla polityki prywatności `wp_page_for_privacy_policy`. Działa w każdym bloku
+(też w nagłówku, panelu menu i treści stron z kitu). W liście `zo-footer__list` pozycja bez strony znika, a kolumna
+`zo-footer__links` bez żadnej pozycji — razem z nagłówkiem. `zhr_okreg_stan_strony()` (lista kontrolna, kit) też bierze
+stronę wybraną w ustawieniach. Migracja ustawia `strony` w opcji zamiast dostosowanej stopki.
+`zhr_okreg_synchronizowany()` znajduje wzorzec synchronizowany z kitu po znaczniku `_zhr_okreg_wzorzec`, a bez niego po
+tytule z kitu albo (dla partnerów) klasie `zo-partnerzy`.
 
 ## Lokalne środowisko (podman)
 Wzorzec: pod z MariaDB i WordPressem, repozytorium zamontowane tylko do odczytu, WP-CLI jako osobny kontener w tym samym podzie.

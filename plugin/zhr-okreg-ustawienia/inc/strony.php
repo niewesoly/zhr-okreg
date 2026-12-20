@@ -65,9 +65,90 @@ function zhr_okreg_synchronizowany( $wzorzec, $odswiez = false ) {
 			$k          = (string) get_post_meta( $p->ID, '_zhr_okreg_wzorzec', true );
 			$mapa[ $k ] = $mapa[ $k ] ?? $p->ID;
 		}
+		// Wzorzec synchronizowany zrobiony poza kitem (np. przy migracji, bez znacznika): po tytule z kitu albo klasie bloku.
+		$brak = array_diff_key( zhr_okreg_kit_synchronizowane(), $mapa );
+		if ( $brak ) {
+			$znaczniki = array( 'partnerzy' => 'zo-partnerzy' );
+			foreach ( get_posts(
+				array(
+					'post_type'   => 'wp_block',
+					'post_status' => 'publish',
+					'numberposts' => 50,
+					'orderby'     => 'ID',
+					'order'       => 'ASC',
+				)
+			) as $p ) {
+				foreach ( $brak as $k => $tytul ) {
+					if ( ! isset( $mapa[ $k ] ) && ( $tytul === $p->post_title || ( isset( $znaczniki[ $k ] ) && str_contains( $p->post_content, $znaczniki[ $k ] ) ) ) ) {
+						$mapa[ $k ] = $p->ID;
+					}
+				}
+			}
+		}
 	}
 	return (int) ( $mapa[ $wzorzec ] ?? 0 );
 }
+
+/** Strony, do których prowadzą odnośniki motywu (stopka, nagłówek, menu na telefonie): slug z kitu => tytuł. */
+function zhr_okreg_strony_linkowane() {
+	return array_map( static fn( $s ) => $s[0], array_diff_key( zhr_okreg_kit(), array_flip( array( 'strona-glowna', 'skladki', 'dokumenty' ) ) ) );
+}
+
+/**
+ * Opublikowana strona okręgu dla sluga z kitu: wybrana w Ustawieniach okręgu („Strony okręgu”), inaczej strona o tym
+ * slugu w dowolnym miejscu drzewa, a dla polityki prywatności — strona z Ustawienia → Prywatność. Strony z migracji mają
+ * często inne adresy (np. /rodzice/ zamiast /dla-rodzicow/), więc motyw nie może zakładać slugów z kitu.
+ *
+ * @param string $slug Slug z kitu.
+ * @return int ID strony albo 0.
+ */
+function zhr_okreg_strona_okregu( $slug ) {
+	$id = absint( ( zhr_okreg_ustawienia()['strony'] ?? array() )[ $slug ] ?? 0 );
+	if ( $id && 'page' === get_post_type( $id ) && 'publish' === get_post_status( $id ) ) {
+		return $id;
+	}
+	list( $stan, $id ) = zhr_okreg_stan_strony( $slug, false );
+	if ( 'opublikowana' === $stan ) {
+		return $id;
+	}
+	$id = 'polityka-prywatnosci' === $slug ? (int) get_option( 'wp_page_for_privacy_policy' ) : 0;
+	return ( $id && 'publish' === get_post_status( $id ) ) ? $id : 0;
+}
+
+/**
+ * Odnośniki motywu do stron z kitu („/dolacz/”, „/kontakt/#dane”) zamieniane przy wyświetlaniu na adres strony okręgu.
+ * Pozycja listy w stopce prowadząca do strony, której okręg nie ma, znika (zamiast błędu 404).
+ */
+add_filter(
+	'render_block',
+	static function ( $html, $blok ) {
+		if ( 'core/column' === ( $blok['blockName'] ?? '' ) && str_contains( (string) ( $blok['attrs']['className'] ?? '' ), 'zo-footer__links' ) && ! str_contains( $html, '<li' ) ) {
+			return ''; // Kolumna stopki bez żadnego odnośnika: bez samego nagłówka.
+		}
+		if ( ! str_contains( $html, 'href="/' ) ) {
+			return $html;
+		}
+		$strony = zhr_okreg_strony_linkowane();
+		$html   = preg_replace_callback(
+			'~href="/([a-z0-9-]+)/(#[^"]*)?"~',
+			static function ( $m ) use ( $strony ) {
+				$id = isset( $strony[ $m[1] ] ) ? zhr_okreg_strona_okregu( $m[1] ) : 0;
+				return $id ? 'href="' . esc_url( get_permalink( $id ) . ( $m[2] ?? '' ) ) . '"' : $m[0];
+			},
+			$html
+		);
+		if ( 'core/list' === ( $blok['blockName'] ?? '' ) && str_contains( (string) ( $blok['attrs']['className'] ?? '' ), 'zo-footer__list' ) ) {
+			$html = preg_replace_callback(
+				'~<li\b[^>]*>.*?</li>~s',
+				static fn( $m ) => preg_match( '~href="/([a-z0-9-]+)/~', $m[0], $s ) && isset( $strony[ $s[1] ] ) ? '' : $m[0],
+				$html
+			);
+		}
+		return $html;
+	},
+	20,
+	2
+);
 
 /**
  * Treść zarejestrowanego wzorca motywu (z rozwiniętymi zagnieżdżonymi wzorcami).

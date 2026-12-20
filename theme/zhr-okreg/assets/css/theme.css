@@ -365,6 +365,7 @@ ol.is-style-kroki { counter-reset: krok; list-style: none; margin: 0; padding: 0
 .zo-arkusz-link__t { text-decoration: underline; text-underline-offset: 3px; } /* podtytuł (em) bez podkreślenia (N8) */
 .zo-arkusz-link > .wp-block-button__link::after { content: ""; width: 1em; height: 1em; background: currentColor; -webkit-mask: var(--zo-ikona-ext) center / contain no-repeat; mask: var(--zo-ikona-ext) center / contain no-repeat; }
 .zo-arkusz-link em { order: 2; flex-basis: 100%; font: 400 .875rem/1.3 var(--wp--preset--font-family--body); color: var(--wp--preset--color--ink); text-decoration: none; }
+.zo-arkusz-link--nad { margin-bottom: var(--wp--preset--spacing--50); } /* odstęp od podpisu tabeli kodów (T434 R3) */
 .zo-arkusz-link > .wp-block-button__link:hover { background: var(--wp--preset--color--n-50); color: var(--wp--preset--color--olive); }
 :is(.is-style-pas-oliwka, .zo-karta-pit) .zo-arkusz-link > .wp-block-button__link { background: var(--wp--preset--color--lime); }
 :is(.is-style-pas-oliwka, .zo-karta-pit) .zo-arkusz-link em { color: var(--wp--preset--color--olive); }
@@ -453,7 +454,12 @@ ol.is-style-kroki { counter-reset: krok; list-style: none; margin: 0; padding: 0
 }
 
 /* „Na tej stronie” tylko od 1200 px (makiety v3.1: na telefonie i tablecie spisu nie ma — S4) */
-@media (max-width: 1199px) { .zo-page .wp-block-post-content > .zo-toc { display: none; } }
+@media (max-width: 1199px) {
+	.zo-page .wp-block-post-content > .zo-toc { display: none; }
+	/* Pod zwiniętą nawigacją sekcji stały odstęp 2rem jak w makiecie: bez marginesu pierwszego widocznego bloku (także za ukrytym spisem). */
+	.zo-page > .zo-sekcja-nav { margin-bottom: 2rem; }
+	.zo-page > .zo-sekcja-nav + .wp-block-post-content > :is(:first-child, .zo-toc:first-child + *) { margin-block-start: 0 !important; }
+}
 @media (min-width: 1200px) {
 	.zo-page .wp-block-post-content:has(> .zo-toc) { --zo-rail: 16rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--wp--style--global--content-size)) 2.5rem var(--zo-rail) minmax(0, 1fr); align-items: start; }
 	.zo-page .wp-block-post-content:has(> .zo-toc) > * { grid-column: 2; max-width: none; margin-inline: 0 !important; }

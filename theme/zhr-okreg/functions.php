@@ -17,15 +17,18 @@ add_action(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		$rel = 'assets/css/theme.css';
-		wp_enqueue_style( 'zhr-okreg', get_theme_file_uri( $rel ), array(), (string) filemtime( get_theme_file_path( $rel ) ) );
+		// ?ver = wersja motywu + czas pliku: nowy adres po każdej aktualizacji (Cloudflare nie poda starego pliku), a wersję
+		// widać w źródle strony. Strony nie ładują style.css (tylko nagłówek motywu), więc tam nie ma czego odświeżać.
+		$wersja = static fn( $plik ) => wp_get_theme( 'zhr-okreg' )->get( 'Version' ) . '-' . filemtime( get_theme_file_path( $plik ) );
+		$rel    = 'assets/css/theme.css';
+		wp_enqueue_style( 'zhr-okreg', get_theme_file_uri( $rel ), array(), $wersja( $rel ) );
 		foreach ( array( 'kopiuj', 'naglowek' ) as $nazwa ) {
 			$js = 'assets/js/' . $nazwa . '.js';
 			wp_enqueue_script(
 				'zhr-okreg-' . $nazwa,
 				get_theme_file_uri( $js ),
 				array(),
-				(string) filemtime( get_theme_file_path( $js ) ),
+				$wersja( $js ),
 				array(
 					'in_footer' => true,
 					'strategy'  => 'defer',

@@ -473,9 +473,10 @@ function zhr_okreg_sekcja( $post_id ) {
 	if ( ! $post_id || 'page' !== get_post_type( $post_id ) || (int) get_option( 'page_on_front' ) === $post_id ) {
 		return null;
 	}
-	$tu     = untrailingslashit( (string) wp_parse_url( (string) get_permalink( $post_id ), PHP_URL_PATH ) );
-	$jest   = static fn( $a ) => ( (int) ( $a['id'] ?? 0 ) === $post_id && 'post-type' === ( $a['kind'] ?? 'post-type' ) )
-		|| ( '' !== (string) ( $a['url'] ?? '' ) && untrailingslashit( (string) wp_parse_url( (string) $a['url'], PHP_URL_PATH ) ) === $tu );
+	$tu = untrailingslashit( (string) wp_parse_url( (string) get_permalink( $post_id ), PHP_URL_PATH ) );
+	// Link z kotwicą (np. „/dla-instruktorow/#dokumenty”) prowadzi do części strony, więc nie jest bieżącą stroną.
+	$jest   = static fn( $a ) => ! str_contains( (string) ( $a['url'] ?? '' ), '#' ) && ( ( (int) ( $a['id'] ?? 0 ) === $post_id && 'post-type' === ( $a['kind'] ?? 'post-type' ) )
+		|| ( '' !== (string) ( $a['url'] ?? '' ) && untrailingslashit( (string) wp_parse_url( (string) $a['url'], PHP_URL_PATH ) ) === $tu ) );
 	$menu   = get_posts(
 		array(
 			'post_type'   => 'wp_navigation',
@@ -494,8 +495,8 @@ function zhr_okreg_sekcja( $post_id ) {
 					if ( 'core/navigation-link' !== $d['blockName'] || '' === trim( wp_strip_all_tags( (string) ( $d['attrs']['label'] ?? '' ) ) ) ) {
 						continue;
 					}
-					$wlasna = ( (int) ( $d['attrs']['id'] ?? 0 ) && (int) ( $d['attrs']['id'] ?? 0 ) === (int) ( $b['attrs']['id'] ?? -1 ) )
-						|| ( '' !== (string) ( $d['attrs']['url'] ?? '' ) && ( $d['attrs']['url'] ?? '' ) === ( $b['attrs']['url'] ?? '' ) );
+					$wlasna = ! str_contains( (string) ( $d['attrs']['url'] ?? '' ), '#' ) && ( ( (int) ( $d['attrs']['id'] ?? 0 ) && (int) ( $d['attrs']['id'] ?? 0 ) === (int) ( $b['attrs']['id'] ?? -1 ) )
+						|| ( '' !== (string) ( $d['attrs']['url'] ?? '' ) && ( $d['attrs']['url'] ?? '' ) === ( $b['attrs']['url'] ?? '' ) ) );
 					$tak    = $tak || $jest( $d['attrs'] );
 					if ( ! $wlasna ) {
 						$linki[] = array(

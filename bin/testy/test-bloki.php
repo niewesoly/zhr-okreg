@@ -321,7 +321,7 @@ try {
 			'post_type'    => 'page',
 			'post_status'  => 'publish',
 			'post_title'   => 'Test spisu 2',
-			'post_content' => '<!-- wp:zhr-okreg/na-tej-stronie /--><!-- wp:heading --><h2 class="wp-block-heading">Jedyna</h2><!-- /wp:heading -->',
+			'post_content' => '<!-- wp:zhr-okreg/na-tej-stronie /--><!-- wp:heading --><h2 class="wp-block-heading">Pierwsza</h2><!-- /wp:heading --><!-- wp:heading --><h2 class="wp-block-heading">Druga</h2><!-- /wp:heading -->',
 		)
 	);
 	$strony[] = $jeden;
@@ -335,7 +335,7 @@ try {
 		),
 		array( 'postId' => $jeden )
 	);
-	$ok( '' === trim( $blok->render() ), 'spis: jeden nagłówek H2 — nic nie pokazuje' );
+	$ok( '' === trim( $blok->render() ), 'spis: dwa nagłówki H2 — nic nie pokazuje (spis od trzech)' );
 
 	// Cloudflare Rocket Loader: każdy skrypt z data-cfasync="false" (domyślnie), wyłączalne w ustawieniach.
 	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'bez_rocket' => '1' ) ) );
@@ -499,14 +499,16 @@ try {
 			'post_status'  => 'publish',
 			'post_title'   => 'Menu testowe',
 			'post_content' => '<!-- wp:navigation-submenu {"label":"Dla rodziców","type":"page","id":' . $sek_rodzic . ',"url":"' . get_permalink( $sek_rodzic ) . '","kind":"post-type"} -->'
-				. $sek_link( $sek_rodzic, 'Dla rodziców' ) . $sek_link( $sek_a, 'Jak dołączyć' ) . '<!-- wp:navigation-link {"label":"Zewnętrzny","url":"https://example.invalid/","kind":"custom"} /-->'
+				. $sek_link( $sek_rodzic, 'Dla rodziców' ) . $sek_link( $sek_a, 'Jak dołączyć' )
+				. '<!-- wp:navigation-link {"label":"Dokumenty","type":"page","id":' . $sek_rodzic . ',"url":"' . get_permalink( $sek_rodzic ) . '#dokumenty","kind":"post-type"} /--><!-- wp:navigation-link {"label":"Zewnętrzny","url":"https://example.invalid/","kind":"custom"} /-->'
 				. '<!-- /wp:navigation-submenu -->' . $sek_link( $sek_poza, 'Samotna' ),
 		)
 	);
 	$strony[] = $sek_menu;
 	$sek      = zhr_okreg_sekcja( $sek_a );
-	$ok( 'Dla rodziców' === $sek['tytul'] && array( 'Jak dołączyć', 'Zewnętrzny' ) === array_column( $sek['linki'], 'etykieta' ) && array( true, false ) === array_column( $sek['linki'], 'biezaca' ), 'sekcja z menu: grupa strony, bez linku do strony grupy, bieżąca oznaczona' );
+	$ok( 'Dla rodziców' === $sek['tytul'] && array( 'Jak dołączyć', 'Dokumenty', 'Zewnętrzny' ) === array_column( $sek['linki'], 'etykieta' ) && array( true, false, false ) === array_column( $sek['linki'], 'biezaca' ), 'sekcja z menu: grupa strony, bez linku do strony grupy, bieżąca oznaczona' );
 	$ok( 'Dla rodziców' === zhr_okreg_sekcja( $sek_rodzic )['tytul'] && ! in_array( true, array_column( zhr_okreg_sekcja( $sek_rodzic )['linki'], 'biezaca' ), true ), 'sekcja z menu: strona samej grupy też ma nawigację' );
+	$ok( in_array( 'Dokumenty', array_column( zhr_okreg_sekcja( $sek_rodzic )['linki'], 'etykieta' ), true ), 'sekcja z menu: link z kotwicą do strony grupy zostaje na liście i nie jest bieżący (T434 R1)' );
 	$sek_drzewo = zhr_okreg_sekcja( $sek_b );
 	$ok( 'Sek Rodzice' === $sek_drzewo['tytul'] && array( 'Sek Jak dołączyć', 'Sek Składki' ) === array_column( $sek_drzewo['linki'], 'etykieta' ), 'sekcja bez strony w menu: rodzic i rodzeństwo z drzewa stron' );
 	$ok( null === zhr_okreg_sekcja( $sek_poza ) && null === zhr_okreg_sekcja( 0 ), 'sekcja: strona bez innych stron w sekcji (pozycja menu bez grupy, bez dzieci) — brak' );
@@ -544,13 +546,96 @@ try {
 	$ok( str_contains( $tr, '>NIP Okręgu</p>' ) && str_contains( $tr, '>KRS</p>' ), 'Dane organizacji: „NIP Okręgu”, KRS bez zmian' );
 	$tr = do_blocks( '<!-- wp:paragraph --><p><a href="https://example.invalid/" target="_blank" rel="noopener">Zewn</a> <a href="https://example.invalid/b" target="_blank">B<span class="screen-reader-text"> (otwiera się w nowej karcie)</span></a></p><!-- /wp:paragraph -->' );
 	$ok( 2 === substr_count( $tr, 'nowej karcie' ) && str_contains( $tr, 'Zewn<span class="screen-reader-text"> (otwiera się w nowej karcie)</span></a>' ), 'link w nowej karcie: opis dla czytników dopisany raz' );
-	$tr = do_blocks( '<!-- wp:columns --><div class="wp-block-columns"><!-- wp:column {"className":"zo-footer__links"} --><div class="wp-block-column zo-footer__links"><!-- wp:heading --><h2 class="wp-block-heading">Na skróty</h2><!-- /wp:heading --></div><!-- /wp:column --></div><!-- /wp:columns -->' );
-	$ok( 1 === preg_match( '#^\s*<div class="wp-block-columns[^>]*>\s*<nav aria-label="Stopka: Na skróty" class="wp-block-column zo-footer__links[^>]*>.*</h2>\s*</nav>\s*</div>\s*$#s', $tr ), 'stopka: kolumna linków jako <nav> z nazwą' );
+	$tr = do_blocks( '<!-- wp:columns --><div class="wp-block-columns"><!-- wp:column {"className":"zo-footer__links"} --><div class="wp-block-column zo-footer__links"><!-- wp:heading --><h2 class="wp-block-heading">Na skróty</h2><!-- /wp:heading --><!-- wp:list --><ul class="wp-block-list"><!-- wp:list-item --><li><a href="https://example.invalid/">E</a></li><!-- /wp:list-item --></ul><!-- /wp:list --></div><!-- /wp:column --></div><!-- /wp:columns -->' );
+	$ok( 1 === preg_match( '#^\s*<div class="wp-block-columns[^>]*>\s*<nav aria-label="Stopka: Na skróty" class="wp-block-column zo-footer__links[^>]*>.*</h2>.*</ul>\s*</nav>\s*</div>\s*$#s', $tr ), 'stopka: kolumna linków jako <nav> z nazwą' );
+
+	// Odnośniki stopki do stron okręgu: strona wybrana w ustawieniach, strona o slugu z kitu, polityka z Ustawienia → Prywatność.
+	$nowa_strona = static function ( $slug ) use ( &$strony ) {
+		$strony[] = wp_insert_post(
+			array(
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+				'post_title'  => 'Strona ' . $slug,
+				'post_name'   => $slug,
+			)
+		);
+		return end( $strony );
+	};
+	$rodzice_id  = $nowa_strona( 'rodzice-test' );
+	$kontakt_id  = $nowa_strona( 'kontakt-testowy' );
+	$wpis_id     = wp_insert_post(
+		array(
+			'post_type'   => 'post',
+			'post_status' => 'publish',
+			'post_title'  => 'Wpis',
+		)
+	);
+	$strony[]    = $wpis_id;
+	update_option(
+		ZHR_OKREG_OPCJA,
+		zhr_okreg_oczysc(
+			array(
+				'strony' => array(
+					'dla-rodzicow' => $rodzice_id,
+					'kontakt'      => $kontakt_id,
+					'dolacz'       => $wpis_id,
+					'nieznana'     => $rodzice_id,
+				),
+			)
+		)
+	);
+	$ok(
+		array(
+			'dla-rodzicow' => $rodzice_id,
+			'kontakt'      => $kontakt_id,
+		) === zhr_okreg_ustawienia()['strony'],
+		'Strony okręgu: zapis tylko stron i znanych slugów'
+	);
+	$ok( array( 'opublikowana', $rodzice_id ) === zhr_okreg_stan_strony( 'dla-rodzicow' ), 'Strony okręgu: lista kontrolna i kit widzą wybraną stronę' );
+	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'email' => 'biuro@example.invalid' ) ) );
+	$ok( ( zhr_okreg_ustawienia()['strony']['dla-rodzicow'] ?? 0 ) === $rodzice_id, 'Strony okręgu: zapis bez klucza (z kodu) zostawia wybór' );
+	$kal_id = 'brak' === zhr_okreg_stan_strony( 'kalendarz', false )[0] ? $nowa_strona( 'kalendarz' ) : zhr_okreg_stan_strony( 'kalendarz', false )[1];
+	wp_publish_post( $kal_id );
+	$prywatnosc_0 = get_option( 'wp_page_for_privacy_policy' );
+	$pryw_id      = $nowa_strona( 'prywatnosc-testowa' );
+	update_option( 'wp_page_for_privacy_policy', $pryw_id );
+	$stopka = do_blocks( (string) file_get_contents( get_theme_file_path( 'parts/footer.html' ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik motywu.
+	update_option( 'wp_page_for_privacy_policy', $prywatnosc_0 );
+	$ok( str_contains( $stopka, 'href="' . esc_url( get_permalink( $rodzice_id ) ) . '">Dla rodziców' ), 'stopka: strona wybrana w ustawieniach zamiast /dla-rodzicow/' );
+	$ok( str_contains( $stopka, 'href="' . esc_url( get_permalink( $kontakt_id ) . '#dane' ) . '"' ), 'stopka: kotwica #dane zostaje przy wybranej stronie Kontakt' );
+	$ok( str_contains( $stopka, 'href="' . esc_url( get_permalink( $kal_id ) ) . '"' ), 'stopka: strona o slugu z kitu' );
+	$pryw_kit = zhr_okreg_stan_strony( 'polityka-prywatnosci', false );
+	$ok( str_contains( $stopka, 'href="' . esc_url( get_permalink( 'opublikowana' === $pryw_kit[0] ? $pryw_kit[1] : $pryw_id ) ) . '"' ), 'stopka: polityka prywatności — strona z kitu, bez niej z Ustawienia → Prywatność' );
+	if ( 'brak' === zhr_okreg_stan_strony( 'deklaracja-dostepnosci' )[0] ) {
+		$ok( ! str_contains( $stopka, 'Deklaracja dostępności' ) && ! preg_match( '~href="/(dla-|deklaracja|kalendarz|kontakt)~', $stopka ), 'stopka: pozycja do strony, której nie ma, znika (bez 404)' );
+	}
+	$ok( str_contains( $stopka, 'href="https://zhr.pl/"' ), 'stopka: odnośnik zewnętrzny bez zmian' );
+	$tr = do_blocks( '<!-- wp:column {"className":"zo-footer__links"} --><div class="wp-block-column zo-footer__links"><!-- wp:heading --><h2 class="wp-block-heading">Pusta</h2><!-- /wp:heading --><!-- wp:list {"className":"zo-footer__list"} --><ul class="wp-block-list zo-footer__list"><!-- wp:list-item --><li><a href="/deklaracja-dostepnosci/">D</a></li><!-- /wp:list-item --></ul><!-- /wp:list --></div><!-- /wp:column -->' );
+	if ( 'brak' === zhr_okreg_stan_strony( 'deklaracja-dostepnosci' )[0] ) {
+		$ok( '' === trim( $tr ), 'stopka: kolumna bez żadnej strony znika razem z nagłówkiem' );
+	}
+	$tr = do_blocks( '<!-- wp:paragraph --><p><a href="/deklaracja-dostepnosci-x/">x</a> <a href="/strona-bez-kitu/">y</a></p><!-- /wp:paragraph -->' );
+	$ok( str_contains( $tr, 'href="/deklaracja-dostepnosci-x/"' ) && str_contains( $tr, 'href="/strona-bez-kitu/"' ), 'odnośniki spoza kitu bez zmian' );
+
+	// Logotypy partnerów: wzorzec synchronizowany zrobiony poza kitem (bez znacznika) też jest używany.
+	if ( ! zhr_okreg_synchronizowany( 'partnerzy', true ) ) {
+		$strony[] = wp_insert_post(
+			array(
+				'post_type'    => 'wp_block',
+				'post_status'  => 'publish',
+				'post_title'   => 'Partnerzy z migracji',
+				'post_content' => '<!-- wp:group {"className":"zo-partnerzy"} --><div class="wp-block-group zo-partnerzy"></div><!-- /wp:group -->',
+			)
+		);
+		$ok( end( $strony ) === zhr_okreg_synchronizowany( 'partnerzy', true ), 'partnerzy: wzorzec synchronizowany bez znacznika (po klasie)' );
+		$ok( str_contains( do_blocks( '<!-- wp:pattern {"slug":"zhr-okreg/partnerzy"} /-->' ), 'zo-partnerzy' ), 'partnerzy: stopka pokazuje wzorzec okręgu' );
+	}
 } finally {
 	remove_filter( 'pre_http_request', $filtr_http, 10 );
 	foreach ( $strony as $strona_id ) {
 		wp_delete_post( $strona_id, true );
 	}
+	zhr_okreg_synchronizowany( '', true );
 	if ( null === $poprzednie ) {
 		delete_option( ZHR_OKREG_OPCJA );
 	} else {

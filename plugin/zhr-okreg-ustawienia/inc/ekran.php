@@ -65,8 +65,16 @@ function zhr_okreg_oczysc( $in ) {
 	// Brak klucza (zapis z kodu) = poprzednia wartość, a bez niej domyślnie włączone.
 	$out['spis_email']  = array_key_exists( 'spis_email', $in ) ? ( empty( $in['spis_email'] ) ? 0 : 1 ) : ( array_key_exists( 'spis_email', $stare ) ? (int) ! empty( $stare['spis_email'] ) : 1 );
 	$out['wojewodztwa'] = array_values( array_intersect( array_map( 'strval', array_keys( zhr_okreg_wojewodztwa() ) ), array_map( 'strval', array_filter( (array) ( $in['wojewodztwa'] ?? array() ), 'is_scalar' ) ) ) );
-	$out['role']        = array();
-	$funkcje            = zhr_okreg_funkcje();
+	// Strony okręgu: brak klucza (zapis z kodu) = poprzedni wybór; tylko strony.
+	$out['strony'] = array();
+	foreach ( array_keys( zhr_okreg_strony_linkowane() ) as $k ) {
+		$id = absint( array_key_exists( 'strony', $in ) ? ( (array) $in['strony'] )[ $k ] ?? 0 : ( $stare['strony'][ $k ] ?? 0 ) );
+		if ( $id && 'page' === get_post_type( $id ) ) {
+			$out['strony'][ $k ] = $id;
+		}
+	}
+	$out['role'] = array();
+	$funkcje     = zhr_okreg_funkcje();
 	foreach ( (array) ( $in['role'] ?? array() ) as $r ) {
 		$f = sanitize_key( (string) ( $r['funkcja'] ?? '' ) );
 		if ( '' === $f || ! isset( $funkcje[ $f ] ) ) {
@@ -128,12 +136,17 @@ function zhr_okreg_strony_obowiazkowe() {
 }
 
 /**
- * Stan strony o danym slugu (w dowolnym miejscu drzewa).
+ * Stan strony o danym slugu: strona wybrana w „Strony okręgu”, inaczej strona o tym slugu (w dowolnym miejscu drzewa).
  *
- * @param string $slug Slug strony.
+ * @param string $slug    Slug strony.
+ * @param bool   $wybrana Czy brać stronę wybraną w ustawieniach.
  * @return array{0:string,1:int} [stan, ID]
  */
-function zhr_okreg_stan_strony( $slug ) {
+function zhr_okreg_stan_strony( $slug, $wybrana = true ) {
+	$id = $wybrana ? absint( ( zhr_okreg_ustawienia()['strony'] ?? array() )[ $slug ] ?? 0 ) : 0;
+	if ( $id && 'page' === get_post_type( $id ) && in_array( get_post_status( $id ), array( 'publish', 'draft', 'pending', 'private' ), true ) ) {
+		return array( 'publish' === get_post_status( $id ) ? 'opublikowana' : 'nieopublikowana', $id );
+	}
 	$p = get_posts(
 		array(
 			'post_type'     => 'page',
@@ -261,6 +274,26 @@ function zhr_okreg_ekran() {
 			echo '<option value="' . esc_attr( (string) $img->ID ) . '"' . selected( (int) ( $o[ $k ] ?? 0 ), $img->ID, false ) . '>' . esc_html( $img->post_title ) . '</option>';
 		}
 		echo '</select><p class="description">Najpierw wgraj obraz w <a href="' . esc_url( admin_url( 'upload.php' ) ) . '">Media</a>.</p></td></tr>';
+	}
+	echo '</table>';
+
+	echo '<h2 id="strony">Strony okręgu</h2><p>Stopka, przycisk „Dołącz” i menu na telefonie prowadzą do tych stron. „Automatycznie” = strona utworzona przyciskiem „Utwórz brakujące strony” (a polityka prywatności — strona z Ustawienia → Prywatność). Wybierz stronę, gdy ma inny adres (np. po przeniesieniu starej strony). Odnośnika w stopce do strony, której okręg nie ma, odwiedzający nie zobaczą.</p><table class="form-table" role="presentation">';
+	$wybrane_strony = (array) ( zhr_okreg_ustawienia()['strony'] ?? array() );
+	foreach ( zhr_okreg_strony_linkowane() as $k => $tytul ) {
+		$id   = 'zhr-okreg-strona-' . $k;
+		$auto = zhr_okreg_stan_strony( $k, false );
+		echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $tytul ) . '</label></th><td>';
+		wp_dropdown_pages(
+			array(
+				'name'              => esc_attr( ZHR_OKREG_OPCJA . '[strony][' . $k . ']' ),
+				'id'                => esc_attr( $id ),
+				'selected'          => (int) ( $wybrane_strony[ $k ] ?? 0 ),
+				'show_option_none'  => esc_html( 'opublikowana' === $auto[0] ? '— automatycznie: /' . $k . '/ —' : '— automatycznie (brak strony /' . $k . '/) —' ), // wp_dropdown_pages nie escapuje tej etykiety.
+				'option_none_value' => '0',
+				'post_status'       => array( 'publish', 'draft', 'private' ),
+			)
+		);
+		echo '</td></tr>';
 	}
 	echo '</table>';
 

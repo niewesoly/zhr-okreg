@@ -9,9 +9,9 @@
 defined( 'ABSPATH' ) || exit;
 
 $zhr_naglowki = zhr_okreg_naglowki_h2( (int) ( $block->context['postId'] ?? get_the_ID() ) );
-if ( count( $zhr_naglowki ) < 2 ) {
+if ( count( $zhr_naglowki ) < 3 ) { // Przy 1–2 nagłówkach spis nic nie daje, a zwęża treść (makiety v3.1).
 	if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) { // Podgląd w edytorze.
-		echo '<p>' . esc_html( 'Na tej stronie: spis pojawi się, gdy strona będzie mieć co najmniej dwa nagłówki H2 (po zapisaniu).' ) . '</p>';
+		echo '<p>' . esc_html( 'Na tej stronie: spis pojawi się, gdy strona będzie mieć co najmniej trzy nagłówki H2 (po zapisaniu).' ) . '</p>';
 	}
 	return;
 }

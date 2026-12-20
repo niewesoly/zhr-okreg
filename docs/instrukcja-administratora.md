@@ -58,6 +58,11 @@ Ustawienia → **Ustawienia okręgu**. Na górze jest **lista kontrolna** — po
    **Spis jednostek ZHR — województwa okręgu** (pola wyboru niżej w formularzu) — zob.
    [rozdział 9](#9-lista-jednostek-ze-spisu-zhr).
 6. **Facebook, Instagram, YouTube** — pełne adresy profili okręgu (puste = ikona się nie pokazuje).
+   **Strony okręgu** — dokąd prowadzą odnośniki stopki, przycisk „Dołącz” i menu na telefonie. Zostaw „automatycznie”,
+   jeśli strony powstały przyciskiem „Utwórz brakujące strony”. Gdy strona ma inny adres (np. po przeniesieniu starej
+   strony: „Rodzice” pod adresem /rodzice/ zamiast „Dla rodziców”), wybierz ją z listy. Wybraną stronę widzi też lista kontrolna, a przycisk
+   „Utwórz brakujące strony” nie utworzy drugiej. Pozycji stopki prowadzącej do strony, której okręg nie ma, odwiedzający
+   nie zobaczą (zamiast błędu „nie znaleziono”).
 7. **Cloudflare** — pole „Wyłącz Rocket Loader Cloudflare…” jest **zaznaczone** i tak ma zostać (także gdy nie wiesz,
    czy strona stoi za Cloudflare — niczemu nie szkodzi). Bez niego menu na telefonie, przycisk „Kopiuj” i kalendarz mogą
    działać z opóźnieniem. Adresów e-mail na stronie Cloudflare też nie „ukrywa” (inaczej bez JavaScriptu nie dałoby się
@@ -332,7 +337,9 @@ strzałka obok nazwy) i na dole adres, e-mail i telefon z Ustawień okręgu.
 (na telefonie zwinięte „W tej sekcji: …” nad treścią) są pozostałe strony tej grupy. Bierze się **z menu głównego**:
 nazwa grupy jest tytułem, pozycje grupy to lista (bez pozycji prowadzącej do strony samej grupy). Strona, której nie ma
 w menu, pokazuje rodzeństwo z drzewa stron (Atrybuty strony → Rodzic). Strona bez innych stron w sekcji nie ma tej
-nawigacji. Spis „Na tej stronie” jest tylko na komputerze (od 1200 px).
+nawigacji. Pozycja menu z kotwicą (np. „/dla-instruktorow/#dokumenty”) prowadzi do części strony i nie jest
+zaznaczana jako bieżąca. Spis „Na tej stronie” jest tylko na komputerze (od 1200 px) i tylko na stronach z co
+najmniej trzema nagłówkami H2 — także na stronach utworzonych wcześniej.
 ![Menu](img/14-menu.png)
 
 **Okruszki** („Strona główna › Dla rodziców › Jak dołączyć”; na telefonie skrót „‹ Dla rodziców”) pokazują rodzica
@@ -344,9 +351,12 @@ w okruszkach pod „Dla rodziców”.
 
 **Stopka.** Stopka ma cztery kolumny. **Pierwsza** bierze dane z Ustawień okręgu: logo na ciemne tło, nazwę, adres, telefon biura
 i telefony funkcyjne (z tabeli „Funkcje i kontakty”, z nazwą funkcji), e-mail i profile (Facebook, Instagram, YouTube) —
-puste pola się nie pokazują. **Na skróty**, **Organizacja** i **Strona** to listy odnośników do stron startowych. Zmienisz
-je w Wygląd → Edytor → **Wzorce** → Części szablonu → **Stopka** (kliknij odnośnik, popraw tekst albo adres → **Zapisz**).
-Nad kolumnami jest pas logotypów partnerów (wzorzec „Logotypy partnerów”), pod nimi linia formalna:
+puste pola się nie pokazują. **Na skróty**, **Organizacja** i **Strona** to listy odnośników do stron okręgu — adresy
+bierze z Ustawień okręgu → **Strony okręgu** (zob. rozdział 3), więc stopki nie trzeba zmieniać w edytorze, gdy strony
+mają inne adresy. Inne pozycje (tekst, dodatkowe odnośniki) zmienisz w Wygląd → Edytor → **Wzorce** → Części szablonu →
+**Stopka** (kliknij odnośnik, popraw → **Zapisz**).
+Nad kolumnami jest pas logotypów partnerów: wzorzec synchronizowany „Logotypy partnerów” (strona używa też Twojego
+wzorca synchronizowanego o tej nazwie, zrobionego ręcznie), pod nimi linia formalna:
 „© rok nazwa · NIP Okręgu · REGON Okręgu · KRS” (z Ustawień okręgu).
 **Nagłówek, stopka i menu na telefonie zmienione w edytorze witryny** zostają w Twojej wersji — WordPress nie podmienia
 ich przy aktualizacji motywu. Nowy wygląd (np. z 0.12.0: pasek wyszukiwania, ciemny panel menu) dostaniesz przez
