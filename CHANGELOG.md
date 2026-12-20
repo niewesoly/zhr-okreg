@@ -3,7 +3,35 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+
+## [0.12.0] – 2026-12-20
+Wszystkie poprawki z audytu makiet v3.1 (T434).
+### Dodane
+- **Nawigacja sekcji**: na podstronach z grupy menu lewa kolumna od 1200 px (przyklejona), na telefonie i tablecie
+  zwinięte „W tej sekcji: … ▾” nad treścią. Z grupy menu głównego, w której jest strona; bez niej — z drzewa stron.
+- **Ciemny panel menu** na telefonie i tablecie: logo na ciemne tło, wyszukiwarka, „Jak dołączyć”, grupy rozwijane
+  strzałką, na dole adres, e-mail i telefon z Ustawień okręgu; ikona ≡ na przycisku „Menu”.
+- **Przyklejony nagłówek** (z odstępem dla kotwic, spisu „Na tej stronie” i nawigacji sekcji).
+- Kalendarz: link **„Dodaj do swojego kalendarza”** (publiczny adres iCal kalendarza z ustawień).
+- Strona 1,5%: wyróżniony link **„Lista kodów jednostek”** nad tabelą kodów.
+- Ikona ↗ i opis „(otwiera się w nowej karcie)” przy każdym linku otwieranym w nowej karcie (także w menu).
+- „Kopiuj” (KRS, NIP, REGON) pokazuje na przycisku „Skopiowano ✓” przez 2 s.
+### Zmienione
+- Wyszukiwarka na komputerze: lupa obok „Dołącz” otwiera **pasek pod nagłówkiem** z przyciskiem „Szukaj” (wcześniej pole
+  wjeżdżało na logo); otwarty pasek przesuwa treść w dół.
+- Stopka: linia formalna „© rok nazwa · NIP Okręgu · REGON Okręgu · KRS (ZHR)”; kolumny linków jako obszary nawigacji
+  z nazwą; logo obok nazwy; linki w listach bez podkreślenia (podkreślenie przy najechaniu).
+- Kontakt: przyciski „Zadzwoń: numer” i „Napisz: adres”; etykiety „NIP Okręgu”, „REGON Okręgu”; tabele jako karty na
+  telefonie bez ramki wokół (podpis nie dotyka ramki). Działa też na istniejących stronach z kitu.
+- Kroki (styl listy „kroki”): tytuły kroków jako nagłówki H3 (także na istniejących stronach).
+- „Na tej stronie” tylko od 1200 px; usunięty ze wzorca „Dla instruktorek i instruktorów”.
+- Okruszki na telefonie skrócone do „‹ rodzic”; nagłówek podstrony z zaokrąglonymi dolnymi rogami od 768 px.
+- Pas 1,5% na telefonie z dolnym pasem poziomic, podtytuł linku do arkusza bez podkreślenia; kafle na podstronach na
+  telefonie w 1 kolumnie bez akcentu.
 ### Poprawione
+- **Telefony:** pole z kilkoma numerami (opisy w nawiasach, przecinki, ukośniki, same spacje) dawało jeden link `tel:`
+  ze sklejonymi cyframi. Każdy numer jest teraz osobnym linkiem (stopka, Kontakt, „Nie ma tu odpowiedzi?”, deklaracja
+  dostępności, OZK, tabela spraw); stopka nie powtarza numeru podanego już w polu biura.
 - Lista jednostek w zwykłej kolumnie treści (nie szeroka) na dużym ekranie: trzy wąskie kolumny kart łamały nazwy
   w środku słów. Układ zależy teraz od **szerokości samego bloku** (zapytania kontenerowe): 1 kolumna, 2 od 40rem,
   3 od 60rem; pasek wyszukiwania w dwóch kolumnach dopiero przy szerokim bloku. Nazwy bez łamania w środku słowa
@@ -12,6 +40,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
   Bloki z adresem e-mail są teraz w znacznikach `<!--email_off-->` (wyłącza to bez dostępu do panelu Cloudflare);
   własne kodowanie adresów na liście jednostek zostaje.
 ### Testy
+- `test-ustawienia.php`: kilka numerów w polu telefonu (11 przypadków), przyciski Kontaktu, linia formalna stopki;
+  `test-bloki.php`: nawigacja sekcji (menu, drzewo stron, brak), blok sekcji, zmiany przy wyświetlaniu (przyciski,
+  H3 w krokach, „NIP Okręgu”, opis linku w nowej karcie, `<nav>` w stopce), link nad tabelą kodów, iCal.
 - `test-bloki.php`: znaczniki email_off (odnośnik, adres tekstem, „@” bez adresu, grupa bez zagnieżdżeń);
   `test-jednostki.php`: para wokół e-maila jednostki; `jednostki.mjs`: kolumny wg szerokości bloku, nic nie wystaje,
   nazwy bez łamania słów, przyciski w jednej linii.
