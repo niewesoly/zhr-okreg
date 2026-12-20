@@ -3,6 +3,23 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+### Poprawione
+- Wygląd dopasowany do makiet według pomiaru T434 v7:
+  - **Regresje z 0.12.5:** przyciski powitania na telefonie znowu 48 px z odstępem 12 px. Limit 68 znaków nie zwęża
+    już listy „Szybki kontakt” na stronie Kontakt. Pierwszy akapit deklaracji dostępności jest większy, jak w makiecie.
+  - **Częste pytania:** zwinięte pytanie ma 56 px (wcześniej 76 px).
+  - **Kontakt:** nagłówki kolumn bez górnego marginesu, 12 px pod spodem.
+  - **Podstrony:** pierwszy element treści bez górnego marginesu przy każdej szerokości (np. „Jak dołączyć” przy 1024 px),
+    H3 z odstępem 24 px nad i 12 px pod, 40 px od tabeli do następnego nagłówka, listy ze starszej treści (bez klasy)
+    z wcięciem 20 px i odstępem 8 px między punktami, na telefonie 16 px między kartami „W tej sekcji”.
+  - **Kalendarz:** ramka „Pokaż kalendarz z Google” z odstępem 32 px i wypełnieniem 20 px, ramka „Nie ma tu
+    odpowiedzi?” w kolumnie 56rem.
+  - **Strona główna:** kolumny bez dodatkowego dolnego marginesu (pas „Przekaż 1,5%” i sekcja „Kalendarz” niższe
+    o ok. 30 px), numer KRS nad przyciskiem „Kopiuj”, dolny margines pasa 64 px na telefonie i tablecie, przypis pod
+    liczbami w pasie „Kim jesteśmy” bliżej liczb, 16 px nad linkami „Wszystko dla …” i między przyciskiem a akapitem.
+  - **Wyszukiwarka:** pole z wypełnieniem 12 px (wysokość bez zmian).
+### Testy
+- `szerokosc.mjs` sprawdza też wysokość zwiniętych pytań FAQ i przycisków powitania na telefonie.
 
 ## [0.12.5] – 2026-12-20
 ### Zmienione
