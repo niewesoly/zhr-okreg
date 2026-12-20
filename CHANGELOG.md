@@ -3,6 +3,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+
+## [0.12.3] – 2026-12-20
 ### Zmienione
 - Strona 1,5%: przywrócony układ z 0.12.1 (decyzja CEO 20.12): treść po lewej, karta „Do wpisania w PIT” po prawej
   (34%), kroki, przycisk „Kopiuj” w karcie i odstęp pod nagłówkiem jak w 0.12.1. Pozostałe strony bez zmian.
