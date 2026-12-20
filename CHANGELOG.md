@@ -3,6 +3,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+
+## [0.12.2] – 2026-12-20
 ### Zmienione
 - Wygląd zmierzony z makietami v3.1 (audyt pikselowy T434 v4, 28 różnic):
   - Siatka strony jak w makiecie: treść 1152 px (od 1200 px), 1248 px (od 1440 px), 1344 px (od 1680 px), marginesy
