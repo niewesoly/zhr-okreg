@@ -3,6 +3,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+
+## [0.11.0] – 2026-12-20
 ### Dodane
 - **Karty jednostek** w bloku „Lista jednostek (spis ZHR)” (decyzja CEO 20.12.2026, wariant B): numer i nazwa, rodzaj,
   jednostka nadrzędna, **e-mail jednostki** (mailto, zakodowany encjami przeciw prostym robotom, czytelny dla czytnika
