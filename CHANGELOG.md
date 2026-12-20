@@ -3,6 +3,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+
+## [0.12.8] – 2026-12-20
 ### Poprawione
 - Długie nazwy w podmenu na komputerze zawijają się do następnej linii, jak w makiecie (T434 v9). Wcześniej tekst
   wchodził w wewnętrzny margines panelu. Pozycje górnego poziomu menu dalej się nie zawijają.
