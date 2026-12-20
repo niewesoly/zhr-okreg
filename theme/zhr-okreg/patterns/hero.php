@@ -11,7 +11,7 @@
  */
 
 ?>
-<!-- wp:cover {"dimRatio":80,"templateLock":"contentOnly","overlayColor":"olive","isUserOverlayColor":true,"contentPosition":"bottom left","align":"full","className":"zo-hero","layout":{"type":"constrained","contentSize":"75rem"}} -->
+<!-- wp:cover {"dimRatio":80,"templateLock":"contentOnly","overlayColor":"olive","isUserOverlayColor":true,"contentPosition":"bottom left","align":"full","className":"zo-hero","layout":{"type":"constrained","contentSize":"var(--zo-szerokosc)"}} -->
 <div class="wp-block-cover alignfull has-custom-content-position is-position-bottom-left zo-hero"><span aria-hidden="true" class="wp-block-cover__background has-olive-background-color has-background-dim-80 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:paragraph {"className":"zo-eyebrow","metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key":"nazwa_zhr"}}}}} -->
 <p class="zo-eyebrow">Związek Harcerstwa Rzeczypospolitej · nazwa okręgu</p>
 <!-- /wp:paragraph -->

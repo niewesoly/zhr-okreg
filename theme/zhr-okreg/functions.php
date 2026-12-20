@@ -285,3 +285,17 @@ add_filter(
 	10,
 	2
 );
+
+/**
+ * Szerokość treści z makiet (zmienna --zo-szerokosc, 1152 / 1248 / 1344 px) także w treści stron sprzed 0.12.2: wzorce
+ * kopiowane do stron miały w układzie stałe „75rem”.
+ */
+add_filter(
+	'render_block_data',
+	static function ( $blok ) {
+		if ( '75rem' === ( $blok['attrs']['layout']['contentSize'] ?? '' ) ) {
+			$blok['attrs']['layout']['contentSize'] = 'var(--zo-szerokosc)';
+		}
+		return $blok;
+	}
+);

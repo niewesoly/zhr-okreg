@@ -345,6 +345,12 @@ try {
 	delete_option( ZHR_OKREG_OPCJA );
 	$ok( zhr_okreg_bez_rocket_loadera(), 'Rocket Loader: domyślnie wyłączany, zanim ustawienia zapisano' );
 
+	// Szerokość treści z makiet: stałe „75rem” w treści starszych stron → zmienna --zo-szerokosc; inne szerokości bez zmian.
+	$sz_stara = do_blocks( '<!-- wp:group {"layout":{"type":"constrained","contentSize":"75rem"}} --><div class="wp-block-group"><p>x</p></div><!-- /wp:group -->' );
+	$sz_inna  = do_blocks( '<!-- wp:group {"layout":{"type":"constrained","contentSize":"40rem"}} --><div class="wp-block-group"><p>x</p></div><!-- /wp:group -->' );
+	$sz_style = wp_style_engine_get_stylesheet_from_context( 'block-supports' );
+	$ok( str_contains( $sz_style, 'max-width:var(--zo-szerokosc)' ) && ! str_contains( $sz_style, 'max-width:75rem' ) && str_contains( $sz_style, 'max-width:40rem' ) && str_contains( $sz_stara . $sz_inna, 'is-layout-constrained' ), 'układ: contentSize 75rem → var(--zo-szerokosc), inne bez zmian' );
+
 	// Cloudflare Email Address Obfuscation: blok z adresem e-mail w znacznikach <!--email_off-->, raz (bez zagnieżdżania).
 	$cf_p   = '<!-- wp:paragraph --><p>Napisz: <a href="mailto:biuro@example.invalid">biuro@example.invalid</a></p><!-- /wp:paragraph -->';
 	$cf_txt = '<!-- wp:paragraph --><p>Adres: druzyna.test@example.invalid (bez odnośnika)</p><!-- /wp:paragraph -->';

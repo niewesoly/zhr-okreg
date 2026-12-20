@@ -11,7 +11,7 @@
  */
 
 ?>
-<!-- wp:group {"tagName":"section","align":"full","className":"is-style-pas-oliwka zo-sekcja zo-kim","templateLock":"contentOnly","layout":{"type":"constrained","contentSize":"75rem"}} -->
+<!-- wp:group {"tagName":"section","align":"full","className":"is-style-pas-oliwka zo-sekcja zo-kim","templateLock":"contentOnly","layout":{"type":"constrained","contentSize":"var(--zo-szerokosc)"}} -->
 <section class="wp-block-group alignfull is-style-pas-oliwka zo-sekcja zo-kim"><!-- wp:group {"className":"zo-kontur zo-kontur--kim","layout":{"type":"default"}} -->
 <div class="wp-block-group zo-kontur zo-kontur--kim"></div>
 <!-- /wp:group -->

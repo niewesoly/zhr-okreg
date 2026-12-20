@@ -16,7 +16,7 @@ if ( $zhr_ref ) { // Okręg ma wzorzec synchronizowany utworzony z tego wzorca: 
 	return;
 }
 ?>
-<!-- wp:group {"align":"full","className":"zo-partnerzy","templateLock":"contentOnly","layout":{"type":"constrained","contentSize":"75rem"}} -->
+<!-- wp:group {"align":"full","className":"zo-partnerzy","templateLock":"contentOnly","layout":{"type":"constrained","contentSize":"var(--zo-szerokosc)"}} -->
 <div class="wp-block-group alignfull zo-partnerzy"><!-- wp:image {"sizeSlug":"full","className":"zo-partnerzy__logo"} -->
 <figure class="wp-block-image size-full zo-partnerzy__logo"><img alt=""/></figure>
 <!-- /wp:image -->

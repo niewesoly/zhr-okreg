@@ -11,7 +11,7 @@
  */
 
 ?>
-<!-- wp:group {"tagName":"section","align":"full","className":"zo-sekcja","templateLock":"contentOnly","layout":{"type":"constrained","contentSize":"75rem"}} -->
+<!-- wp:group {"tagName":"section","align":"full","className":"zo-sekcja","templateLock":"contentOnly","layout":{"type":"constrained","contentSize":"var(--zo-szerokosc)"}} -->
 <section class="wp-block-group alignfull zo-sekcja"><!-- wp:heading {"className":"zo-bar"} -->
 <h2 class="wp-block-heading zo-bar"><?php esc_html_e( 'Na skróty', 'zhr-okreg' ); ?></h2>
 <!-- /wp:heading -->

@@ -3,6 +3,27 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+### Zmienione
+- Wygląd zmierzony z makietami v3.1 (audyt pikselowy T434 v4, 28 różnic):
+  - Siatka strony jak w makiecie: treść 1152 px (od 1200 px), 1248 px (od 1440 px), 1344 px (od 1680 px), marginesy
+    boczne 16 / 24 / 32 px. Wspólne zmienne `--zo-szerokosc`, `--zo-margines`, `--zo-naglowek`; treść stron sprzed tej
+    wersji (stałe 75rem) dostosowuje się przy wyświetlaniu.
+  - Nagłówek: wysokość 65 / 73 / 89 px, logo 40 / 52 px, nazwa okręgu, pozycje menu (rozmiar, odstępy, bieżąca pozycja
+    pogrubiona z zieloną kreską), strzałka podmenu 24 px, lupa w kształcie przycisku, „Dołącz” i „Menu” jak w makiecie.
+  - Nagłówek podstrony: odstępy nad okruszkami, H1 z interlinią 1,1, 48 px do treści.
+  - Kafle „Na skróty”: wypełnienie 20 px, odstęp rzędów 32 px; karty na stronach grup (np. „Dla instruktorów”) bez
+    zielonego akcentu, z tytułem 18 px.
+  - Kroki co 32 px, przycisk „Kopiuj” 6 / 14 px, wypełnienia nawigacji sekcji i „Na tej stronie”, nagłówki wierszy
+    tabel, karty tabel na telefonie (12 / 16 px).
+  - Stopka: dwie kolumny przy 768 px, kolumna marki 2 : 1 od 1200 px, nazwa okręgu, dolna linia; pas logotypów
+    partnerów mieści się w kontenerze.
+  - Strona 1,5%: karta „Do wpisania w PIT” po lewej i szeroka, tekst obok (od 992 px).
+  - Panel menu na telefonie i pasek wyszukiwania: lupa w polu, wysokość pozycji 52 / 48 px, wcięcie podmenu.
+### Poprawione
+- Strona główna: treść okładki zaczynała się 14 px na prawo od logo przy 1440 px (rdzeń zwężał kontener do tekstu).
+- Strzałki podmenu w nagłówku nie zachodzą już na link (cel 24 px, WCAG 2.5.8; wcześniej axe: `target-size`).
+### Testy
+- `test-bloki.php`: szerokość treści „75rem” → `var(--zo-szerokosc)` przy wyświetlaniu, inne szerokości bez zmian.
 
 ## [0.12.1] – 2026-12-20
 ### Dodane

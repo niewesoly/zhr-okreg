@@ -131,7 +131,7 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──zapis──▶ opcja `zhr_ok
   przyklejony (na telefonie zasłaniałby listę i fokus — WCAG 2.4.11). Style: `theme.css` (`.zo-jednostki*`,
   `.zo-jednostka*`, akcent rodzaju z palety). **Układ wg szerokości bloku, nie okna:** `.zo-jednostki { container:
   zo-jednostki / inline-size }`, karty 1 / 2 kolumny od 40rem / 3 od 60rem szerokości bloku, pasek w dwóch kolumnach od
-  60rem — ten sam blok w kolumnie treści (46rem) i szeroki (75rem) układa się poprawnie. **Łamanie tekstu:** nazwy
+  60rem — ten sam blok w kolumnie treści (46rem) i szeroki (`--zo-szerokosc`) układa się poprawnie. **Łamanie tekstu:** nazwy
   i jednostka nadrzędna bez łamania w środku słowa (`hyphens: auto` — tylko dzielenie wyrazów po polsku, `lang` strony);
   adres e-mail może się złamać gdziekolwiek (to nie słowo); etykiety linków w jednej linii z wielokropkiem; przyciski
   rodzaju `white-space: nowrap` (zawijają się całe, jak chipy). Wzorzec „Gromady i drużyny” wstawia blok jako szeroki.
@@ -145,7 +145,13 @@ aria-label="Na tej stronie">` z `<ol>`, nic przy < 3 nagłówkach. Układ w `the
 jest siatką (prawa kolumna 16rem, od 1440 px 19rem, `position: sticky`), niżej lista nad treścią. Bez JS.
 
 ### Nagłówek, nawigacja sekcji, wygląd z makiet v3.1 (0.12.0, audyt T434)
-- **Nagłówek** (`parts/header.html`) przyklejony (`.zo-header-wrap`, `--zo-naglowek` = 4,5rem; `scroll-padding-top`,
+- **Siatka z makiet (0.12.2, pomiar T434 v4):** zmienne w `:root` na początku `assets/css/theme.css` —
+  `--zo-margines` (margines boczny 1 / 1,5 od 768 / 2rem od 1200 px), `--zo-szerokosc` (treść 72 / 78 od 1440 /
+  84rem od 1680 px, czyli 1152 / 1248 / 1344 px) i `--zo-naglowek` (4 / 4,5 / 5,5rem). `theme.json` bierze z nich
+  `wideSize` i poziomy `padding` korzenia; wzorce i części mają `"contentSize":"var(--zo-szerokosc)"`, a filtr
+  `render_block_data` w `functions.php` zamienia stare `"75rem"` w treści stron sprzed 0.12.2. Typografia płynna jest
+  wyłączona, więc `var()` w `theme.json` jest bezpieczne.
+- **Nagłówek** (`parts/header.html`) przyklejony (`.zo-header-wrap`, wysokość `--zo-naglowek`; `scroll-padding-top`,
   `top` spisu i nawigacji sekcji liczą tę wysokość). Wyszukiwarka to blok **Szczegóły** (`core/details`, klasa
   `zo-szukaj`) z blokiem Szukaj: bez JS działa `<details>`, `assets/js/naglowek.js` daje fokus w polu, Esc i zamknięcie
   kliknięciem obok. Otwarty pasek wydłuża nagłówek (`:has(.zo-szukaj[open])`), nie zasłania treści. Style FAQ
@@ -157,7 +163,9 @@ jest siatką (prawa kolumna 16rem, od 1440 px 19rem, `position: sticky`), niżej
   dane z `zhr_okreg_sekcja( $post_id )` (`inc/bloki.php`): najnowsze opublikowane `wp_navigation` (to, którego używa
   nagłówek bez `ref`), `core/navigation-submenu` z linkiem do strony (id albo ścieżka adresu) albo prowadzące do niej;
   bez linku do strony samej grupy. Fallback: drzewo stron. `null`, gdy nie ma linku do innej strony. Od 1200 px
-  `.zo-page:has(> .zo-sekcja-nav)` to siatka (kolumna 14rem | treść), spis „Na tej stronie” w treści.
+  `.zo-page:has(> .zo-sekcja-nav)` to siatka (kolumna 14rem, od 1440 px 16rem | treść), spis „Na tej stronie” w treści.
+- **Strona 1,5%:** kolumny `zo-kolumny-odwrocone` od 992 px — karta „Do wpisania w PIT” po lewej (szeroka), tekst po
+  prawej (22rem), jak w makiecie; poniżej 992 px jedna pod drugą.
 - **Zmiany przy wyświetlaniu treści sprzed 0.12.0** (wzorce stron kopiują się do treści przy tworzeniu, więc same
   zmiany wzorców nie docierają do istniejących stron): `render_block_data` dopina powiązania `telefon_przycisk` /
   `email_przycisk` do przycisków „Zadzwoń”/„Napisz e-mail” z kitu (`inc/powiazania.php`); `functions.php`: pogrubiony tytuł

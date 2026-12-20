@@ -6,7 +6,7 @@
 		"useRootPaddingAwareAlignments": true,
 		"layout": {
 			"contentSize": "46rem",
-			"wideSize": "75rem"
+			"wideSize": "var(--zo-szerokosc)"
 		},
 		"color": {
 			"defaultPalette": false,
@@ -433,8 +433,8 @@
 		},
 		"spacing": {
 			"padding": {
-				"left": "var(--wp--preset--spacing--40)",
-				"right": "var(--wp--preset--spacing--40)"
+				"left": "var(--zo-margines)",
+				"right": "var(--zo-margines)"
 			},
 			"blockGap": "var(--wp--preset--spacing--40)"
 		},

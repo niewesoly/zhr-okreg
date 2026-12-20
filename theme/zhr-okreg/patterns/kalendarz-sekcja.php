@@ -11,7 +11,7 @@
  */
 
 ?>
-<!-- wp:group {"tagName":"section","align":"full","className":"is-style-pas-jasny zo-sekcja","templateLock":"contentOnly","layout":{"type":"constrained","contentSize":"75rem"}} -->
+<!-- wp:group {"tagName":"section","align":"full","className":"is-style-pas-jasny zo-sekcja","templateLock":"contentOnly","layout":{"type":"constrained","contentSize":"var(--zo-szerokosc)"}} -->
 <section class="wp-block-group alignfull is-style-pas-jasny zo-sekcja"><!-- wp:columns {"className":"zo-split"} -->
 <div class="wp-block-columns zo-split"><!-- wp:column {"className":"zo-split__tekst"} -->
 <div class="wp-block-column zo-split__tekst"><!-- wp:heading {"className":"zo-bar"} -->
