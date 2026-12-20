@@ -503,7 +503,12 @@ function zhr_okreg_sekcja( $post_id ) {
 			if ( 'core/navigation-submenu' === $b['blockName'] ) {
 				$linki = array();
 				$tak   = $jest( $b['attrs'] );
+				// Grupy w podmenu (podmenu w podmenu, np. „Dla instruktorów” w dwóch kolumnach): ich linki płasko, jak w makiecie.
+				$dzieci = array();
 				foreach ( $b['innerBlocks'] as $d ) {
+					$dzieci = array_merge( $dzieci, 'core/navigation-submenu' === $d['blockName'] ? $d['innerBlocks'] : array( $d ) );
+				}
+				foreach ( $dzieci as $d ) {
 					if ( 'core/navigation-link' !== $d['blockName'] || '' === trim( wp_strip_all_tags( (string) ( $d['attrs']['label'] ?? '' ) ) ) ) {
 						continue;
 					}

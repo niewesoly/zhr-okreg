@@ -3,6 +3,29 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+### Zmienione
+- Wygląd dopasowany do makiet według pomiaru T434 v6:
+  - **Podmenu na komputerze:** linki 44 px, 15 px, tło po najechaniu zamiast podkreślenia, panel z zaokrągleniem 12 px.
+    Podmenu z grupami (podmenu w podmenu) wyświetla się w dwóch kolumnach z nagłówkami, jak „Dla instruktorów” w makiecie.
+  - **Nawigacja sekcji** po lewej już od 992 px (wcześniej od 1200 px). Lista bierze linki także z grup podmenu.
+  - **Strona główna:** więcej miejsca pod tekstem na zdjęciu, w pasie „Przekaż 1,5%” tekst znowu wyśrodkowany w pionie
+    (regresja z 0.12.4), pas „Kim jesteśmy” niżej od góry, zdjęcie w sekcji „Kalendarz” wyśrodkowane, przycisk 16 px
+    pod akapitem, linki „Wszystko dla …” bez strzałki.
+  - **Podstrony:** akapity i punkty list do 68 znaków szerokości, punkty list i karty z odstępem 8 px, kroki z opisem
+    8 px niżej, Kalendarz i dokumenty (np. deklaracja dostępności) w szerszej kolumnie 56rem od 1200 px, odstęp kolumn
+    na stronie Kontakt 64 / 96 px.
+  - **Tabela wieku** na „Jak dołączyć”: podpis tylko dla czytników ekranu (makieta nie ma widocznego podpisu).
+  - **Nagłówek na telefonie:** nazwa z dopiskiem „ZHR”, gdy tytuł strony go nie ma.
+  - **Panel menu na telefonie:** kontakty zwykłą czcionką, węższy przycisk „Zamknij menu”.
+  - **Przyciski** przesuwają się o 1 px przy wciśnięciu.
+- Linia „Aktualizacja: …” pod tytułem nie jest też widoczna na stronach Kalendarz i Dla instruktorów (jak w makiecie).
+  Deklaracja dostępności pokazuje ją dalej.
+### Dokumentacja
+- Instrukcja administratora: jak zrobić podmenu w dwóch kolumnach z nagłówkami.
+### Testy
+- `test-bloki.php`: nawigacja sekcji z grup podmenu, linia „Aktualizacja” na trzech stronach, podpis tabeli wieku,
+  dopisek „ZHR”.
+
 
 ## [0.12.4] – 2026-12-20
 ### Zmienione

@@ -126,6 +126,10 @@ add_filter(
 					/* translators: %s: słowo „Tabela”. */
 					$p->set_attribute( 'aria-label', sprintf( __( '%s (przewiń w poziomie, jeśli się nie mieści)', 'zhr-okreg' ), __( 'Tabela', 'zhr-okreg' ) ) );
 				}
+				// Tabela wieku z kitu: podpis tylko dla czytników ekranu (makieta bez widocznego podpisu, T4).
+				if ( str_contains( (string) $html, '>' . __( 'Rodzaje jednostek według wieku', 'zhr-okreg' ) . '</figcaption>' ) && $p->next_tag( 'figcaption' ) ) {
+					$p->add_class( 'screen-reader-text' );
+				}
 				return $p->get_updated_html();
 			}
 			return $html;
@@ -314,8 +318,8 @@ add_filter(
 );
 
 /**
- * Linia „Aktualizacja: …” nie na stronie Kontakt (jak w makiecie, P3). Zostaje na innych stronach, także w deklaracji
- * dostępności, gdzie data jest wymagana.
+ * Linia „Aktualizacja: …” nie na stronach Kontakt, Kalendarz i Dla instruktorów (jak w makiecie, P3, P6). Zostaje na
+ * innych stronach, także w deklaracji dostępności, gdzie data jest wymagana.
  */
 add_filter(
 	'render_block_core/group',
@@ -323,10 +327,29 @@ add_filter(
 		if ( ! str_contains( (string) ( $blok['attrs']['className'] ?? '' ), 'zo-aktualizacja' ) || ! is_page() ) {
 			return $html;
 		}
-		$id      = get_queried_object_id();
-		$kontakt = function_exists( 'zhr_okreg_strona_okregu' ) ? zhr_okreg_strona_okregu( 'kontakt' ) : 0;
-		$szablon = get_page_template_slug( $id );
-		return ( ( $kontakt && $kontakt === $id ) || 'template-contact' === $szablon ) ? '' : $html;
+		$id = get_queried_object_id();
+		if ( 'template-contact' === get_page_template_slug( $id ) ) {
+			return '';
+		}
+		foreach ( array( 'kontakt', 'kalendarz', 'dla-instruktorow' ) as $slug ) {
+			if ( function_exists( 'zhr_okreg_strona_okregu' ) && zhr_okreg_strona_okregu( $slug ) === $id ) {
+				return '';
+			}
+		}
+		return $html;
+	},
+	10,
+	2
+);
+
+// Nazwa w nagłówku na telefonie z dopiskiem „ZHR” jak w makiecie (.brand strong::after, N11), gdy tytułu strony go nie ma.
+add_filter(
+	'render_block_core/site-title',
+	static function ( $html, $blok ) {
+		if ( ! str_contains( (string) ( $blok['attrs']['className'] ?? '' ), 'zo-brand__title' ) || str_contains( get_bloginfo( 'name' ), 'ZHR' ) ) {
+			return $html;
+		}
+		return preg_replace( '#</a>#', '<span class="zo-brand__zhr"> ZHR</span></a>', (string) $html, 1 );
 	},
 	10,
 	2

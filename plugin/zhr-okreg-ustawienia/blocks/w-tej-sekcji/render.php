@@ -1,6 +1,6 @@
 <?php
 /**
- * Blok „Nawigacja sekcji” (szablony stron): lewa kolumna od 1200 px, „W tej sekcji ▾” niżej (makiety v3.1).
+ * Blok „Nawigacja sekcji” (szablony stron): lewa kolumna od 992 px, „W tej sekcji ▾” niżej (makiety v3.1).
  *
  * @package zhr-okreg-ustawienia
  * @var WP_Block $block Blok (kontekst postId).

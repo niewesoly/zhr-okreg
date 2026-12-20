@@ -330,11 +330,16 @@ Pozycje prowadzące do **nieopublikowanych** stron są dla odwiedzających niewi
 strony. Przycisk „Dołącz” w nagłówku jest stały (prowadzi do strony „Jak dołączyć”). Nagłówek zostaje u góry ekranu
 przy przewijaniu. Lupa obok „Dołącz” otwiera pod nagłówkiem pasek wyszukiwania z przyciskiem „Szukaj” (Esc zamyka).
 
+**Podmenu w dwóch kolumnach z nagłówkami** (np. „Dla instruktorów”: „Pieniądze i formalności”, „Wyjazdy i dokumenty”):
+w edytorze nawigacji dodaj pod pozycją główną dwa **podmenu** (bez adresu — sama nazwa grupy), a w nich linki. Na
+komputerze grupa wyświetla się jako kolumna z nagłówkiem, na telefonie jako rozwijana grupa, a nawigacja sekcji tej strony
+pokazuje wszystkie linki z obu grup.
+
 **Menu na telefonie** to ciemny panel: logo na ciemne tło, wyszukiwarka, przycisk „Jak dołączyć”, menu (grupy rozwija
 strzałka obok nazwy) i na dole adres, e-mail i telefon z Ustawień okręgu.
 
 **Nawigacja sekcji.** Na podstronach z grupy menu (np. „Dla rodziców” → „Jak dołączyć”, „Składki”) po lewej stronie
-(na telefonie zwinięte „W tej sekcji: …” nad treścią) są pozostałe strony tej grupy. Bierze się **z menu głównego**:
+(od 992 px; węższe ekrany mają zwinięte „W tej sekcji: …” nad treścią) są pozostałe strony tej grupy. Bierze się **z menu głównego**:
 nazwa grupy jest tytułem, pozycje grupy to lista (bez pozycji prowadzącej do strony samej grupy). Strona, której nie ma
 w menu, pokazuje rodzeństwo z drzewa stron (Atrybuty strony → Rodzic). Strona bez innych stron w sekcji nie ma tej
 nawigacji. Pozycja menu z kotwicą (np. „/dla-instruktorow/#dokumenty”) prowadzi do części strony i nie jest

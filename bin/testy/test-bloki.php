@@ -355,24 +355,52 @@ try {
 	$ok( ! str_contains( wp_style_engine_get_stylesheet_from_context( 'block-supports' ), 'u002d' ), 'układ: zepsuta szerokość z kitu 0.12.2 naprawiana przy wyświetlaniu' );
 
 	// Linia „Aktualizacja” w nagłówku strony: bez niej na stronie Kontakt (P3), z nią na innych stronach.
-	$akt             = '<!-- wp:group {"className":"zo-aktualizacja"} --><div class="wp-block-group zo-aktualizacja"><p>Aktualizacja:</p></div><!-- /wp:group -->';
-	$kontakt         = wp_insert_post(
+	$akt         = '<!-- wp:group {"className":"zo-aktualizacja"} --><div class="wp-block-group zo-aktualizacja"><p>Aktualizacja:</p></div><!-- /wp:group -->';
+	$kontakt     = wp_insert_post(
 		array(
 			'post_type'   => 'page',
 			'post_status' => 'publish',
 			'post_title'  => 'Kontakt test',
 		)
 	);
-	$strony[]        = $kontakt;
+	$kontakt_kal = wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'Kalendarz test',
+		)
+	);
+	array_push( $strony, $kontakt, $kontakt_kal );
 	$ustaw           = zhr_okreg_ustawienia();
-	$ustaw['strony'] = array( 'kontakt' => $kontakt );
+	$ustaw['strony'] = array(
+		'kontakt'          => $kontakt,
+		'kalendarz'        => $kontakt_kal,
+		'dla-instruktorow' => $jeden,
+	);
 	update_option( ZHR_OKREG_OPCJA, $ustaw );
 	query_posts( array( 'page_id' => $kontakt ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts -- test: główne zapytanie jak na stronie.
 	$akt_kontakt = do_blocks( $akt );
+	query_posts( array( 'page_id' => $kontakt_kal ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts -- test: strona „Kalendarz”.
+	$akt_kalendarz = do_blocks( $akt );
+	query_posts( array( 'page_id' => $jeden ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts -- test: strona „Dla instruktorów”.
+	$akt_instr = do_blocks( $akt );
 	query_posts( array( 'page_id' => $toc_id ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts -- test: inna strona.
 	$akt_inna = do_blocks( $akt );
 	wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query -- para do query_posts.
-	$ok( ! str_contains( $akt_kontakt, 'zo-aktualizacja' ) && str_contains( $akt_inna, 'zo-aktualizacja' ), 'nagłówek: data aktualizacji ukryta tylko na stronie Kontakt' );
+	$ok( ! str_contains( $akt_kontakt . $akt_kalendarz . $akt_instr, 'zo-aktualizacja' ) && str_contains( $akt_inna, 'zo-aktualizacja' ), 'nagłówek: data aktualizacji ukryta na stronach Kontakt, Kalendarz i Dla instruktorów, na innych jest' );
+
+	// Tabela wieku z kitu: podpis tylko dla czytników ekranu (T4); inne podpisy widoczne.
+	$tab = static fn( $podpis ) => do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>a</td></tr></tbody></table><figcaption class="wp-element-caption">' . $podpis . '</figcaption></figure><!-- /wp:table -->' );
+	$ok( str_contains( $tab( 'Rodzaje jednostek według wieku' ), 'wp-element-caption screen-reader-text' ) && ! str_contains( $tab( 'Kody jednostek' ), 'screen-reader-text' ), 'tabela wieku: podpis ukryty wizualnie, inne podpisy bez zmian' );
+
+	// Nazwa w nagłówku: dopisek „ZHR” na telefon, gdy tytułu strony go nie ma (N11).
+	$nazwa = get_option( 'blogname' );
+	update_option( 'blogname', 'Okręg Przykładowy' );
+	$zhr_bez = do_blocks( '<!-- wp:site-title {"className":"zo-brand__title"} /-->' );
+	update_option( 'blogname', 'Okręg Przykładowy ZHR' );
+	$zhr_z = do_blocks( '<!-- wp:site-title {"className":"zo-brand__title"} /-->' );
+	update_option( 'blogname', $nazwa );
+	$ok( str_contains( $zhr_bez, '<span class="zo-brand__zhr"> ZHR</span></a>' ) && ! str_contains( $zhr_z, 'zo-brand__zhr' ), 'nagłówek: dopisek ZHR tylko gdy tytuł go nie ma' );
 
 	// Cloudflare Email Address Obfuscation: blok z adresem e-mail w znacznikach <!--email_off-->, raz (bez zagnieżdżania).
 	$cf_p   = '<!-- wp:paragraph --><p>Napisz: <a href="mailto:biuro@example.invalid">biuro@example.invalid</a></p><!-- /wp:paragraph -->';
@@ -523,7 +551,21 @@ try {
 			'post_title'  => 'Sek Samotna',
 		)
 	);
-	array_push( $strony, $sek_rodzic, $sek_a, $sek_b, $sek_poza );
+	$sek_g      = wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'Sek Instruktorzy',
+		)
+	);
+	$sek_g2     = wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'Sek Biwaki',
+		)
+	);
+	array_push( $strony, $sek_rodzic, $sek_a, $sek_b, $sek_poza, $sek_g, $sek_g2 );
 	$sek_link = static fn( $id, $label ) => '<!-- wp:navigation-link {"label":"' . $label . '","type":"page","id":' . $id . ',"url":"' . get_permalink( $id ) . '","kind":"post-type"} /-->';
 	$sek_menu = wp_insert_post(
 		array(
@@ -533,7 +575,11 @@ try {
 			'post_content' => '<!-- wp:navigation-submenu {"label":"Dla rodziców","type":"page","id":' . $sek_rodzic . ',"url":"' . get_permalink( $sek_rodzic ) . '","kind":"post-type"} -->'
 				. $sek_link( $sek_rodzic, 'Dla rodziców' ) . $sek_link( $sek_a, 'Jak dołączyć' )
 				. '<!-- wp:navigation-link {"label":"Dokumenty","type":"page","id":' . $sek_rodzic . ',"url":"' . get_permalink( $sek_rodzic ) . '#dokumenty","kind":"post-type"} /--><!-- wp:navigation-link {"label":"Zewnętrzny","url":"https://example.invalid/","kind":"custom"} /-->'
-				. '<!-- /wp:navigation-submenu -->' . $sek_link( $sek_poza, 'Samotna' ),
+				. '<!-- /wp:navigation-submenu -->' . $sek_link( $sek_poza, 'Samotna' )
+				. '<!-- wp:navigation-submenu {"label":"Dla instruktorów","type":"page","id":' . $sek_g . ',"url":"' . get_permalink( $sek_g ) . '","kind":"post-type"} -->'
+				. '<!-- wp:navigation-submenu {"label":"Pieniądze","kind":"custom"} --><!-- wp:navigation-link {"label":"Składki","url":"https://example.invalid/skladki/","kind":"custom"} /--><!-- /wp:navigation-submenu -->'
+				. '<!-- wp:navigation-submenu {"label":"Wyjazdy","kind":"custom"} -->' . $sek_link( $sek_g2, 'Biwaki' ) . '<!-- /wp:navigation-submenu -->'
+				. '<!-- /wp:navigation-submenu -->',
 		)
 	);
 	$strony[] = $sek_menu;
@@ -541,6 +587,8 @@ try {
 	$ok( 'Dla rodziców' === $sek['tytul'] && array( 'Jak dołączyć', 'Dokumenty', 'Zewnętrzny' ) === array_column( $sek['linki'], 'etykieta' ) && array( true, false, false ) === array_column( $sek['linki'], 'biezaca' ), 'sekcja z menu: grupa strony, bez linku do strony grupy, bieżąca oznaczona' );
 	$ok( 'Dla rodziców' === zhr_okreg_sekcja( $sek_rodzic )['tytul'] && ! in_array( true, array_column( zhr_okreg_sekcja( $sek_rodzic )['linki'], 'biezaca' ), true ), 'sekcja z menu: strona samej grupy też ma nawigację' );
 	$ok( in_array( 'Dokumenty', array_column( zhr_okreg_sekcja( $sek_rodzic )['linki'], 'etykieta' ), true ), 'sekcja z menu: link z kotwicą do strony grupy zostaje na liście i nie jest bieżący (T434 R1)' );
+	$sek_grupy = zhr_okreg_sekcja( $sek_g2 );
+	$ok( 'Dla instruktorów' === $sek_grupy['tytul'] && array( 'Składki', 'Biwaki' ) === array_column( $sek_grupy['linki'], 'etykieta' ) && array( false, true ) === array_column( $sek_grupy['linki'], 'biezaca' ) && 'Dla instruktorów' === zhr_okreg_sekcja( $sek_g )['tytul'], 'sekcja z menu: grupy w podmenu (dwie kolumny) dają płaską listę linków' );
 	$sek_drzewo = zhr_okreg_sekcja( $sek_b );
 	$ok( 'Sek Rodzice' === $sek_drzewo['tytul'] && array( 'Sek Jak dołączyć', 'Sek Składki' ) === array_column( $sek_drzewo['linki'], 'etykieta' ), 'sekcja bez strony w menu: rodzic i rodzeństwo z drzewa stron' );
 	$ok( null === zhr_okreg_sekcja( $sek_poza ) && null === zhr_okreg_sekcja( 0 ), 'sekcja: strona bez innych stron w sekcji (pozycja menu bez grupy, bez dzieci) — brak' );

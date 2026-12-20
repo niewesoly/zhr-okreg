@@ -162,8 +162,10 @@ jest siatką (prawa kolumna 16rem, od 1440 px 19rem, `position: sticky`), niżej
 - **Nawigacja sekcji** — blok `zhr-okreg/w-tej-sekcji` (bez wstawiania, w `templates/page.html` i `template-about.html`),
   dane z `zhr_okreg_sekcja( $post_id )` (`inc/bloki.php`): najnowsze opublikowane `wp_navigation` (to, którego używa
   nagłówek bez `ref`), `core/navigation-submenu` z linkiem do strony (id albo ścieżka adresu) albo prowadzące do niej;
-  bez linku do strony samej grupy. Fallback: drzewo stron. `null`, gdy nie ma linku do innej strony. Od 1200 px
-  `.zo-page:has(> .zo-sekcja-nav)` to siatka (kolumna 14rem, od 1440 px 16rem | treść), spis „Na tej stronie” w treści.
+  bez linku do strony samej grupy; grupy w podmenu (podmenu w podmenu) dają płaską listę ich linków. Fallback: drzewo
+  stron. `null`, gdy nie ma linku do innej strony. Od 992 px `.zo-page:has(> .zo-sekcja-nav)` to siatka (kolumna 17rem,
+  od 1200 px 14rem, od 1440 px 16rem | treść), spis „Na tej stronie” w treści od 1200 px. Podmenu z grupami w nagłówku
+  na komputerze: `:has(> .has-child)` → dwie kolumny z nagłówkami (32rem).
 - **Strona 1,5%:** układ z 0.12.1 (decyzja CEO, wyjątek od pomiaru T434 v4): od 782 px kolumny `zo-kolumny-odwrocone`
   w odwrotnej kolejności — treść po lewej (66%), karta „Do wpisania w PIT” po prawej (34%, przyklejona); kroki co 24 px,
   „Kopiuj” w karcie jak zwykłe przyciski, 32 px od nagłówka podstrony. Reguły tylko pod `.zo-kolumny-odwrocone`.
