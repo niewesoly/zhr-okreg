@@ -3,6 +3,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+
+## [0.12.7] – 2026-12-20
 ### Poprawione
 - Wygląd dopasowany do makiet według pomiaru T434 v8:
   - **Strona główna:** pas „Kim jesteśmy” znowu 64 px pod linkami „Wszystko dla …” (regresja z 0.12.6). W pasie
