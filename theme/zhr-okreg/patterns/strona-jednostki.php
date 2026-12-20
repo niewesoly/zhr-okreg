@@ -3,23 +3,21 @@
  * Title: Strona: Gromady i drużyny
  * Slug: zhr-okreg/strona-jednostki
  * Categories: zhr-okreg-strony
- * Keywords: jednostki, drużyny, arkusz
+ * Keywords: jednostki, drużyny, spis, arkusz
  * Block Types: core/post-content
  * Post Types: page
  * Viewport Width: 1440
- * Description: Tabela z Arkusza Google z Ustawień okręgu (odświeżana co godzinę) i podpowiedź, gdy w miejscowości nie ma drużyny.
+ * Description: Lista jednostek ze Spisu jednostek ZHR (województwa z Ustawień okręgu), pod nią tabela z Arkusza Google (np. kontakty, miejsca zbiórek; podpis tabeli zamiast nagłówka, bo nieskonfigurowany blok znika) i podpowiedź, gdy w miejscowości nie ma drużyny. Nieskonfigurowany blok jest niewidoczny dla odwiedzających — usuń ten, którego nie używasz.
  *
  * @package zhr-okreg
  */
 
 ?>
 <!-- wp:paragraph -->
-<p><?php esc_html_e( 'Listę prowadzą komendy chorągwi w Arkuszu Google. Przy każdej jednostce jest kontakt.', 'zhr-okreg' ); ?></p>
+<p><?php esc_html_e( 'Gromady zuchowe i drużyny działające w okręgu. Kliknij nazwę, żeby zobaczyć stronę jednostki w Spisie jednostek ZHR.', 'zhr-okreg' ); ?></p>
 <!-- /wp:paragraph -->
+<!-- wp:zhr-okreg/jednostki {"align":"wide"} /-->
 <!-- wp:zhr-okreg/arkusz {"align":"wide"} /-->
 <!-- wp:paragraph -->
 <p><?php esc_html_e( 'W miejscowości nie ma drużyny? Napisz do komendy chorągwi – wskaże najbliższą.', 'zhr-okreg' ); ?></p>
-<!-- /wp:paragraph -->
-<!-- wp:paragraph -->
-<p><?php echo wp_kses_post( __( '<a href="https://spis-jednostek.zhr.pl/" target="_blank" rel="noreferrer noopener">Spis jednostek ZHR (spis-jednostek.zhr.pl)<span class="screen-reader-text"> (otwiera się w nowej karcie)</span></a>', 'zhr-okreg' ) ); ?></p>
 <!-- /wp:paragraph -->

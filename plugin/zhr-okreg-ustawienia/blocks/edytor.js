@@ -24,6 +24,7 @@
 			);
 		},
 	} );
+	registerBlockType( 'zhr-okreg/jednostki', { edit: podglad( 'zhr-okreg/jednostki' ) } );
 	registerBlockType( 'zhr-okreg/kalendarz', { edit: podglad( 'zhr-okreg/kalendarz' ) } );
 	registerBlockType( 'zhr-okreg/kontakty', { edit: podglad( 'zhr-okreg/kontakty' ) } );
 	registerBlockType( 'zhr-okreg/na-tej-stronie', { edit: podglad( 'zhr-okreg/na-tej-stronie' ) } );

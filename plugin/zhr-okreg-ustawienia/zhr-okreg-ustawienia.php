@@ -24,8 +24,11 @@ require __DIR__ . '/inc/ekran.php';
 require __DIR__ . '/inc/powiazania.php';
 require __DIR__ . '/inc/bezpieczenstwo.php';
 require __DIR__ . '/inc/bloki.php';
+require __DIR__ . '/inc/jednostki.php';
 require __DIR__ . '/inc/strony.php';
 require __DIR__ . '/inc/okruszki.php';
 require __DIR__ . '/inc/seo.php';
 require __DIR__ . '/inc/aktualizacje.php';
 require __DIR__ . '/inc/cloudflare.php';
+
+register_deactivation_hook( __FILE__, static fn() => wp_clear_scheduled_hook( ZHR_OKREG_SPIS_CRON ) );

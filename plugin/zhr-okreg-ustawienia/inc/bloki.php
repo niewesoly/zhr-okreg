@@ -1,6 +1,6 @@
 <?php
 /**
- * Bloki dynamiczne: tabela z Arkusza Google, Kalendarz Google po kliknięciu, karty podstron.
+ * Bloki dynamiczne: tabela z Arkusza Google, lista jednostek ze spisu ZHR, Kalendarz Google po kliknięciu, karty podstron.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -18,7 +18,7 @@ add_action(
 			(string) filemtime( $dir . 'edytor.js' ),
 			true
 		);
-		foreach ( array( 'arkusz', 'kalendarz', 'podstrony', 'kontakty', 'na-tej-stronie' ) as $b ) {
+		foreach ( array( 'arkusz', 'jednostki', 'kalendarz', 'podstrony', 'kontakty', 'na-tej-stronie' ) as $b ) {
 			register_block_type( $dir . $b );
 		}
 	}
@@ -437,6 +437,7 @@ add_filter(
 			'core/block',
 			'core/pattern',
 			'zhr-okreg/arkusz',
+			'zhr-okreg/jednostki',
 			'zhr-okreg/kalendarz',
 			'zhr-okreg/podstrony',
 			'zhr-okreg/kontakty',

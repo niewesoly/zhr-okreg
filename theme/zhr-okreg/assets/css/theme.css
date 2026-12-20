@@ -361,6 +361,21 @@ ol.is-style-kroki { counter-reset: krok; list-style: none; margin: 0; padding: 0
 	.zo-tabela tr td:last-child { border-bottom: 0; }
 }
 
+/* Lista jednostek (spis ZHR): rodzaje jako przyciski-kotwice, nazwy w kolumnach (1 / 2 / 3), bez ruchu poza kolorem linku */
+.zo-jednostki > * + * { margin-block-start: var(--wp--preset--spacing--50); }
+.zo-jednostki__razem { color: var(--wp--preset--color--muted); }
+.zo-jednostki__rodzaje ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--wp--preset--spacing--20); }
+.zo-jednostki__rodzaje a { display: inline-flex; align-items: center; gap: .35em; min-height: var(--zo-tap); padding: 0 1rem; border: 1px solid var(--wp--preset--color--line); border-radius: var(--wp--custom--radius--pill); background: var(--wp--preset--color--white); color: var(--wp--preset--color--heading); font: 600 var(--wp--preset--font-size--sm)/1.2 var(--wp--preset--font-family--head); text-decoration: none; transition: border-color var(--wp--custom--duration--fast), color var(--wp--custom--duration--fast); }
+.zo-jednostki__rodzaje a:hover { border-color: var(--wp--preset--color--moss); color: var(--wp--preset--color--moss); }
+.zo-jednostki__liczba { color: var(--wp--preset--color--muted); font-weight: 400; }
+.zo-jednostki__grupa { scroll-margin-top: var(--wp--preset--spacing--50); }
+.zo-jednostki__grupa h2 { margin: 0 0 var(--wp--preset--spacing--30); font-size: var(--wp--preset--font-size--heading-4); }
+.zo-jednostki__lista { margin: 0; padding: 0; list-style: none; column-gap: var(--wp--preset--spacing--50); }
+.zo-jednostki__lista li { break-inside: avoid; padding: .5rem 0; border-bottom: 1px solid var(--wp--preset--color--line); overflow-wrap: anywhere; }
+.zo-jednostki__lista a { display: inline-block; min-height: 24px; }
+@media (min-width: 768px) { .zo-jednostki__lista { columns: 2; } }
+@media (min-width: 1200px) { .zo-jednostki__lista { columns: 3; } }
+
 /* Kalendarz po kliknięciu */
 .zo-kalendarz { padding: var(--wp--preset--spacing--50); border: 1px solid var(--wp--preset--color--line); border-radius: var(--wp--custom--radius--base); background: var(--wp--preset--color--white); }
 .zo-kalendarz > * + * { margin-block-start: var(--wp--preset--spacing--40); }

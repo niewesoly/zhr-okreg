@@ -1,0 +1,13 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "zhr-okreg/jednostki",
+	"title": "Lista jednostek (spis ZHR)",
+	"category": "widgets",
+	"description": "Gromady i drużyny z województw wybranych w Ustawieniach okręgu, ze Spisu jednostek ZHR. Odświeża się w tle dwa razy na dobę.",
+	"keywords": [ "jednostki", "drużyny", "gromady", "spis" ],
+	"textdomain": "zhr-okreg",
+	"supports": { "html": false, "align": [ "wide" ] },
+	"editorScript": "zhr-okreg-bloki-edytor",
+	"render": "file:./render.php"
+}

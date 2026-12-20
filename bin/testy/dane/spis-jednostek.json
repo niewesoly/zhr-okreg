@@ -1,0 +1,12 @@
+{"status":"OK","list":[
+{"id_scout_group":"901","sg_url":"1-przykladowa-gromada-zuchow-lesne-ludki","sg_url_qty":"1","sg_name":"1 Przykładowa Gromada Zuchów Leśne Ludki","sg_lat":"52.2297","sg_lng":"21.0122"},
+{"id_scout_group":"902","sg_url":"2-przykladowa-druzyna-harcerek-zorza","sg_url_qty":"2","sg_name":"2 Przykładowa Drużyna Harcerek Zorza","sg_lat":"52.2400","sg_lng":"-338.9900"},
+{"id_scout_group":"903","sg_url":"3-przykladowa-druzyna-harcerzy-orlik","sg_url_qty":"1","sg_name":"3 Przykładowa Drużyna Harcerzy Orlik","sg_lat":"50.0614","sg_lng":"19.9372"},
+{"id_scout_group":"904","sg_url":"4-przykladowa-druzyna-wedrownicza-szlak","sg_url_qty":"1","sg_name":"4 Przykładowa Drużyna Wędrownicza Szlak","sg_lat":"52.4064","sg_lng":"16.9252"},
+{"id_scout_group":"905","sg_url":"przykladowy-hufiec-harcerek-wrzos","sg_url_qty":"1","sg_name":"Przykładowy Hufiec Harcerek Wrzos","sg_lat":"","sg_lng":""},
+{"id_scout_group":"906","sg_url":"7-pdh-za-granica","sg_url_qty":"1","sg_name":"7 Przykładowa Drużyna Harcerzy za granicą","sg_lat":"49.8397","sg_lng":"24.0297"},
+{"id_scout_group":"907","sg_url":"zly\"slug<b>","sg_url_qty":"1","sg_name":"<script>alert(1)</script>8 Przykładowa Gromada Zuchów & Spółka","sg_lat":"52.2000","sg_lng":"21.0500"},
+{"id_scout_group":"","sg_url":"bez-id","sg_url_qty":"1","sg_name":"Jednostka bez identyfikatora","sg_lat":"52.2","sg_lng":"21.0"},
+{"id_scout_group":"909","sg_url":"9-pwdh-ognik","sg_url_qty":"1","sg_name":"9 PWDH Ognik","sg_lat":"52.21","sg_lng":"21.02"},
+"zepsuty wpis"
+]}

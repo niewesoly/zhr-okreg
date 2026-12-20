@@ -62,8 +62,9 @@ function zhr_okreg_oczysc( $in ) {
 		$id        = absint( $in[ $k ] ?? 0 );
 		$out[ $k ] = ( $id && wp_attachment_is_image( $id ) ) ? $id : 0;
 	}
-	$out['role'] = array();
-	$funkcje     = zhr_okreg_funkcje();
+	$out['wojewodztwa'] = array_values( array_intersect( array_map( 'strval', array_keys( zhr_okreg_wojewodztwa() ) ), array_map( 'strval', array_filter( (array) ( $in['wojewodztwa'] ?? array() ), 'is_scalar' ) ) ) );
+	$out['role']        = array();
+	$funkcje            = zhr_okreg_funkcje();
 	foreach ( (array) ( $in['role'] ?? array() ) as $r ) {
 		$f = sanitize_key( (string) ( $r['funkcja'] ?? '' ) );
 		if ( '' === $f || ! isset( $funkcje[ $f ] ) ) {
@@ -233,6 +234,8 @@ function zhr_okreg_ekran() {
 	submit_button( 'Odśwież teraz', 'secondary', 'zhr-okreg-odswiez', false );
 	echo '</form>';
 
+	zhr_okreg_spis_sekcja();
+
 	echo '<form method="post" action="options.php">';
 	settings_fields( 'zhr_okreg' );
 	echo '<h2>Dane okręgu</h2><table class="form-table" role="presentation">';
@@ -259,6 +262,15 @@ function zhr_okreg_ekran() {
 	}
 	echo '</table>';
 
+	echo '<h2>Spis jednostek ZHR — województwa okręgu</h2><fieldset><legend>Blok „Lista jednostek (spis ZHR)” pokaże jednostki, których położenie w spisie leży w zaznaczonych województwach.</legend><ul class="zhr-okreg-wojewodztwa" style="columns: 14rem;">';
+	$wybrane = zhr_okreg_wybrane_wojewodztwa();
+	foreach ( zhr_okreg_wojewodztwa() as $kod => $nazwa ) {
+		$kod = (string) $kod;
+		$id  = 'zhr-okreg-woj-' . $kod;
+		echo '<li><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( ZHR_OKREG_OPCJA . '[wojewodztwa][]' ) . '" value="' . esc_attr( $kod ) . '"' . checked( in_array( $kod, $wybrane, true ), true, false ) . '> <label for="' . esc_attr( $id ) . '">' . esc_html( $nazwa ) . '</label></li>';
+	}
+	echo '</ul></fieldset>';
+
 	echo '<h2>Funkcje i kontakty</h2><p>Tytuł funkcji wybierz w formie odpowiedniej dla osoby (np. Przewodnicząca / Przewodniczący). Podawaj adresy funkcyjne. Funkcje z adresem trafiają do tabeli „W jakiej sprawie piszesz?” na stronie Kontakt (kolumna „W jakich sprawach” — puste = sama nazwa funkcji).</p>';
 	echo '<table class="widefat striped"><thead><tr><th scope="col">Funkcja</th><th scope="col">Forma tytułu</th><th scope="col">Inna funkcja (nazwa)</th><th scope="col">E-mail funkcyjny</th><th scope="col">Telefon funkcyjny</th><th scope="col">W jakich sprawach (tabela na stronie Kontakt)</th></tr></thead><tbody>';
 	$role = array_values( (array) ( $o['role'] ?? array() ) );
@@ -281,4 +293,56 @@ function zhr_okreg_ekran() {
 	echo '</tbody></table>';
 	submit_button( 'Zapisz ustawienia okręgu' );
 	echo '</form></div>';
+}
+
+/** Sekcja „Spis jednostek ZHR”: stan synchronizacji, „Odśwież teraz”, jednostki bez położenia i poza Polską. */
+function zhr_okreg_spis_sekcja() {
+	echo '<h2 id="spis">Spis jednostek ZHR</h2>';
+	$wynik = isset( $_GET['spis'] ) ? get_transient( 'zhr_okreg_spis_wynik_' . get_current_user_id() ) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- tylko wyświetlenie wyniku.
+	if ( is_string( $wynik ) ) {
+		delete_transient( 'zhr_okreg_spis_wynik_' . get_current_user_id() );
+		echo '<div class="notice notice-info" role="status"><p>' . esc_html( $wynik ) . '</p></div>';
+	}
+	$dane = get_option( 'zhr_okreg_spis', null );
+	$stan = get_option( 'zhr_okreg_spis_stan', array() );
+	$kody = zhr_okreg_wybrane_wojewodztwa();
+	echo '<p>Lista gromad i drużyn pobiera się sama ze <a href="https://spis-jednostek.zhr.pl/">Spisu jednostek ZHR</a> w tle, dwa razy na dobę (i od razu po zmianie województw). Strona bierze z niego tylko nazwę jednostki, adres jej strony w spisie i położenie na mapie (do przypisania województwa). Gdy spis nie odpowiada, strona pokazuje ostatnią pobraną listę (z datą „Stan na”) najwyżej przez 30 dni.</p><ul>';
+	if ( ! $kody ) {
+		echo '<li>✘ Nie wybrano województw (niżej, w formularzu ustawień) — blok nic nie pokazuje.</li>';
+	}
+	if ( is_array( $dane ) ) {
+		$ile = array_sum( array_map( 'count', zhr_okreg_jednostki_okregu( $dane, $kody ) ) );
+		echo '<li>Ostatnie pobranie: ' . esc_html( wp_date( 'j.m.Y, H:i', $dane['czas'] ) ) . ' — w Polsce ' . (int) count( $dane['jednostki'] ) . ', w wybranych województwach: ' . (int) $ile . '.</li>';
+	} else {
+		echo '<li>Spis nie był jeszcze pobrany.</li>';
+	}
+	$nastepne = wp_next_scheduled( ZHR_OKREG_SPIS_CRON );
+	if ( $nastepne ) {
+		echo '<li>Następne pobranie: ' . esc_html( wp_date( 'j.m.Y, H:i', $nastepne ) ) . ' (lub wcześniej, gdy klikniesz „Pobierz spis teraz”).</li>';
+	}
+	if ( '' !== (string) ( $stan['blad'] ?? '' ) ) {
+		echo '<li>✘ Ostatnia próba (' . esc_html( wp_date( 'j.m.Y, H:i', (int) ( $stan['czas'] ?? 0 ) ) ) . '): ' . esc_html( $stan['blad'] ) . '</li>';
+	}
+	echo '</ul>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="zhr_okreg_odswiez_spis">';
+	wp_nonce_field( 'zhr_okreg_odswiez_spis' );
+	submit_button( 'Pobierz spis teraz', 'secondary', 'zhr-okreg-spis', false );
+	echo '</form>';
+	if ( ! is_array( $dane ) ) {
+		return;
+	}
+	$lista = static function ( $tytul, $opis, array $jednostki ) {
+		echo '<details><summary>' . esc_html( sprintf( '%s (%d)', $tytul, count( $jednostki ) ) ) . '</summary><p>' . esc_html( $opis ) . '</p><ul>';
+		foreach ( $jednostki as $j ) {
+			$tekst = $j['nazwa'] . ( isset( $j['powod'] ) ? ' — ' . $j['powod'] : '' );
+			echo '<li>' . ( '' !== $j['url'] ? '<a href="' . esc_url( $j['url'] ) . '">' . esc_html( $tekst ) . '</a>' : esc_html( $tekst ) ) . '</li>';
+		}
+		echo '</ul></details>';
+	};
+	echo '<p>Jednostek bez położenia nie da się przypisać do województwa, więc nie ma ich na liście żadnego okręgu. Jeśli to jednostka Twojego okręgu, poproś jej drużynowego (albo komendę) o ustawienie położenia w spisie. Lista obejmuje całą Polskę.</p>';
+	$lista( 'Jednostki bez położenia albo z błędnym', 'Te jednostki nie trafiają na listę na stronie.', $dane['bledne'] );
+	$lista( 'Jednostki poza granicami Polski', 'Położenie w spisie wskazuje miejsce za granicą — zwykle błąd na mapie albo jednostka poza krajem.', $dane['poza'] );
+	if ( $dane['poprawione'] ) {
+		echo '<p>' . esc_html( sprintf( 'Poprawione automatycznie (długość geograficzna przesunięta o 360°): %d.', $dane['poprawione'] ) ) . '</p>';
+	}
 }
