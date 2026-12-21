@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Nieopublikowane]
 
+## [0.13.0] – 2026-12-21
+
 ### Zmienione
 - Wewnętrzne nazwy w kodzie (funkcje, stałe i zmienne PHP, nazwy w JavaScript i skryptach) są teraz po angielsku
   (standard firmy T441, zadanie T449, etap B). **Bez zmian dla administratorów i odwiedzających:** wygląd, ustawienia,
