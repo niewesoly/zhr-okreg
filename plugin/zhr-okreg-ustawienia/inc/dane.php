@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Text settings fields: key => [label, type, hint]. */
-function zhr_okreg_pola() {
+function zhr_okreg_fields() {
 	return array(
 		'nazwa_pelna'      => array( 'Pełna nazwa jednostki', 'text', 'np. „Związek Harcerstwa Rzeczypospolitej – Okręg …”' ),
 		'adres'            => array( 'Adres biura', 'text', 'ulica, kod, miejscowość' ),
@@ -29,7 +29,7 @@ function zhr_okreg_pola() {
 }
 
 /** Yes/no fields. */
-function zhr_okreg_pola_tak_nie() {
+function zhr_okreg_yes_no_fields() {
 	return array(
 		'osobowosc_prawna' => 'Okręg ma osobowość prawną (jest administratorem danych na swojej stronie)',
 		'opp_wlasny'       => 'Okręg ma własny status organizacji pożytku publicznego (1,5% na KRS okręgu)',
@@ -38,7 +38,7 @@ function zhr_okreg_pola_tak_nie() {
 }
 
 /** Image fields (attachment ID). */
-function zhr_okreg_pola_obrazy() {
+function zhr_okreg_image_fields() {
 	return array(
 		'logo_ciemne' => 'Logo na ciemne tło (stopka)',
 		'kontur'      => 'Kontur regionu (ozdoba, bez tekstu)',
@@ -46,7 +46,7 @@ function zhr_okreg_pola_obrazy() {
 }
 
 /** Common roles with male and female form. A district can add its own (rows „inna funkcja”). */
-function zhr_okreg_funkcje() {
+function zhr_okreg_role_titles() {
 	return array(
 		'przewodniczacy'       => array( 'Przewodniczący Zarządu Okręgu', 'Przewodnicząca Zarządu Okręgu' ),
 		'wiceprzewodniczacy'   => array( 'Wiceprzewodniczący Zarządu Okręgu', 'Wiceprzewodnicząca Zarządu Okręgu' ),
@@ -61,10 +61,11 @@ function zhr_okreg_funkcje() {
 
 /** Number of role rows on the screen (no JS). */
 const ZHR_OKREG_ROLE_WIERSZE = 10;
+const ZHR_OKREG_ROLE_ROWS    = ZHR_OKREG_ROLE_WIERSZE;
 
 /** Raw settings (array). */
-function zhr_okreg_ustawienia() {
-	$o = get_option( ZHR_OKREG_OPCJA, array() );
+function zhr_okreg_settings() {
+	$o = get_option( ZHR_OKREG_OPTION, array() );
 	return is_array( $o ) ? $o : array();
 }
 
@@ -75,20 +76,20 @@ function zhr_okreg_ustawienia() {
  */
 function zhr_okreg_role() {
 	$out = array();
-	foreach ( (array) ( zhr_okreg_ustawienia()['role'] ?? array() ) as $r ) {
-		$funkcje = zhr_okreg_funkcje();
-		$klucz   = (string) ( $r['funkcja'] ?? '' );
-		if ( '' === $klucz || ! isset( $funkcje[ $klucz ] ) ) {
+	foreach ( (array) ( zhr_okreg_settings()['role'] ?? array() ) as $r ) {
+		$role_titles = zhr_okreg_role_titles();
+		$key         = (string) ( $r['funkcja'] ?? '' );
+		if ( '' === $key || ! isset( $role_titles[ $key ] ) ) {
 			continue;
 		}
-		$forma = ( 'z' === ( $r['forma'] ?? '' ) ) ? 1 : 0;
-		$tytul = 'inna' === $klucz ? (string) ( $r['wlasna'] ?? '' ) : $funkcje[ $klucz ][ $forma ];
-		if ( '' === trim( $tytul ) ) {
+		$form  = ( 'z' === ( $r['forma'] ?? '' ) ) ? 1 : 0;
+		$title = 'inna' === $key ? (string) ( $r['wlasna'] ?? '' ) : $role_titles[ $key ][ $form ];
+		if ( '' === trim( $title ) ) {
 			continue;
 		}
 		$out[] = array(
-			'klucz'   => 'inna' === $klucz ? sanitize_title( $tytul ) : $klucz,
-			'tytul'   => $tytul,
+			'klucz'   => 'inna' === $key ? sanitize_title( $title ) : $key,
+			'tytul'   => $title,
 			'email'   => (string) ( $r['email'] ?? '' ),
 			'telefon' => (string) ( $r['telefon'] ?? '' ),
 			'sprawy'  => (string) ( $r['sprawy'] ?? '' ),
@@ -103,50 +104,50 @@ function zhr_okreg_role() {
  * and parentheses, at least 9 digits (shorter ones, e.g. „wew. 12”, stay text). A string longer than one number (two numbers
  * separated only by spaces) is split by digit groups into numbers of 9 digits (11 with a leading „+”).
  *
- * @param string $tekst Field content.
+ * @param string $text Field content.
  * @return array<int, array{0: string, 1: string}> Pieces [tekst, tel] — tel is '' for plain text.
  */
-function zhr_okreg_numery( $tekst ) {
-	$tekst = (string) $tekst;
-	$out   = array();
-	$poz   = 0;
-	preg_match_all( '/\+?\d(?:[\s.\-()]*\d)+/u', $tekst, $m, PREG_OFFSET_CAPTURE );
-	foreach ( $m[0] as list( $ciag, $od ) ) {
-		if ( $od > $poz ) {
-			$out[] = array( substr( $tekst, $poz, $od - $poz ), '' );
+function zhr_okreg_phone_numbers( $text ) {
+	$text = (string) $text;
+	$out  = array();
+	$pos  = 0;
+	preg_match_all( '/\+?\d(?:[\s.\-()]*\d)+/u', $text, $m, PREG_OFFSET_CAPTURE );
+	foreach ( $m[0] as list( $needle, $offset ) ) {
+		if ( $offset > $pos ) {
+			$out[] = array( substr( $text, $pos, $offset - $pos ), '' );
 		}
-		$poz   = $od + strlen( $ciag );
-		$cyfry = strlen( preg_replace( '/\D/', '', $ciag ) );
-		if ( $cyfry < 9 ) {
-			$out[] = array( $ciag, '' );
+		$pos    = $offset + strlen( $needle );
+		$digits = strlen( preg_replace( '/\D/', '', $needle ) );
+		if ( $digits < 9 ) {
+			$out[] = array( $needle, '' );
 			continue;
 		}
 		// Digit groups with separators; a number ends when it has 9 digits (11 with „+”), unless the whole string is one number.
-		$cel    = $cyfry <= 12 ? $cyfry : ( str_starts_with( $ciag, '+' ) ? 11 : 9 );
-		$czesci = preg_split( '/([\s.\-()]+)/u', $ciag, -1, PREG_SPLIT_DELIM_CAPTURE );
-		$numer  = '';
-		$ile    = 0;
-		foreach ( $czesci as $n => $c ) {
+		$target   = $digits <= 12 ? $digits : ( str_starts_with( $needle, '+' ) ? 11 : 9 );
+		$parts    = preg_split( '/([\s.\-()]+)/u', $needle, -1, PREG_SPLIT_DELIM_CAPTURE );
+		$number   = '';
+		$how_many = 0;
+		foreach ( $parts as $n => $c ) {
 			if ( 1 === $n % 2 ) { // Separator: stays in the number unless the number is already complete.
-				if ( $ile >= $cel ) {
-					$out[] = array( $numer, $numer );
-					$out[] = array( $c, '' );
-					$numer = '';
-					$ile   = 0;
+				if ( $how_many >= $target ) {
+					$out[]    = array( $number, $number );
+					$out[]    = array( $c, '' );
+					$number   = '';
+					$how_many = 0;
 				} else {
-					$numer .= $c;
+					$number .= $c;
 				}
 				continue;
 			}
-			$numer .= $c;
-			$ile   += strlen( preg_replace( '/\D/', '', $c ) );
+			$number   .= $c;
+			$how_many += strlen( preg_replace( '/\D/', '', $c ) );
 		}
-		if ( '' !== $numer ) {
-			$out[] = array( $numer, $ile >= 9 ? $numer : '' );
+		if ( '' !== $number ) {
+			$out[] = array( $number, $how_many >= 9 ? $number : '' );
 		}
 	}
-	if ( $poz < strlen( $tekst ) ) {
-		$out[] = array( substr( $tekst, $poz ), '' );
+	if ( $pos < strlen( $text ) ) {
+		$out[] = array( substr( $text, $pos ), '' );
 	}
 	foreach ( $out as &$k ) {
 		$k[1] = '' === $k[1] ? '' : 'tel:' . preg_replace( '/[^0-9+]/', '', $k[1] );
@@ -162,7 +163,7 @@ function zhr_okreg_numery( $tekst ) {
  * @return string
  */
 function zhr_okreg_tel( $nr ) {
-	foreach ( zhr_okreg_numery( $nr ) as $k ) {
+	foreach ( zhr_okreg_phone_numbers( $nr ) as $k ) {
 		if ( '' !== $k[1] ) {
 			return $k[1];
 		}
@@ -173,12 +174,12 @@ function zhr_okreg_tel( $nr ) {
 /**
  * Phone field as HTML: each number as a separate tel: link, descriptions and separators as text.
  *
- * @param string $tekst Field content.
+ * @param string $text Field content.
  * @return string HTML (escaped).
  */
-function zhr_okreg_tel_linki( $tekst ) {
+function zhr_okreg_tel_links( $text ) {
 	$html = '';
-	foreach ( zhr_okreg_numery( trim( (string) $tekst ) ) as list( $t, $tel ) ) {
+	foreach ( zhr_okreg_phone_numbers( trim( (string) $text ) ) as list( $t, $tel ) ) {
 		$html .= '' === $tel ? esc_html( $t ) : '<a href="' . esc_attr( $tel ) . '">' . esc_html( trim( $t ) ) . '</a>';
 	}
 	return $html;
@@ -187,16 +188,16 @@ function zhr_okreg_tel_linki( $tekst ) {
 /**
  * Value for a block binding. Returns '' when there is no data (the block will be hidden).
  *
- * @param string $klucz Field key or derived value key.
+ * @param string $key Field key or derived value key.
  * @param array  $args  Binding arguments (e.g. rola).
  * @return string Text or HTML (already escaped).
  */
-function zhr_okreg_wartosc( $klucz, $args = array() ) {
-	$o          = zhr_okreg_ustawienia();
-	$get        = static fn( $k ) => trim( (string) ( $o[ $k ] ?? '' ) );
-	$krs_wlasny = preg_replace( '/\D/', '', $get( 'krs_wlasny' ) );
+function zhr_okreg_value( $key, $args = array() ) {
+	$o       = zhr_okreg_settings();
+	$get     = static fn( $k ) => trim( (string) ( $o[ $k ] ?? '' ) );
+	$own_krs = preg_replace( '/\D/', '', $get( 'krs_wlasny' ) );
 
-	switch ( $klucz ) {
+	switch ( $key ) {
 		case 'nazwa':
 			return esc_html( get_bloginfo( 'name' ) );
 		case 'nazwa_zhr': // Overline: „Związek Harcerstwa Rzeczypospolitej · Okręg …”.
@@ -204,9 +205,9 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 		case 'telefon_url':
 			return zhr_okreg_tel( $get( 'telefon' ) );
 		case 'telefon_link':
-			return zhr_okreg_tel_linki( $get( 'telefon' ) );
+			return zhr_okreg_tel_links( $get( 'telefon' ) );
 		case 'telefon_przycisk': // Contact: „Zadzwoń: numer” (first number from the field).
-			foreach ( zhr_okreg_numery( $get( 'telefon' ) ) as $k ) {
+			foreach ( zhr_okreg_phone_numbers( $get( 'telefon' ) ) as $k ) {
 				if ( '' !== $k[1] ) {
 					return esc_html( 'Zadzwoń: ' . trim( $k[0] ) );
 				}
@@ -219,8 +220,8 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 		case 'email_link':
 			return '' === $get( 'email' ) ? '' : '<a href="' . esc_attr( 'mailto:' . sanitize_email( $get( 'email' ) ) ) . '">' . esc_html( $get( 'email' ) ) . '</a>';
 		case 'telefony_linki': // Footer: office phone and role phones (without duplicates), one below another.
-			$linie  = array();
-			$numery = array();
+			$lines   = array();
+			$numbers = array();
 			foreach ( array_merge(
 				array(
 					array(
@@ -231,65 +232,65 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 				zhr_okreg_role()
 			) as $r ) {
 				// No duplicate numbers (the office field is sometimes filled with several numbers that also belong to roles below).
-				$nowe = array_diff( array_filter( array_column( zhr_okreg_numery( $r['telefon'] ), 1 ) ), array_keys( $numery ) );
-				if ( ! $nowe ) {
+				$new_items = array_diff( array_filter( array_column( zhr_okreg_phone_numbers( $r['telefon'] ), 1 ) ), array_keys( $numbers ) );
+				if ( ! $new_items ) {
 					continue;
 				}
-				$numery += array_fill_keys( $nowe, true );
-				$linie[] = 'tel. ' . zhr_okreg_tel_linki( $r['telefon'] ) . ( '' !== $r['tytul'] ? ' – ' . esc_html( $r['tytul'] ) : '' );
+				$numbers += array_fill_keys( $new_items, true );
+				$lines[]  = 'tel. ' . zhr_okreg_tel_links( $r['telefon'] ) . ( '' !== $r['tytul'] ? ' – ' . esc_html( $r['tytul'] ) : '' );
 			}
-			return implode( '<br>', $linie );
+			return implode( '<br>', $lines );
 		case 'profile_linki': // Footer: district social media profiles.
-			$linki = array();
+			$links = array();
 			foreach ( array(
 				'facebook'  => 'Facebook',
 				'instagram' => 'Instagram',
 				'youtube'   => 'YouTube',
-			) as $k => $nazwa ) {
+			) as $k => $name_value ) {
 				if ( '' !== $get( $k ) ) {
-					$linki[] = '<a href="' . esc_url( $get( $k ) ) . '">' . esc_html( $nazwa ) . '</a>';
+					$links[] = '<a href="' . esc_url( $get( $k ) ) . '">' . esc_html( $name_value ) . '</a>';
 				}
 			}
-			return implode( ' · ', $linki );
+			return implode( ' · ', $links );
 		case 'krs':
-			return '' !== $krs_wlasny ? $krs_wlasny : ZHR_OKREG_KRS_ZHR;
+			return '' !== $own_krs ? $own_krs : ZHR_OKREG_KRS_ZHR;
 		case 'krs_1procent': // The 1.5% tax donation goes to the KRS of an organisation with OPP status: usually ZHR.
-			return ( '' !== $krs_wlasny && ! empty( $o['opp_wlasny'] ) ) ? $krs_wlasny : ZHR_OKREG_KRS_ZHR;
+			return ( '' !== $own_krs && ! empty( $o['opp_wlasny'] ) ) ? $own_krs : ZHR_OKREG_KRS_ZHR;
 		case 'krs_1procent_etykieta':
-			return ( '' !== $krs_wlasny && ! empty( $o['opp_wlasny'] ) && '' !== $get( 'nazwa_pelna' ) )
+			return ( '' !== $own_krs && ! empty( $o['opp_wlasny'] ) && '' !== $get( 'nazwa_pelna' ) )
 				? esc_html( 'Numer KRS · ' . $get( 'nazwa_pelna' ) )
 				: esc_html( 'Numer KRS · Związek Harcerstwa Rzeczypospolitej' );
 		case 'krs_opis':
-			return '' !== $krs_wlasny
-				? esc_html( sprintf( 'KRS %s', $krs_wlasny ) )
+			return '' !== $own_krs
+				? esc_html( sprintf( 'KRS %s', $own_krs ) )
 				: esc_html( sprintf( 'Okręg jest terenową jednostką organizacyjną Związku Harcerstwa Rzeczypospolitej (KRS ZHR %s)', ZHR_OKREG_KRS_ZHR ) );
 		case 'dane_formalne': // Footer (mockups v3.1): „© rok nazwa · NIP Okręgu … · REGON Okręgu … · KRS … (ZHR)”.
-			$czesci = array( '© ' . wp_date( 'Y' ) . ' ' . ( '' !== $get( 'nazwa_pelna' ) ? $get( 'nazwa_pelna' ) : 'Związek Harcerstwa Rzeczypospolitej – ' . get_bloginfo( 'name' ) ) );
+			$parts = array( '© ' . wp_date( 'Y' ) . ' ' . ( '' !== $get( 'nazwa_pelna' ) ? $get( 'nazwa_pelna' ) : 'Związek Harcerstwa Rzeczypospolitej – ' . get_bloginfo( 'name' ) ) );
 			if ( '' !== $get( 'nip' ) ) {
-				$czesci[] = 'NIP Okręgu ' . $get( 'nip' );
+				$parts[] = 'NIP Okręgu ' . $get( 'nip' );
 			}
 			if ( '' !== $get( 'regon' ) ) {
-				$czesci[] = 'REGON Okręgu ' . $get( 'regon' );
+				$parts[] = 'REGON Okręgu ' . $get( 'regon' );
 			}
-			$czesci[] = '' !== $krs_wlasny ? 'KRS ' . $krs_wlasny : 'KRS ' . ZHR_OKREG_KRS_ZHR . ' (Związek Harcerstwa Rzeczypospolitej)';
-			return esc_html( implode( ' · ', $czesci ) );
+			$parts[] = '' !== $own_krs ? 'KRS ' . $own_krs : 'KRS ' . ZHR_OKREG_KRS_ZHR . ' (Związek Harcerstwa Rzeczypospolitej)';
+			return esc_html( implode( ' · ', $parts ) );
 		case 'administrator': // Data controller on the site (privacy policy).
 			if ( ! empty( $o['osobowosc_prawna'] ) && '' !== $get( 'nazwa_pelna' ) ) {
 				return esc_html( $get( 'nazwa_pelna' ) . ( '' !== $get( 'adres' ) ? ', ' . $get( 'adres' ) : '' ) );
 			}
 			return esc_html( 'Związek Harcerstwa Rzeczypospolitej z siedzibą w Warszawie, ul. Litewska 11/13' );
 		case 'deklaracja_wstep': // Accessibility statement: a11y-* identifiers following the statutory template.
-			$podmiot = '' !== $get( 'nazwa_pelna' ) ? $get( 'nazwa_pelna' ) : 'Związek Harcerstwa Rzeczypospolitej – ' . get_bloginfo( 'name' );
-			return '<span id="a11y-podmiot">' . esc_html( $podmiot ) . '</span> zobowiązuje się zapewnić dostępność swojej <span id="a11y-zakres">strony internetowej</span> zgodnie z ustawą z dnia 4 kwietnia 2019 r. o dostępności cyfrowej stron internetowych i aplikacji mobilnych podmiotów publicznych.';
+			$entity = '' !== $get( 'nazwa_pelna' ) ? $get( 'nazwa_pelna' ) : 'Związek Harcerstwa Rzeczypospolitej – ' . get_bloginfo( 'name' );
+			return '<span id="a11y-podmiot">' . esc_html( $entity ) . '</span> zobowiązuje się zapewnić dostępność swojej <span id="a11y-zakres">strony internetowej</span> zgodnie z ustawą z dnia 4 kwietnia 2019 r. o dostępności cyfrowej stron internetowych i aplikacji mobilnych podmiotów publicznych.';
 		case 'deklaracja_url':
 			return 'Deklaracja dostępności dotyczy strony <a href="' . esc_url( home_url( '/' ) ) . '" id="a11y-url">' . esc_html( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) . '</a>.';
 		case 'deklaracja_kontakt': // Contact person = role from the settings (female/male form), with the district office as fallback.
-			$kto = 'biuro okręgu';
+			$who = 'biuro okręgu';
 			$e   = $get( 'email' );
 			$t   = $get( 'telefon' );
 			foreach ( zhr_okreg_role() as $r ) {
 				if ( ( $args['rola'] ?? 'sekretarz' ) === $r['klucz'] && '' !== $r['email'] ) {
-					$kto = $r['tytul'];
+					$who = $r['tytul'];
 					$e   = $r['email'];
 					$t   = '' !== $r['telefon'] ? $r['telefon'] : $t;
 				}
@@ -298,9 +299,9 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 				return '';
 			}
 			$tel = '' !== $t
-				? '<span id="a11y-telefon">' . zhr_okreg_tel_linki( $t ) . '</span>'
+				? '<span id="a11y-telefon">' . zhr_okreg_tel_links( $t ) . '</span>'
 				: '<span id="a11y-telefon">[DO UZUPEŁNIENIA: telefon funkcyjny w Ustawieniach okręgu]</span>';
-			return 'Osoba do kontaktu w sprawie dostępności: <span id="a11y-kontakt">' . esc_html( $kto ) . '</span>, e-mail: <a id="a11y-email" href="' . esc_attr( 'mailto:' . sanitize_email( $e ) ) . '">' . esc_html( $e ) . '</a>, telefon: ' . $tel . '.';
+			return 'Osoba do kontaktu w sprawie dostępności: <span id="a11y-kontakt">' . esc_html( $who ) . '</span>, e-mail: <a id="a11y-email" href="' . esc_attr( 'mailto:' . sanitize_email( $e ) ) . '">' . esc_html( $e ) . '</a>, telefon: ' . $tel . '.';
 		case 'ozk':
 			$e = $get( 'ozk_email' );
 			$t = $get( 'ozk_telefon' );
@@ -309,7 +310,7 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 			}
 			$html  = 'Okręgowy Zespół Kryzysowy';
 			$html .= '' !== $e ? ': <a href="' . esc_attr( 'mailto:' . sanitize_email( $e ) ) . '">' . esc_html( $e ) . '</a>' : '';
-			$html .= '' !== $t ? ( '' !== $e ? ', ' : ': ' ) . zhr_okreg_tel_linki( $t ) : '';
+			$html .= '' !== $t ? ( '' !== $e ? ', ' : ': ' ) . zhr_okreg_tel_links( $t ) : '';
 			return $html;
 		case 'rola_tytul':
 		case 'rola_email':
@@ -321,31 +322,31 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 				if ( ( $args['rola'] ?? '' ) !== $r['klucz'] ) {
 					continue;
 				}
-				return match ( $klucz ) {
+				return match ( $key ) {
 					'rola_tytul'       => esc_html( $r['tytul'] ),
 					'rola_email'       => esc_html( $r['email'] ),
 					'rola_email_url'   => '' === $r['email'] ? '' : 'mailto:' . sanitize_email( $r['email'] ),
 					'rola_telefon_url' => zhr_okreg_tel( $r['telefon'] ),
 					'rola_email_link'  => '' === $r['email'] ? '' : '<a href="' . esc_attr( 'mailto:' . sanitize_email( $r['email'] ) ) . '">' . esc_html( $r['email'] ) . '</a>',
-					'rola_telefon_link' => zhr_okreg_tel_linki( $r['telefon'] ),
+					'rola_telefon_link' => zhr_okreg_tel_links( $r['telefon'] ),
 				};
 			}
 			return '';
 		case 'logo_ciemne_url':
 		case 'kontur_url':
-			$id = (int) ( $o[ str_replace( '_url', '', $klucz ) ] ?? 0 );
-			return $id ? (string) wp_get_attachment_image_url( $id, 'logo_ciemne_url' === $klucz ? 'thumbnail' : 'full' ) : '';
+			$id = (int) ( $o[ str_replace( '_url', '', $key ) ] ?? 0 );
+			return $id ? (string) wp_get_attachment_image_url( $id, 'logo_ciemne_url' === $key ? 'thumbnail' : 'full' ) : '';
 		default:
-			$pola = zhr_okreg_pola();
-			if ( ! isset( $pola[ $klucz ] ) ) {
+			$fields = zhr_okreg_fields();
+			if ( ! isset( $fields[ $key ] ) ) {
 				return '';
 			}
-			return 'url' === $pola[ $klucz ][1] ? esc_url( $get( $klucz ) ) : esc_html( $get( $klucz ) );
+			return 'url' === $fields[ $key ][1] ? esc_url( $get( $key ) ) : esc_html( $get( $key ) );
 	}
 }
 
 /** Keys available for binding (labels for the editor). */
-function zhr_okreg_klucze() {
+function zhr_okreg_keys() {
 	$k = array(
 		'nazwa'                 => 'Nazwa okręgu (z ustawień WordPressa)',
 		'nazwa_zhr'             => 'Związek Harcerstwa Rzeczypospolitej · nazwa okręgu',
@@ -370,8 +371,8 @@ function zhr_okreg_klucze() {
 		'logo_ciemne_url'       => 'Logo na ciemne tło – adres obrazu',
 		'kontur_url'            => 'Kontur regionu – adres obrazu',
 	);
-	foreach ( zhr_okreg_pola() as $klucz => $p ) {
-		$k[ $klucz ] = $k[ $klucz ] ?? $p[0];
+	foreach ( zhr_okreg_fields() as $key => $p ) {
+		$k[ $key ] = $k[ $key ] ?? $p[0];
 	}
 	return $k;
 }

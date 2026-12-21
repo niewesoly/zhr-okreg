@@ -10,30 +10,30 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$zhr_kody = zhr_okreg_wybrane_wojewodztwa();
-if ( ! $zhr_kody ) {
-	echo zhr_okreg_brak_danych( 'województwa okręgu (Spis jednostek ZHR)' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*.
+$zhr_codes = zhr_okreg_selected_voivodeships();
+if ( ! $zhr_codes ) {
+	echo zhr_okreg_no_data_hint( 'województwa okręgu (Spis jednostek ZHR)' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*.
 	return;
 }
-$zhr_dane  = zhr_okreg_spis_dane();
-$zhr_grupy = $zhr_dane ? zhr_okreg_jednostki_okregu( $zhr_dane, $zhr_kody ) : array();
-$zhr_karty = $zhr_grupy ? zhr_okreg_karty() : array();
-$zhr_typy  = zhr_okreg_typy_jednostek();
-$zhr_krot  = array(
+$zhr_data        = zhr_okreg_registry_data();
+$zhr_groups      = $zhr_data ? zhr_okreg_district_units( $zhr_data, $zhr_codes ) : array();
+$zhr_profiles    = $zhr_groups ? zhr_okreg_profiles() : array();
+$zhr_types       = zhr_okreg_unit_types();
+$zhr_short       = array(
 	'gromady'     => array( 'Gromady', 'Gromada zuchowa' ),
 	'harcerek'    => array( 'Harcerek', 'Drużyna harcerek' ),
 	'harcerzy'    => array( 'Harcerzy', 'Drużyna harcerzy' ),
 	'wedrownicze' => array( 'Wędrownicze', 'Drużyna wędrownicza' ),
 	'inne'        => array( 'Inne', '' ),
 );
-$zhr_woj   = array_intersect_key( zhr_okreg_wojewodztwa(), array_flip( $zhr_kody ) );
-$zhr_ile   = array_sum( array_map( 'count', $zhr_grupy ) );
-$zhr_id    = wp_unique_id( 'zo-jednostki-' );
+$zhr_voivodeship = array_intersect_key( zhr_okreg_voivodeships(), array_flip( $zhr_codes ) );
+$zhr_count       = array_sum( array_map( 'count', $zhr_groups ) );
+$zhr_id          = wp_unique_id( 'zo-jednostki-' );
 ?>
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'zo-jednostki' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- funkcja rdzenia zwraca bezpieczne atrybuty. ?>>
-	<?php if ( ! $zhr_dane ) : ?>
+	<?php if ( ! $zhr_data ) : ?>
 		<p><?php echo esc_html( 'Lista jednostek jest chwilowo niedostępna. Zajrzyj do Spisu jednostek ZHR.' ); ?></p>
-	<?php elseif ( ! $zhr_grupy ) : ?>
+	<?php elseif ( ! $zhr_groups ) : ?>
 		<p><?php echo esc_html( 'W Spisie jednostek ZHR nie ma jeszcze jednostek z tego obszaru.' ); ?></p>
 	<?php else : ?>
 		<p class="zo-jednostki__razem">
@@ -41,10 +41,10 @@ $zhr_id    = wp_unique_id( 'zo-jednostki-' );
 			echo esc_html(
 				sprintf(
 					'Razem: %d %s (%s: %s).',
-					$zhr_ile,
-					zhr_okreg_odmiana( $zhr_ile, 'jednostka', 'jednostki', 'jednostek' ),
-					1 === count( $zhr_woj ) ? 'województwo' : 'województwa',
-					implode( ', ', $zhr_woj )
+					$zhr_count,
+					zhr_okreg_plural( $zhr_count, 'jednostka', 'jednostki', 'jednostek' ),
+					1 === count( $zhr_voivodeship ) ? 'województwo' : 'województwa',
+					implode( ', ', $zhr_voivodeship )
 				)
 			);
 			?>
@@ -57,47 +57,47 @@ $zhr_id    = wp_unique_id( 'zo-jednostki-' );
 					<button type="button" class="zo-jednostki__czysc" aria-label="Wyczyść wyszukiwanie" hidden>×</button>
 				</div>
 			</div>
-			<?php if ( count( $zhr_grupy ) > 1 ) : ?>
+			<?php if ( count( $zhr_groups ) > 1 ) : ?>
 				<div class="zo-jednostki__typy" role="group" aria-label="Rodzaj jednostki">
-					<button type="button" data-typ="" aria-pressed="true">Wszystkie <span class="zo-jednostki__ile"><?php echo (int) $zhr_ile; ?></span></button>
-					<?php foreach ( $zhr_grupy as $zhr_typ => $zhr_lista ) : ?>
-						<button type="button" data-typ="<?php echo esc_attr( $zhr_typ ); ?>" aria-pressed="false"><?php echo esc_html( $zhr_krot[ $zhr_typ ][0] ); ?> <span class="zo-jednostki__ile"><?php echo (int) count( $zhr_lista ); ?></span></button>
+					<button type="button" data-typ="" aria-pressed="true">Wszystkie <span class="zo-jednostki__ile"><?php echo (int) $zhr_count; ?></span></button>
+					<?php foreach ( $zhr_groups as $zhr_type => $zhr_list ) : ?>
+						<button type="button" data-typ="<?php echo esc_attr( $zhr_type ); ?>" aria-pressed="false"><?php echo esc_html( $zhr_short[ $zhr_type ][0] ); ?> <span class="zo-jednostki__ile"><?php echo (int) count( $zhr_list ); ?></span></button>
 					<?php endforeach; ?>
 				</div>
 			<?php endif; ?>
 		</div>
 		<p class="zo-jednostki__wynik" id="<?php echo esc_attr( $zhr_id . '-wynik' ); ?>" role="status"></p>
-		<?php if ( count( $zhr_grupy ) > 1 ) : ?>
+		<?php if ( count( $zhr_groups ) > 1 ) : ?>
 			<nav class="zo-jednostki__rodzaje" aria-label="Rodzaje jednostek">
 				<ul>
-					<?php foreach ( $zhr_grupy as $zhr_typ => $zhr_lista ) : ?>
-						<li><a href="#jednostki-<?php echo esc_attr( $zhr_typ ); ?>"><?php echo esc_html( $zhr_typy[ $zhr_typ ] ); ?> <span class="zo-jednostki__liczba">(<?php echo (int) count( $zhr_lista ); ?>)</span></a></li>
+					<?php foreach ( $zhr_groups as $zhr_type => $zhr_list ) : ?>
+						<li><a href="#jednostki-<?php echo esc_attr( $zhr_type ); ?>"><?php echo esc_html( $zhr_types[ $zhr_type ] ); ?> <span class="zo-jednostki__liczba">(<?php echo (int) count( $zhr_list ); ?>)</span></a></li>
 					<?php endforeach; ?>
 				</ul>
 			</nav>
 		<?php endif; ?>
-		<?php foreach ( $zhr_grupy as $zhr_typ => $zhr_lista ) : ?>
-			<section class="zo-jednostki__grupa zo-jednostki--<?php echo esc_attr( $zhr_typ ); ?>" data-typ="<?php echo esc_attr( $zhr_typ ); ?>" aria-labelledby="jednostki-<?php echo esc_attr( $zhr_typ ); ?>">
-				<h2 id="jednostki-<?php echo esc_attr( $zhr_typ ); ?>" class="wp-block-heading"><?php echo esc_html( $zhr_typy[ $zhr_typ ] ); ?> <span class="zo-jednostki__liczba">(<span class="zo-jednostki__ile"><?php echo (int) count( $zhr_lista ); ?></span>)</span></h2>
+		<?php foreach ( $zhr_groups as $zhr_type => $zhr_list ) : ?>
+			<section class="zo-jednostki__grupa zo-jednostki--<?php echo esc_attr( $zhr_type ); ?>" data-typ="<?php echo esc_attr( $zhr_type ); ?>" aria-labelledby="jednostki-<?php echo esc_attr( $zhr_type ); ?>">
+				<h2 id="jednostki-<?php echo esc_attr( $zhr_type ); ?>" class="wp-block-heading"><?php echo esc_html( $zhr_types[ $zhr_type ] ); ?> <span class="zo-jednostki__liczba">(<span class="zo-jednostki__ile"><?php echo (int) count( $zhr_list ); ?></span>)</span></h2>
 				<ul class="zo-jednostki__karty">
 					<?php
-					foreach ( $zhr_lista as $zhr_j ) :
-						$zhr_k  = $zhr_karty[ $zhr_j['id'] ] ?? array(
+					foreach ( $zhr_list as $zhr_j ) :
+						$zhr_k      = $zhr_profiles[ $zhr_j['id'] ] ?? array(
 							'hufiec' => '',
 							'email'  => '',
 							'linki'  => array(),
 						);
-						$zhr_nr = preg_match( '/^(\d{1,3})\.?\s+(.+)$/u', $zhr_j['nazwa'], $zhr_m ) ? $zhr_m : array( '', '', $zhr_j['nazwa'] );
+						$zhr_number = preg_match( '/^(\d{1,3})\.?\s+(.+)$/u', $zhr_j['nazwa'], $zhr_m ) ? $zhr_m : array( '', '', $zhr_j['nazwa'] );
 						?>
 						<li class="zo-jednostka" data-szukaj="<?php echo esc_attr( $zhr_j['nazwa'] . ' ' . $zhr_k['hufiec'] ); ?>">
-							<?php if ( '' !== $zhr_krot[ $zhr_typ ][1] ) : ?>
-								<p class="zo-jednostka__rodzaj"><?php echo esc_html( $zhr_krot[ $zhr_typ ][1] ); ?></p>
+							<?php if ( '' !== $zhr_short[ $zhr_type ][1] ) : ?>
+								<p class="zo-jednostka__rodzaj"><?php echo esc_html( $zhr_short[ $zhr_type ][1] ); ?></p>
 							<?php endif; ?>
 							<h3 class="zo-jednostka__nazwa">
-								<?php if ( '' !== $zhr_nr[1] ) : ?>
-									<span class="zo-jednostka__nr"><?php echo esc_html( $zhr_nr[1] ); ?></span>
+								<?php if ( '' !== $zhr_number[1] ) : ?>
+									<span class="zo-jednostka__nr"><?php echo esc_html( $zhr_number[1] ); ?></span>
 								<?php endif; ?>
-								<span><?php echo esc_html( $zhr_nr[2] ); ?></span>
+								<span><?php echo esc_html( $zhr_number[2] ); ?></span>
 							</h3>
 							<?php if ( '' !== $zhr_k['hufiec'] ) : ?>
 								<p class="zo-jednostka__nadrzedna"><?php echo esc_html( $zhr_k['hufiec'] ); ?></p>
@@ -107,8 +107,8 @@ $zhr_id    = wp_unique_id( 'zo-jednostki-' );
 							<?php endif; ?>
 							<?php if ( $zhr_k['linki'] ) : ?>
 								<ul class="zo-jednostka__linki">
-									<?php foreach ( $zhr_k['linki'] as $zhr_url => $zhr_etykieta ) : ?>
-										<li><a href="<?php echo esc_url( $zhr_url ); ?>"><?php echo esc_html( $zhr_etykieta ); ?><span class="screen-reader-text"> – <?php echo esc_html( $zhr_j['nazwa'] ); ?></span></a></li>
+									<?php foreach ( $zhr_k['linki'] as $zhr_url => $zhr_label ) : ?>
+										<li><a href="<?php echo esc_url( $zhr_url ); ?>"><?php echo esc_html( $zhr_label ); ?><span class="screen-reader-text"> – <?php echo esc_html( $zhr_j['nazwa'] ); ?></span></a></li>
 									<?php endforeach; ?>
 								</ul>
 							<?php endif; ?>
@@ -122,11 +122,11 @@ $zhr_id    = wp_unique_id( 'zo-jednostki-' );
 		<?php endforeach; ?>
 		<p class="zo-jednostki__pusto" hidden>Nie ma jednostki pasującej do wyszukiwania. Sprawdź pisownię albo wybierz „Wszystkie”.</p>
 	<?php endif; ?>
-	<?php echo zhr_okreg_podpowiedz( zhr_okreg_spis_blad() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*. ?>
+	<?php echo zhr_okreg_admin_hint( zhr_okreg_registry_error() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*. ?>
 	<p class="zo-arkusz__stan">
-		<?php if ( $zhr_dane ) : ?>
-			Stan na: <time datetime="<?php echo esc_attr( wp_date( 'c', $zhr_dane['czas'] ) ); ?>"><?php echo esc_html( wp_date( 'j.m.Y, H:i', $zhr_dane['czas'] ) ); ?></time> ·
+		<?php if ( $zhr_data ) : ?>
+			Stan na: <time datetime="<?php echo esc_attr( wp_date( 'c', $zhr_data['czas'] ) ); ?>"><?php echo esc_html( wp_date( 'j.m.Y, H:i', $zhr_data['czas'] ) ); ?></time> ·
 		<?php endif; ?>
-		Źródło: <a href="https://spis-jednostek.zhr.pl/">Spis jednostek ZHR</a> — <?php echo esc_html( zhr_okreg_pokaz_email() ? 'nazwy, e-maile i linki podały jednostki w spisie.' : 'nazwy i linki podały jednostki w spisie.' ); ?> Brakuje jednostki albo dane są nieaktualne? Zmiany wprowadza się w spisie.
+		Źródło: <a href="https://spis-jednostek.zhr.pl/">Spis jednostek ZHR</a> — <?php echo esc_html( zhr_okreg_show_email() ? 'nazwy, e-maile i linki podały jednostki w spisie.' : 'nazwy i linki podały jednostki w spisie.' ); ?> Brakuje jednostki albo dane są nieaktualne? Zmiany wprowadza się w spisie.
 	</p>
 </div>

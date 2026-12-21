@@ -7,30 +7,30 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$zhr_o         = zhr_okreg_ustawienia();
-$zhr_link      = static fn( $e, $t ) => implode(
+$zhr_o           = zhr_okreg_settings();
+$zhr_link        = static fn( $e, $t ) => implode(
 	'<br>',
 	array_filter(
 		array(
 			'' !== $e ? '<a href="' . esc_attr( 'mailto:' . sanitize_email( $e ) ) . '">' . esc_html( $e ) . '</a>' : '',
-			'' !== $t ? zhr_okreg_tel_linki( $t ) : '',
+			'' !== $t ? zhr_okreg_tel_links( $t ) : '',
 		)
 	)
 );
-$zhr_wiersze   = array();
-$zhr_ozk       = $zhr_link( (string) ( $zhr_o['ozk_email'] ?? '' ), (string) ( $zhr_o['ozk_telefon'] ?? '' ) );
-$zhr_wiersze[] = array( 'Bezpieczeństwo dziecka, zgłoszenie krzywdy', 'Okręgowy Zespół Kryzysowy', ( '' !== $zhr_ozk ? $zhr_ozk . '<br>' : '' ) . 'Zespół Bezpieczny ZHR: <a href="mailto:bezpieczny@zhr.pl">bezpieczny@zhr.pl</a>' );
+$zhr_rows        = array();
+$zhr_crisis_team = $zhr_link( (string) ( $zhr_o['ozk_email'] ?? '' ), (string) ( $zhr_o['ozk_telefon'] ?? '' ) );
+$zhr_rows[]      = array( 'Bezpieczeństwo dziecka, zgłoszenie krzywdy', 'Okręgowy Zespół Kryzysowy', ( '' !== $zhr_crisis_team ? $zhr_crisis_team . '<br>' : '' ) . 'Zespół Bezpieczny ZHR: <a href="mailto:bezpieczny@zhr.pl">bezpieczny@zhr.pl</a>' );
 foreach ( zhr_okreg_role() as $zhr_r ) {
 	$zhr_k = $zhr_link( $zhr_r['email'], $zhr_r['telefon'] );
 	if ( '' !== $zhr_k ) {
-		$zhr_wiersze[] = array( '' !== $zhr_r['sprawy'] ? $zhr_r['sprawy'] : $zhr_r['tytul'], $zhr_r['tytul'], $zhr_k );
+		$zhr_rows[] = array( '' !== $zhr_r['sprawy'] ? $zhr_r['sprawy'] : $zhr_r['tytul'], $zhr_r['tytul'], $zhr_k );
 	}
 }
-$zhr_biuro = $zhr_link( (string) ( $zhr_o['email'] ?? '' ), (string) ( $zhr_o['telefon'] ?? '' ) );
-if ( '' !== $zhr_biuro ) {
-	$zhr_wiersze[] = array( 'Wszystkie inne sprawy', 'Biuro okręgu', $zhr_biuro );
+$zhr_office = $zhr_link( (string) ( $zhr_o['email'] ?? '' ), (string) ( $zhr_o['telefon'] ?? '' ) );
+if ( '' !== $zhr_office ) {
+	$zhr_rows[] = array( 'Wszystkie inne sprawy', 'Biuro okręgu', $zhr_office );
 }
-$zhr_kol = array( 'Sprawa', 'Kto', 'Kontakt' );
+$zhr_columns = array( 'Sprawa', 'Kto', 'Kontakt' );
 ?>
 <div <?php echo get_block_wrapper_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- funkcja rdzenia zwraca bezpieczne atrybuty. ?>>
 	<div class="zo-przewijana" role="region" tabindex="0" aria-label="Adresy do konkretnych spraw (przewiń w poziomie, jeśli się nie mieści)">
@@ -38,15 +38,15 @@ $zhr_kol = array( 'Sprawa', 'Kto', 'Kontakt' );
 		<caption>Adresy do konkretnych spraw</caption>
 		<thead><tr>
 		<?php
-		foreach ( $zhr_kol as $zhr_c ) :
+		foreach ( $zhr_columns as $zhr_c ) :
 			?>
 			<th scope="col"><?php echo esc_html( $zhr_c ); ?></th><?php endforeach; ?></tr></thead>
 		<tbody>
-			<?php foreach ( $zhr_wiersze as $zhr_w ) : ?>
+			<?php foreach ( $zhr_rows as $zhr_w ) : ?>
 				<tr>
 					<th scope="row"><?php echo esc_html( $zhr_w[0] ); ?></th>
-					<td data-label="<?php echo esc_attr( $zhr_kol[1] ); ?>"><?php echo esc_html( $zhr_w[1] ); ?></td>
-					<td data-label="<?php echo esc_attr( $zhr_kol[2] ); ?>">
+					<td data-label="<?php echo esc_attr( $zhr_columns[1] ); ?>"><?php echo esc_html( $zhr_w[1] ); ?></td>
+					<td data-label="<?php echo esc_attr( $zhr_columns[2] ); ?>">
 					<?php
 					echo wp_kses(
 						$zhr_w[2],

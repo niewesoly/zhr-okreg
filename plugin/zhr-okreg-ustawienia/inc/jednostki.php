@@ -12,26 +12,33 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const ZHR_OKREG_SPIS_URL    = 'https://spis-jednostek.zhr.pl/api/index.php/scoutGroup';
-const ZHR_OKREG_SPIS_STRONA = 'https://spis-jednostek.zhr.pl/druzyna/';
+const ZHR_OKREG_SPIS_URL      = 'https://spis-jednostek.zhr.pl/api/index.php/scoutGroup';
+const ZHR_OKREG_REGISTRY_URL  = ZHR_OKREG_SPIS_URL;
+const ZHR_OKREG_SPIS_STRONA   = 'https://spis-jednostek.zhr.pl/druzyna/';
+const ZHR_OKREG_REGISTRY_PAGE = ZHR_OKREG_SPIS_STRONA;
 /** How long we show the last good copy when the registry does not respond (units change rarely). */
-const ZHR_OKREG_SPIS_KOPIA = 30 * DAY_IN_SECONDS;
+const ZHR_OKREG_SPIS_KOPIA            = 30 * DAY_IN_SECONDS;
+const ZHR_OKREG_REGISTRY_COPY_MAX_AGE = ZHR_OKREG_SPIS_KOPIA;
 /** WP-Cron sync event (recurring twicedaily + single immediate / retry after an error). */
-const ZHR_OKREG_SPIS_CRON = 'zhr_okreg_spis_sync';
+const ZHR_OKREG_SPIS_CRON     = 'zhr_okreg_spis_sync';
+const ZHR_OKREG_REGISTRY_CRON = ZHR_OKREG_SPIS_CRON;
 /** WP-Cron event for fetching unit profiles (after every successful list fetch; further batches every minute). */
-const ZHR_OKREG_KARTY_CRON = 'zhr_okreg_karty_sync';
+const ZHR_OKREG_KARTY_CRON    = 'zhr_okreg_karty_sync';
+const ZHR_OKREG_PROFILES_CRON = ZHR_OKREG_KARTY_CRON;
 /** A profile is fetched again when the last attempt is older than this (the list is fetched every ~12 h). */
-const ZHR_OKREG_KARTY_WIEK = 20 * HOUR_IN_SECONDS;
+const ZHR_OKREG_KARTY_WIEK       = 20 * HOUR_IN_SECONDS;
+const ZHR_OKREG_PROFILES_MAX_AGE = ZHR_OKREG_KARTY_WIEK;
 /** Maximum number of seconds one profile-fetching run takes (the PHP time limit on hosting is sometimes 30 s). */
-const ZHR_OKREG_KARTY_PRZEBIEG = 20;
+const ZHR_OKREG_KARTY_PRZEBIEG       = 20;
+const ZHR_OKREG_PROFILES_RUN_SECONDS = ZHR_OKREG_KARTY_PRZEBIEG;
 
-add_action( ZHR_OKREG_SPIS_CRON, 'zhr_okreg_spis_pobierz' );
-add_action( ZHR_OKREG_KARTY_CRON, 'zhr_okreg_karty_pobierz' );
+add_action( ZHR_OKREG_REGISTRY_CRON, 'zhr_okreg_spis_pobierz' );
+add_action( ZHR_OKREG_PROFILES_CRON, 'zhr_okreg_karty_pobierz' );
 add_action(
 	'init',
 	static function () {
-		if ( ! wp_next_scheduled( ZHR_OKREG_SPIS_CRON ) ) {
-			wp_schedule_event( time(), 'twicedaily', ZHR_OKREG_SPIS_CRON );
+		if ( ! wp_next_scheduled( ZHR_OKREG_REGISTRY_CRON ) ) {
+			wp_schedule_event( time(), 'twicedaily', ZHR_OKREG_REGISTRY_CRON );
 		}
 	}
 );
@@ -39,35 +46,35 @@ add_action(
 /**
  * Background sync shortly (single event; WordPress does not duplicate it within 10 minutes).
  *
- * @param int $za Delay in seconds.
+ * @param int $delay Delay in seconds.
  */
-function zhr_okreg_spis_zaplanuj( $za = 0 ) {
-	wp_schedule_single_event( time() + $za, ZHR_OKREG_SPIS_CRON );
+function zhr_okreg_registry_schedule( $delay = 0 ) {
+	wp_schedule_single_event( time() + $delay, ZHR_OKREG_REGISTRY_CRON );
 }
 
 /** Voivodeship change in the settings (also the first save) → immediate background fetch. */
 add_action(
-	'update_option_' . ZHR_OKREG_OPCJA,
-	static function ( $stare, $nowe ) {
-		if ( ( (array) ( $stare['wojewodztwa'] ?? array() ) ) !== ( (array) ( $nowe['wojewodztwa'] ?? array() ) ) ) {
-			zhr_okreg_spis_zaplanuj();
+	'update_option_' . ZHR_OKREG_OPTION,
+	static function ( $old_value, $new_items ) {
+		if ( ( (array) ( $old_value['wojewodztwa'] ?? array() ) ) !== ( (array) ( $new_items['wojewodztwa'] ?? array() ) ) ) {
+			zhr_okreg_registry_schedule();
 		}
-		$byl = ! array_key_exists( 'spis_email', (array) $stare ) || ! empty( $stare['spis_email'] );
-		if ( $byl && empty( $nowe['spis_email'] ) ) {
-			zhr_okreg_karty_wyczysc( 'email' ); // Disabled: addresses are deleted from the database immediately, not only hidden.
-		} elseif ( ! $byl && ! empty( $nowe['spis_email'] ) ) {
-			zhr_okreg_karty_wyczysc( 'proba' ); // Enabled: all profiles are fetched again (with addresses).
-			wp_schedule_single_event( time(), ZHR_OKREG_KARTY_CRON );
+		$was_on = ! array_key_exists( 'spis_email', (array) $old_value ) || ! empty( $old_value['spis_email'] );
+		if ( $was_on && empty( $new_items['spis_email'] ) ) {
+			zhr_okreg_profiles_clear( 'email' ); // Disabled: addresses are deleted from the database immediately, not only hidden.
+		} elseif ( ! $was_on && ! empty( $new_items['spis_email'] ) ) {
+			zhr_okreg_profiles_clear( 'proba' ); // Enabled: all profiles are fetched again (with addresses).
+			wp_schedule_single_event( time(), ZHR_OKREG_PROFILES_CRON );
 		}
 	},
 	10,
 	2
 );
 add_action(
-	'add_option_' . ZHR_OKREG_OPCJA,
-	static function ( $opcja, $nowe ) {
-		if ( ! empty( $nowe['wojewodztwa'] ) ) {
-			zhr_okreg_spis_zaplanuj();
+	'add_option_' . ZHR_OKREG_OPTION,
+	static function ( $option, $new_items ) {
+		if ( ! empty( $new_items['wojewodztwa'] ) ) {
+			zhr_okreg_registry_schedule();
 		}
 	},
 	10,
@@ -75,7 +82,7 @@ add_action(
 );
 
 /** Voivodeships: TERYT code => name (public data, shared by all districts). */
-function zhr_okreg_wojewodztwa() {
+function zhr_okreg_voivodeships() {
 	return array(
 		'02' => 'dolnośląskie',
 		'04' => 'kujawsko-pomorskie',
@@ -97,7 +104,7 @@ function zhr_okreg_wojewodztwa() {
 }
 
 /** Unit types (groups in the list) in display order. */
-function zhr_okreg_typy_jednostek() {
+function zhr_okreg_unit_types() {
 	return array(
 		'gromady'     => 'Gromady zuchowe',
 		'harcerek'    => 'Drużyny harcerek',
@@ -111,32 +118,32 @@ function zhr_okreg_typy_jednostek() {
  * Unit type from its name: the registry list has no „typ” field. Parent units (hufce, szczepy, związki drużyn,
  * kręgi) first, because their names also contain „harcerek”, „zuchowych” etc.
  *
- * @param string $nazwa Unit name.
- * @return string Key from zhr_okreg_typy_jednostek().
+ * @param string $name_value Unit name.
+ * @return string Key from zhr_okreg_unit_types().
  */
-function zhr_okreg_typ_jednostki( $nazwa ) {
-	$nazwa = (string) $nazwa;
-	$n     = mb_strtolower( $nazwa );
+function zhr_okreg_unit_type( $name_value ) {
+	$name_value = (string) $name_value;
+	$n          = mb_strtolower( $name_value );
 	// (*UCP): \b also at Polish letters („Okrągłego”, „Widnokrąg” are not krąg). Abbreviations: GZ, DH, DHek (case-sensitive).
 	return match ( true ) {
 		(bool) preg_match( '/(*UCP)\b(hufiec|szczep|związek (drużyn|gromad)|chorągiew|krąg harcerstwa)\b/u', $n ) => 'inne',
-		(bool) preg_match( '/gromad|zuch/u', $n ) || (bool) preg_match( '/(*UCP)\b\w*GZ(ek)?\b/u', $nazwa ) => 'gromady',
+		(bool) preg_match( '/gromad|zuch/u', $n ) || (bool) preg_match( '/(*UCP)\b\w*GZ(ek)?\b/u', $name_value ) => 'gromady',
 		(bool) preg_match( '/wędrowni|wedrowni/u', $n ) => 'wedrownicze',
-		(bool) preg_match( '/harcerek|harcerki|żeńsk/u', $n ) || (bool) preg_match( '/(*UCP)\b\w*DHek\b/u', $nazwa ) => 'harcerek',
-		(bool) preg_match( '/harcerzy/u', $n ) || (bool) preg_match( '/(*UCP)\b\w*DH\b/u', $nazwa ) => 'harcerzy',
+		(bool) preg_match( '/harcerek|harcerki|żeńsk/u', $n ) || (bool) preg_match( '/(*UCP)\b\w*DHek\b/u', $name_value ) => 'harcerek',
+		(bool) preg_match( '/harcerzy/u', $n ) || (bool) preg_match( '/(*UCP)\b\w*DH\b/u', $name_value ) => 'harcerzy',
 		default => 'inne',
 	};
 }
 
 /** Voivodeship boundaries: code => {bbox: [minX, minY, maxX, maxY], pierscienie: [[[lng, lat], …], …]}. */
-function zhr_okreg_granice() {
-	static $granice = null;
-	if ( null === $granice ) {
-		$plik    = plugin_dir_path( __DIR__ ) . 'dane/wojewodztwa.json';
-		$dane    = json_decode( (string) file_get_contents( $plik ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik lokalny wtyczki.
-		$granice = is_array( $dane['woj'] ?? null ) ? $dane['woj'] : array();
+function zhr_okreg_boundaries() {
+	static $boundaries = null;
+	if ( null === $boundaries ) {
+		$file       = plugin_dir_path( __DIR__ ) . 'dane/wojewodztwa.json';
+		$data       = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik lokalny wtyczki.
+		$boundaries = is_array( $data['woj'] ?? null ) ? $data['woj'] : array();
 	}
-	return $granice;
+	return $boundaries;
 }
 
 /**
@@ -144,12 +151,12 @@ function zhr_okreg_granice() {
  *
  * @param float $x           Longitude.
  * @param float $y           Latitude.
- * @param array $pierscienie Rings [[x, y], …].
+ * @param array $rings Rings [[x, y], …].
  * @return bool
  */
-function zhr_okreg_punkt_w_pierscieniach( $x, $y, array $pierscienie ) {
+function zhr_okreg_point_in_rings( $x, $y, array $rings ) {
 	$w = false;
-	foreach ( $pierscienie as $r ) {
+	foreach ( $rings as $r ) {
 		$n = count( $r );
 		for ( $i = 0, $j = $n - 1; $i < $n; $j = $i++ ) {
 			list( $xi, $yi ) = $r[ $i ];
@@ -169,75 +176,75 @@ function zhr_okreg_punkt_w_pierscieniach( $x, $y, array $pierscienie ) {
  * @param float $lng Longitude.
  * @return string[]
  */
-function zhr_okreg_wojewodztwa_punktu( $lat, $lng ) {
-	$kody = array();
-	foreach ( zhr_okreg_granice() as $kod => $w ) {
+function zhr_okreg_point_voivodeships( $lat, $lng ) {
+	$codes = array();
+	foreach ( zhr_okreg_boundaries() as $code => $w ) {
 		list( $x1, $y1, $x2, $y2 ) = $w['bbox'];
-		if ( $lng >= $x1 && $lng <= $x2 && $lat >= $y1 && $lat <= $y2 && zhr_okreg_punkt_w_pierscieniach( $lng, $lat, $w['pierscienie'] ) ) {
-			$kody[] = str_pad( (string) $kod, 2, '0', STR_PAD_LEFT ); // PHP turns the JSON keys „10”… into numbers.
+		if ( $lng >= $x1 && $lng <= $x2 && $lat >= $y1 && $lat <= $y2 && zhr_okreg_point_in_rings( $lng, $lat, $w['pierscienie'] ) ) {
+			$codes[] = str_pad( (string) $code, 2, '0', STR_PAD_LEFT ); // PHP turns the JSON keys „10”… into numbers.
 		}
 	}
-	return $kody;
+	return $codes;
 }
 
 /**
  * Registry response → units with voivodeships. External data: every field is checked, nothing is lost silently
  * (invalid ones and those outside Poland go to the admin report).
  *
- * @param mixed $dane Decoded JSON.
+ * @param mixed $data Decoded JSON.
  * @return array{jednostki: array, bledne: array, poza: array, poprawione: int}|null Null = unknown format.
  */
-function zhr_okreg_spis_mapuj( $dane ) {
-	if ( ! is_array( $dane ) || 'OK' !== ( $dane['status'] ?? '' ) || ! is_array( $dane['list'] ?? null ) ) {
+function zhr_okreg_registry_map( $data ) {
+	if ( ! is_array( $data ) || 'OK' !== ( $data['status'] ?? '' ) || ! is_array( $data['list'] ?? null ) ) {
 		return null;
 	}
-	$wynik = array(
+	$result = array(
 		'jednostki'  => array(),
 		'bledne'     => array(),
 		'poza'       => array(),
 		'poprawione' => 0,
 	);
-	foreach ( $dane['list'] as $u ) {
-		$u    = is_array( $u ) ? $u : array();
-		$id   = (string) ( $u['id_scout_group'] ?? '' );
-		$slug = (string) ( $u['sg_url'] ?? '' );
-		$ile  = (int) ( $u['sg_url_qty'] ?? 1 );
-		$j    = array(
+	foreach ( $data['list'] as $u ) {
+		$u        = is_array( $u ) ? $u : array();
+		$id       = (string) ( $u['id_scout_group'] ?? '' );
+		$slug     = (string) ( $u['sg_url'] ?? '' );
+		$how_many = (int) ( $u['sg_url_qty'] ?? 1 );
+		$j        = array(
 			'id'    => ctype_digit( $id ) ? $id : '',
 			'nazwa' => mb_substr( sanitize_text_field( (string) ( $u['sg_name'] ?? '' ) ), 0, 200 ),
-			'url'   => preg_match( '/^[a-z0-9-]+$/', $slug ) ? ZHR_OKREG_SPIS_STRONA . $slug . ( $ile > 1 ? '-' . $ile : '' ) : '',
+			'url'   => preg_match( '/^[a-z0-9-]+$/', $slug ) ? ZHR_OKREG_REGISTRY_PAGE . $slug . ( $how_many > 1 ? '-' . $how_many : '' ) : '',
 		);
-		$lat  = $u['sg_lat'] ?? '';
-		$lng  = $u['sg_lng'] ?? '';
+		$lat      = $u['sg_lat'] ?? '';
+		$lng      = $u['sg_lng'] ?? '';
 		if ( '' === $j['id'] || '' === $j['nazwa'] ) {
-			$wynik['bledne'][] = $j + array( 'powod' => 'brak identyfikatora albo nazwy' );
+			$result['bledne'][] = $j + array( 'powod' => 'brak identyfikatora albo nazwy' );
 			continue;
 		}
 		if ( ! is_numeric( $lat ) || ! is_numeric( $lng ) ) {
-			$wynik['bledne'][] = $j + array( 'powod' => 'brak współrzędnych' );
+			$result['bledne'][] = $j + array( 'powod' => 'brak współrzędnych' );
 			continue;
 		}
 		$lat = (float) $lat;
 		$lng = (float) $lng;
 		if ( $lng < -180 || $lng > 180 ) { // The registry sometimes stores a longitude wrapped by 360° (map scrolled sideways).
 			$lng = fmod( fmod( $lng + 180, 360 ) + 360, 360 ) - 180;
-			++$wynik['poprawione'];
+			++$result['poprawione'];
 		}
 		if ( abs( $lat ) > 90 ) {
-			$wynik['bledne'][] = $j + array( 'powod' => 'błędne współrzędne' );
+			$result['bledne'][] = $j + array( 'powod' => 'błędne współrzędne' );
 			continue;
 		}
-		$woj = zhr_okreg_wojewodztwa_punktu( $lat, $lng );
-		if ( ! $woj ) {
-			$wynik['poza'][] = $j;
+		$voivodeship = zhr_okreg_point_voivodeships( $lat, $lng );
+		if ( ! $voivodeship ) {
+			$result['poza'][] = $j;
 			continue;
 		}
-		$wynik['jednostki'][] = $j + array(
-			'typ' => zhr_okreg_typ_jednostki( $j['nazwa'] ),
-			'woj' => $woj,
+		$result['jednostki'][] = $j + array(
+			'typ' => zhr_okreg_unit_type( $j['nazwa'] ),
+			'woj' => $voivodeship,
 		);
 	}
-	return $wynik;
+	return $result;
 }
 
 /**
@@ -246,108 +253,108 @@ function zhr_okreg_spis_mapuj( $dane ) {
  *
  * @return array|null Current copy (new or previous).
  */
-function zhr_okreg_spis_pobierz() {
-	$kopia = get_option( 'zhr_okreg_spis', null );
-	$odp   = wp_safe_remote_get(
-		ZHR_OKREG_SPIS_URL,
+function zhr_okreg_registry_fetch() {
+	$backup    = get_option( 'zhr_okreg_spis', null );
+	$response  = wp_safe_remote_get(
+		ZHR_OKREG_REGISTRY_URL,
 		array(
 			'timeout'             => 10,
 			'limit_response_size' => 2 * MB_IN_BYTES,
 			'headers'             => array( 'Accept' => 'application/json' ),
 		)
 	);
-	$kod   = (int) wp_remote_retrieve_response_code( $odp );
-	$nowe  = 200 === $kod ? zhr_okreg_spis_mapuj( json_decode( (string) wp_remote_retrieve_body( $odp ), true ) ) : null;
-	$przed = is_array( $kopia ) ? count( $kopia['jednostki'] ) : 0;
-	$ile   = $nowe ? count( $nowe['jednostki'] ) : 0;
-	if ( $ile > 0 && $ile * 2 >= $przed ) {
-		$nowe['czas'] = time();
-		update_option( 'zhr_okreg_spis', $nowe, false );
+	$code      = (int) wp_remote_retrieve_response_code( $response );
+	$new_items = 200 === $code ? zhr_okreg_registry_map( json_decode( (string) wp_remote_retrieve_body( $response ), true ) ) : null;
+	$before    = is_array( $backup ) ? count( $backup['jednostki'] ) : 0;
+	$how_many  = $new_items ? count( $new_items['jednostki'] ) : 0;
+	if ( $how_many > 0 && $how_many * 2 >= $before ) {
+		$new_items['czas'] = time();
+		update_option( 'zhr_okreg_spis', $new_items, false );
 		update_option( 'zhr_okreg_spis_stan', array( 'blad' => '' ), false );
-		wp_schedule_single_event( time(), ZHR_OKREG_KARTY_CRON );
-		return $nowe;
+		wp_schedule_single_event( time(), ZHR_OKREG_PROFILES_CRON );
+		return $new_items;
 	}
-	$blad = match ( true ) {
-		is_wp_error( $odp ) || 0 === $kod || $kod >= 500 => 'Spis jednostek ZHR chwilowo nie odpowiada (albo serwer strony nie może się z nim połączyć).',
-		200 !== $kod => sprintf( 'Spis jednostek ZHR odpowiedział błędem HTTP %d.', $kod ),
-		null === $nowe => 'Spis jednostek ZHR oddał dane w nieznanym formacie.',
-		default => sprintf( 'Spis jednostek ZHR oddał podejrzanie mało jednostek z położeniem w Polsce (%d, poprzednio %d).', $ile, $przed ),
+	$error_text = match ( true ) {
+		is_wp_error( $response ) || 0 === $code || $code >= 500 => 'Spis jednostek ZHR chwilowo nie odpowiada (albo serwer strony nie może się z nim połączyć).',
+		200 !== $code => sprintf( 'Spis jednostek ZHR odpowiedział błędem HTTP %d.', $code ),
+		null === $new_items => 'Spis jednostek ZHR oddał dane w nieznanym formacie.',
+		default => sprintf( 'Spis jednostek ZHR oddał podejrzanie mało jednostek z położeniem w Polsce (%d, poprzednio %d).', $how_many, $before ),
 	};
 	update_option(
 		'zhr_okreg_spis_stan',
 		array(
-			'blad' => $blad,
+			'blad' => $error_text,
 			'czas' => time(),
 		),
 		false
 	);
-	zhr_okreg_spis_zaplanuj( HOUR_IN_SECONDS );
-	return is_array( $kopia ) ? $kopia : null;
+	zhr_okreg_registry_schedule( HOUR_IN_SECONDS );
+	return is_array( $backup ) ? $backup : null;
 }
 
 /**
- * Registry data for display: only the saved copy, no queries to the registry. A copy older than ZHR_OKREG_SPIS_KOPIA
+ * Registry data for display: only the saved copy, no queries to the registry. A copy older than ZHR_OKREG_REGISTRY_COPY_MAX_AGE
  * is not shown. No copy (e.g. first visit before WP-Cron) → fetch scheduled in the background.
  *
  * @return array|null
  */
-function zhr_okreg_spis_dane() {
-	$dane = get_option( 'zhr_okreg_spis', null );
-	if ( ! is_array( $dane ) ) {
-		zhr_okreg_spis_zaplanuj();
+function zhr_okreg_registry_data() {
+	$data = get_option( 'zhr_okreg_spis', null );
+	if ( ! is_array( $data ) ) {
+		zhr_okreg_registry_schedule();
 	}
-	return ( is_array( $dane ) && (int) ( $dane['czas'] ?? 0 ) + ZHR_OKREG_SPIS_KOPIA > time() ) ? $dane : null;
+	return ( is_array( $data ) && (int) ( $data['czas'] ?? 0 ) + ZHR_OKREG_REGISTRY_COPY_MAX_AGE > time() ) ? $data : null;
 }
 
 /**
  * Polish plural form after a numeral: 1 jednostka, 2–4 jednostki, 5 jednostek (12–14 jednostek, 22 jednostki).
  *
  * @param int    $n     Number.
- * @param string $jeden Form for 1.
- * @param string $kilka Form for 2–4.
- * @param string $wiele Form for 5+.
+ * @param string $one Form for 1.
+ * @param string $few Form for 2–4.
+ * @param string $many Form for 5+.
  * @return string
  */
-function zhr_okreg_odmiana( $n, $jeden, $kilka, $wiele ) {
+function zhr_okreg_plural( $n, $one, $few, $many ) {
 	if ( 1 === $n ) {
-		return $jeden;
+		return $one;
 	}
-	return ( $n % 10 >= 2 && $n % 10 <= 4 && ( $n % 100 < 12 || $n % 100 > 14 ) ) ? $kilka : $wiele;
+	return ( $n % 10 >= 2 && $n % 10 <= 4 && ( $n % 100 < 12 || $n % 100 > 14 ) ) ? $few : $many;
 }
 
 /** Last sync error ('' when the last attempt succeeded). */
-function zhr_okreg_spis_blad() {
+function zhr_okreg_registry_error() {
 	return (string) ( get_option( 'zhr_okreg_spis_stan', array() )['blad'] ?? '' );
 }
 
 /** Voivodeships selected in the settings (codes). */
-function zhr_okreg_wybrane_wojewodztwa() {
-	return array_values( array_map( 'strval', (array) ( zhr_okreg_ustawienia()['wojewodztwa'] ?? array() ) ) );
+function zhr_okreg_selected_voivodeships() {
+	return array_values( array_map( 'strval', (array) ( zhr_okreg_settings()['wojewodztwa'] ?? array() ) ) );
 }
 
 /**
  * Units from the selected voivodeships, grouped by type and sorted in Polish order.
  *
- * @param array    $dane Data from zhr_okreg_spis_dane().
- * @param string[] $kody Voivodeship codes.
+ * @param array    $data Data from zhr_okreg_registry_data().
+ * @param string[] $codes Voivodeship codes.
  * @return array<string, array> Type => units (non-empty groups only).
  */
-function zhr_okreg_jednostki_okregu( array $dane, array $kody ) {
-	$grupy = array_fill_keys( array_keys( zhr_okreg_typy_jednostek() ), array() );
-	foreach ( $dane['jednostki'] as $j ) {
-		if ( array_intersect( $j['woj'], $kody ) ) {
-			$grupy[ $j['typ'] ][] = $j;
+function zhr_okreg_district_units( array $data, array $codes ) {
+	$groups = array_fill_keys( array_keys( zhr_okreg_unit_types() ), array() );
+	foreach ( $data['jednostki'] as $j ) {
+		if ( array_intersect( $j['woj'], $codes ) ) {
+			$groups[ $j['typ'] ][] = $j;
 		}
 	}
-	$kolator = class_exists( 'Collator' ) ? new Collator( 'pl_PL' ) : null;
-	if ( $kolator ) {
-		$kolator->setAttribute( Collator::NUMERIC_COLLATION, Collator::ON );
+	$collator = class_exists( 'Collator' ) ? new Collator( 'pl_PL' ) : null;
+	if ( $collator ) {
+		$collator->setAttribute( Collator::NUMERIC_COLLATION, Collator::ON );
 	}
-	foreach ( $grupy as &$g ) {
-		usort( $g, static fn( $a, $b ) => $kolator ? $kolator->compare( $a['nazwa'], $b['nazwa'] ) : strnatcasecmp( $a['nazwa'], $b['nazwa'] ) );
+	foreach ( $groups as &$g ) {
+		usort( $g, static fn( $a, $b ) => $collator ? $collator->compare( $a['nazwa'], $b['nazwa'] ) : strnatcasecmp( $a['nazwa'], $b['nazwa'] ) );
 	}
 	unset( $g );
-	return array_filter( $grupy );
+	return array_filter( $groups );
 }
 
 /**
@@ -355,9 +362,9 @@ function zhr_okreg_jednostki_okregu( array $dane, array $kody ) {
  *
  * @return string Message for the administrator.
  */
-function zhr_okreg_spis_odswiez() {
-	wp_clear_scheduled_hook( ZHR_OKREG_SPIS_CRON ); // Also a pending retry after an error; the recurring event comes back on the next init.
-	zhr_okreg_spis_zaplanuj();
+function zhr_okreg_registry_refresh() {
+	wp_clear_scheduled_hook( ZHR_OKREG_REGISTRY_CRON ); // Also a pending retry after an error; the recurring event comes back on the next init.
+	zhr_okreg_registry_schedule();
 	spawn_cron();
 	return 'Pobieranie spisu zlecone — trwa zwykle kilka sekund. Odśwież tę stronę, żeby zobaczyć wynik.';
 }
@@ -369,27 +376,27 @@ add_action(
 			wp_die( esc_html( 'Brak uprawnień.' ), 403 );
 		}
 		check_admin_referer( 'zhr_okreg_odswiez_spis' );
-		set_transient( 'zhr_okreg_spis_wynik_' . get_current_user_id(), zhr_okreg_spis_odswiez(), 5 * MINUTE_IN_SECONDS );
+		set_transient( 'zhr_okreg_spis_wynik_' . get_current_user_id(), zhr_okreg_registry_refresh(), 5 * MINUTE_IN_SECONDS );
 		wp_safe_redirect( admin_url( 'options-general.php?page=zhr-okreg&spis=1#spis' ) );
 		exit;
 	}
 );
 
 /** Whether to show (and store) unit e-mails. Yes by default; each district decides in the settings. */
-function zhr_okreg_pokaz_email() {
-	$o = zhr_okreg_ustawienia();
+function zhr_okreg_show_email() {
+	$o = zhr_okreg_settings();
 	return ! array_key_exists( 'spis_email', $o ) || ! empty( $o['spis_email'] );
 }
 
 /**
  * Links from the profile (one per line): only http(s) with a real domain, no duplicates, at most 4.
  *
- * @param string $tekst The sg_links field.
+ * @param string $text The sg_links field.
  * @return array<string, string> URL => label (service name or site domain).
  */
-function zhr_okreg_linki_jednostki( $tekst ) {
+function zhr_okreg_unit_links( $text ) {
 	$out = array();
-	foreach ( preg_split( '/\s+/', (string) $tekst, -1, PREG_SPLIT_NO_EMPTY ) as $l ) {
+	foreach ( preg_split( '/\s+/', (string) $text, -1, PREG_SPLIT_NO_EMPTY ) as $l ) {
 		$url  = esc_url_raw( preg_match( '#^https?://#i', $l ) ? $l : 'https://' . $l, array( 'http', 'https' ) );
 		$host = preg_replace( '/^(www|m)\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) );
 		if ( '' === $url || ! preg_match( '/^[a-z0-9.-]+\.[a-z]{2,}$/', $host ) || isset( $out[ $url ] ) ) {
@@ -412,83 +419,83 @@ function zhr_okreg_linki_jednostki( $tekst ) {
 /**
  * Public unit profile (scoutGroup/get/…) → card data. Only these fields; the rest of the response is ignored.
  *
- * @param mixed $dane Decoded JSON.
+ * @param mixed $data Decoded JSON.
  * @return array{hufiec: string, email: string, linki: array}|null
  */
-function zhr_okreg_karta_mapuj( $dane ) {
-	$g = is_array( $dane ) && is_array( $dane['scout_group'] ?? null ) ? $dane['scout_group'] : null;
+function zhr_okreg_profile_map( $data ) {
+	$g = is_array( $data ) && is_array( $data['scout_group'] ?? null ) ? $data['scout_group'] : null;
 	if ( ! $g ) {
 		return null;
 	}
 	$email = sanitize_email( (string) ( $g['sg_email_main'] ?? '' ) );
 	return array(
 		'hufiec' => mb_substr( sanitize_text_field( (string) ( $g['parent_name'] ?? '' ) ), 0, 200 ),
-		'email'  => ( zhr_okreg_pokaz_email() && is_email( $email ) ) ? $email : '',
-		'linki'  => zhr_okreg_linki_jednostki( is_string( $g['sg_links'] ?? null ) ? $g['sg_links'] : '' ),
+		'email'  => ( zhr_okreg_show_email() && is_email( $email ) ) ? $email : '',
+		'linki'  => zhr_okreg_unit_links( is_string( $g['sg_links'] ?? null ) ? $g['sg_links'] : '' ),
 	);
 }
 
 /** District units (from the selected voivodeships) as a single list. */
-function zhr_okreg_jednostki_lista() {
-	$dane = zhr_okreg_spis_dane();
-	$kody = zhr_okreg_wybrane_wojewodztwa();
-	return ( $dane && $kody ) ? array_merge( ...array_values( zhr_okreg_jednostki_okregu( $dane, $kody ) ) ) : array();
+function zhr_okreg_unit_list() {
+	$data  = zhr_okreg_registry_data();
+	$codes = zhr_okreg_selected_voivodeships();
+	return ( $data && $codes ) ? array_merge( ...array_values( zhr_okreg_district_units( $data, $codes ) ) ) : array();
 }
 
 /**
- * Fetches the profiles of the district units (WP-Cron): one at a time, with a pause, for at most ZHR_OKREG_KARTY_PRZEBIEG s;
+ * Fetches the profiles of the district units (WP-Cron): one at a time, with a pause, for at most ZHR_OKREG_PROFILES_RUN_SECONDS s;
  * leaves the rest for the next run a minute later. Error = the previous profile stays. Profiles of units outside
  * the district are deleted.
  */
-function zhr_okreg_karty_pobierz() {
-	$start = time();
-	$lista = zhr_okreg_jednostki_lista();
-	$karty = array_intersect_key( zhr_okreg_karty_zapisane(), array_flip( array_column( $lista, 'id' ) ) );
-	$pauza = (int) apply_filters( 'zhr_okreg_karty_pauza', 1 ); // Be polite to the registry server; tests set 0.
-	$n     = 0;
-	foreach ( $lista as $j ) {
-		if ( '' === $j['url'] || (int) ( $karty[ $j['id'] ]['proba'] ?? 0 ) + ZHR_OKREG_KARTY_WIEK > time() ) {
+function zhr_okreg_profiles_fetch() {
+	$start    = time();
+	$list     = zhr_okreg_unit_list();
+	$profiles = array_intersect_key( zhr_okreg_profiles_saved(), array_flip( array_column( $list, 'id' ) ) );
+	$pause    = (int) apply_filters( 'zhr_okreg_karty_pauza', 1 ); // Be polite to the registry server; tests set 0.
+	$n        = 0;
+	foreach ( $list as $j ) {
+		if ( '' === $j['url'] || (int) ( $profiles[ $j['id'] ]['proba'] ?? 0 ) + ZHR_OKREG_PROFILES_MAX_AGE > time() ) {
 			continue;
 		}
-		if ( time() - $start >= ZHR_OKREG_KARTY_PRZEBIEG ) {
-			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, ZHR_OKREG_KARTY_CRON );
+		if ( time() - $start >= ZHR_OKREG_PROFILES_RUN_SECONDS ) {
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, ZHR_OKREG_PROFILES_CRON );
 			break;
 		}
-		if ( $n++ && $pauza > 0 ) {
-			sleep( $pauza );
+		if ( $n++ && $pause > 0 ) {
+			sleep( $pause );
 		}
-		$odp                        = wp_safe_remote_get(
-			ZHR_OKREG_SPIS_URL . '/get/' . rawurlencode( substr( $j['url'], strlen( ZHR_OKREG_SPIS_STRONA ) ) ),
+		$response                      = wp_safe_remote_get(
+			ZHR_OKREG_REGISTRY_URL . '/get/' . rawurlencode( substr( $j['url'], strlen( ZHR_OKREG_REGISTRY_PAGE ) ) ),
 			array(
 				'timeout'             => 5,
 				'limit_response_size' => 64 * KB_IN_BYTES,
 				'headers'             => array( 'Accept' => 'application/json' ),
 			)
 		);
-		$nowa                       = 200 === (int) wp_remote_retrieve_response_code( $odp ) ? zhr_okreg_karta_mapuj( json_decode( (string) wp_remote_retrieve_body( $odp ), true ) ) : null;
-		$karty[ $j['id'] ]          = ( $nowa ? $nowa + array( 'czas' => time() ) : ( $karty[ $j['id'] ] ?? array() ) ) + array( 'proba' => 0 );
-		$karty[ $j['id'] ]['proba'] = time();
-		update_option( 'zhr_okreg_spis_karty', $karty, false ); // After each one: an interrupted run does not lose what was fetched.
+		$new_page                      = 200 === (int) wp_remote_retrieve_response_code( $response ) ? zhr_okreg_profile_map( json_decode( (string) wp_remote_retrieve_body( $response ), true ) ) : null;
+		$profiles[ $j['id'] ]          = ( $new_page ? $new_page + array( 'czas' => time() ) : ( $profiles[ $j['id'] ] ?? array() ) ) + array( 'proba' => 0 );
+		$profiles[ $j['id'] ]['proba'] = time();
+		update_option( 'zhr_okreg_spis_karty', $profiles, false ); // After each one: an interrupted run does not lose what was fetched.
 	}
-	update_option( 'zhr_okreg_spis_karty', $karty, false );
+	update_option( 'zhr_okreg_spis_karty', $profiles, false );
 }
 
 /** Saved profiles: unit id => {hufiec, email, linki, czas, proba}. */
-function zhr_okreg_karty_zapisane() {
+function zhr_okreg_profiles_saved() {
 	$k = get_option( 'zhr_okreg_spis_karty', array() );
 	return is_array( $k ) ? $k : array();
 }
 
 /**
- * Profiles for display: not older than ZHR_OKREG_SPIS_KOPIA, e-mail only when the toggle is on.
+ * Profiles for display: not older than ZHR_OKREG_REGISTRY_COPY_MAX_AGE, e-mail only when the toggle is on.
  *
  * @return array<string, array>
  */
-function zhr_okreg_karty() {
-	$email = zhr_okreg_pokaz_email();
+function zhr_okreg_profiles() {
+	$email = zhr_okreg_show_email();
 	$out   = array();
-	foreach ( zhr_okreg_karty_zapisane() as $id => $k ) {
-		if ( (int) ( $k['czas'] ?? 0 ) + ZHR_OKREG_SPIS_KOPIA > time() ) {
+	foreach ( zhr_okreg_profiles_saved() as $id => $k ) {
+		if ( (int) ( $k['czas'] ?? 0 ) + ZHR_OKREG_REGISTRY_COPY_MAX_AGE > time() ) {
 			$out[ (string) $id ] = array(
 				'hufiec' => (string) ( $k['hufiec'] ?? '' ),
 				'email'  => $email ? (string) ( $k['email'] ?? '' ) : '',
@@ -502,13 +509,13 @@ function zhr_okreg_karty() {
 /**
  * Clears one field in all profiles ('email' after the toggle is turned off, 'proba' = fetch all again).
  *
- * @param string $pole Field name.
+ * @param string $field Field name.
  */
-function zhr_okreg_karty_wyczysc( $pole ) {
-	$karty = zhr_okreg_karty_zapisane();
-	foreach ( $karty as &$k ) {
-		$k[ $pole ] = 'email' === $pole ? '' : 0;
+function zhr_okreg_profiles_clear( $field ) {
+	$profiles = zhr_okreg_profiles_saved();
+	foreach ( $profiles as &$k ) {
+		$k[ $field ] = 'email' === $field ? '' : 0;
 	}
 	unset( $k );
-	update_option( 'zhr_okreg_spis_karty', $karty, false );
+	update_option( 'zhr_okreg_spis_karty', $profiles, false );
 }

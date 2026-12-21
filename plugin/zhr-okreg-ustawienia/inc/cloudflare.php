@@ -10,22 +10,22 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Whether to add data-cfasync="false" (district setting; on by default, also before the settings are saved). */
-function zhr_okreg_bez_rocket_loadera() {
-	$o = zhr_okreg_ustawienia();
+function zhr_okreg_skip_rocket_loader() {
+	$o = zhr_okreg_settings();
 	return ! array_key_exists( 'bez_rocket', $o ) || ! empty( $o['bez_rocket'] );
 }
 
 /**
  * Adds the attribute to the script attribute array (classic scripts, modules, importmap, JSON data, inline scripts).
  *
- * @param array $atrybuty Script tag attributes.
+ * @param array $script_attributes Script tag attributes.
  * @return array
  */
-function zhr_okreg_cfasync( $atrybuty ) {
-	if ( is_array( $atrybuty ) && zhr_okreg_bez_rocket_loadera() ) {
-		$atrybuty['data-cfasync'] = 'false';
+function zhr_okreg_cfasync( $script_attributes ) {
+	if ( is_array( $script_attributes ) && zhr_okreg_skip_rocket_loader() ) {
+		$script_attributes['data-cfasync'] = 'false';
 	}
-	return $atrybuty;
+	return $script_attributes;
 }
 add_filter( 'wp_script_attributes', 'zhr_okreg_cfasync' );
 add_filter( 'wp_inline_script_attributes', 'zhr_okreg_cfasync' );
@@ -34,7 +34,7 @@ add_filter( 'wp_inline_script_attributes', 'zhr_okreg_cfasync' );
 add_filter(
 	'script_loader_tag',
 	static function ( $tag ) {
-		if ( ! zhr_okreg_bez_rocket_loadera() ) {
+		if ( ! zhr_okreg_skip_rocket_loader() ) {
 			return $tag;
 		}
 		return preg_replace( '/<script(?![^>]*\bdata-cfasync=)/i', '<script data-cfasync="false"', (string) $tag );
@@ -51,7 +51,7 @@ add_filter(
  * @param string $html Block HTML.
  * @return string
  */
-function zhr_okreg_bez_ukrywania_email( $html ) {
+function zhr_okreg_no_email_obfuscation( $html ) {
 	$html = (string) $html;
 	if ( str_contains( $html, '<!--email_off-->' ) || ! preg_match( '/mailto:|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/', $html ) ) {
 		return $html;

@@ -8,8 +8,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$zhr_naglowki = zhr_okreg_naglowki_h2( (int) ( $block->context['postId'] ?? get_the_ID() ) );
-if ( count( $zhr_naglowki ) < 3 ) { // With 1–2 headings a table of contents adds nothing and narrows the content (mockups v3.1).
+$zhr_headings = zhr_okreg_h2_headings( (int) ( $block->context['postId'] ?? get_the_ID() ) );
+if ( count( $zhr_headings ) < 3 ) { // With 1–2 headings a table of contents adds nothing and narrows the content (mockups v3.1).
 	if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) { // Editor preview.
 		echo '<p>' . esc_html( 'Na tej stronie: spis pojawi się, gdy strona będzie mieć co najmniej trzy nagłówki H2 (po zapisaniu).' ) . '</p>';
 	}
@@ -19,8 +19,8 @@ if ( count( $zhr_naglowki ) < 3 ) { // With 1–2 headings a table of contents a
 <nav <?php echo get_block_wrapper_attributes( array( 'class' => 'zo-toc' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- funkcja rdzenia zwraca bezpieczne atrybuty. ?> aria-label="Na tej stronie">
 	<p class="zo-toc__t">Na tej stronie</p>
 	<ol>
-		<?php foreach ( $zhr_naglowki as $zhr_id => $zhr_tekst ) : ?>
-			<li><a href="#<?php echo esc_attr( $zhr_id ); ?>"><?php echo esc_html( $zhr_tekst ); ?></a></li>
+		<?php foreach ( $zhr_headings as $zhr_id => $zhr_text ) : ?>
+			<li><a href="#<?php echo esc_attr( $zhr_id ); ?>"><?php echo esc_html( $zhr_text ); ?></a></li>
 		<?php endforeach; ?>
 	</ol>
 </nav>

@@ -19,16 +19,16 @@ add_action(
 	function () {
 		// ?ver = theme version + file time: a new URL after every update (Cloudflare will not serve the old file), and the version
 		// is visible in the page source. Pages do not load style.css (only the theme header), so there is nothing to refresh there.
-		$wersja = static fn( $plik ) => wp_get_theme( 'zhr-okreg' )->get( 'Version' ) . '-' . filemtime( get_theme_file_path( $plik ) );
-		$rel    = 'assets/css/theme.css';
-		wp_enqueue_style( 'zhr-okreg', get_theme_file_uri( $rel ), array(), $wersja( $rel ) );
-		foreach ( array( 'kopiuj', 'naglowek' ) as $nazwa ) {
-			$js = 'assets/js/' . $nazwa . '.js';
+		$version = static fn( $file ) => wp_get_theme( 'zhr-okreg' )->get( 'Version' ) . '-' . filemtime( get_theme_file_path( $file ) );
+		$rel     = 'assets/css/theme.css';
+		wp_enqueue_style( 'zhr-okreg', get_theme_file_uri( $rel ), array(), $version( $rel ) );
+		foreach ( array( 'kopiuj', 'naglowek' ) as $name_value ) {
+			$js = 'assets/js/' . $name_value . '.js';
 			wp_enqueue_script(
-				'zhr-okreg-' . $nazwa,
+				'zhr-okreg-' . $name_value,
 				get_theme_file_uri( $js ),
 				array(),
-				$wersja( $js ),
+				$version( $js ),
 				array(
 					'in_footer' => true,
 					'strategy'  => 'defer',
@@ -80,8 +80,8 @@ add_action(
 add_filter(
 	'render_block_core/post-excerpt',
 	function ( $html, $block ) {
-		$klasa = (string) ( $block['attrs']['className'] ?? '' );
-		return ( str_contains( $klasa, 'zo-lead' ) && ! has_excerpt() ) ? '' : $html;
+		$class_name = (string) ( $block['attrs']['className'] ?? '' );
+		return ( str_contains( $class_name, 'zo-lead' ) && ! has_excerpt() ) ? '' : $html;
 	},
 	10,
 	2
@@ -140,10 +140,10 @@ add_filter(
 		return preg_replace_callback(
 			'#<table\b.*?</table>#is',
 			function ( $m ) {
-				$podpis = preg_match( '#<caption[^>]*>(.*?)</caption>#is', $m[0], $c ) ? trim( wp_strip_all_tags( $c[1] ) ) : '';
+				$caption = preg_match( '#<caption[^>]*>(.*?)</caption>#is', $m[0], $c ) ? trim( wp_strip_all_tags( $c[1] ) ) : '';
 				/* translators: %s: podpis tabeli albo słowo „Tabela”. */
-				$etykieta = sprintf( __( '%s (przewiń w poziomie, jeśli się nie mieści)', 'zhr-okreg' ), '' !== $podpis ? $podpis : __( 'Tabela', 'zhr-okreg' ) );
-				return '<div class="zo-przewijana" role="region" tabindex="0" aria-label="' . esc_attr( $etykieta ) . '">' . $m[0] . '</div>';
+				$label_text = sprintf( __( '%s (przewiń w poziomie, jeśli się nie mieści)', 'zhr-okreg' ), '' !== $caption ? $caption : __( 'Tabela', 'zhr-okreg' ) );
+				return '<div class="zo-przewijana" role="region" tabindex="0" aria-label="' . esc_attr( $label_text ) . '">' . $m[0] . '</div>';
 			},
 			$html
 		);
@@ -171,17 +171,17 @@ add_filter(
 		if ( ! preg_match( '#<thead>(.*?)</thead>#is', $html, $h ) || preg_match_all( '#<th\b[^>]*>(.*?)</th>#is', $h[1], $th ) < 3 ) {
 			return $html;
 		}
-		$etykiety = array_map( fn( $x ) => trim( wp_strip_all_tags( $x ) ), $th[1] );
-		$html     = preg_replace_callback(
+		$labels = array_map( fn( $x ) => trim( wp_strip_all_tags( $x ) ), $th[1] );
+		$html   = preg_replace_callback(
 			'#<tbody>(.*?)</tbody>#is',
 			fn( $b ) => '<tbody>' . preg_replace_callback(
 				'#<tr>(.*?)</tr>#is',
-				function ( $r ) use ( $etykiety ) {
+				function ( $r ) use ( $labels ) {
 					$i = 0;
 					return '<tr>' . preg_replace_callback(
 						'#<(th|td)\b#i',
-						function ( $c ) use ( &$i, $etykiety ) {
-							$e = $etykiety[ $i++ ] ?? '';
+						function ( $c ) use ( &$i, $labels ) {
+							$e = $labels[ $i++ ] ?? '';
 							return ( 'td' === strtolower( $c[1] ) && '' !== $e ) ? '<td data-label="' . esc_attr( $e ) . '"' : $c[0];
 						},
 						$r[1]
@@ -203,24 +203,24 @@ add_filter(
  * @param string $html Content HTML.
  * @return string
  */
-function zhr_okreg_luki( $html ) {
+function zhr_okreg_placeholders( $html ) {
 	if ( ! str_contains( (string) $html, '[DO ' ) ) {
 		return $html;
 	}
-	$pomin  = '';
-	$czesci = wp_html_split( $html );
-	foreach ( $czesci as $i => $c ) {
+	$skip  = '';
+	$parts = wp_html_split( $html );
+	foreach ( $parts as $i => $c ) {
 		if ( '<' === ( $c[0] ?? '' ) ) {
-			if ( preg_match( '#^<(/?)(script|style|textarea|title|option|svg|mark)\b#i', $c, $m ) && ( '' === $pomin || strtolower( $m[2] ) === $pomin ) ) {
-				$pomin = '/' === $m[1] || str_ends_with( $c, '/>' ) ? '' : strtolower( $m[2] );
+			if ( preg_match( '#^<(/?)(script|style|textarea|title|option|svg|mark)\b#i', $c, $m ) && ( '' === $skip || strtolower( $m[2] ) === $skip ) ) {
+				$skip = '/' === $m[1] || str_ends_with( $c, '/>' ) ? '' : strtolower( $m[2] );
 			}
 			continue;
 		}
-		if ( '' === $pomin && str_contains( $c, '[DO ' ) ) {
-			$czesci[ $i ] = preg_replace( '/\[DO (?:UZUPEŁNIENIA|POTWIERDZENIA|WYBORU)\b[^\[\]]*\]/u', '<mark class="zo-luka">$0</mark>', $c );
+		if ( '' === $skip && str_contains( $c, '[DO ' ) ) {
+			$parts[ $i ] = preg_replace( '/\[DO (?:UZUPEŁNIENIA|POTWIERDZENIA|WYBORU)\b[^\[\]]*\]/u', '<mark class="zo-luka">$0</mark>', $c );
 		}
 	}
-	return implode( '', $czesci );
+	return implode( '', $parts );
 }
 add_filter( 'the_content', 'zhr_okreg_luki', 20 );
 
@@ -261,15 +261,15 @@ add_filter(
 		if ( ! str_contains( (string) ( $block['attrs']['className'] ?? '' ), 'is-style-kroki' ) ) {
 			return $html;
 		}
-		$poziom = 0;
+		$level = 0;
 		return preg_replace_callback(
 			'#<(/?)(ol|ul)\b[^>]*>|(<li\b[^>]*>)\s*<strong>(.*?)</strong>#s',
-			static function ( $m ) use ( &$poziom ) {
+			static function ( $m ) use ( &$level ) {
 				if ( '' !== ( $m[2] ?? '' ) ) {
-					$poziom += '/' === $m[1] ? -1 : 1;
+					$level += '/' === $m[1] ? -1 : 1;
 					return $m[0];
 				}
-				return 1 === $poziom ? $m[3] . '<h3 class="zo-krok__t">' . $m[4] . '</h3>' : $m[0];
+				return 1 === $level ? $m[3] . '<h3 class="zo-krok__t">' . $m[4] . '</h3>' : $m[0];
 			},
 			$html
 		);
@@ -308,12 +308,12 @@ add_filter(
  */
 add_filter(
 	'render_block_data',
-	static function ( $blok ) {
+	static function ( $block_item ) {
 		// „var(u002du002d…)”: pages from the 0.12.2 kit (saving without wp_slash lost the „\” from \u002d\u002d), fixed at render time.
-		if ( in_array( $blok['attrs']['layout']['contentSize'] ?? '', array( '75rem', 'var(u002du002dzo-szerokosc)' ), true ) ) {
-			$blok['attrs']['layout']['contentSize'] = 'var(--zo-szerokosc)';
+		if ( in_array( $block_item['attrs']['layout']['contentSize'] ?? '', array( '75rem', 'var(u002du002dzo-szerokosc)' ), true ) ) {
+			$block_item['attrs']['layout']['contentSize'] = 'var(--zo-szerokosc)';
 		}
-		return $blok;
+		return $block_item;
 	}
 );
 
@@ -323,8 +323,8 @@ add_filter(
  */
 add_filter(
 	'render_block_core/group',
-	static function ( $html, $blok ) {
-		if ( ! str_contains( (string) ( $blok['attrs']['className'] ?? '' ), 'zo-aktualizacja' ) || ! is_page() ) {
+	static function ( $html, $block_item ) {
+		if ( ! str_contains( (string) ( $block_item['attrs']['className'] ?? '' ), 'zo-aktualizacja' ) || ! is_page() ) {
 			return $html;
 		}
 		$id = get_queried_object_id();
@@ -345,8 +345,8 @@ add_filter(
 // Name in the mobile header with the „ZHR” suffix as in the mockup (.brand strong::after, N11), when the site title lacks it.
 add_filter(
 	'render_block_core/site-title',
-	static function ( $html, $blok ) {
-		if ( ! str_contains( (string) ( $blok['attrs']['className'] ?? '' ), 'zo-brand__title' ) || str_contains( get_bloginfo( 'name' ), 'ZHR' ) ) {
+	static function ( $html, $block_item ) {
+		if ( ! str_contains( (string) ( $block_item['attrs']['className'] ?? '' ), 'zo-brand__title' ) || str_contains( get_bloginfo( 'name' ), 'ZHR' ) ) {
 			return $html;
 		}
 		return preg_replace( '#</a>#', '<span class="zo-brand__zhr"> ZHR</span></a>', (string) $html, 1 );
@@ -354,3 +354,18 @@ add_filter(
 	10,
 	2
 );
+
+// Old function names (T449, 0.13.0): silent aliases, kept for at least one release. Generated.
+
+if ( ! function_exists( 'zhr_okreg_luki' ) ) {
+	/**
+	 * Old name, kept for sites that call it.
+	 *
+	 * @deprecated 0.13.0 Use zhr_okreg_placeholders().
+	 * @param mixed ...$args Arguments of zhr_okreg_placeholders().
+	 * @return mixed
+	 */
+	function zhr_okreg_luki( ...$args ) {
+		return zhr_okreg_placeholders( ...$args );
+	}
+}

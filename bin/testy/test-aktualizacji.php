@@ -13,31 +13,31 @@
 if ( ! defined( 'WP_CLI' ) ) {
 	exit;
 }
-$etap   = $args[0] ?? '';
-$n      = 0;
-$ok     = static function ( $warunek, $opis ) use ( &$n ) {
-	if ( ! $warunek ) {
-		throw new RuntimeException( 'FAIL: ' . $opis ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- test w WP-CLI.
+$stage    = $args[0] ?? '';
+$n        = 0;
+$ok       = static function ( $condition, $description ) use ( &$n ) {
+	if ( ! $condition ) {
+		throw new RuntimeException( 'FAIL: ' . $description ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- test w WP-CLI.
 	}
 	++$n;
 };
-$wersje = static fn() => array(
+$versions = static fn() => array(
 	'motyw'   => wp_get_theme( 'zhr-okreg' )->get( 'Version' ),
 	'wtyczka' => get_file_data( WP_PLUGIN_DIR . '/zhr-okreg-ustawienia/zhr-okreg-ustawienia.php', array( 'v' => 'Version' ) )['v'],
 );
-$stan   = static function () {
-	$szablon = get_block_template( 'zhr-okreg//page' );
-	$blok    = get_post( zhr_okreg_synchronizowany( 'kontakt-skrot', true ) );
+$state    = static function () {
+	$template   = get_block_template( 'zhr-okreg//page' );
+	$block_item = get_post( zhr_okreg_synced_pattern( 'kontakt-skrot', true ) );
 	return array(
-		'szablon'    => $szablon ? md5( $szablon->content ) . ':' . $szablon->source : '',
-		'ustawienia' => md5( wp_json_encode( get_option( ZHR_OKREG_OPCJA ) ) ),
-		'wzorzec'    => $blok ? md5( $blok->post_content ) : '',
+		'szablon'    => $template ? md5( $template->content ) . ':' . $template->source : '',
+		'ustawienia' => md5( wp_json_encode( get_option( ZHR_OKREG_OPTION ) ) ),
+		'wzorzec'    => $block_item ? md5( $block_item->post_content ) : '',
 	);
 };
 
-if ( 'przygotuj' === $etap ) {
-	if ( ! zhr_okreg_synchronizowany( 'kontakt-skrot', true ) ) {
-		zhr_okreg_utworz_strony();
+if ( 'przygotuj' === $stage ) {
+	if ( ! zhr_okreg_synced_pattern( 'kontakt-skrot', true ) ) {
+		zhr_okreg_create_pages();
 	}
 	// Template customization as the site editor saves it (wp_template post assigned to the theme).
 	foreach ( get_posts(
@@ -50,18 +50,18 @@ if ( 'przygotuj' === $etap ) {
 	) as $stary ) {
 		wp_delete_post( $stary->ID, true );
 	}
-	$plik = get_block_template( 'zhr-okreg//page' );
+	$file = get_block_template( 'zhr-okreg//page' );
 	$tpl  = wp_insert_post(
 		array(
 			'post_type'    => 'wp_template',
 			'post_status'  => 'publish',
 			'post_name'    => 'page',
 			'post_title'   => 'Strony',
-			'post_content' => str_replace( '<!-- wp:template-part {"slug":"footer"', "<!-- wp:paragraph -->\n<p>Dostosowanie okręgu w szablonie</p>\n<!-- /wp:paragraph -->\n<!-- wp:template-part {\"slug\":\"footer\"", $plik->content ),
+			'post_content' => str_replace( '<!-- wp:template-part {"slug":"footer"', "<!-- wp:paragraph -->\n<p>Dostosowanie okręgu w szablonie</p>\n<!-- /wp:paragraph -->\n<!-- wp:template-part {\"slug\":\"footer\"", $file->content ),
 		)
 	);
 	wp_set_object_terms( $tpl, 'zhr-okreg', 'wp_theme' );
-	$b = get_post( zhr_okreg_synchronizowany( 'kontakt-skrot', true ) );
+	$b = get_post( zhr_okreg_synced_pattern( 'kontakt-skrot', true ) );
 	wp_update_post(
 		array(
 			'ID'           => $b->ID,
@@ -71,28 +71,28 @@ if ( 'przygotuj' === $etap ) {
 	update_option(
 		'zhr_okreg_test_aktualizacji',
 		array(
-			'wersje' => $wersje(),
-			'stan'   => $stan(),
+			'wersje' => $versions(),
+			'stan'   => $state(),
 		),
 		false
 	);
 	$ok( 'custom' === get_block_template( 'zhr-okreg//page' )->source && str_contains( get_block_template( 'zhr-okreg//page' )->content, 'Dostosowanie okręgu w szablonie' ), 'customized template (source: database)' );
-	WP_CLI::success( "Customizations prepared (versions: {$wersje()['motyw']} / {$wersje()['wtyczka']}). OK $n" );
+	WP_CLI::success( "Customizations prepared (versions: {$versions()['motyw']} / {$versions()['wtyczka']}). OK $n" );
 	return;
 }
-if ( 'sprawdz' !== $etap ) {
+if ( 'sprawdz' !== $stage ) {
 	WP_CLI::error( 'Stage: przygotuj | sprawdz' );
 }
-$przed = get_option( 'zhr_okreg_test_aktualizacji' );
-$ok( is_array( $przed ), 'run the „przygotuj” stage first' );
-$teraz = $wersje();
-$ok( version_compare( $teraz['motyw'], $przed['wersje']['motyw'], '>' ), 'theme updated' );
-$ok( version_compare( $teraz['wtyczka'], $przed['wersje']['wtyczka'], '>' ), 'plugin updated' );
-foreach ( $stan() as $k => $v ) {
-	$ok( $v === $przed['stan'][ $k ], "customization preserved: $k" );
+$before = get_option( 'zhr_okreg_test_aktualizacji' );
+$ok( is_array( $before ), 'run the „przygotuj” stage first' );
+$now = $versions();
+$ok( version_compare( $now['motyw'], $before['wersje']['motyw'], '>' ), 'theme updated' );
+$ok( version_compare( $now['wtyczka'], $before['wersje']['wtyczka'], '>' ), 'plugin updated' );
+foreach ( $state() as $k => $v ) {
+	$ok( $v === $before['stan'][ $k ], "customization preserved: $k" );
 }
 $ok( str_contains( (string) get_block_template( 'zhr-okreg//page' )->content, 'Dostosowanie okręgu w szablonie' ), 'template from the editor still used' );
 $ok( str_contains( do_blocks( '<!-- wp:pattern {"slug":"zhr-okreg/kontakt-skrot"} /-->' ), 'Masz pytanie do okręgu?' ), 'synced pattern still used' );
-$ok( '' !== zhr_okreg_wartosc( 'email' ), 'district settings still read' );
+$ok( '' !== zhr_okreg_value( 'email' ), 'district settings still read' );
 delete_option( 'zhr_okreg_test_aktualizacji' );
-WP_CLI::success( "Update {$przed['wersje']['motyw']} → {$teraz['motyw']} preserved the customizations. OK $n" );
+WP_CLI::success( "Update {$before['wersje']['motyw']} → {$now['motyw']} preserved the customizations. OK $n" );
