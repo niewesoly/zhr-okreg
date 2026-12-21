@@ -262,12 +262,13 @@ Do not use real sheets of any district, neither in tests nor in screenshots.
 | `wp eval-file /bin-zo/testy/test-bloki.php` | CSV from the Sheet, Google addresses and validation on save (secret iCal), escaping, fallback copy (7 days), „Odśwież teraz”, administrator hints, calendar, contacts, „Na tej stronie”, SEO, gaps `zo-luka`, breadcrumb parent (core and Yoast) |
 | `wp eval-file /bin-zo/testy/test-jednostki.php` | unit list: point in polygon, PRG boundaries (known points), mapping of the fictional recording `testy/dane/spis-jednostek.json` (no coordinates, longitude −338, bad slug, HTML in the name), types, synchronisation only in WP-Cron (display = 0 requests), last copy on errors and retry in 1 h, 30 days, „Pobierz spis teraz”, settings, render and screen; unit profiles (`testy/dane/spis-karty.json`: tags, bad e-mail, `javascript:`, `ftp:`, duplicates, > 4 links, troop leader data in the response — not stored), error 500 and an old copy, 30 days, e-mail switch (database cleanup, refetch), voivodeship change |
 | `node bin/testy/jednostki.mjs URL SZER [axe.js]` | layout by block width (number of columns, nothing overflows, names without word breaks, buttons on one line — run it for a wide block and in the content column); the block's search in the browser: without JS the list and navigation, with JS the bar with a label, search without Polish diacritics, counts on the buttons and in the headings, live region with inflection, no results, Esc, type from the keyboard, axe; works on any data |
+| `wp eval-file /bin-zo/testy/test-compat.php` | old names after T449: all 0.12.9 functions and constants exist with the same values, hooks keep the old callback names and priorities, old names return the results recorded on 0.12.9 (`testy/dane/compat-0.12.9.json`) |
 | `wp eval-file /bin-zo/testy/test-strony.php` | starter kit: creation, idempotency, no overwriting, privacy page, `a11y-*` statement, trash only for untouched sample content (IDs 1–3 restored), breadcrumb parent |
 | `wp eval-file …/test-aktualizacji.php przygotuj\|sprawdz` | update N−1 → N from the manifest keeps customisations (install from packages, `ZHR_OKREG_MANIFEST`) |
 | `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | header and menu overlay from the keyboard, axe |
 | `node bin/testy/szerokosc.mjs URL…` | no page is wider than the window at 390 / 768 / 1280 / 1440 px, a collapsed FAQ question is 56 px (longer ones: text + 20 px), welcome buttons on mobile ≥ 48 px; data: `wp eval-file /bin-zo/testy/dane/szeroka-tabela.php` (kit, codes sheet with 5 columns without Google, page `/test-szeroka-tabela/` with wide tables in columns; `… usun` cleans up) — run it for all kit pages and this page |
 | `node bin/testy/budzet.mjs URL…` | LCP ≤ 2.5 s, CLS 0, transfer ≤ 500 KB, JS ≤ 30 KB, 0 third-party domains |
-| `node bin/testy/regresja.mjs --adresy … --baza … --wyniki …` | visual regression + axe 390/1440 (keep a baseline with district data outside the repository) |
+| `node bin/testy/regresja.mjs --adresy … --baza … --wyniki …` | visual regression + axe, `--widths` (default 390,1440; keep a baseline with district data outside the repository) |
 | `bin/testy/wyciek.sh ADRES\|- LISTA` | no forbidden strings in published pages, files and the **whole git history**; PATH+term exceptions in `bin/testy/wyciek-dozwolone.txt` (the names of the 16 voivodeships only in `inc/jednostki.php` and `test-jednostki.php`) |
 
 Every PHP test ends with `Success: …` or `Error: …`. In addition: PHPCS WordPress-Extra 0 issues, axe 0 and Nu validator 0
@@ -329,6 +330,105 @@ A district installs two ZIP packages and configures everything in wp-admin: „U
 logo for dark backgrounds, outline), Identity (name, logo), style variant, „Utwórz brakujące strony”, gaps, menu.
 Guide (Polish): [`instrukcja-administratora.md`](instrukcja-administratora.md). If a district needs something "in code"
 (a different colour, its own field), that is a product change for all districts — not one district's branch.
+
+## Old names (T449, 0.13.0)
+
+Since 0.13.0 the PHP functions and constants have English names. Every old function name still works as a silent
+alias (no deprecation notice) in `plugin/…/inc/deprecated.php` (theme: end of `functions.php`), and every old
+constant is still defined with the same value; the new constant is defined from the old one. Hooks stay registered
+under the old callback names, so `remove_action()`/`remove_filter()` with an old name keeps working. In 0.13.0 the
+theme still calls the plugin's old names. The aliases are removed in a later, announced release.
+`bin/testy/test-compat.php` checks the old names against 0.12.9.
+
+Not renamed (contracts): option, meta, transient, cron hook and filter names, nonces and admin-post actions, block,
+pattern and template names and attributes, gettext strings, manifest keys, env vars and CLI flags, file names.
+
+| Old function | New function |
+|---|---|
+| `zhr_okreg_aktualizacja()` | `zhr_okreg_update_data()` |
+| `zhr_okreg_arkusz_blad()` | `zhr_okreg_sheet_error()` |
+| `zhr_okreg_arkusz_csv_url()` | `zhr_okreg_sheet_csv_url()` |
+| `zhr_okreg_arkusz_dane()` | `zhr_okreg_sheet_data()` |
+| `zhr_okreg_arkusz_odswiez()` | `zhr_okreg_sheet_refresh()` |
+| `zhr_okreg_arkusz_tabela()` | `zhr_okreg_sheet_table()` |
+| `zhr_okreg_bez_rocket_loadera()` | `zhr_okreg_skip_rocket_loader()` |
+| `zhr_okreg_bez_ukrywania_email()` | `zhr_okreg_no_email_obfuscation()` |
+| `zhr_okreg_blad_zapisu()` | `zhr_okreg_save_error()` |
+| `zhr_okreg_brak_danych()` | `zhr_okreg_no_data_hint()` |
+| `zhr_okreg_csv_wiersze()` | `zhr_okreg_csv_rows()` |
+| `zhr_okreg_ekran()` | `zhr_okreg_settings_screen()` |
+| `zhr_okreg_funkcje()` | `zhr_okreg_role_titles()` |
+| `zhr_okreg_google_blad()` | `zhr_okreg_google_error()` |
+| `zhr_okreg_granice()` | `zhr_okreg_boundaries()` |
+| `zhr_okreg_jednostki_lista()` | `zhr_okreg_unit_list()` |
+| `zhr_okreg_jednostki_okregu()` | `zhr_okreg_district_units()` |
+| `zhr_okreg_jest_wtyczka_seo()` | `zhr_okreg_has_seo_plugin()` |
+| `zhr_okreg_kalendarz_embed()` | `zhr_okreg_calendar_embed()` |
+| `zhr_okreg_kalendarz_ical()` | `zhr_okreg_calendar_ical()` |
+| `zhr_okreg_karta_mapuj()` | `zhr_okreg_profile_map()` |
+| `zhr_okreg_karty()` | `zhr_okreg_profiles()` |
+| `zhr_okreg_karty_pobierz()` | `zhr_okreg_profiles_fetch()` |
+| `zhr_okreg_karty_wyczysc()` | `zhr_okreg_profiles_clear()` |
+| `zhr_okreg_karty_zapisane()` | `zhr_okreg_profiles_saved()` |
+| `zhr_okreg_kit_synchronizowane()` | `zhr_okreg_kit_synced_patterns()` |
+| `zhr_okreg_klucze()` | `zhr_okreg_keys()` |
+| `zhr_okreg_linki_jednostki()` | `zhr_okreg_unit_links()` |
+| `zhr_okreg_luki()` | `zhr_okreg_placeholders()` |
+| `zhr_okreg_manifest_wymus()` | `zhr_okreg_manifest_force_check()` |
+| `zhr_okreg_naglowki_h2()` | `zhr_okreg_h2_headings()` |
+| `zhr_okreg_numery()` | `zhr_okreg_phone_numbers()` |
+| `zhr_okreg_oczysc()` | `zhr_okreg_sanitize()` |
+| `zhr_okreg_odmiana()` | `zhr_okreg_plural()` |
+| `zhr_okreg_okruszki_podmien()` | `zhr_okreg_breadcrumbs_replace()` |
+| `zhr_okreg_organizacja()` | `zhr_okreg_organization()` |
+| `zhr_okreg_podpowiedz()` | `zhr_okreg_admin_hint()` |
+| `zhr_okreg_pokaz_email()` | `zhr_okreg_show_email()` |
+| `zhr_okreg_pola()` | `zhr_okreg_fields()` |
+| `zhr_okreg_pola_obrazy()` | `zhr_okreg_image_fields()` |
+| `zhr_okreg_pola_tak_nie()` | `zhr_okreg_yes_no_fields()` |
+| `zhr_okreg_pole()` | `zhr_okreg_field()` |
+| `zhr_okreg_przewijana()` | `zhr_okreg_scrollable()` |
+| `zhr_okreg_przykladowa_tresc()` | `zhr_okreg_sample_content()` |
+| `zhr_okreg_punkt_w_pierscieniach()` | `zhr_okreg_point_in_rings()` |
+| `zhr_okreg_rodzic_okruszkow()` | `zhr_okreg_breadcrumb_parent()` |
+| `zhr_okreg_sekcja()` | `zhr_okreg_section()` |
+| `zhr_okreg_spis_blad()` | `zhr_okreg_registry_error()` |
+| `zhr_okreg_spis_dane()` | `zhr_okreg_registry_data()` |
+| `zhr_okreg_spis_mapuj()` | `zhr_okreg_registry_map()` |
+| `zhr_okreg_spis_odswiez()` | `zhr_okreg_registry_refresh()` |
+| `zhr_okreg_spis_pobierz()` | `zhr_okreg_registry_fetch()` |
+| `zhr_okreg_spis_sekcja()` | `zhr_okreg_registry_section()` |
+| `zhr_okreg_spis_zaplanuj()` | `zhr_okreg_registry_schedule()` |
+| `zhr_okreg_stan_strony()` | `zhr_okreg_page_state()` |
+| `zhr_okreg_strona_okregu()` | `zhr_okreg_district_page()` |
+| `zhr_okreg_strony_linkowane()` | `zhr_okreg_linked_pages()` |
+| `zhr_okreg_strony_obowiazkowe()` | `zhr_okreg_required_pages()` |
+| `zhr_okreg_synchronizowany()` | `zhr_okreg_synced_pattern()` |
+| `zhr_okreg_tel_linki()` | `zhr_okreg_tel_links()` |
+| `zhr_okreg_tresc_wzorca()` | `zhr_okreg_pattern_content()` |
+| `zhr_okreg_typ_jednostki()` | `zhr_okreg_unit_type()` |
+| `zhr_okreg_typy_jednostek()` | `zhr_okreg_unit_types()` |
+| `zhr_okreg_ustawienia()` | `zhr_okreg_settings()` |
+| `zhr_okreg_utworz_strony()` | `zhr_okreg_create_pages()` |
+| `zhr_okreg_wartosc()` | `zhr_okreg_value()` |
+| `zhr_okreg_wojewodztwa()` | `zhr_okreg_voivodeships()` |
+| `zhr_okreg_wojewodztwa_punktu()` | `zhr_okreg_point_voivodeships()` |
+| `zhr_okreg_wybrane_wojewodztwa()` | `zhr_okreg_selected_voivodeships()` |
+
+| Old constant | New constant |
+|---|---|
+| `ZHR_OKREG_ARKUSZ_KOPIA` | `ZHR_OKREG_SHEET_COPY_MAX_AGE` |
+| `ZHR_OKREG_KARTY_CRON` | `ZHR_OKREG_PROFILES_CRON` |
+| `ZHR_OKREG_KARTY_PRZEBIEG` | `ZHR_OKREG_PROFILES_RUN_SECONDS` |
+| `ZHR_OKREG_KARTY_WIEK` | `ZHR_OKREG_PROFILES_MAX_AGE` |
+| `ZHR_OKREG_MANIFEST_DOMYSLNY` | `ZHR_OKREG_MANIFEST_DEFAULT` |
+| `ZHR_OKREG_OPCJA` | `ZHR_OKREG_OPTION` |
+| `ZHR_OKREG_RODZIC_OKRUSZKOW` | `ZHR_OKREG_BREADCRUMB_PARENT_META` |
+| `ZHR_OKREG_ROLE_WIERSZE` | `ZHR_OKREG_ROLE_ROWS` |
+| `ZHR_OKREG_SPIS_CRON` | `ZHR_OKREG_REGISTRY_CRON` |
+| `ZHR_OKREG_SPIS_KOPIA` | `ZHR_OKREG_REGISTRY_COPY_MAX_AGE` |
+| `ZHR_OKREG_SPIS_STRONA` | `ZHR_OKREG_REGISTRY_PAGE` |
+| `ZHR_OKREG_SPIS_URL` | `ZHR_OKREG_REGISTRY_URL` |
 
 ## What is never in the repository
 - **Data of any district**: names, addresses, phones, e-mails, the district's NIP/REGON/KRS, surnames, unit names, sheet
