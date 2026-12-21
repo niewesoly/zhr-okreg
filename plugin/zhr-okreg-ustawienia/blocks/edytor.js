@@ -1,4 +1,4 @@
-/* Edytor: rejestracja bloków dynamicznych wtyczki (podgląd z serwera, bez budowania). */
+/* Editor: registration of the plugin dynamic blocks (server-side preview, no build step). */
 ( function ( wp ) {
 	const { registerBlockType } = wp.blocks;
 	const el = wp.element.createElement;

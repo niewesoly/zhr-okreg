@@ -1,57 +1,57 @@
-# ZHR Okręg — motyw WordPress dla okręgów ZHR
+# ZHR Okręg — WordPress theme for ZHR districts
 
-Wersja: 0.12.8
+Version: 0.12.9
 
-> Slug `zhr-okreg` (katalog motywu, wtyczka `zhr-okreg-ustawienia`, prefiksy) jest **ostateczny**. Nazwa wyświetlana i paleta są **robocze** — do uzgodnienia z centralą ZHR przed udostępnieniem innym okręgom.
+> The slug `zhr-okreg` (theme directory, plugin `zhr-okreg-ustawienia`, prefixes) is **final**. The display name and the palette are **provisional** — to be agreed with ZHR headquarters before sharing with other districts.
 
-Motyw blokowy (`theme/zhr-okreg`) i wtyczka z ustawieniami okręgu (`plugin/zhr-okreg-ustawienia`). Żadne dane konkretnego
-okręgu nie są zapisane w kodzie: nazwa i logo pochodzą z ustawień WordPressa, a adres, kontakty, KRS, adresy kalendarza
-i arkuszy — z ekranu „Ustawienia okręgu” (wtyczka).
+A block theme (`theme/zhr-okreg`) and a district settings plugin (`plugin/zhr-okreg-ustawienia`). No data of any specific
+district is stored in the code: the name and logo come from the WordPress settings, and the address, contacts, KRS, calendar
+and sheet addresses — from the „Ustawienia okręgu” screen (plugin).
 
-## Dla administratora okręgu
-Instrukcja instalacji i konfiguracji: [`docs/instrukcja-administratora.md`](docs/instrukcja-administratora.md);
-co wolno redakcji: [`docs/redakcja.md`](docs/redakcja.md).
+## For the district administrator
+Installation and configuration guide (Polish): [`docs/instrukcja-administratora.md`](docs/instrukcja-administratora.md);
+what editors may do (Polish): [`docs/redakcja.md`](docs/redakcja.md).
 
-## Dla dewelopera
-Układ kodu, lokalne środowisko (podman), powiązania i bloki, testy, wydanie, aktualizacje, Cloudflare, czego nie
-trzymać w repozytorium: [`docs/deweloper.md`](docs/deweloper.md).
+## For the developer
+Code layout, local environment (podman), bindings and blocks, tests, release, updates, Cloudflare, what not to
+keep in the repository: [`docs/deweloper.md`](docs/deweloper.md).
 
-## Wymagania
-WordPress 7.2+, PHP 8.3+. Bez innych wtyczek.
+## Requirements
+WordPress 7.2+, PHP 8.3+. No other plugins.
 
-## Struktura
-| Ścieżka | Zawartość |
+## Structure
+| Path | Contents |
 |---|---|
-| `theme/zhr-okreg/` | motyw: `theme.json` (tokeny), `templates/`, `parts/`, `patterns/` (sekcje i strony startowe), `styles/` (warianty kolorów), `assets/` (CSS, JS kopiowania, czcionki, poziomice) |
-| `plugin/zhr-okreg-ustawienia/` | `inc/dane.php` (model danych, `zhr_okreg_wartosc()`), `ekran.php` (ustawienia), `powiazania.php` (źródło powiązań `zhr-okreg/ustawienia`), `bloki.php` + `blocks/` (arkusz, kalendarz, podstrony, kontakty), `strony.php` (kit startowy), `seo.php`, `aktualizacje.php`, `bezpieczenstwo.php` |
-| `zhr-okreg.conf` | slug, nazwa, text domain, prefiks, wersja, identyfikator aktualizacji — jedno miejsce |
-| `bin/wydanie.sh` | wydanie: wersja → nagłówki → bramki → `dist/*.zip`, `SHA256SUMS`, notka, `manifest.json` |
-| `bin/zmien-slug.sh` | zmiana nazwy technicznej — nieużywana (slug ostateczny) |
-| `bin/testy/` | testy (opis niżej) |
-| `docs/` | instrukcje (PL) |
+| `theme/zhr-okreg/` | theme: `theme.json` (tokens), `templates/`, `parts/`, `patterns/` (sections and starter pages), `styles/` (colour variants), `assets/` (CSS, copy JS, fonts, contour lines) |
+| `plugin/zhr-okreg-ustawienia/` | `inc/dane.php` (data model, `zhr_okreg_wartosc()`), `ekran.php` (settings), `powiazania.php` (binding source `zhr-okreg/ustawienia`), `bloki.php` + `blocks/` (sheet, calendar, subpages, contacts), `strony.php` (starter kit), `seo.php`, `aktualizacje.php`, `bezpieczenstwo.php` |
+| `zhr-okreg.conf` | slug, name, text domain, prefix, version, update identifier — a single place |
+| `bin/wydanie.sh` | release: version → headers → gates → `dist/*.zip`, `SHA256SUMS`, note, `manifest.json` |
+| `bin/zmien-slug.sh` | technical name change — unused (the slug is final) |
+| `bin/testy/` | tests (described below) |
+| `docs/` | guides (PL) |
 
-## Testy i bramki
-| Polecenie | Co sprawdza |
+## Tests and gates
+| Command | What it checks |
 |---|---|
-| `wp eval-file bin/testy/test-ustawienia.php` | model danych i powiązania (KRS, administrator danych, formy funkcji, ukrywanie pustych) |
-| `wp eval-file bin/testy/test-bloki.php` | CSV z Arkusza, adresy Google, escapowanie, kopia zapasowa, kalendarz, kontakty, SEO |
-| `wp eval-file bin/testy/test-strony.php` | kit startowy: tworzenie, idempotencja, brak nadpisania, strona prywatności, deklaracja `a11y-*` |
-| `wp eval-file bin/testy/test-aktualizacji.php przygotuj\|sprawdz` | aktualizacja N−1 → N zachowuje dostosowania |
-| `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | nagłówek i nakładka menu z klawiatury, axe |
-| `node bin/testy/budzet.mjs URL…` | budżet wydajności (LCP, CLS, wagi, obce domeny) |
-| `node bin/testy/regresja.mjs --adresy … --baza …` | regresja wizualna + axe (bazę trzymaj poza repozytorium, jeśli zawiera dane okręgu) |
-| `bin/testy/wyciek.sh ADRES\|- LISTA` | brak danych konkretnego okręgu w stronach, plikach i **historii git** |
+| `wp eval-file bin/testy/test-ustawienia.php` | data model and bindings (KRS, data controller, role forms, hiding empty ones) |
+| `wp eval-file bin/testy/test-bloki.php` | CSV from the Sheet, Google addresses, escaping, fallback copy, calendar, contacts, SEO |
+| `wp eval-file bin/testy/test-strony.php` | starter kit: creation, idempotency, no overwriting, privacy page, `a11y-*` statement |
+| `wp eval-file bin/testy/test-aktualizacji.php przygotuj\|sprawdz` | update N−1 → N keeps customisations |
+| `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | header and menu overlay from the keyboard, axe |
+| `node bin/testy/budzet.mjs URL…` | performance budget (LCP, CLS, weights, third-party domains) |
+| `node bin/testy/regresja.mjs --adresy … --baza …` | visual regression + axe (keep the baseline outside the repository if it contains district data) |
+| `bin/testy/wyciek.sh ADRES\|- LISTA` | no data of a specific district in pages, files and **git history** |
 
-PHPCS: standard WordPress-Extra, 0 uwag. Wydanie: `ZHR_LISTA_ZAKAZANYCH=… bin/wydanie.sh` (niczego nie publikuje).
+PHPCS: WordPress-Extra standard, 0 issues. Release: `ZHR_LISTA_ZAKAZANYCH=… bin/wydanie.sh` (publishes nothing).
 
-## Zasady
-- Dane okręgu tylko w ustawieniach; w repozytorium (także w historii) brak danych żadnego okręgu — sprawdza to test „wycieku”
-  z listą ciągów trzymaną poza repozytorium. Zrzuty w `docs/img/` wyłącznie z fikcyjnego „Okręgu Przykładowego”.
-- Dostępność: WCAG 2.1 AA (polska ustawa) jako minimum, 2.2 AA jako cel; axe 0, walidator HTML (Nu) 0.
-- Animacje tylko `transform`/`opacity`, z `prefers-reduced-motion`; bez przesunięć układu (CLS 0).
-- Tokeny tylko w `theme.json` (bez „magicznych liczb” w CSS); czcionki lokalne (podzbiory latin i polskie znaki), 0 zasobów zewnętrznych.
-- Wzory (poziomice, kontur) nigdy pod akapitem, tabelą, listą ani formularzem.
+## Rules
+- District data only in the settings; the repository (history included) holds no data of any district — the "leak" test checks this
+  with a list of strings kept outside the repository. Screenshots in `docs/img/` only from the fictional „Okręgu Przykładowego”.
+- Accessibility: WCAG 2.1 AA (Polish law) as the minimum, 2.2 AA as the target; axe 0, HTML validator (Nu) 0.
+- Animations only `transform`/`opacity`, with `prefers-reduced-motion`; no layout shifts (CLS 0).
+- Tokens only in `theme.json` (no "magic numbers" in CSS); local fonts (latin subsets and Polish characters), 0 external resources.
+- Patterns (contour lines, outline) never under a paragraph, table, list or form.
 
-## Licencja
-GPL-2.0-or-later (plik `LICENSE`). Czcionki: Poppins i Arimo — SIL OFL 1.1 (`theme/zhr-okreg/assets/fonts/LICENSE-OFL.txt`;
-Arimo potwierdzone w tabeli „name” plików: Copyright 2020 The Arimo Project Authors, licencja openfontlicense.org).
+## Licence
+GPL-2.0-or-later (file `LICENSE`). Fonts: Poppins and Arimo — SIL OFL 1.1 (`theme/zhr-okreg/assets/fonts/LICENSE-OFL.txt`;
+Arimo confirmed in the „name” table of the files: Copyright 2020 The Arimo Project Authors, licence openfontlicense.org).

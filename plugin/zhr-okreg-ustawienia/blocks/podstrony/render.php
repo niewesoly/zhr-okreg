@@ -1,10 +1,10 @@
 <?php
 /**
- * Blok „Karty podstron”: dzieci bieżącej strony, kolejność menu_order, opis = zajawka.
+ * Block „Karty podstron”: children of the current page, menu_order order, description = excerpt.
  *
  * @package zhr-okreg-ustawienia
- * @var array    $attributes Atrybuty bloku.
- * @var WP_Block $block      Blok (kontekst postId).
+ * @var array    $attributes Block attributes.
+ * @var WP_Block $block      Block (postId context).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -21,7 +21,7 @@ if ( ! $zhr_dzieci ) {
 	return;
 }
 $zhr_naglowek = trim( (string) ( $attributes['naglowek'] ?? '' ) );
-$zhr_poziom   = '' !== $zhr_naglowek ? 'h3' : 'h2'; // Karty pod nagłówkiem sekcji (h2) albo same jako h2 — bez skoku h1 → h3.
+$zhr_poziom   = '' !== $zhr_naglowek ? 'h3' : 'h2'; // Cards under a section heading (h2) or as h2 themselves — no jump h1 → h3.
 ?>
 <div <?php echo get_block_wrapper_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- funkcja rdzenia zwraca bezpieczne atrybuty. ?>>
 	<?php if ( '' !== $zhr_naglowek ) : ?>

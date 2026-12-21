@@ -1,10 +1,10 @@
 <?php
 /**
- * Dane do testu „żadna strona szersza niż okno” (bin/testy/szerokosc.mjs), tylko lokalnie:
- *   wp eval-file szeroka-tabela.php        — kit stron + szeroki arkusz kodów (5 kolumn, bez Google) + strona
- *                                             /test-szeroka-tabela/ z szerokimi tabelami w kolumnach;
- *   wp eval-file szeroka-tabela.php usun   — sprzątanie (kit zostaje: usuń go osobno przed test-strony.php).
- * Dane fikcyjne.
+ * Data for the „żadna strona szersza niż okno” test (bin/testy/szerokosc.mjs), local only:
+ *   wp eval-file szeroka-tabela.php        — starter kit + wide codes sheet (5 columns, no Google) + page
+ *                                             /test-szeroka-tabela/ with wide tables in columns;
+ *   wp eval-file szeroka-tabela.php usun   — cleanup (the starter kit stays: remove it separately before test-strony.php).
+ * Fictional data.
  *
  * @package zhr-okreg
  */
@@ -26,7 +26,7 @@ if ( $usuwanie ) {
 		unset( $o['arkusz_kody'] );
 		update_option( ZHR_OKREG_OPCJA, $o );
 	}
-	WP_CLI::success( 'usunięto' );
+	WP_CLI::success( 'removed' );
 	return;
 }
 
@@ -75,4 +75,4 @@ $nowa  = wp_insert_post(
 		'post_content' => $tresc,
 	)
 );
-WP_CLI::success( "strona $nowa, arkusz kodów: 5 kolumn" );
+WP_CLI::success( "page $nowa, codes sheet: 5 columns" );

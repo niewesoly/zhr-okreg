@@ -1,5 +1,5 @@
-/* Wyszukiwarka w nagłówku (<details>): po otwarciu fokus w polu, Esc i kliknięcie poza paskiem zamykają. Bez JS działa
-   samo <details>. */
+/* Header search (<details>): on open, focus goes to the field; Esc and a click outside the bar close it. Without JS plain
+   <details> works. */
 ( () => {
 	const szukaj = document.querySelector( '.zo-szukaj' );
 	if ( ! szukaj ) {

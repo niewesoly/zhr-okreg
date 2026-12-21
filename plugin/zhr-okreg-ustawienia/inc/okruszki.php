@@ -1,9 +1,9 @@
 <?php
 /**
- * Rodzic w okruszkach: strona może pokazywać w okruszkach innego rodzica niż w drzewie stron (adres bez zmian),
- * np. „Strona główna › Dla rodziców › Jak dołączyć” przy adresie /dolacz/. Meta strony, pole w panelu dokumentu
- * edytora; używane przez blok „Okruszki” (rdzeń) i — gdy działa Yoast SEO — przez jego okruszki i JSON-LD.
- * Brak meta albo nieprawidłowa strona = prawdziwy rodzic (jak dotąd).
+ * Breadcrumb parent: a page can show a different parent in the breadcrumbs than in the page tree (URL unchanged),
+ * e.g. „Strona główna › Dla rodziców › Jak dołączyć” for the URL /dolacz/. Page meta, a field in the editor document
+ * panel; used by the „Okruszki” block (core) and, when Yoast SEO is active, by its breadcrumbs and JSON-LD.
+ * No meta or an invalid page = the real parent (as before).
  *
  * @package zhr-okreg-ustawienia
  */
@@ -31,9 +31,9 @@ add_action(
 );
 
 /**
- * Rodzic w okruszkach strony: opublikowana strona, nie ona sama, nie jej potomek, nie strona główna. 0 = brak.
+ * Breadcrumb parent of a page: a published page, not the page itself, not its descendant, not the front page. 0 = none.
  *
- * @param int $post_id Strona.
+ * @param int $post_id Page.
  * @return int
  */
 function zhr_okreg_rodzic_okruszkow( $post_id ) {
@@ -48,13 +48,13 @@ function zhr_okreg_rodzic_okruszkow( $post_id ) {
 }
 
 /**
- * Podmienia przodków strony w liście okruszków na ślad do rodzica okruszków (jego przodkowie + on). Nowe pozycje
- * wchodzą w miejsce pierwszego przodka, a bez przodków — przed bieżącą stroną (albo na koniec).
+ * Replaces the page ancestors in the breadcrumb list with the trail to the breadcrumb parent (its ancestors + itself).
+ * New items take the place of the first ancestor, and without ancestors go before the current page (or at the end).
  *
- * @param array    $pozycje   Okruszki (format rdzenia albo Yoasta).
- * @param int      $post_id   Bieżąca strona.
- * @param callable $id_pozycji fn( pozycja ) => ID strony albo 0.
- * @param callable $pozycja   fn( ID ) => nowa pozycja.
+ * @param array    $pozycje   Breadcrumbs (core or Yoast format).
+ * @param int      $post_id   Current page.
+ * @param callable $id_pozycji fn( item ) => page ID or 0.
+ * @param callable $pozycja   fn( ID ) => new item.
  * @return array
  */
 function zhr_okreg_okruszki_podmien( $pozycje, $post_id, $id_pozycji, $pozycja ) {
@@ -80,7 +80,7 @@ function zhr_okreg_okruszki_podmien( $pozycje, $post_id, $id_pozycji, $pozycja )
 	return $wynik;
 }
 
-// Blok „Okruszki” (rdzeń): pozycje to adresy; bieżąca strona — pozycja bez adresu na końcu.
+// „Okruszki” block (core): items are URLs; the current page is an item without a URL at the end.
 add_filter(
 	'block_core_breadcrumbs_items',
 	static function ( $pozycje ) {
@@ -112,7 +112,7 @@ add_filter(
 	20
 );
 
-// Yoast SEO: okruszki i BreadcrumbList w JSON-LD z tego samego filtra; bieżąca strona = ostatnia pozycja z „id”.
+// Yoast SEO: breadcrumbs and BreadcrumbList in JSON-LD come from the same filter; current page = last item with „id”.
 add_filter(
 	'wpseo_breadcrumb_links',
 	static function ( $pozycje ) {
@@ -126,7 +126,7 @@ add_filter(
 			$post_id,
 			static fn( $p ) => (int) ( $p['id'] ?? 0 ),
 			static function ( $id ) {
-				$tytul = (string) get_post_meta( $id, '_yoast_wpseo_bctitle', true ); // Tytuł w okruszkach z Yoasta, gdy ustawiony.
+				$tytul = (string) get_post_meta( $id, '_yoast_wpseo_bctitle', true ); // Breadcrumb title from Yoast, when set.
 				return array(
 					'url'  => get_permalink( $id ),
 					'text' => '' !== $tytul ? $tytul : get_the_title( $id ),
@@ -137,7 +137,7 @@ add_filter(
 	}
 );
 
-// Edytor: pole „Rodzic w okruszkach” w panelu dokumentu strony.
+// Editor: the „Rodzic w okruszkach” field in the page document panel.
 add_action(
 	'enqueue_block_editor_assets',
 	static function () {

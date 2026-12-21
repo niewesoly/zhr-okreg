@@ -1,6 +1,6 @@
 <?php
 /**
- * Kit startowy: tworzenie brakujących stron (szkice) z wzorców motywu i wzorców synchronizowanych.
+ * Starter kit: creating missing pages (drafts) from theme patterns and synced patterns.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Strony startowe: slug => [tytuł, wzorzec motywu, slug rodzica, szablon, zajawka]. Rodzic zawsze przed dziećmi.
+ * Starter pages: slug => [title, theme pattern, parent slug, template, excerpt]. Parent always before children.
  *
  * @return array<string, array{0:string,1:string,2:string,3:string,4:string}>
  */
@@ -30,7 +30,7 @@ function zhr_okreg_kit() {
 	);
 }
 
-/** Wzorce synchronizowane (wp_block) tworzone przez kit: wzorzec motywu => tytuł. */
+/** Synced patterns (wp_block) created by the kit: theme pattern => title. */
 function zhr_okreg_kit_synchronizowane() {
 	return array(
 		'pas-1-5-procent' => 'Pas 1,5%',
@@ -40,11 +40,11 @@ function zhr_okreg_kit_synchronizowane() {
 }
 
 /**
- * Identyfikator wzorca synchronizowanego utworzonego z danego wzorca motywu (0 = brak). Motyw wstawia wtedy odwołanie
- * zamiast własnej treści, więc zmiana w jednym miejscu działa na całej stronie.
+ * ID of the synced pattern created from the given theme pattern (0 = none). The theme then inserts a reference
+ * instead of its own content, so a change in one place applies to the whole site.
  *
- * @param string $wzorzec  Slug wzorca motywu bez prefiksu.
- * @param bool   $odswiez Czy przeczytać mapę z bazy ponownie (po utworzeniu wzorców).
+ * @param string $wzorzec  Theme pattern slug without the prefix.
+ * @param bool   $odswiez Whether to read the map from the database again (after creating patterns).
  * @return int
  */
 function zhr_okreg_synchronizowany( $wzorzec, $odswiez = false ) {
@@ -65,7 +65,7 @@ function zhr_okreg_synchronizowany( $wzorzec, $odswiez = false ) {
 			$k          = (string) get_post_meta( $p->ID, '_zhr_okreg_wzorzec', true );
 			$mapa[ $k ] = $mapa[ $k ] ?? $p->ID;
 		}
-		// Wzorzec synchronizowany zrobiony poza kitem (np. przy migracji, bez znacznika): po tytule z kitu albo klasie bloku.
+		// Synced pattern made outside the kit (e.g. during a migration, without the marker): by the kit title or the block class.
 		$brak = array_diff_key( zhr_okreg_kit_synchronizowane(), $mapa );
 		if ( $brak ) {
 			$znaczniki = array( 'partnerzy' => 'zo-partnerzy' );
@@ -89,18 +89,18 @@ function zhr_okreg_synchronizowany( $wzorzec, $odswiez = false ) {
 	return (int) ( $mapa[ $wzorzec ] ?? 0 );
 }
 
-/** Strony, do których prowadzą odnośniki motywu (stopka, nagłówek, menu na telefonie): slug z kitu => tytuł. */
+/** Pages the theme links to (footer, header, mobile menu): kit slug => title. */
 function zhr_okreg_strony_linkowane() {
 	return array_map( static fn( $s ) => $s[0], array_diff_key( zhr_okreg_kit(), array_flip( array( 'strona-glowna', 'skladki', 'dokumenty' ) ) ) );
 }
 
 /**
- * Opublikowana strona okręgu dla sluga z kitu: wybrana w Ustawieniach okręgu („Strony okręgu”), inaczej strona o tym
- * slugu w dowolnym miejscu drzewa, a dla polityki prywatności — strona z Ustawienia → Prywatność. Strony z migracji mają
- * często inne adresy (np. /rodzice/ zamiast /dla-rodzicow/), więc motyw nie może zakładać slugów z kitu.
+ * Published district page for a kit slug: the one selected in the district settings („Strony okręgu”), otherwise the page
+ * with that slug anywhere in the tree, and for the privacy policy the page from Ustawienia → Prywatność. Migrated pages
+ * often have different URLs (e.g. /rodzice/ instead of /dla-rodzicow/), so the theme cannot assume the kit slugs.
  *
- * @param string $slug Slug z kitu.
- * @return int ID strony albo 0.
+ * @param string $slug Kit slug.
+ * @return int Page ID or 0.
  */
 function zhr_okreg_strona_okregu( $slug ) {
 	$id = absint( ( zhr_okreg_ustawienia()['strony'] ?? array() )[ $slug ] ?? 0 );
@@ -116,14 +116,14 @@ function zhr_okreg_strona_okregu( $slug ) {
 }
 
 /**
- * Odnośniki motywu do stron z kitu („/dolacz/”, „/kontakt/#dane”) zamieniane przy wyświetlaniu na adres strony okręgu.
- * Pozycja listy w stopce prowadząca do strony, której okręg nie ma, znika (zamiast błędu 404).
+ * Theme links to kit pages („/dolacz/”, „/kontakt/#dane”) replaced at render time with the URL of the district page.
+ * A footer list item leading to a page the district does not have disappears (instead of a 404 error).
  */
 add_filter(
 	'render_block',
 	static function ( $html, $blok ) {
 		if ( 'core/column' === ( $blok['blockName'] ?? '' ) && str_contains( (string) ( $blok['attrs']['className'] ?? '' ), 'zo-footer__links' ) && ! str_contains( $html, '<li' ) ) {
-			return ''; // Kolumna stopki bez żadnego odnośnika: bez samego nagłówka.
+			return ''; // Footer column without any link: drop the lone heading too.
 		}
 		if ( ! str_contains( $html, 'href="/' ) ) {
 			return $html;
@@ -151,10 +151,10 @@ add_filter(
 );
 
 /**
- * Treść zarejestrowanego wzorca motywu (z rozwiniętymi zagnieżdżonymi wzorcami).
+ * Content of a registered theme pattern (with nested patterns expanded).
  *
- * @param string $slug Slug bez prefiksu „zhr-okreg/”.
- * @return string '' gdy wzorca nie ma (inny motyw).
+ * @param string $slug Slug without the „zhr-okreg/” prefix.
+ * @return string '' when the pattern does not exist (another theme).
  */
 function zhr_okreg_tresc_wzorca( $slug ) {
 	$w = WP_Block_Patterns_Registry::get_instance()->get_registered( 'zhr-okreg/' . $slug );
@@ -172,10 +172,10 @@ function zhr_okreg_tresc_wzorca( $slug ) {
 }
 
 /**
- * Nieruszona przykładowa treść z instalacji WordPressa (wp_install_defaults zakłada ją zawsze jako ID 1–3): „Witaj,
- * świecie!”, „Przykładowa strona” i szkic „Polityka prywatności”. Tylko gdy nikt jej nie zmienił: data zmiany = data
- * utworzenia, bez wersji, domyślny slug (angielski albo polski) i status, najwyżej jeden (domyślny) komentarz, strona
- * nie jest stroną główną ani stroną wpisów. Szkic polityki prywatności — tylko gdy motyw daje swoją stronę w zamian.
+ * Untouched sample content from the WordPress install (wp_install_defaults always creates it as ID 1–3): „Witaj,
+ * świecie!”, „Przykładowa strona” and the „Polityka prywatności” draft. Only when nobody changed it: modified date = created
+ * date, no revisions, default slug (English or Polish) and status, at most one (default) comment, the page is not
+ * the front page or the posts page. The privacy policy draft only when the theme provides its own page instead.
  *
  * @return WP_Post[]
  */
@@ -201,10 +201,10 @@ function zhr_okreg_przykladowa_tresc() {
 }
 
 /**
- * Tworzy brakujące wzorce synchronizowane i brakujące strony startowe (szkice). Niczego nie nadpisuje: strona o danym
- * slugu (w dowolnym miejscu drzewa, dowolny status poza koszem) zostaje bez zmian. Nieruszoną przykładową treść
- * WordPressa przenosi do kosza (zhr_okreg_przykladowa_tresc()) — przed tworzeniem stron, bo polski szkic polityki
- * prywatności ma slug strony z kitu.
+ * Creates missing synced patterns and missing starter pages (drafts). Overwrites nothing: a page with the given
+ * slug (anywhere in the tree, any status except trash) stays unchanged. Moves untouched WordPress sample content
+ * to the trash (zhr_okreg_przykladowa_tresc()) before creating pages, because the Polish privacy policy draft
+ * has the slug of a kit page.
  *
  * @return array{strony: string[], wzorce: string[], pominiete: string[], prywatnosc: bool, menu: bool, kosz: string[]}
  */
@@ -232,7 +232,7 @@ function zhr_okreg_utworz_strony() {
 				'post_type'    => 'wp_block',
 				'post_status'  => 'publish',
 				'post_title'   => $tytul,
-				'post_content' => wp_slash( $tresc ), // wp_insert_post() zdejmuje ukośniki: bez tego \u002d\u002d (--) z atrybutów bloków traci „\”.
+				'post_content' => wp_slash( $tresc ), // wp_insert_post() strips slashes: without this \u002d\u002d (--) in block attributes loses „\”.
 				'meta_input'   => array( '_zhr_okreg_wzorzec' => $slug ),
 			)
 		);
@@ -240,7 +240,7 @@ function zhr_okreg_utworz_strony() {
 			$wynik['wzorce'][] = $tytul;
 		}
 	}
-	zhr_okreg_synchronizowany( '', true ); // Nowe wzorce synchronizowane widoczne w tym samym żądaniu.
+	zhr_okreg_synchronizowany( '', true ); // New synced patterns visible in the same request.
 	$rodzice = array();
 	$nowe    = array();
 	foreach ( zhr_okreg_kit() as $slug => $s ) {
@@ -263,7 +263,7 @@ function zhr_okreg_utworz_strony() {
 				'post_name'    => $slug,
 				'post_parent'  => '' !== $s[2] ? (int) ( $rodzice[ $s[2] ] ?? 0 ) : 0,
 				'post_excerpt' => $s[4],
-				'post_content' => wp_slash( $tresc ), // wp_insert_post() zdejmuje ukośniki: bez tego \u002d\u002d (--) z atrybutów bloków traci „\”.
+				'post_content' => wp_slash( $tresc ), // wp_insert_post() strips slashes: without this \u002d\u002d (--) in block attributes loses „\”.
 				'menu_order'   => count( $wynik['strony'] ) + 1,
 			),
 			true
@@ -279,14 +279,14 @@ function zhr_okreg_utworz_strony() {
 		$wynik['strony'][] = $s[0];
 		$nowe[]            = $slug;
 	}
-	// Okruszki jak w menu: „Jak dołączyć” i „Gromady i drużyny” pod „Dla rodziców” — adresy /dolacz/ i /jednostki/ bez zmian.
+	// Breadcrumbs as in the menu: „Jak dołączyć” and „Gromady i drużyny” under „Dla rodziców”; URLs /dolacz/ and /jednostki/ unchanged.
 	foreach ( array_intersect( array( 'dolacz', 'jednostki' ), $nowe ) as $slug ) {
 		if ( ! empty( $rodzice['dla-rodzicow'] ) ) {
 			update_post_meta( $rodzice[ $slug ], ZHR_OKREG_RODZIC_OKRUSZKOW, (int) $rodzice['dla-rodzicow'] );
 		}
 	}
-	// Menu główne, gdy strona nie ma własnego menu blokowego: bez niego nagłówek pokazuje listę wszystkich stron.
-	// WordPress sam zakłada menu zastępcze z samym blokiem „Lista stron” — takie menu uzupełniamy zamiast dokładać drugie.
+	// Main menu, when the site has no block menu of its own: without it the header shows a list of all pages.
+	// WordPress itself creates a fallback menu with just the „Lista stron” block; we fill that menu instead of adding a second one.
 	$menus     = get_posts(
 		array(
 			'post_type'   => 'wp_navigation',
@@ -330,9 +330,9 @@ function zhr_okreg_utworz_strony() {
 			);
 		}
 	}
-	// Ustawienia → Prywatność: tylko gdy nie wskazują żadnej istniejącej strony.
+	// Ustawienia → Prywatność: only when it points to no existing page.
 	$obecna = get_post( (int) get_option( 'wp_page_for_privacy_policy' ) );
-	// Pusta albo domyślny szkic WordPressa („Privacy Policy”, nigdy nieopublikowany) — wskazujemy stronę z kitu.
+	// Empty or the default WordPress draft („Privacy Policy”, never published): we point it to the kit page.
 	$domyslna = $obecna && 'draft' === $obecna->post_status && 'privacy-policy' === $obecna->post_name;
 	if ( ! empty( $rodzice['polityka-prywatnosci'] ) && ( ! $obecna || 'trash' === $obecna->post_status || $domyslna ) && (int) ( $obecna->ID ?? 0 ) !== (int) $rodzice['polityka-prywatnosci'] ) {
 		update_option( 'wp_page_for_privacy_policy', (int) $rodzice['polityka-prywatnosci'] );
@@ -341,7 +341,7 @@ function zhr_okreg_utworz_strony() {
 	return $wynik;
 }
 
-// Formularz „Utwórz brakujące strony (szkice)” na ekranie ustawień.
+// The „Utwórz brakujące strony (szkice)” form on the settings screen.
 add_action(
 	'admin_post_zhr_okreg_utworz_strony',
 	static function () {

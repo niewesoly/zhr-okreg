@@ -1,24 +1,24 @@
 <?php
 /**
- * Cloudflare Rocket Loader przepisuje `type` skryptów (np. „…-text/javascript”, „…-module”) i ładuje je później:
- * HTML przestaje być poprawny (walidator) i skrypty (menu, Kopiuj, kalendarz) działają z opóźnieniem. Atrybut
- * `data-cfasync="false"` wyłącza Rocket Loader dla danego skryptu. Działa niezależnie od motywu.
+ * Cloudflare Rocket Loader rewrites the script `type` (e.g. „…-text/javascript”, „…-module”) and loads them later:
+ * the HTML stops being valid (validator) and scripts (menu, Kopiuj, calendar) run with a delay. The attribute
+ * `data-cfasync="false"` disables Rocket Loader for that script. Works independently of the theme.
  *
  * @package zhr-okreg-ustawienia
  */
 
 defined( 'ABSPATH' ) || exit;
 
-/** Czy dopisywać data-cfasync="false" (ustawienie okręgu; domyślnie tak, także zanim ustawienia zostaną zapisane). */
+/** Whether to add data-cfasync="false" (district setting; on by default, also before the settings are saved). */
 function zhr_okreg_bez_rocket_loadera() {
 	$o = zhr_okreg_ustawienia();
 	return ! array_key_exists( 'bez_rocket', $o ) || ! empty( $o['bez_rocket'] );
 }
 
 /**
- * Dopisuje atrybut do tablicy atrybutów skryptu (skrypty klasyczne, moduły, importmap, dane JSON, skrypty wstawione).
+ * Adds the attribute to the script attribute array (classic scripts, modules, importmap, JSON data, inline scripts).
  *
- * @param array $atrybuty Atrybuty znacznika script.
+ * @param array $atrybuty Script tag attributes.
  * @return array
  */
 function zhr_okreg_cfasync( $atrybuty ) {
@@ -30,7 +30,7 @@ function zhr_okreg_cfasync( $atrybuty ) {
 add_filter( 'wp_script_attributes', 'zhr_okreg_cfasync' );
 add_filter( 'wp_inline_script_attributes', 'zhr_okreg_cfasync' );
 
-// Zapas dla znaczników składanych tekstowo (starsze ścieżki i wtyczki, które filtrują script_loader_tag).
+// Fallback for tags built as text (older code paths and plugins that filter script_loader_tag).
 add_filter(
 	'script_loader_tag',
 	static function ( $tag ) {
@@ -42,13 +42,13 @@ add_filter(
 );
 
 /**
- * Cloudflare „Email Address Obfuscation” podmienia adresy e-mail i odnośniki mailto na stronę Cloudflare, która działa
- * tylko z JavaScriptem (bez JS odnośnik nie otwiera poczty, a adres pokazuje się jako „[email protected]”). Znaczniki
- * <!--email_off--> … <!--/email_off--> wyłączają to dla fragmentu, bez dostępu do panelu Cloudflare. Otaczamy nimi
- * każdy blok z adresem; blok, który ma już znaczniki (np. wewnętrzny albo lista jednostek), zostaje bez zmian, więc
- * pary nigdy się nie zagnieżdżają (zagnieżdżona para kończyłaby wyłączenie za wcześnie).
+ * Cloudflare „Email Address Obfuscation” replaces e-mail addresses and mailto links with a Cloudflare page that works
+ * only with JavaScript (without JS the link does not open mail, and the address shows as „[email protected]”). The markers
+ * <!--email_off--> … <!--/email_off--> disable it for a fragment, without access to the Cloudflare dashboard. We wrap
+ * every block with an address in them; a block that already has the markers (e.g. an inner one or the unit list) stays unchanged, so
+ * the pairs never nest (a nested pair would end the exclusion too early).
  *
- * @param string $html HTML bloku.
+ * @param string $html Block HTML.
  * @return string
  */
 function zhr_okreg_bez_ukrywania_email( $html ) {

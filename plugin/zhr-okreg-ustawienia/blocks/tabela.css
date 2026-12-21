@@ -1,4 +1,4 @@
-/* Tabele bloków (arkusz, kontakty): na telefonie wiersze jako karty (bez poziomego przewijania strony). Kolory daje motyw. */
+/* Block tables (sheet, contacts): on mobile, rows as cards (no horizontal page scrolling). Colours come from the theme. */
 .zo-tabela { width: 100%; border-collapse: collapse; }
 .zo-tabela caption { text-align: left; }
 .zo-tabela :is(th, td) { text-align: left; vertical-align: top; overflow-wrap: break-word; }

@@ -1,11 +1,11 @@
 <?php
 /**
- * Blok „Lista jednostek (spis ZHR)”: karty jednostek z województw wybranych w ustawieniach, pogrupowane wg rodzaju.
- * Na karcie: nazwa, jednostka nadrzędna, e-mail kontaktowy (gdy włączony), linki jednostki i profil w spisie.
- * Bez JS: zwykła lista z odnośnikami do grup; view.js dodaje wyszukiwanie i filtr rodzaju.
+ * Block „Lista jednostek (spis ZHR)”: unit cards from the voivodeships selected in the settings, grouped by type.
+ * On a card: name, parent unit, contact e-mail (when enabled), unit links and the profile in the registry.
+ * Without JS: a plain list with links to groups; view.js adds search and a type filter.
  *
  * @package zhr-okreg-ustawienia
- * @var array $attributes Atrybuty bloku.
+ * @var array $attributes Block attributes.
  */
 
 defined( 'ABSPATH' ) || exit;

@@ -1,6 +1,6 @@
 <?php
 /**
- * Bloki dynamiczne: tabela z Arkusza Google, lista jednostek ze spisu ZHR, Kalendarz Google po kliknięciu, karty podstron.
+ * Dynamic blocks: table from a Google sheet, unit list from the ZHR unit registry (Spis jednostek), Google Calendar on click, subpage cards.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -25,11 +25,11 @@ add_action(
 );
 
 /**
- * Adres eksportu CSV z adresu arkusza podanego w ustawieniach.
- * Obsługuje adres edycji (…/d/ID/edit) i „Opublikuj w internecie” (…/d/e/ID/pubhtml albo /pub). Tylko docs.google.com.
+ * CSV export URL from the sheet URL given in the settings.
+ * Handles the edit URL (…/d/ID/edit) and „Opublikuj w internecie” (…/d/e/ID/pubhtml or /pub). docs.google.com only.
  *
- * @param string $adres Adres arkusza z ustawień.
- * @return string Adres CSV albo '' gdy adres nie jest arkuszem Google.
+ * @param string $adres Sheet URL from the settings.
+ * @return string CSV URL, or '' when the URL is not a Google sheet.
  */
 function zhr_okreg_arkusz_csv_url( $adres ) {
 	$p = wp_parse_url( (string) $adres );
@@ -52,11 +52,11 @@ function zhr_okreg_arkusz_csv_url( $adres ) {
 }
 
 /**
- * Parsuje CSV (RFC 4180: cudzysłowy, przecinki i nowe linie w polach). Zwraca wiersze od wiersza nagłówka
- * (pierwszy z najwyższą liczbą niepustych komórek wśród pięciu pierwszych — arkusze mają często wiersz z notatką nad tabelą),
- * bez pustych wierszy i pustych kolumn, każdy wiersz o szerokości nagłówka.
+ * Parses CSV (RFC 4180: quotes, commas and newlines in fields). Returns rows from the header row
+ * (the first with the highest number of non-empty cells among the first five — sheets often have a note row above the table),
+ * without empty rows and empty columns, each row as wide as the header.
  *
- * @param string $csv Treść CSV (UTF-8).
+ * @param string $csv CSV content (UTF-8).
  * @return array<int, array<int, string>>
  */
 function zhr_okreg_csv_wiersze( $csv ) {
@@ -108,7 +108,7 @@ function zhr_okreg_csv_wiersze( $csv ) {
 			$start = $i;
 		}
 	}
-	$wiersze = array_slice( $wiersze, $start, 1000 ); // shortcut: limit 1000 wierszy, jeśli okręg ma większy arkusz — stronicowanie.
+	$wiersze = array_slice( $wiersze, $start, 1000 ); // shortcut: limit of 1000 rows, if a district has a bigger sheet — pagination.
 	$kolumny = array();
 	foreach ( $wiersze as $r ) {
 		foreach ( $r as $k => $v ) {
@@ -121,13 +121,13 @@ function zhr_okreg_csv_wiersze( $csv ) {
 	return array_map( static fn( $r ) => array_map( static fn( $k ) => (string) ( $r[ $k ] ?? '' ), array_keys( $kolumny ) ), $wiersze );
 }
 
-/** Jak długo pokazujemy ostatnią dobrą kopię arkusza, gdy Google nie oddaje danych. Potem komunikat „niedostępna”. */
+/** How long we show the last good copy of the sheet when Google does not return data. Then the „niedostępna” message. */
 const ZHR_OKREG_ARKUSZ_KOPIA = 7 * DAY_IN_SECONDS;
 
 /**
- * Opis ostatniego problemu z arkuszem w tym żądaniu (dla podpowiedzi administratora); z argumentem — zapisuje.
+ * Description of the last sheet problem in this request (for the administrator hint); with an argument — stores it.
  *
- * @param string|null $nowy Nowy opis.
+ * @param string|null $nowy New description.
  * @return string
  */
 function zhr_okreg_arkusz_blad( $nowy = null ) {
@@ -139,10 +139,10 @@ function zhr_okreg_arkusz_blad( $nowy = null ) {
 }
 
 /**
- * Dane arkusza: cache 1 h; gdy Google nie oddaje danych — ostatnia dobra kopia (opcja bez autoload), ale nie starsza
- * niż ZHR_OKREG_ARKUSZ_KOPIA. Przyczynę błędu zapisuje zhr_okreg_arkusz_blad().
+ * Sheet data: cache 1 h; when Google does not return data — the last good fallback copy (option without autoload), but not older
+ * than ZHR_OKREG_ARKUSZ_KOPIA. The error cause is stored by zhr_okreg_arkusz_blad().
  *
- * @param string $adres Adres arkusza z ustawień.
+ * @param string $adres Sheet URL from the settings.
  * @return array{wiersze: array, czas: int}|null
  */
 function zhr_okreg_arkusz_dane( $adres ) {
@@ -155,7 +155,7 @@ function zhr_okreg_arkusz_dane( $adres ) {
 	$klucz = 'zhr_okreg_arkusz_' . md5( $csv_url );
 	$dane  = get_transient( $klucz );
 	if ( is_array( $dane ) ) {
-		if ( isset( $dane['blad'] ) ) { // Zapamiętany błąd: nie pytamy Google przy każdym wyświetleniu.
+		if ( isset( $dane['blad'] ) ) { // Remembered error: we do not query Google on every view.
 			zhr_okreg_arkusz_blad( (string) $dane['blad'] );
 			return null;
 		}
@@ -170,7 +170,7 @@ function zhr_okreg_arkusz_dane( $adres ) {
 	);
 	$kod   = (int) wp_remote_retrieve_response_code( $odp );
 	$tresc = is_wp_error( $odp ) ? '' : (string) wp_remote_retrieve_body( $odp );
-	// Arkusz nieopublikowany odsyła na stronę logowania (HTML) — to nie są dane.
+	// An unpublished sheet redirects to the login page (HTML) — that is not data.
 	if ( 200 === $kod && '' !== $tresc && ! str_starts_with( ltrim( $tresc ), '<' ) ) {
 		$wiersze = zhr_okreg_csv_wiersze( $tresc );
 		if ( count( $wiersze ) > 1 ) {
@@ -190,7 +190,7 @@ function zhr_okreg_arkusz_dane( $adres ) {
 	$kopia = get_option( $klucz, null );
 	$zosta = is_array( $kopia ) ? (int) ( $kopia['czas'] ?? 0 ) + ZHR_OKREG_ARKUSZ_KOPIA - time() : 0;
 	if ( $zosta > 0 ) {
-		set_transient( $klucz, $kopia, min( 15 * MINUTE_IN_SECONDS, $zosta ) ); // Nie pytamy Google przy każdym wyświetleniu, gdy nie odpowiada.
+		set_transient( $klucz, $kopia, min( 15 * MINUTE_IN_SECONDS, $zosta ) ); // We do not query Google on every view while it is not responding.
 		return $kopia;
 	}
 	if ( is_array( $kopia ) ) {
@@ -202,9 +202,9 @@ function zhr_okreg_arkusz_dane( $adres ) {
 }
 
 /**
- * „Odśwież teraz”: usuwa cache arkuszy z ustawień i pobiera je od nowa (kopia zapasowa zostaje na wypadek awarii Google).
+ * „Odśwież teraz”: deletes the cache of the sheets from the settings and fetches them again (the fallback copy stays in case Google fails).
  *
- * @return array<string, string> Etykieta pola => wynik.
+ * @return array<string, string> Field label => result.
  */
 function zhr_okreg_arkusz_odswiez() {
 	$wynik = array();
@@ -229,10 +229,10 @@ function zhr_okreg_arkusz_odswiez() {
 }
 
 /**
- * Tabela HTML z wierszy arkusza (pierwszy wiersz = nagłówki). Wszystko escapowane; adresy e-mail i www jako linki.
+ * HTML table from sheet rows (first row = headers). Everything escaped; e-mail addresses and web URLs as links.
  *
- * @param array  $wiersze Wiersze z zhr_okreg_csv_wiersze().
- * @param string $podpis  Podpis tabeli (caption).
+ * @param array  $wiersze Rows from zhr_okreg_csv_wiersze().
+ * @param string $podpis  Table caption.
  * @return string
  */
 function zhr_okreg_arkusz_tabela( array $wiersze, $podpis ) {
@@ -253,11 +253,11 @@ function zhr_okreg_arkusz_tabela( array $wiersze, $podpis ) {
 }
 
 /**
- * Tabela w kontenerze przewijanym w poziomie (klasa motywu `zo-przewijana`): szeroka tabela w wąskiej kolumnie nie
- * poszerza strony. Region z nazwą i fokusem z klawiatury (WCAG 1.4.10, 2.1.1; axe scrollable-region-focusable).
+ * Table in a horizontally scrollable container (theme class `zo-przewijana`): a wide table in a narrow column does not
+ * widen the page. A named region with keyboard focus (WCAG 1.4.10, 2.1.1; axe scrollable-region-focusable).
  *
- * @param string $tabela HTML tabeli (już escapowany).
- * @param string $podpis Podpis tabeli — nazwa regionu.
+ * @param string $tabela Table HTML (already escaped).
+ * @param string $podpis Table caption — the region name.
  * @return string
  */
 function zhr_okreg_przewijana( $tabela, $podpis ) {
@@ -265,17 +265,17 @@ function zhr_okreg_przewijana( $tabela, $podpis ) {
 }
 
 /**
- * Adres osadzenia Kalendarza Google w trybie Harmonogram z adresu publicznego (embed?src=…, ?cid=…, …/ical/…/basic.ics).
+ * Google Calendar embed URL in Agenda mode from the public URL (embed?src=…, ?cid=…, …/ical/…/basic.ics).
  *
- * @param string $adres Adres kalendarza z ustawień.
- * @return string Adres do iframe albo ''.
+ * @param string $adres Calendar URL from the settings.
+ * @return string iframe URL or ''.
  */
 function zhr_okreg_kalendarz_embed( $adres ) {
 	$p = wp_parse_url( (string) $adres );
 	if ( 'https' !== ( $p['scheme'] ?? '' ) || 'calendar.google.com' !== ( $p['host'] ?? '' ) ) {
 		return '';
 	}
-	parse_str( $p['query'] ?? '', $q ); // shortcut: jeden kalendarz (ostatni src=); kilka kalendarzy naraz — gdy okręg poprosi.
+	parse_str( $p['query'] ?? '', $q ); // shortcut: one calendar (the last src=); several calendars at once — when a district asks.
 	$src = (string) ( $q['src'] ?? '' );
 	if ( '' === $src && isset( $q['cid'] ) ) {
 		$src = (string) base64_decode( (string) $q['cid'], true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Google koduje identyfikator kalendarza w cid base64.
@@ -290,11 +290,11 @@ function zhr_okreg_kalendarz_embed( $adres ) {
 }
 
 /**
- * Publiczny adres iCal kalendarza (link „Dodaj do swojego kalendarza”): ten sam kalendarz co w osadzeniu, plik .ics
- * do subskrypcji w Google, Apple i Outlooku. Działa dla kalendarza publicznego, a tylko taki da się osadzić.
+ * Public iCal URL of the calendar (the „Dodaj do swojego kalendarza” link): the same calendar as in the embed, an .ics file
+ * to subscribe to in Google, Apple and Outlook. Works for a public calendar, and only a public one can be embedded.
  *
- * @param string $adres Adres kalendarza z ustawień.
- * @return string Adres albo ''.
+ * @param string $adres Calendar URL from the settings.
+ * @return string URL or ''.
  */
 function zhr_okreg_kalendarz_ical( $adres ) {
 	parse_str( (string) wp_parse_url( zhr_okreg_kalendarz_embed( $adres ), PHP_URL_QUERY ), $q );
@@ -302,11 +302,11 @@ function zhr_okreg_kalendarz_ical( $adres ) {
 }
 
 /**
- * Sprawdza adres Google z ustawień. Zwraca '' (adres w porządku albo pusty) albo opis błędu z tym, gdzie w Google
- * znaleźć właściwy adres.
+ * Checks a Google URL from the settings. Returns '' (URL is fine or empty) or an error description saying where in Google
+ * to find the right URL.
  *
- * @param string $klucz 'kalendarz_url', 'arkusz_jednostki' albo 'arkusz_kody'.
- * @param string $adres Adres.
+ * @param string $klucz 'kalendarz_url', 'arkusz_jednostki' or 'arkusz_kody'.
+ * @param string $adres URL.
  * @return string
  */
 function zhr_okreg_google_blad( $klucz, $adres ) {
@@ -328,9 +328,9 @@ function zhr_okreg_google_blad( $klucz, $adres ) {
 }
 
 /**
- * Podpowiedź tylko dla administratora (np. zły adres w ustawieniach); gość nie widzi nic.
+ * Hint for the administrator only (e.g. a wrong URL in the settings); a guest sees nothing.
  *
- * @param string $tekst Opis problemu.
+ * @param string $tekst Problem description.
  * @return string
  */
 function zhr_okreg_podpowiedz( $tekst ) {
@@ -340,7 +340,7 @@ function zhr_okreg_podpowiedz( $tekst ) {
 	return '<p class="zhr-okreg-brak">' . esc_html( $tekst ) . ' <a href="' . esc_url( admin_url( 'options-general.php?page=zhr-okreg' ) ) . '">' . esc_html( 'Ustawienia okręgu' ) . '</a><span class="screen-reader-text"> ' . esc_html( '(widzi tylko administrator)' ) . '</span></p>';
 }
 
-/** Podpowiedź dla administratora w miejscu bloku bez danych (gość nie widzi nic). */
+/** Administrator hint in place of a block without data (a guest sees nothing). */
 function zhr_okreg_brak_danych( $co ) {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return '';
@@ -349,11 +349,11 @@ function zhr_okreg_brak_danych( $co ) {
 }
 
 /**
- * Nagłówki H2 treści strony dla bloku „Na tej stronie”: kotwica => tekst. Kotwica z atrybutu nagłówka albo z tekstu
- * (bez polskich znaków, unikalna). Wzorce (`core/pattern`) i wzorce synchronizowane (`core/block`) są rozwijane.
- * shortcut: tylko bloki Nagłówek; <h2> w klasycznej treści albo „Własnym HTML” pomijane — gdy redakcja zgłosi potrzebę.
+ * H2 headings of the page content for the „Na tej stronie” block: anchor => text. Anchor from the heading attribute or from the text
+ * (without Polish characters, unique). Patterns (`core/pattern`) and synced patterns (`core/block`) are expanded.
+ * shortcut: Heading blocks only; <h2> in classic content or „Własnym HTML” is skipped — until editors report a need.
  *
- * @param int $post_id Strona.
+ * @param int $post_id Page.
  * @return array<string, string>
  */
 function zhr_okreg_naglowki_h2( $post_id ) {
@@ -403,8 +403,8 @@ function zhr_okreg_naglowki_h2( $post_id ) {
 }
 
 /**
- * Kotwice dla nagłówków H2 bez id na stronie z blokiem „Na tej stronie” — te same, które pokazuje spis. Każda kotwica
- * trafia do jednego nagłówka (np. „Kontakt” w stopce nie dostanie id drugi raz).
+ * Anchors for H2 headings without an id on a page with the „Na tej stronie” block — the same ones the table of contents shows. Each anchor
+ * goes to one heading (e.g. „Kontakt” in the footer does not get the id a second time).
  */
 add_filter(
 	'render_block_core/heading',
@@ -429,8 +429,8 @@ add_filter(
 );
 
 /**
- * Redakcja (bez uprawnień administratora) wstawia tylko bloki z tej listy; administrator bez ograniczeń.
- * Bloki już obecne w treści zostają, lista dotyczy wstawiania nowych.
+ * Editors (without administrator rights) insert only blocks from this list; the administrator has no limits.
+ * Blocks already in the content stay; the list applies to inserting new ones.
  */
 add_filter(
 	'allowed_block_types_all',
@@ -472,12 +472,12 @@ add_filter(
 );
 
 /**
- * Sekcja strony dla nawigacji sekcji. Najpierw menu główne (najnowsze opublikowane menu nawigacji — to samo, którego
- * używa nagłówek bez wskazanego menu): grupa (podmenu), w której jest link do strony albo która sama do niej prowadzi;
- * linki grupy bez linku do strony samej grupy (jej nazwa jest tytułem). Gdy strony nie ma w menu — drzewo stron:
- * rodzic i rodzeństwo, a strona bez rodzica — jej dzieci. Bez linku do innej strony = brak nawigacji.
+ * Page section for the section navigation. First the main menu (the newest published navigation menu — the same one
+ * the header uses without a selected menu): the group (submenu) that contains a link to the page or itself leads to it;
+ * group links without the link to the page of the group itself (its name is the title). When the page is not in the menu — the page tree:
+ * parent and siblings, and for a page without a parent — its children. No link to another page = no navigation.
  *
- * @param int $post_id Strona.
+ * @param int $post_id Page.
  * @return array{tytul: string, linki: array<int, array{etykieta: string, url: string, biezaca: bool}>}|null
  */
 function zhr_okreg_sekcja( $post_id ) {
@@ -486,7 +486,7 @@ function zhr_okreg_sekcja( $post_id ) {
 		return null;
 	}
 	$tu = untrailingslashit( (string) wp_parse_url( (string) get_permalink( $post_id ), PHP_URL_PATH ) );
-	// Link z kotwicą (np. „/dla-instruktorow/#dokumenty”) prowadzi do części strony, więc nie jest bieżącą stroną.
+	// A link with an anchor (e.g. „/dla-instruktorow/#dokumenty”) leads to a part of a page, so it is not the current page.
 	$jest   = static fn( $a ) => ! str_contains( (string) ( $a['url'] ?? '' ), '#' ) && ( ( (int) ( $a['id'] ?? 0 ) === $post_id && 'post-type' === ( $a['kind'] ?? 'post-type' ) )
 		|| ( '' !== (string) ( $a['url'] ?? '' ) && untrailingslashit( (string) wp_parse_url( (string) $a['url'], PHP_URL_PATH ) ) === $tu ) );
 	$menu   = get_posts(
@@ -503,7 +503,7 @@ function zhr_okreg_sekcja( $post_id ) {
 			if ( 'core/navigation-submenu' === $b['blockName'] ) {
 				$linki = array();
 				$tak   = $jest( $b['attrs'] );
-				// Grupy w podmenu (podmenu w podmenu, np. „Dla instruktorów” w dwóch kolumnach): ich linki płasko, jak w makiecie.
+				// Groups in a submenu (submenu in a submenu, e.g. „Dla instruktorów” in two columns): their links flattened, as in the mockup.
 				$dzieci = array();
 				foreach ( $b['innerBlocks'] as $d ) {
 					$dzieci = array_merge( $dzieci, 'core/navigation-submenu' === $d['blockName'] ? $d['innerBlocks'] : array( $d ) );

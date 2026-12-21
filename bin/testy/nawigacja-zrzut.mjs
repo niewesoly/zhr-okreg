@@ -1,4 +1,4 @@
-// Zrzut ekranu nagłówka i menu w danym stanie. Użycie: node nawigacja-zrzut.mjs <URL> <szerokość> closed|open|submenu|desktop-submenu <plik.png>
+// Screenshot of the header and menu in a given state. Usage: node nawigacja-zrzut.mjs <URL> <width> closed|open|submenu|desktop-submenu <plik.png>
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

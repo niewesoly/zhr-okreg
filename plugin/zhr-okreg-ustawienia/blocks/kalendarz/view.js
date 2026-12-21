@@ -1,4 +1,4 @@
-/* Kalendarz Google: iframe powstaje dopiero po kliknięciu (wcześniej żadnych żądań do Google). */
+/* Google Calendar: the iframe is created only after a click (no requests to Google before that). */
 document.addEventListener( 'click', ( e ) => {
 	const b = e.target.closest( '.zo-kalendarz__pokaz' );
 	if ( ! b ) {

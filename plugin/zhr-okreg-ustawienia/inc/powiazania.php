@@ -1,6 +1,6 @@
 <?php
 /**
- * Źródło powiązań bloków „zhr-okreg/ustawienia”, ukrywanie pustych powiązań, wartości w edytorze.
+ * Block binding source „zhr-okreg/ustawienia”, hiding empty bindings, values in the editor.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -22,7 +22,7 @@ add_action(
 	}
 );
 
-// Link społecznościowy (blok dynamiczny) też może brać adres z ustawień.
+// The social link (dynamic block) can also take its URL from the settings.
 add_filter(
 	'block_bindings_supported_attributes_core/social-link',
 	static function ( $attrs ) {
@@ -31,8 +31,8 @@ add_filter(
 	}
 );
 
-// Przyciski „Zadzwoń” i „Napisz e-mail” na stronach z kitu sprzed 0.12.0: tekst z numerem i adresem (makiety v3.1), jak
-// we wzorcu — bez zmiany treści strony. Przycisk z własnym tekstem albo własnym powiązaniem tekstu zostaje bez zmian.
+// „Zadzwoń” and „Napisz e-mail” buttons on starter-kit pages from before 0.12.0: text with the number and address (mockups v3.1), as
+// in the pattern, without changing the page content. A button with its own text or its own text binding stays unchanged.
 add_filter(
 	'render_block_data',
 	static function ( $blok ) {
@@ -53,8 +53,8 @@ add_filter(
 );
 
 /**
- * Ukrywa blok, którego powiązanie z ustawieniami okręgu jest puste (zamiast pustego akapitu albo linku „tel:”).
- * Zalogowany administrator widzi w tym miejscu krótką podpowiedź.
+ * Hides a block whose binding to the district settings is empty (instead of an empty paragraph or a „tel:” link).
+ * A logged-in administrator sees a short hint in its place.
  */
 add_filter(
 	'render_block',
@@ -80,7 +80,7 @@ add_filter(
 	2
 );
 
-// Edytor: prawdziwe wartości zamiast etykiety źródła + lista pól do powiązania.
+// Editor: real values instead of the source label + list of fields available for binding.
 add_action(
 	'enqueue_block_editor_assets',
 	static function () {
@@ -109,8 +109,8 @@ add_action(
 );
 
 /**
- * Kontur regionu dla motywu: zmienna CSS z adresem obrazu (maska ozdoby) i klasa body, gdy kontur jest ustawiony.
- * Bez konturu motyw nie rysuje tej ozdoby.
+ * Region outline for the theme: a CSS variable with the image URL (decoration mask) and a body class, when the outline is set.
+ * Without an outline the theme does not draw this decoration.
  */
 add_action(
 	'wp_enqueue_scripts',
@@ -121,7 +121,7 @@ add_action(
 		}
 		wp_register_style( 'zhr-okreg-kontur', false, array(), '1' );
 		wp_enqueue_style( 'zhr-okreg-kontur' );
-		// esc_url_raw usuwa cudzysłów, ukośnik wsteczny i znaki końca linii — adres nie wyjdzie z url("…").
+		// esc_url_raw removes quotes, backslashes and line breaks, so the URL cannot escape url("…").
 		wp_add_inline_style( 'zhr-okreg-kontur', ':root{--zhr-okreg-kontur:url("' . esc_url_raw( $url ) . '")}' );
 	}
 );
@@ -135,7 +135,7 @@ add_filter(
 	}
 );
 
-// Edytor (ramka treści): ta sama zmienna z konturem, żeby edytor wyglądał jak strona.
+// Editor (content iframe): the same outline variable, so the editor looks like the site.
 add_action(
 	'enqueue_block_assets',
 	static function () {

@@ -1,6 +1,6 @@
 <?php
 /**
- * ZHR Okręg — motyw blokowy. PHP tylko ładuje style; wygląd w theme.json i CSS, dane okręgu we wtyczce ustawień.
+ * ZHR Okręg block theme. PHP only loads styles; look in theme.json and CSS, district data in the settings plugin.
  *
  * @package zhr-okreg
  */
@@ -17,8 +17,8 @@ add_action(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		// ?ver = wersja motywu + czas pliku: nowy adres po każdej aktualizacji (Cloudflare nie poda starego pliku), a wersję
-		// widać w źródle strony. Strony nie ładują style.css (tylko nagłówek motywu), więc tam nie ma czego odświeżać.
+		// ?ver = theme version + file time: a new URL after every update (Cloudflare will not serve the old file), and the version
+		// is visible in the page source. Pages do not load style.css (only the theme header), so there is nothing to refresh there.
 		$wersja = static fn( $plik ) => wp_get_theme( 'zhr-okreg' )->get( 'Version' ) . '-' . filemtime( get_theme_file_path( $plik ) );
 		$rel    = 'assets/css/theme.css';
 		wp_enqueue_style( 'zhr-okreg', get_theme_file_uri( $rel ), array(), $wersja( $rel ) );
@@ -38,7 +38,7 @@ add_action(
 	}
 );
 
-// Kategoria wzorców, warianty stylu (pasy sekcji, przycisk na ciemnym tle), zajawka stron (lead w nagłówku, opis karty).
+// Pattern category, style variations (section bands, button on a dark background), page excerpt (lead in the header, card description).
 add_action(
 	'init',
 	function () {
@@ -76,7 +76,7 @@ add_action(
 	}
 );
 
-// Lead w nagłówku podstrony to tylko zajawka wpisana ręcznie — bez automatycznego wycinka z treści.
+// The lead in a subpage header is only a manually entered excerpt, no automatic excerpt from the content.
 add_filter(
 	'render_block_core/post-excerpt',
 	function ( $html, $block ) {
@@ -87,7 +87,7 @@ add_filter(
 	2
 );
 
-// Motyw bierze dane okręgu z wtyczki „ZHR Okręg – ustawienia”; bez niej w stopce zostaną puste miejsca.
+// The theme takes district data from the „ZHR Okręg – ustawienia” plugin; without it the footer has empty spots.
 add_action(
 	'admin_notices',
 	function () {
@@ -98,10 +98,10 @@ add_action(
 	}
 );
 
-// Wydajność: tylko pierwszy obraz treści (zdjęcie powitania) bez leniwego ładowania; reszta ładuje się przy przewinięciu.
+// Performance: only the first content image (welcome photo) without lazy loading; the rest loads on scroll.
 add_filter( 'wp_omit_loading_attr_threshold', fn() => 1 );
 
-// Wydajność: czcionki nad zgięciem (nagłówki 700, treść 400; łacińskie i polskie znaki) pobierane od razu — bez przeskoku tekstu.
+// Performance: above-the-fold fonts (headings 700, body 400; Latin and Polish characters) fetched immediately, no text shift.
 add_action(
 	'wp_head',
 	function () {
@@ -112,21 +112,21 @@ add_action(
 	1
 );
 
-// Szerokie tabele ze starej treści (klasyczny edytor, „Własny HTML”) nie poszerzają strony na telefonie: przewijanie
-// w kontenerze z nazwą i fokusem z klawiatury (WCAG 1.4.10; axe scrollable-region-focusable). Tabele bloku „Tabela” mają
-// własny układ (CSS motywu) i tu nie trafiają.
+// Wide tables from old content (classic editor, „Własny HTML”) do not widen the page on mobile: scrolling
+// in a container with a name and keyboard focus (WCAG 1.4.10; axe scrollable-region-focusable). „Tabela” block tables have
+// their own layout (theme CSS) and do not go here.
 add_filter(
 	'render_block',
 	function ( $html, $block ) {
-		if ( 'core/table' === $block['blockName'] ) { // Rdzeń przewija <figure> w poziomie (overflow-x: auto): fokus z klawiatury, nazwa.
+		if ( 'core/table' === $block['blockName'] ) { // Core scrolls the <figure> horizontally (overflow-x: auto): keyboard focus, name.
 			$p = new WP_HTML_Tag_Processor( (string) $html );
 			if ( $p->next_tag( 'figure' ) && null === $p->get_attribute( 'tabindex' ) ) {
-				$p->set_attribute( 'tabindex', '0' ); // Bez role: <figure> z <figcaption> nie może jej mieć (HTML), nazwę daje podpis.
+				$p->set_attribute( 'tabindex', '0' ); // No role: a <figure> with a <figcaption> must not have one (HTML); the caption gives the name.
 				if ( ! str_contains( (string) $html, '<figcaption' ) ) {
 					/* translators: %s: słowo „Tabela”. */
 					$p->set_attribute( 'aria-label', sprintf( __( '%s (przewiń w poziomie, jeśli się nie mieści)', 'zhr-okreg' ), __( 'Tabela', 'zhr-okreg' ) ) );
 				}
-				// Tabela wieku z kitu: podpis tylko dla czytników ekranu (makieta bez widocznego podpisu, T4).
+				// Kit age table: caption for screen readers only (mockup without a visible caption, T4).
 				if ( str_contains( (string) $html, '>' . __( 'Rodzaje jednostek według wieku', 'zhr-okreg' ) . '</figcaption>' ) && $p->next_tag( 'figcaption' ) ) {
 					$p->add_class( 'screen-reader-text' );
 				}
@@ -152,7 +152,7 @@ add_filter(
 	2
 );
 
-// Okruszki: pierwsza pozycja po polsku także bez paczki tłumaczeń rdzenia (rdzeń daje wtedy „Home”).
+// Breadcrumbs: first item in Polish even without the core translation pack (core then outputs „Home”).
 add_filter(
 	'block_core_breadcrumbs_items',
 	function ( $items ) {
@@ -163,8 +163,8 @@ add_filter(
 	}
 );
 
-// Tabele bloku „Tabela” z 3+ kolumnami: na telefonie wiersze jako karty (jak tabele wtyczki). Komórki dostają etykietę
-// kolumny z nagłówka (data-label), tabela — klasę zo-tabela; bez nagłówka tabeli zostaje zwykła tabela.
+// „Tabela” block tables with 3+ columns: on mobile rows as cards (like the plugin tables). Cells get the column label
+// from the header (data-label), the table gets the zo-tabela class; without a table header it stays a plain table.
 add_filter(
 	'render_block_core/table',
 	function ( $html ) {
@@ -196,11 +196,11 @@ add_filter(
 );
 
 /**
- * Luki w treści — „[DO UZUPEŁNIENIA…]”, „[DO POTWIERDZENIA…]”, „[DO WYBORU…]” — widoczne jak w makietach: <mark class="zo-luka">.
- * Tylko w tekście (wp_html_split: znaczniki i komentarze osobno), więc atrybuty i adresy linków zostają bez zmian;
- * pomija tekst w script/style/textarea/title/option/svg i w istniejącym <mark>.
+ * Content gaps („[DO UZUPEŁNIENIA…]”, „[DO POTWIERDZENIA…]”, „[DO WYBORU…]”) shown as in the mockups: <mark class="zo-luka">.
+ * Only in text (wp_html_split: tags and comments separately), so attributes and link URLs stay unchanged;
+ * skips text in script/style/textarea/title/option/svg and inside an existing <mark>.
  *
- * @param string $html HTML treści.
+ * @param string $html Content HTML.
  * @return string
  */
 function zhr_okreg_luki( $html ) {
@@ -224,7 +224,7 @@ function zhr_okreg_luki( $html ) {
 }
 add_filter( 'the_content', 'zhr_okreg_luki', 20 );
 
-// Linki otwierane w nowej karcie: opis dla czytników ekranu, gdy go nie ma (ikonę ↗ dodaje CSS). Też w menu i blokach wtyczki.
+// Links opening in a new tab: a description for screen readers when missing (CSS adds the ↗ icon). Also in menus and plugin blocks.
 add_filter(
 	'render_block',
 	static function ( $html ) {
@@ -239,7 +239,7 @@ add_filter(
 	}
 );
 
-// Kolumny linków w stopce jako obszary nawigacji z nazwą („Stopka: Na skróty”) — blok kolumny nie ma znacznika <nav>.
+// Footer link columns as named navigation regions („Stopka: Na skróty”): the column block has no <nav> tag.
 add_filter(
 	'render_block_core/column',
 	static function ( $html, $block ) {
@@ -253,8 +253,8 @@ add_filter(
 	2
 );
 
-// Kroki (styl listy „kroki”): tytuł kroku jako nagłówek H3 (makiety v3.1, czytniki ekranu), także na stronach sprzed 0.12.0
-// — pogrubienie na początku punktu staje się nagłówkiem. Tylko punkty listy kroków, nie list zagnieżdżonych.
+// Steps („kroki” list style): step title as an H3 heading (mockups v3.1, screen readers), also on pages from before 0.12.0
+// — bold text at the start of an item becomes the heading. Only items of the steps list, not of nested lists.
 add_filter(
 	'render_block_core/list',
 	static function ( $html, $block ) {
@@ -278,7 +278,7 @@ add_filter(
 	2
 );
 
-// Dane organizacji na stronie Kontakt: „NIP Okręgu”, „REGON Okręgu” (makiety v3.1), także na stronach sprzed 0.12.0.
+// Organisation data on the Kontakt page: „NIP Okręgu”, „REGON Okręgu” (mockups v3.1), also on pages from before 0.12.0.
 add_filter(
 	'render_block_core/paragraph',
 	static function ( $html, $block ) {
@@ -290,7 +290,7 @@ add_filter(
 	2
 );
 
-// Link do arkusza kodów (przycisk „zo-arkusz-link”): tytuł w osobnym elemencie, żeby podkreślenie nie obejmowało podtytułu.
+// Link to the code sheet („zo-arkusz-link” button): title in a separate element so the underline does not cover the subtitle.
 add_filter(
 	'render_block_core/button',
 	static function ( $html, $block ) {
@@ -303,13 +303,13 @@ add_filter(
 );
 
 /**
- * Szerokość treści z makiet (zmienna --zo-szerokosc, 1152 / 1248 / 1344 px) także w treści stron sprzed 0.12.2: wzorce
- * kopiowane do stron miały w układzie stałe „75rem” (a w 0.12.2 zepsute „var(u002du002dzo-szerokosc)”).
+ * Content width from the mockups (variable --zo-szerokosc, 1152 / 1248 / 1344 px) also in page content from before 0.12.2: patterns
+ * copied into pages had a fixed „75rem” in their layout (and in 0.12.2 a broken „var(u002du002dzo-szerokosc)”).
  */
 add_filter(
 	'render_block_data',
 	static function ( $blok ) {
-		// „var(u002du002d…)”: strony z kitu 0.12.2 (zapis bez wp_slash zgubił „\” z \u002d\u002d) — naprawa przy wyświetlaniu.
+		// „var(u002du002d…)”: pages from the 0.12.2 kit (saving without wp_slash lost the „\” from \u002d\u002d), fixed at render time.
 		if ( in_array( $blok['attrs']['layout']['contentSize'] ?? '', array( '75rem', 'var(u002du002dzo-szerokosc)' ), true ) ) {
 			$blok['attrs']['layout']['contentSize'] = 'var(--zo-szerokosc)';
 		}
@@ -318,8 +318,8 @@ add_filter(
 );
 
 /**
- * Linia „Aktualizacja: …” nie na stronach Kontakt, Kalendarz i Dla instruktorów (jak w makiecie, P3, P6). Zostaje na
- * innych stronach, także w deklaracji dostępności, gdzie data jest wymagana.
+ * The „Aktualizacja: …” line is hidden on the Kontakt, Kalendarz and Dla instruktorów pages (as in the mockup, P3, P6). It stays on
+ * other pages, including the accessibility statement, where the date is required.
  */
 add_filter(
 	'render_block_core/group',
@@ -342,7 +342,7 @@ add_filter(
 	2
 );
 
-// Nazwa w nagłówku na telefonie z dopiskiem „ZHR” jak w makiecie (.brand strong::after, N11), gdy tytułu strony go nie ma.
+// Name in the mobile header with the „ZHR” suffix as in the mockup (.brand strong::after, N11), when the site title lacks it.
 add_filter(
 	'render_block_core/site-title',
 	static function ( $html, $blok ) {

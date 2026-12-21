@@ -4,6 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Nieopublikowane]
 
+## [0.12.9] – 2026-12-21
+### Zmienione
+- Komentarze w kodzie, nazwy testów, komunikaty narzędzi deweloperskich i dokumentacja dla deweloperów są teraz po
+  angielsku (standard firmy T441, zadanie T449, etap A). **Bez zmian dla administratorów i odwiedzających:** wykonywany
+  kod, wygląd, ustawienia, treść i nazwy techniczne są takie same jak w 0.12.8. Instrukcja administratora i poradnik
+  redakcji zostają po polsku.
+
 ## [0.12.8] – 2026-12-20
 ### Poprawione
 - Długie nazwy w podmenu na komputerze zawijają się do następnej linii, jak w makiecie (T434 v9). Wcześniej tekst

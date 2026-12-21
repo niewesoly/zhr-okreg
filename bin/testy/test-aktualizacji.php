@@ -1,11 +1,11 @@
 <?php
 /**
- * Test aktualizacji N−1 → N (wp eval-file, na instalacji z paczek, nie na kopii roboczej):
- *   1. wp eval-file test-aktualizacji.php przygotuj   — dostosowania: szablon „page” zmieniony w edytorze witryny,
- *      Ustawienia okręgu, wzorzec synchronizowany „Kontakt – skrót”; zapamiętuje ich sumy i wersje.
- *   2. wp plugin update zhr-okreg-ustawienia && wp theme update zhr-okreg   (z manifestu: ZHR_OKREG_MANIFEST)
- *   3. wp eval-file test-aktualizacji.php sprawdz     — wersje wzrosły, dostosowania bez zmian i nadal działają.
- * Wynik: „OK n” albo wyjątek.
+ * Update test N−1 → N (wp eval-file, on an install from packages, not on a working copy):
+ *   1. wp eval-file test-aktualizacji.php przygotuj   — customizations: template „page” changed in the site editor,
+ *      district settings, synced pattern „Kontakt – skrót”; stores their checksums and versions.
+ *   2. wp plugin update zhr-okreg-ustawienia && wp theme update zhr-okreg   (from the manifest: ZHR_OKREG_MANIFEST)
+ *   3. wp eval-file test-aktualizacji.php sprawdz     — versions went up, customizations unchanged and still working.
+ * Result: „OK n” or an exception.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -39,7 +39,7 @@ if ( 'przygotuj' === $etap ) {
 	if ( ! zhr_okreg_synchronizowany( 'kontakt-skrot', true ) ) {
 		zhr_okreg_utworz_strony();
 	}
-	// Dostosowanie szablonu tak, jak zapisuje je edytor witryny (wpis wp_template przypisany do motywu).
+	// Template customization as the site editor saves it (wp_template post assigned to the theme).
 	foreach ( get_posts(
 		array(
 			'post_type'   => 'wp_template',
@@ -76,23 +76,23 @@ if ( 'przygotuj' === $etap ) {
 		),
 		false
 	);
-	$ok( 'custom' === get_block_template( 'zhr-okreg//page' )->source && str_contains( get_block_template( 'zhr-okreg//page' )->content, 'Dostosowanie okręgu w szablonie' ), 'szablon dostosowany (źródło: baza)' );
-	WP_CLI::success( "Przygotowano dostosowania (wersje: {$wersje()['motyw']} / {$wersje()['wtyczka']}). OK $n" );
+	$ok( 'custom' === get_block_template( 'zhr-okreg//page' )->source && str_contains( get_block_template( 'zhr-okreg//page' )->content, 'Dostosowanie okręgu w szablonie' ), 'customized template (source: database)' );
+	WP_CLI::success( "Customizations prepared (versions: {$wersje()['motyw']} / {$wersje()['wtyczka']}). OK $n" );
 	return;
 }
 if ( 'sprawdz' !== $etap ) {
-	WP_CLI::error( 'Etap: przygotuj | sprawdz' );
+	WP_CLI::error( 'Stage: przygotuj | sprawdz' );
 }
 $przed = get_option( 'zhr_okreg_test_aktualizacji' );
-$ok( is_array( $przed ), 'najpierw etap „przygotuj”' );
+$ok( is_array( $przed ), 'run the „przygotuj” stage first' );
 $teraz = $wersje();
-$ok( version_compare( $teraz['motyw'], $przed['wersje']['motyw'], '>' ), 'motyw zaktualizowany' );
-$ok( version_compare( $teraz['wtyczka'], $przed['wersje']['wtyczka'], '>' ), 'wtyczka zaktualizowana' );
+$ok( version_compare( $teraz['motyw'], $przed['wersje']['motyw'], '>' ), 'theme updated' );
+$ok( version_compare( $teraz['wtyczka'], $przed['wersje']['wtyczka'], '>' ), 'plugin updated' );
 foreach ( $stan() as $k => $v ) {
-	$ok( $v === $przed['stan'][ $k ], "dostosowanie zachowane: $k" );
+	$ok( $v === $przed['stan'][ $k ], "customization preserved: $k" );
 }
-$ok( str_contains( (string) get_block_template( 'zhr-okreg//page' )->content, 'Dostosowanie okręgu w szablonie' ), 'szablon z edytora nadal użyty' );
-$ok( str_contains( do_blocks( '<!-- wp:pattern {"slug":"zhr-okreg/kontakt-skrot"} /-->' ), 'Masz pytanie do okręgu?' ), 'wzorzec synchronizowany nadal użyty' );
-$ok( '' !== zhr_okreg_wartosc( 'email' ), 'ustawienia okręgu nadal czytane' );
+$ok( str_contains( (string) get_block_template( 'zhr-okreg//page' )->content, 'Dostosowanie okręgu w szablonie' ), 'template from the editor still used' );
+$ok( str_contains( do_blocks( '<!-- wp:pattern {"slug":"zhr-okreg/kontakt-skrot"} /-->' ), 'Masz pytanie do okręgu?' ), 'synced pattern still used' );
+$ok( '' !== zhr_okreg_wartosc( 'email' ), 'district settings still read' );
 delete_option( 'zhr_okreg_test_aktualizacji' );
-WP_CLI::success( "Aktualizacja {$przed['wersje']['motyw']} → {$teraz['motyw']} zachowała dostosowania. OK $n" );
+WP_CLI::success( "Update {$przed['wersje']['motyw']} → {$teraz['motyw']} preserved the customizations. OK $n" );

@@ -1,6 +1,6 @@
 <?php
 /**
- * Proste utwardzenie bez kolejnych wtyczek: nagłówki, XML-RPC, lista użytkowników w REST.
+ * Simple hardening without extra plugins: headers, XML-RPC, user list in REST.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -20,7 +20,7 @@ add_action(
 add_filter( 'xmlrpc_enabled', '__return_false' );
 add_filter( 'xmlrpc_methods', '__return_empty_array' );
 
-// Lista kont dostępna tylko dla zalogowanych (edytor jej potrzebuje).
+// Account list available only to logged-in users (the editor needs it).
 add_filter(
 	'rest_endpoints',
 	static function ( $endpoints ) {

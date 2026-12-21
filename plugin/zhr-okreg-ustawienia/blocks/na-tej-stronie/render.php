@@ -1,16 +1,16 @@
 <?php
 /**
- * Blok „Na tej stronie”: odnośniki do nagłówków H2 bieżącej strony (render na serwerze, bez JS).
+ * Block „Na tej stronie”: links to the H2 headings of the current page (server-side render, no JS).
  *
  * @package zhr-okreg-ustawienia
- * @var WP_Block $block Blok (kontekst postId).
+ * @var WP_Block $block Block (postId context).
  */
 
 defined( 'ABSPATH' ) || exit;
 
 $zhr_naglowki = zhr_okreg_naglowki_h2( (int) ( $block->context['postId'] ?? get_the_ID() ) );
-if ( count( $zhr_naglowki ) < 3 ) { // Przy 1–2 nagłówkach spis nic nie daje, a zwęża treść (makiety v3.1).
-	if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) { // Podgląd w edytorze.
+if ( count( $zhr_naglowki ) < 3 ) { // With 1–2 headings a table of contents adds nothing and narrows the content (mockups v3.1).
+	if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) { // Editor preview.
 		echo '<p>' . esc_html( 'Na tej stronie: spis pojawi się, gdy strona będzie mieć co najmniej trzy nagłówki H2 (po zapisaniu).' ) . '</p>';
 	}
 	return;
