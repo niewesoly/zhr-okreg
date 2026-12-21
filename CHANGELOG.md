@@ -3,6 +3,8 @@
 Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
+
+## [0.12.9] – 2026-12-21
 ### Zmienione
 - Komentarze w kodzie, nazwy testów, komunikaty narzędzi deweloperskich i dokumentacja dla deweloperów są teraz po
   angielsku (standard firmy T441, zadanie T449, etap A). **Bez zmian dla administratorów i odwiedzających:** wykonywany
