@@ -1,6 +1,7 @@
 // Regresja wizualna + axe (CDP, bez zależności). Każdy adres × 390/1440: zrzut całej strony, różnica pikseli wobec bazy, axe.
 // Użycie: node bin/testy/regresja.mjs --adresy PLIK --baza KATALOG --wyniki KATALOG [--ustal-baze] [--prog 0.5] [--axe axe.min.js]
 //   --ustal-baze  zapisuje zrzuty jako nową bazę (bez porównania);  --prog  dopuszczalny % różnych pikseli (domyślnie 0,5).
+//   --widths 390,768,1024  viewport widths in px (default 390,1440).
 // Wynik: KATALOG/raport.md; kod 1, gdy próg przekroczony, brak bazy albo axe > 0.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
@@ -12,6 +13,7 @@ const opt = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined;
 const adresy = readFileSync(opt('--adresy'), 'utf8').split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#'));
 const baza = opt('--baza'); const wyniki = opt('--wyniki'); const prog = +(opt('--prog') ?? 0.5);
 const ustal = a.includes('--ustal-baze'); const axePlik = opt('--axe');
+const widths = (opt('--widths') ?? '390,1440').split(',').map(Number);
 mkdirSync(ustal ? baza : wyniki, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const nazwa = (u, w) => ((new URL(u).pathname + new URL(u).search).replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'glowna') + `-${w}.png`;
@@ -40,7 +42,7 @@ async function roznica(p1, p2) {
 }
 
 const wiersze = []; let blad = false;
-for (const u of adresy) for (const w of [390, 1440]) {
+for (const u of adresy) for (const w of widths) {
   await send('Page.navigate', { url: 'about:blank' }); await sleep(200); // ta sama sekwencja w trybie bazy i porównania
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 992 });
   await new Promise(r => { onLoad = r; send('Page.navigate', { url: u }); });
