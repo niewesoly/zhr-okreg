@@ -7,12 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const argv = process.argv.slice(2);
-let przebiegi = 3;
-if (argv[0] === '--przebiegi') { przebiegi = +argv[1]; argv.splice(0, 2); }
+let runs = 3;
+if (argv[0] === '--przebiegi') { runs = +argv[1]; argv.splice(0, 2); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const mediana = a => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+const median = a => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
-async function pomiar(url) {
+async function measure(url) {
   const port = 9300 + Math.floor(Math.random() * 600);
   const dir = mkdtempSync(join(tmpdir(), 'zo-budzet-'));
   const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, 'about:blank'], { stdio: 'ignore' });
@@ -21,15 +21,15 @@ async function pomiar(url) {
     let wsUrl;
     for (let i = 0; i < 80 && !wsUrl; i++) { try { wsUrl = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page')?.webSocketDebuggerUrl; } catch { /* start */ } if (!wsUrl) await sleep(150); }
     ws = new WebSocket(wsUrl); await new Promise(r => ws.addEventListener('open', r, { once: true }));
-    let id = 0; const czeka = new Map(); let onLoad = null; const zad = new Map();
+    let id = 0; const pending = new Map(); let onLoad = null; const requests = new Map();
     ws.addEventListener('message', e => {
       const m = JSON.parse(e.data);
-      if (m.id && czeka.has(m.id)) { const p = czeka.get(m.id); czeka.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); return; }
+      if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); return; }
       if (m.method === 'Page.loadEventFired' && onLoad) onLoad();
-      if (m.method === 'Network.responseReceived') zad.set(m.params.requestId, { url: m.params.response.url, typ: m.params.type, bajty: 0 });
-      if (m.method === 'Network.loadingFinished' && zad.has(m.params.requestId)) zad.get(m.params.requestId).bajty = m.params.encodedDataLength;
+      if (m.method === 'Network.responseReceived') requests.set(m.params.requestId, { url: m.params.response.url, typ: m.params.type, bajty: 0 });
+      if (m.method === 'Network.loadingFinished' && requests.has(m.params.requestId)) requests.get(m.params.requestId).bajty = m.params.encodedDataLength;
     });
-    const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; czeka.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
+    const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
     await send('Page.enable'); await send('Network.enable');
     await send('Network.setCacheDisabled', { cacheDisabled: true });
     await send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6 * 1024 * 1024 / 8, uploadThroughput: 750 * 1024 / 8 });
@@ -41,32 +41,32 @@ async function pomiar(url) {
     const w = (await send('Runtime.evaluate', { expression: 'JSON.stringify(window.__zo)', returnByValue: true })).result.value;
     const { lcp, cls, tbt } = JSON.parse(w);
     const host = new URL(url).host;
-    const r = [...zad.values()];
-    const suma = t => Math.round(r.filter(x => !t || x.typ === t).reduce((a, x) => a + x.bajty, 0) / 1024);
-    return { lcp: Math.round(lcp), cls, tbt: Math.round(tbt), kb: suma(), js: suma('Script'), css: suma('Stylesheet'), fonty: suma('Font'), obrazy: suma('Image'), zadania: r.length, obce: r.filter(x => /^https?:/.test(x.url) && new URL(x.url).host !== host).map(x => new URL(x.url).host), jquery: r.some(x => /jquery/i.test(x.url)) };
+    const r = [...requests.values()];
+    const sum = t => Math.round(r.filter(x => !t || x.typ === t).reduce((a, x) => a + x.bajty, 0) / 1024);
+    return { lcp: Math.round(lcp), cls, tbt: Math.round(tbt), kb: sum(), js: sum('Script'), css: sum('Stylesheet'), fonty: sum('Font'), obrazy: sum('Image'), zadania: r.length, obce: r.filter(x => /^https?:/.test(x.url) && new URL(x.url).host !== host).map(x => new URL(x.url).host), jquery: r.some(x => /jquery/i.test(x.url)) };
   } finally {
     try { ws?.close(); } catch { /* end */ }
     chrome.kill(); await sleep(300); rmSync(dir, { recursive: true, force: true });
   }
 }
 
-let blad = false;
+let error = false;
 console.log('| URL | LCP ms | CLS | TBT ms | Total KB | JS KB | CSS KB | Fonts KB | Images KB | Requests | Third-party domains | jQuery | Targets |');
 console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
 for (const url of argv) {
   const p = [];
-  for (let i = 0; i < przebiegi; i++) p.push(await pomiar(url));
-  const m = k => mediana(p.map(x => x[k]));
-  const obce = [...new Set(p.flatMap(x => x.obce))];
-  const glowna = new URL(url).pathname === '/';
-  const odch = [];
-  if (m('lcp') > 2500) odch.push('LCP');
-  if (m('cls') > 0.001) odch.push('CLS');
-  if (glowna && m('kb') > 500) odch.push('waga');
-  if (m('js') > 30) odch.push('JS');
-  if (obce.length) odch.push('obce');
-  if (p.some(x => x.jquery)) odch.push('jQuery');
-  if (odch.length) blad = true;
-  console.log(`| ${new URL(url).pathname}${new URL(url).search} | ${m('lcp')} | ${m('cls').toFixed(3)} | ${m('tbt')} | ${m('kb')} | ${m('js')} | ${m('css')} | ${m('fonty')} | ${m('obrazy')} | ${m('zadania')} | ${obce.join(', ') || '0'} | ${p.some(x => x.jquery) ? 'yes' : 'no'} | ${odch.length ? '✘ ' + odch.join(', ') : '✔'} |`);
+  for (let i = 0; i < runs; i++) p.push(await measure(url));
+  const m = k => median(p.map(x => x[k]));
+  const thirdParty = [...new Set(p.flatMap(x => x.obce))];
+  const firstParty = new URL(url).pathname === '/';
+  const deviation = [];
+  if (m('lcp') > 2500) deviation.push('LCP');
+  if (m('cls') > 0.001) deviation.push('CLS');
+  if (firstParty && m('kb') > 500) deviation.push('waga');
+  if (m('js') > 30) deviation.push('JS');
+  if (thirdParty.length) deviation.push('obce');
+  if (p.some(x => x.jquery)) deviation.push('jQuery');
+  if (deviation.length) error = true;
+  console.log(`| ${new URL(url).pathname}${new URL(url).search} | ${m('lcp')} | ${m('cls').toFixed(3)} | ${m('tbt')} | ${m('kb')} | ${m('js')} | ${m('css')} | ${m('fonty')} | ${m('obrazy')} | ${m('zadania')} | ${thirdParty.join(', ') || '0'} | ${p.some(x => x.jquery) ? 'yes' : 'no'} | ${deviation.length ? '✘ ' + deviation.join(', ') : '✔'} |`);
 }
-process.exit(blad ? 1 : 0);
+process.exit(error ? 1 : 0);

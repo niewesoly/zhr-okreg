@@ -6,7 +6,7 @@
 	const { PanelBody, SelectControl, TextControl } = wp.components;
 	const SSR = wp.serverSideRender;
 
-	const podglad = ( name ) => ( props ) =>
+	const preview = ( name ) => ( props ) =>
 		el( 'div', useBlockProps(), el( SSR, { block: name, attributes: props.attributes, urlQueryArgs: { post_id: props.context?.postId } } ) );
 
 	registerBlockType( 'zhr-okreg/arkusz', {
@@ -20,22 +20,22 @@
 					], onChange: ( v ) => set( { zrodlo: v } ), __nextHasNoMarginBottom: true } ),
 					el( TextControl, { label: 'Podpis tabeli (puste = domyślny)', value: a.podpis, onChange: ( v ) => set( { podpis: v } ), __nextHasNoMarginBottom: true } )
 				) ),
-				podglad( 'zhr-okreg/arkusz' )( props )
+				preview( 'zhr-okreg/arkusz' )( props )
 			);
 		},
 	} );
-	registerBlockType( 'zhr-okreg/jednostki', { edit: podglad( 'zhr-okreg/jednostki' ) } );
-	registerBlockType( 'zhr-okreg/kalendarz', { edit: podglad( 'zhr-okreg/kalendarz' ) } );
-	registerBlockType( 'zhr-okreg/kontakty', { edit: podglad( 'zhr-okreg/kontakty' ) } );
-	registerBlockType( 'zhr-okreg/na-tej-stronie', { edit: podglad( 'zhr-okreg/na-tej-stronie' ) } );
-	registerBlockType( 'zhr-okreg/w-tej-sekcji', { edit: podglad( 'zhr-okreg/w-tej-sekcji' ) } );
+	registerBlockType( 'zhr-okreg/jednostki', { edit: preview( 'zhr-okreg/jednostki' ) } );
+	registerBlockType( 'zhr-okreg/kalendarz', { edit: preview( 'zhr-okreg/kalendarz' ) } );
+	registerBlockType( 'zhr-okreg/kontakty', { edit: preview( 'zhr-okreg/kontakty' ) } );
+	registerBlockType( 'zhr-okreg/na-tej-stronie', { edit: preview( 'zhr-okreg/na-tej-stronie' ) } );
+	registerBlockType( 'zhr-okreg/w-tej-sekcji', { edit: preview( 'zhr-okreg/w-tej-sekcji' ) } );
 	registerBlockType( 'zhr-okreg/podstrony', {
 		edit( props ) {
 			return el( wp.element.Fragment, null,
 				el( InspectorControls, null, el( PanelBody, { title: 'Karty podstron' },
 					el( TextControl, { label: 'Nagłówek nad kartami', value: props.attributes.naglowek, onChange: ( v ) => props.setAttributes( { naglowek: v } ), __nextHasNoMarginBottom: true } )
 				) ),
-				podglad( 'zhr-okreg/podstrony' )( props )
+				preview( 'zhr-okreg/podstrony' )( props )
 			);
 		},
 	} );
