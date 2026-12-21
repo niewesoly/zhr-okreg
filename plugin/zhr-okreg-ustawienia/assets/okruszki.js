@@ -1,4 +1,4 @@
-/* Panel dokumentu strony: „Rodzic w okruszkach” (meta _zhr_okreg_rodzic_okruszkow, inc/okruszki.php). Adres strony bez zmian. */
+/* Page document panel: „Rodzic w okruszkach” (meta _zhr_okreg_rodzic_okruszkow, inc/okruszki.php). Page URL unchanged. */
 ( function ( wp ) {
 	if ( ! wp || ! wp.plugins || ! wp.editor || ! wp.editor.PluginDocumentSettingPanel ) {
 		return;

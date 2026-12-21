@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Wydanie motywu i wtyczki: wersja i nazwy z zhr-okreg.conf → nagłówki → bramki → dist/*.zip, SHA256SUMS, notka, manifest.
+# Theme and plugin release: version and names from zhr-okreg.conf → headers → gates → dist/*.zip, SHA256SUMS, note, manifest.
 #
-# Użycie: bin/wydanie.sh [--bez-bramek]
-# Zmienne środowiska:
-#   ZHR_LISTA_ZAKAZANYCH  plik z zakazanymi ciągami (dane konkretnego okręgu; trzymany POZA repozytorium) — wymagany do bramki wycieku
-#   ZHR_URL_WYDAN         adres katalogu z paczkami w manifeście (domyślnie https://example.invalid/wydania)
-#   ZHR_TEST_POD, ZHR_TEST_ENV, ZHR_TEST_MOUNTS  pod podman z WordPressem i montowaniami repozytorium — testy WP-CLI (opcjonalne)
-# Niczego nie publikuje: wynik jest tylko w dist/.
+# Usage: bin/wydanie.sh [--bez-bramek]
+# Environment variables:
+#   ZHR_LISTA_ZAKAZANYCH  file with forbidden strings (data of a specific district; kept OUTSIDE the repository) — required for the leak gate
+#   ZHR_URL_WYDAN         URL of the package directory in the manifest (default https://example.invalid/wydania)
+#   ZHR_TEST_POD, ZHR_TEST_ENV, ZHR_TEST_MOUNTS  podman pod with WordPress and repository mounts — WP-CLI tests (optional)
+# Publishes nothing: the output is only in dist/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=/dev/null
@@ -17,13 +17,13 @@ TEMA="theme/$SLUG"
 WTYCZKA="plugin/$PLUGIN_SLUG"
 echo "== Wydanie $NAME $VERSION"
 
-# 1. Nagłówki wersji i identyfikator aktualizacji.
+# 1. Version headers and update identifier.
 sed -i -E "s/^Version: .*/Version: $VERSION/; s#^Update URI: .*#Update URI: $UPDATE_URI#" "$TEMA/style.css"
 sed -i -E "s/^( \* Version:\s+).*/\1$VERSION/; s#^( \* Update URI:\s+).*#\1$UPDATE_URI#" "$WTYCZKA/$PLUGIN_SLUG.php"
 sed -i -E "s/^Wersja: .*/Wersja: $VERSION/" README.md
 find "$WTYCZKA/blocks" -name '*.asset.php' -exec sed -i -E "s/'version'(\s*)=> '[^']*'/'version'\1=> '$VERSION'/" {} +
 
-# 2. Bramki.
+# 2. Gates.
 if [ "$BRAMKI" = 1 ]; then
 	echo "-- php -l"
 	podman run --rm -v "$PWD:/src:ro,z" docker.io/library/wordpress:cli-php8.3 sh -c 'find /src/theme /src/plugin /src/bin -name "*.php" -print0 | xargs -0 -n1 php -l | grep -v "^No syntax errors"' && { echo "BŁĄD: php -l"; exit 1; } || true
@@ -43,9 +43,9 @@ if [ "$BRAMKI" = 1 ]; then
 	fi
 fi
 
-# 3. Paczki (powtarzalne: posortowane pliki, stała data; bez plików ukrytych).
+# 3. Packages (reproducible: sorted files, fixed date; no hidden files).
 rm -rf dist && mkdir -p dist
-paczka() { # katalog_nadrzędny nazwa_katalogu plik_zip
+paczka() { # parent_directory directory_name zip_file
 	python3 -I - "$1" "$2" "$3" <<'PY'
 import os, sys, zipfile
 baza, nazwa, cel = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -60,11 +60,11 @@ paczka theme "$SLUG" "dist/$SLUG-$VERSION.zip"
 paczka plugin "$PLUGIN_SLUG" "dist/$PLUGIN_SLUG-$VERSION.zip"
 (cd dist && sha256sum ./*.zip > SHA256SUMS)
 
-# 4. Notka wydania (sekcja „Nieopublikowane” z CHANGELOG) i manifest aktualizacji.
+# 4. Release note (the „Nieopublikowane” section of CHANGELOG) and update manifest.
 {
 	echo "# $NAME $VERSION"
 	echo
-	# Sekcja tej wersji z CHANGELOG, a gdy jej nie ma — „Nieopublikowane”.
+	# The section for this version from CHANGELOG, or „Nieopublikowane” when there is none.
 	if grep -q "^## \[$VERSION\]" CHANGELOG.md; then
 		awk -v v="## [$VERSION]" 'index($0, v) == 1 {f=1; next} /^## \[/{f=0} f' CHANGELOG.md
 	else

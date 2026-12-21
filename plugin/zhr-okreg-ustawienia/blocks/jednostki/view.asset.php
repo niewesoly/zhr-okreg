@@ -1,6 +1,6 @@
 <?php // phpcs:ignore WordPress.Files.FileName.NotHyphenatedLowercase -- nazwę narzuca block.json (viewScript).
 /**
- * Zależności skryptu bloku (bez budowania).
+ * Block script dependencies (no build step).
  *
  * @package zhr-okreg-ustawienia
  */

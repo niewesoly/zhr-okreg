@@ -1,10 +1,10 @@
 <?php
 /**
- * Test listy jednostek ze Spisu jednostek ZHR (wp eval-file): punkt w wielokącie, granice województw (PRG),
- * mapowanie i walidacja odpowiedzi, rodzaje jednostek, synchronizacja w tle (WP-Cron; wyświetlenie strony nigdy nie
- * pyta spisu), ostatnia dobra kopia, „Pobierz spis teraz”, ustawienia, render bloku, wizytówki jednostek (jednostka
- * nadrzędna, e-mail, linki; dane/spis-karty.json), przełącznik „Pokazuj kontakt e-mail”. Bez sieci: odpowiedź spisu podstawiana filtrem z fikcyjnego nagrania (dane/spis-jednostek.json —
- * kształt pól jak w prawdziwej odpowiedzi z 20.12.2026, nazwy fikcyjne). Wynik: „OK n” albo wyjątek.
+ * Test of the unit list from the ZHR unit registry (Spis jednostek) (wp eval-file): point in polygon, voivodeship borders (PRG),
+ * response mapping and validation, unit types, background sync (WP-Cron; a page view never
+ * queries the registry), last good copy, „Pobierz spis teraz”, settings, block render, unit profiles (parent
+ * unit, e-mail, links; dane/spis-karty.json), the „Pokazuj kontakt e-mail” switch. No network: the registry response is substituted by a filter from a fictional recording (dane/spis-jednostek.json —
+ * field shape as in the real response of 20.12.2026, fictional names). Result: „OK n” or an exception.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -37,7 +37,7 @@ $filtr_http = static function ( $pre, $args, $url ) use ( &$odpowiedz, &$zapytan
 		$karty_url[] = $slug;
 		return isset( $karty_odp[ $slug ] ) ? ( is_array( $karty_odp[ $slug ] ) ? $json( wp_json_encode( $karty_odp[ $slug ] ) ) : $karty_odp[ $slug ] ) : $json( 'Internal Server Error', 500 );
 	}
-	if ( str_contains( (string) $url, 'wp-cron.php' ) ) { // spawn_cron(): liczymy, nie uruchamiamy prawdziwego WP-Cron.
+	if ( str_contains( (string) $url, 'wp-cron.php' ) ) { // spawn_cron(): we count calls, we do not run the real WP-Cron.
 		++$spawny;
 		return array(
 			'response' => array( 'code' => 200 ),
@@ -60,7 +60,7 @@ $sprzatnij  = static function () {
 	wp_clear_scheduled_hook( ZHR_OKREG_KARTY_CRON );
 };
 $pojedyncze = static function () {
-	// Pojedyncze zdarzenia synchronizacji: lista znaczników czasu.
+	// Single sync events: list of timestamps.
 	$t = array();
 	foreach ( (array) _get_cron_array() as $czas => $haki ) {
 		foreach ( (array) ( $haki[ ZHR_OKREG_SPIS_CRON ] ?? array() ) as $z ) {
@@ -71,7 +71,7 @@ $pojedyncze = static function () {
 	}
 	return $t;
 };
-$cron       = static fn() => do_action( ZHR_OKREG_SPIS_CRON ); // Tak WP-Cron uruchamia synchronizację.
+$cron       = static fn() => do_action( ZHR_OKREG_SPIS_CRON ); // This is how WP-Cron runs the sync.
 $admin      = (int) ( get_users(
 	array(
 		'role'   => 'administrator',
@@ -86,13 +86,13 @@ try {
 	$ok( $zdarzenie && 'twicedaily' === $zdarzenie->schedule, 'synchronizacja cykliczna zaplanowana (twicedaily)' );
 	$sprzatnij();
 
-	// Punkt w wielokącie: kwadrat z otworem (reguła parzystości), punkt poza.
+	// Point in polygon: square with a hole (even-odd rule), point outside.
 	$kwadrat = array( array( array( 0, 0 ), array( 10, 0 ), array( 10, 10 ), array( 0, 10 ), array( 0, 0 ) ), array( array( 4, 4 ), array( 6, 4 ), array( 6, 6 ), array( 4, 6 ), array( 4, 4 ) ) );
 	$ok( zhr_okreg_punkt_w_pierscieniach( 2, 2, $kwadrat ), 'punkt w wielokącie' );
 	$ok( ! zhr_okreg_punkt_w_pierscieniach( 5, 5, $kwadrat ), 'punkt w otworze — poza' );
 	$ok( ! zhr_okreg_punkt_w_pierscieniach( 11, 1, $kwadrat ) && ! zhr_okreg_punkt_w_pierscieniach( 5, -1, $kwadrat ), 'punkt poza wielokątem' );
 
-	// Granice PRG (uproszczone): 16 województw, znane punkty, punkt za granicą.
+	// PRG borders (simplified): 16 voivodeships, known points, point abroad.
 	$ok( 16 === count( zhr_okreg_granice() ) && array_map( 'strval', array_keys( zhr_okreg_wojewodztwa() ) ) === array_map( static fn( $k ) => str_pad( (string) $k, 2, '0', STR_PAD_LEFT ), array_keys( zhr_okreg_granice() ) ), 'dane granic: te same 16 kodów TERYT co etykiety' );
 	$ok( array( '14' ) === zhr_okreg_wojewodztwa_punktu( 52.2297, 21.0122 ), 'punkt 52,23/21,01 → 14' );
 	$ok( array( '12' ) === zhr_okreg_wojewodztwa_punktu( 50.0614, 19.9372 ), 'punkt 50,06/19,94 → 12' );
@@ -100,7 +100,7 @@ try {
 	$ok( array( '02' ) === zhr_okreg_wojewodztwa_punktu( 51.1079, 17.0385 ), 'punkt 51,11/17,04 → 02 (kod z zerem)' );
 	$ok( array() === zhr_okreg_wojewodztwa_punktu( 52.52, 13.405 ) && array() === zhr_okreg_wojewodztwa_punktu( 49.8397, 24.0297 ), 'punkty za granicą → brak województwa' );
 
-	// Rodzaje jednostek z nazwy.
+	// Unit types from the name.
 	foreach ( array(
 		'1 Przykładowa Gromada Zuchów Rycerze Okrągłego Stołu' => 'gromady',
 		'3 PGZek Przykładowe'                      => 'gromady',
@@ -119,7 +119,7 @@ try {
 	}
 	$ok( array( 'jednostka', 'jednostki', 'jednostek', 'jednostek', 'jednostki', 'jednostek' ) === array_map( static fn( $x ) => zhr_okreg_odmiana( $x, 'jednostka', 'jednostki', 'jednostek' ), array( 1, 2, 5, 12, 22, 112 ) ), 'odmiana po liczebniku' );
 
-	// Mapowanie nagrania: nic nie ginie po cichu.
+	// Recording mapping: nothing is lost silently.
 	$mapa = zhr_okreg_spis_mapuj( json_decode( $nagranie, true ) );
 	$idki = static fn( array $l ) => array_column( $l, 'id' );
 	$wg   = array_column( $mapa['jednostki'], null, 'id' );
@@ -133,19 +133,19 @@ try {
 	$ok( null === zhr_okreg_spis_mapuj( array( 'status' => 'ERR' ) ) && null === zhr_okreg_spis_mapuj( null ) && null === zhr_okreg_spis_mapuj( array( 'status' => 'OK' ) ), 'nieznany format → null' );
 	$ok( ! isset( $wg['901']['lat'] ) && array( 'id', 'nazwa', 'url', 'typ', 'woj' ) === array_keys( $wg['901'] ), 'zapisujemy tylko id, nazwę, adres, rodzaj i województwa' );
 
-	// Ustawienia: tylko znane kody województw.
+	// Settings: only known voivodeship codes.
 	$o = zhr_okreg_oczysc( array( 'wojewodztwa' => array( '14', '99', '<b>', '02', array( 'x' ) ) ) );
 	$ok( array( '02', '14' ) === $o['wojewodztwa'], 'wojewodztwa: tylko znane kody' );
 	$ok( array() === zhr_okreg_oczysc( array() )['wojewodztwa'], 'wojewodztwa: brak = pusta lista' );
 
-	// Blok bez województw: gość nic, administrator podpowiedź.
+	// Block without voivodeships: guest sees nothing, administrator sees a hint.
 	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array() ) );
 	$ok( '' === trim( $render() ) && 0 === $zapytania, 'bez województw: gość nic nie widzi, bez zapytania do spisu' );
 	wp_set_current_user( $admin );
 	$ok( str_contains( $render(), 'Uzupełnij w Ustawieniach okręgu' ), 'bez województw: podpowiedź administratora' );
 	wp_set_current_user( 0 );
 
-	// Wyświetlenie strony nigdy nie pyta spisu: bez kopii planuje pobranie w tle; pobiera dopiero WP-Cron.
+	// A page view never queries the registry: without a copy it schedules a background fetch; only WP-Cron fetches.
 	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'wojewodztwa' => array( '14' ) ) ) );
 	$ok( 1 === count( $pojedyncze() ), 'zmiana województw → pobranie w tle zaplanowane od razu' );
 	wp_clear_scheduled_hook( ZHR_OKREG_SPIS_CRON );
@@ -176,7 +176,7 @@ try {
 	$ok( str_contains( $render(), 'nie ma jeszcze jednostek z tego obszaru' ), 'województwo bez jednostek' );
 	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'wojewodztwa' => array( '14' ) ) ) );
 
-	// Błędy: ostatnia dobra kopia zostaje, przyczyna zapisana, kolejna próba dopiero po godzinie.
+	// Errors: the last good copy stays, the reason is stored, the next attempt only after an hour.
 	$kopia = get_option( 'zhr_okreg_spis' );
 	$bledy = array(
 		'chwilowo nie odpowiada'      => new WP_Error( 'http_request_failed', 'timeout' ),
@@ -201,13 +201,13 @@ try {
 	wp_set_current_user( 0 );
 	$ok( ! str_contains( $render(), 'zhr-okreg-brak' ), 'gość nie widzi przyczyny błędu' );
 
-	// Kopia starsza niż 30 dni nie jest pokazywana.
+	// A copy older than 30 days is not shown.
 	update_option( 'zhr_okreg_spis', array_merge( $kopia, array( 'czas' => time() - 31 * DAY_IN_SECONDS ) ), false );
 	$ok( null === zhr_okreg_spis_dane() && str_contains( $render(), 'chwilowo niedostępna' ) && ! str_contains( $render(), 'Stan na' ), 'kopia starsza niż 30 dni → niedostępna' );
 	update_option( 'zhr_okreg_spis', array_merge( $kopia, array( 'czas' => time() - 29 * DAY_IN_SECONDS ) ), false );
 	$ok( is_array( zhr_okreg_spis_dane() ), 'kopia sprzed 29 dni → pokazywana' );
 
-	// „Pobierz spis teraz”: ponowienie za godzinę zastąpione pobraniem od razu, WP-Cron uruchomiony zaraz.
+	// „Pobierz spis teraz”: the retry in an hour is replaced by an immediate fetch, WP-Cron started right away.
 	zhr_okreg_spis_zaplanuj( HOUR_IN_SECONDS );
 	$odpowiedz = $json( $nagranie );
 	$przed     = $zapytania;
@@ -220,7 +220,7 @@ try {
 	$ok( $przed + 1 === $zapytania && '' === zhr_okreg_spis_blad() && time() - get_option( 'zhr_okreg_spis' )['czas'] < 5, 'po synchronizacji: nowe dane, błąd wyczyszczony' );
 	$ok( false === has_action( 'admin_post_nopriv_zhr_okreg_odswiez_spis' ) && false !== has_action( 'admin_post_zhr_okreg_odswiez_spis' ), 'odświeżanie tylko dla zalogowanych (admin_post), bez nopriv' );
 
-	// Wizytówki: po udanym pobraniu listy zdarzenie w tle; tylko jednostki okręgu z adresem w spisie, bez sieci przy wyświetleniu.
+	// Profiles: a background event after a successful list fetch; only district units with a registry URL, no network at render time.
 	$karty_ev = static fn() => array_filter( array_keys( (array) _get_cron_array() ), static fn( $t ) => isset( _get_cron_array()[ $t ][ ZHR_OKREG_KARTY_CRON ] ) );
 	$ok( (bool) $karty_ev(), 'po pobraniu listy zaplanowane pobranie wizytówek' );
 	add_filter( 'zhr_okreg_karty_pauza', '__return_zero' );
@@ -243,7 +243,7 @@ try {
 	$ok( str_contains( $hk, '<p class="zo-jednostka__nadrzedna">Przykładowy Hufiec Harcerzy Bór</p>' ) && str_contains( $hk, '>Facebook<span class="screen-reader-text"> – 1 Przykładowa Gromada Zuchów Leśne Ludki</span></a>' ) && str_contains( $hk, '>przykladowa-gromada.example.invalid<span' ) && ! str_contains( $hk, 'YouTube' ) && ! str_contains( $hk, 'javascript:' ), 'karta: jednostka nadrzędna, linki z nazwą jednostki dla czytnika' );
 	$ok( str_contains( $hk, '<span class="zo-jednostka__nr">1</span>' ) && str_contains( $hk, '<p class="zo-jednostka__rodzaj">Gromada zuchowa</p>' ) && ! str_contains( $hk, 'Przykładowy-Testowy' ), 'karta: numer jednostki, rodzaj; bez danych drużynowego' );
 	$ok( 1 === preg_match( '/<div class="zo-jednostki__pasek" role="search" aria-label="Jednostki" hidden>/', $hk ) && str_contains( $hk, '<label for="zo-jednostki-' ) && str_contains( $hk, 'role="status"' ) && str_contains( $hk, 'aria-pressed="true">Wszystkie <span class="zo-jednostki__ile">4</span>' ) && wp_script_is( 'zhr-okreg-jednostki-view-script', 'enqueued' ), 'wyszukiwarka: ukryta bez JS, etykieta, region na żywo, przyciski rodzajów, skrypt tylko z blokiem' );
-	// Błąd przy kolejnym pobraniu: zostaje poprzednia wizytówka.
+	// Error on the next fetch: the previous profile stays.
 	$zapisane                  = zhr_okreg_karty_zapisane();
 	$zapisane['901']['proba']  = time() - DAY_IN_SECONDS;
 	$zapisane['901']['hufiec'] = 'Stary Hufiec';
@@ -259,7 +259,7 @@ try {
 	$zapisane['901']['proba'] = 0;
 	update_option( 'zhr_okreg_spis_karty', $zapisane, false );
 	do_action( ZHR_OKREG_KARTY_CRON );
-	// Przełącznik „Pokazuj kontakt e-mail”: domyślnie włączony; wyłączenie usuwa adresy z bazy, włączenie pobiera je ponownie.
+	// „Pokazuj kontakt e-mail” switch: on by default; turning it off removes addresses from the database, turning it on fetches them again.
 	$ok( zhr_okreg_pokaz_email() && 1 === zhr_okreg_oczysc( array( 'wojewodztwa' => array( '14' ) ) )['spis_email'], 'e-mail domyślnie pokazywany' );
 	update_option(
 		ZHR_OKREG_OPCJA,
@@ -288,7 +288,7 @@ try {
 	$ok( (bool) $karty_ev(), 'włączony ponownie: pobranie wizytówek zaplanowane' );
 	do_action( ZHR_OKREG_KARTY_CRON );
 	$ok( 3 === count( $karty_url ) && 'gromada.lesne@example.invalid' === zhr_okreg_karty()['901']['email'], 'włączony ponownie: wizytówki pobrane od nowa, z adresem' );
-	// Zmiana województw: wizytówki jednostek spoza okręgu usuwane przy następnym przebiegu.
+	// Voivodeship change: profiles of units outside the district removed on the next run.
 	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'wojewodztwa' => array( '12' ) ) ) );
 	do_action( ZHR_OKREG_KARTY_CRON );
 	$ok( array( 903 ) === array_keys( zhr_okreg_karty_zapisane() ), 'inne województwa: wizytówki spoza okręgu usunięte' );
@@ -296,7 +296,7 @@ try {
 	do_action( ZHR_OKREG_KARTY_CRON );
 	remove_filter( 'zhr_okreg_karty_pauza', '__return_zero' );
 
-	// Ekran ustawień: sekcja spisu i pola województw.
+	// Settings screen: registry section and voivodeship fields.
 	wp_set_current_user( $admin );
 	ob_start();
 	zhr_okreg_ekran();
@@ -308,7 +308,7 @@ try {
 } finally {
 	remove_filter( 'pre_http_request', $filtr_http, 10 );
 	$sprzatnij();
-	wp_schedule_event( time(), 'twicedaily', ZHR_OKREG_SPIS_CRON ); // Jak po init wtyczki.
+	wp_schedule_event( time(), 'twicedaily', ZHR_OKREG_SPIS_CRON ); // As after the plugin init.
 	if ( null === $poprzednie ) {
 		delete_option( ZHR_OKREG_OPCJA );
 	} else {

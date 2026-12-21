@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Granice województw do wtyczki: PRG (GUGiK) → uproszczone wielokąty → plugin/zhr-okreg-ustawienia/dane/wojewodztwa.json.
+"""Voivodeship boundaries for the plugin: PRG (GUGiK) → simplified polygons → plugin/zhr-okreg-ustawienia/dane/wojewodztwa.json.
 
-Źródło: Państwowy Rejestr Granic, usługa OGC API Features GUGiK (kolekcja GranicaWojewodztwa, WGS84 lon/lat).
-Dane PRG są dostępne bezpłatnie i do dowolnego wykorzystania (geoportal.gov.pl). Uproszczenie: Douglas–Peucker
-z tolerancją 0,003° (ok. 250 m), współrzędne zaokrąglone do 4 miejsc. Tylko biblioteka standardowa.
+Source: Państwowy Rejestr Granic, GUGiK OGC API Features service (collection GranicaWojewodztwa, WGS84 lon/lat).
+PRG data is free of charge and may be used for any purpose (geoportal.gov.pl). Simplification: Douglas–Peucker
+with a tolerance of 0,003° (approx. 250 m), coordinates rounded to 4 decimal places. Standard library only.
 
-Użycie: python3 -I bin/granice-wojewodztw.py [plik_geojson]   (bez argumentu pobiera z GUGiK)
+Usage: python3 -I bin/granice-wojewodztw.py [plik_geojson]   (without an argument it downloads from GUGiK)
 """
 import datetime
 import json
@@ -20,7 +20,7 @@ CEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'plugin', '
 
 
 def dp(pts, eps):
-    """Douglas–Peucker (iteracyjnie, bez rekurencji); pierścień zamknięty zostaje zamknięty."""
+    """Douglas–Peucker (iterative, no recursion); a closed ring stays closed."""
     if len(pts) < 3:
         return pts
     keep = [False] * len(pts)

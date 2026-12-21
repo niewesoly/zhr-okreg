@@ -1,7 +1,7 @@
-// Żadna strona nie jest szersza niż okno (bez poziomego przewijania strony) przy 390 / 768 / 1280 / 1440 px
-// oraz wymiary z makiet (T434 v7): zwinięte pytanie FAQ 56 px (dłuższe: tekst + 20 px), przyciski powitania na telefonie ≥ 48 px.
-// (headless Chrome przez CDP, bez zależności). Dane: dane/szeroka-tabela.php (szerokie tabele w kolumnach).
-// Użycie: node szerokosc.mjs <adres strony> [<adres strony> …]   — kod 1 przy pierwszej szerszej stronie.
+// No page is wider than the window (no horizontal page scrolling) at 390 / 768 / 1280 / 1440 px
+// plus mockup dimensions (T434 v7): collapsed FAQ question 56 px (longer: text + 20 px), welcome buttons on mobile ≥ 48 px.
+// (headless Chrome via CDP, no dependencies). Data: dane/szeroka-tabela.php (wide tables in columns).
+// Usage: node szerokosc.mjs <page URL> [<page URL> …]   — exit code 1 at the first wider page.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

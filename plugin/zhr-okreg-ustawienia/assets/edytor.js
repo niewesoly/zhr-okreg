@@ -1,4 +1,4 @@
-/* Edytor: wartości z Ustawień okręgu w powiązanych blokach (bez tego rdzeń pokazuje tylko etykietę źródła). */
+/* Editor: district settings values in bound blocks (without this, core shows only the source label). */
 ( function ( blocks, dane ) {
 	if ( ! blocks || ! blocks.registerBlockBindingsSource || ! dane ) {
 		return;

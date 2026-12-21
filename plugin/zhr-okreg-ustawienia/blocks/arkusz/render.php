@@ -1,9 +1,9 @@
 <?php
 /**
- * Blok „Tabela z Arkusza Google”.
+ * Block „Tabela z Arkusza Google”.
  *
  * @package zhr-okreg-ustawienia
- * @var array $attributes Atrybuty bloku.
+ * @var array $attributes Block attributes.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -21,7 +21,7 @@ if ( '' === $zhr_podpis ) {
 $zhr_dane = zhr_okreg_arkusz_dane( $zhr_adres );
 ?>
 <div <?php echo get_block_wrapper_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- funkcja rdzenia zwraca bezpieczne atrybuty. ?>>
-	<?php if ( 'arkusz_kody' === $zhr_klucz ) : // Makiety v3.1: wyróżniony link do arkusza nad tabelą kodów. ?>
+	<?php if ( 'arkusz_kody' === $zhr_klucz ) : // Mockups v3.1: highlighted link to the sheet above the codes table. ?>
 		<div class="wp-block-button zo-arkusz-link zo-arkusz-link--nad"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $zhr_adres ); ?>" target="_blank" rel="noopener"><span class="zo-arkusz-link__t">Lista kodów jednostek</span> <em>Arkusz Google · otwiera się w nowej karcie</em></a></div>
 	<?php endif; ?>
 	<?php if ( $zhr_dane ) : ?>

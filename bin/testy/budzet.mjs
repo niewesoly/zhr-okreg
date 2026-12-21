@@ -1,6 +1,6 @@
-// Budżet wydajności (CDP, bez zależności): zimne wejście, 390 px, CPU ×4, sieć „Slow 4G”, N przebiegów, mediana.
-// Użycie: node bin/testy/budzet.mjs [--przebiegi 3] URL...   Wynik: tabela Markdown na stdout, kod 1 gdy cel przekroczony.
-// Cele: LCP ≤ 2500 ms, CLS 0 (≤ 0,001), transfer strony głównej ≤ 500 KB, JS ≤ 30 KB, 0 obcych domen, bez jQuery.
+// Performance budget (CDP, no dependencies): cold load, 390 px, CPU ×4, „Slow 4G” network, N runs, median.
+// Usage: node bin/testy/budzet.mjs [--przebiegi 3] URL...   Output: Markdown table on stdout, exit code 1 when a target is exceeded.
+// Targets: LCP ≤ 2500 ms, CLS 0 (≤ 0,001), home page transfer ≤ 500 KB, JS ≤ 30 KB, 0 third-party domains, no jQuery.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -45,7 +45,7 @@ async function pomiar(url) {
     const suma = t => Math.round(r.filter(x => !t || x.typ === t).reduce((a, x) => a + x.bajty, 0) / 1024);
     return { lcp: Math.round(lcp), cls, tbt: Math.round(tbt), kb: suma(), js: suma('Script'), css: suma('Stylesheet'), fonty: suma('Font'), obrazy: suma('Image'), zadania: r.length, obce: r.filter(x => /^https?:/.test(x.url) && new URL(x.url).host !== host).map(x => new URL(x.url).host), jquery: r.some(x => /jquery/i.test(x.url)) };
   } finally {
-    try { ws?.close(); } catch { /* koniec */ }
+    try { ws?.close(); } catch { /* end */ }
     chrome.kill(); await sleep(300); rmSync(dir, { recursive: true, force: true });
   }
 }

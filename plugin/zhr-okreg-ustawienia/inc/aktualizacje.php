@@ -1,7 +1,7 @@
 <?php
 /**
- * Aktualizacje motywu i wtyczki z manifestu JSON w GitHub Releases, przez nagłówek „Update URI”.
- * Adres manifestu: stała ZHR_OKREG_MANIFEST w wp-config.php (pierwszeństwo; pusta = bez sprawdzania) albo domyślny poniżej.
+ * Theme and plugin updates from a JSON manifest in GitHub Releases, via the „Update URI” header.
+ * Manifest URL: the ZHR_OKREG_MANIFEST constant in wp-config.php (takes precedence; empty = no checking) or the default below.
  *
  * Manifest: {"wersja":"0.9.1","wymaga_wp":"7.2","testowano_wp":"7.2","wymaga_php":"8.3","notka":"https://…",
  *            "motyw":{"paczka":"https://…/zhr-okreg-0.9.1.zip"},"wtyczka":{"paczka":"https://…/zhr-okreg-ustawienia-0.9.1.zip"}}
@@ -11,12 +11,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
-// Manifest najnowszego wydania: GitHub przekierowuje „latest/download” na plik z ostatniego wydania (wp_safe_remote_get
-// idzie za przekierowaniami). Przed pierwszym wydaniem 404 = brak aktualizacji, bez komunikatów.
+// Latest release manifest: GitHub redirects „latest/download” to the file from the latest release (wp_safe_remote_get
+// follows redirects). Before the first release 404 = no update, no messages.
 const ZHR_OKREG_MANIFEST_DOMYSLNY = 'https://github.com/niewesoly/zhr-okreg/releases/latest/download/manifest.json';
 
 /**
- * Manifest wydania (cache 1 h — jak sprawdzanie rdzenia na ekranach Wtyczki/Aktualizacje; błąd sieci = brak aktualizacji, bez ostrzeżeń dla odwiedzających).
+ * Release manifest (cache 1 h — like the core check on the Wtyczki/Aktualizacje screens; network error = no update, no warnings for visitors).
  *
  * @return array|null
  */
@@ -39,8 +39,8 @@ function zhr_okreg_manifest() {
 }
 
 /**
- * „Sprawdź ponownie” (Kokpit → Aktualizacje, update-core.php?force-check=1): usuwa cache manifestu przed sprawdzeniem
- * aktualizacji przez rdzeń (wp_update_plugins/themes na tej samej akcji z priorytetem 10), więc nowe wydanie widać od razu.
+ * „Sprawdź ponownie” (Kokpit → Aktualizacje, update-core.php?force-check=1): deletes the manifest cache before the core
+ * checks for updates (wp_update_plugins/themes on the same action with priority 10), so a new release shows up immediately.
  */
 function zhr_okreg_manifest_wymus() {
 	if ( ! empty( $_GET['force-check'] ) && ( current_user_can( 'update_plugins' ) || current_user_can( 'update_themes' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- rdzeń też nie sprawdza nonce dla force-check; tylko odświeżenie cache.
@@ -50,11 +50,11 @@ function zhr_okreg_manifest_wymus() {
 add_action( 'load-update-core.php', 'zhr_okreg_manifest_wymus', 9 );
 
 /**
- * Dane aktualizacji dla WordPressa, gdy manifest ma nowszą wersję.
+ * Update data for WordPress when the manifest has a newer version.
  *
- * @param string $rodzaj    'motyw' albo 'wtyczka'.
- * @param string $zainstal  Wersja zainstalowana.
- * @param string $slug      Slug (katalog) motywu albo plik wtyczki.
+ * @param string $rodzaj    'motyw' or 'wtyczka'.
+ * @param string $zainstal  Installed version.
+ * @param string $slug      Theme slug (directory) or plugin file.
  * @return array|false
  */
 function zhr_okreg_aktualizacja( $rodzaj, $zainstal, $slug ) {
@@ -71,7 +71,7 @@ function zhr_okreg_aktualizacja( $rodzaj, $zainstal, $slug ) {
 		'url'          => (string) ( $m['notka'] ?? '' ),
 		'package'      => (string) $m[ $rodzaj ]['paczka'],
 		'requires'     => (string) ( $m['wymaga_wp'] ?? '' ),
-		// Bez „tested” WordPress pokazuje „Zgodność z WordPressem: Nie sprawdzono” (starsze manifesty: wymaga_wp).
+		// Without „tested” WordPress shows „Zgodność z WordPressem: Nie sprawdzono” (older manifests: wymaga_wp).
 		'tested'       => (string) ( $m['testowano_wp'] ?? $m['wymaga_wp'] ?? '' ),
 		'requires_php' => (string) ( $m['wymaga_php'] ?? '' ),
 	);

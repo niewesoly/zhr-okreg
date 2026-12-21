@@ -1,4 +1,4 @@
-/* Lista jednostek: wyszukiwanie od razu przy pisaniu i filtr rodzaju. Bez JS zostaje lista z odnośnikami do grup. */
+/* Unit list: search while typing and a type filter. Without JS a list with links to groups remains. */
 ( () => {
 	const norm = ( s ) => s.toLowerCase().replace( /ł/g, 'l' ).normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' );
 	const odmiana = ( n ) => {
@@ -37,7 +37,7 @@
 				g.hidden = 0 === n;
 				g.querySelector( '.zo-jednostki__ile' ).textContent = n;
 			}
-			// Liczby na przyciskach: ile jednostek danego rodzaju pasuje do wpisanego tekstu.
+			// Counts on buttons: how many units of each type match the typed text.
 			for ( const b of przyciski ) {
 				b.querySelector( '.zo-jednostki__ile' ).textContent = b.dataset.typ ? pasujace[ b.dataset.typ ] || 0 : Object.values( pasujace ).reduce( ( a, n ) => a + n, 0 );
 			}
@@ -45,7 +45,7 @@
 			pusto.hidden = widoczne > 0;
 			clearTimeout( timer );
 			if ( oglos ) {
-				// Komunikat dla czytnika ekranu po chwili bez pisania, nie przy każdej literze.
+				// Screen reader message after a pause in typing, not on every letter.
 				timer = setTimeout( () => {
 					wynik.textContent = widoczne === karty.length ? `Wszystkie jednostki: ${ widoczne }.` : `Znaleziono ${ widoczne } ${ odmiana( widoczne ) } z ${ karty.length }.`;
 				}, 400 );

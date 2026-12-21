@@ -1,9 +1,9 @@
 <?php
 /**
- * Test kitu startowego (wp eval-file): przycisk „Utwórz brakujące strony” tworzy szkice i wzorce synchronizowane,
- * drugi raz nie tworzy nic, istniejącej strony nie nadpisuje, ustawia stronę polityki prywatności tylko gdy pusta,
- * przenosi do kosza tylko nieruszoną przykładową treść WordPressa (ID 1–3).
- * Po teście usuwa to, co utworzył, i przywraca ustawienie prywatności oraz wiersze ID 1–3 z komentarzami. Wynik: „OK n” albo wyjątek.
+ * Starter kit test (wp eval-file): the „Utwórz brakujące strony” button creates drafts and synced patterns,
+ * creates nothing the second time, does not overwrite an existing page, sets the privacy policy page only when empty,
+ * trashes only untouched WordPress sample content (ID 1–3).
+ * After the test it removes what it created and restores the privacy setting and rows ID 1–3 with comments. Result: „OK n” or an exception.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -31,7 +31,7 @@ $bloki_0    = $ids( 'wp_block' );
 $nav_0      = $ids( 'wp_navigation' );
 $prywatnosc = get_option( 'wp_page_for_privacy_policy' );
 $wlasna     = 0;
-// Przykładowa treść WordPressa (ID 1–3): kopia wierszy do przywrócenia, potem stan kontrolowany przez test.
+// WordPress sample content (ID 1–3): copy of rows to restore, then a state controlled by the test.
 global $wpdb;
 $wiersze     = array();
 $komentarze  = $wpdb->get_results( "SELECT * FROM {$wpdb->comments} WHERE comment_post_ID = 1", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- test: kopia wierszy.
@@ -43,7 +43,7 @@ $przykladowe = array(
 $wersje_0    = array_merge( ...array_map( static fn( $id ) => array_keys( wp_get_post_revisions( $id ) ), array( 1, 2, 3 ) ) );
 $przywroc    = static function () use ( &$wiersze, $komentarze, $wpdb, $wersje_0 ) {
 	foreach ( $wiersze as $id => $w ) {
-		// Kosz zapisuje wersję (wp_save_post_revision) — usuwamy wersje utworzone w teście.
+		// Trash saves a revision (wp_save_post_revision) — we delete revisions created in the test.
 		foreach ( array_diff( array_keys( wp_get_post_revisions( $id ) ), $wersje_0 ) as $r ) {
 			wp_delete_post_revision( $r );
 		}
@@ -65,7 +65,7 @@ try {
 		$w = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->posts} WHERE ID = %d", $pid ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- test: kopia wiersza.
 		if ( $w ) {
 			$wiersze[ $pid ] = $w;
-			// Nieruszone: data zmiany = data utworzenia; strona ID 2 „zmieniona” przez okręg (data zmiany późniejsza).
+			// Untouched: modified date = created date; page ID 2 „modified” by the district (later modified date).
 			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- test: stan kontrolowany.
 				$wpdb->posts,
 				array(
@@ -81,14 +81,14 @@ try {
 			clean_post_cache( $pid );
 		}
 	}
-	// Istniejąca „dolacz” na czas testu pod innym slugiem (bezpośrednio w bazie, bez wersji) — kit utworzy nową.
+	// Existing „dolacz” moved to another slug for the test (directly in the DB, no revision) — the kit will create a new one.
 	list( , $dolacz_0 ) = zhr_okreg_stan_strony( 'dolacz' );
 	if ( $dolacz_0 ) {
 		$wpdb->update( $wpdb->posts, array( 'post_name' => 'dolacz-test-kitu' ), array( 'ID' => $dolacz_0 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- test: przywracane w finally.
 		clean_post_cache( $dolacz_0 );
 	}
 	$przykladowe_ok = 3 === count( $wiersze ) && ! array_filter( array( 1, 2, 3 ), static fn( $id ) => ( 2 !== $id && wp_get_post_revisions( $id ) ) || in_array( $id, array( (int) get_option( 'page_on_front' ), (int) get_option( 'page_for_posts' ) ), true ) );
-	// Świeża instalacja WordPressa: ustawienie wskazuje domyślny szkic „Privacy Policy” — kit ma go zastąpić swoją stroną.
+	// Fresh WordPress install: the setting points to the default „Privacy Policy” draft — the kit must replace it with its own page.
 	$domyslna = wp_insert_post(
 		array(
 			'post_type'   => 'page',
@@ -98,7 +98,7 @@ try {
 		)
 	);
 	update_option( 'wp_page_for_privacy_policy', $domyslna );
-	// Istniejąca strona o slugu z kitu (własna treść okręgu) nie może zostać nadpisana.
+	// An existing page with a kit slug (content written by the district) must not be overwritten.
 	list( $stan, $istniejaca ) = zhr_okreg_stan_strony( 'skladki' );
 	if ( 'brak' === $stan ) {
 		$wlasna     = wp_insert_post(
@@ -197,7 +197,7 @@ try {
 	$ok( count( array_diff( $ids( 'wp_navigation' ), $nav_0 ) ) <= 1, 'menu główne: najwyżej jedno nowe' );
 	$ok( $w1['menu'] || array_filter( $nav_0, static fn( $m ) => ! in_array( trim( get_post( $m )->post_content ), array( '', '<!-- wp:page-list /-->' ), true ) ), 'menu główne utworzone, gdy strona miała tylko menu zastępcze albo żadne' );
 
-	// Drugie kliknięcie: nic nowego.
+	// Second click: nothing new.
 	$strony_1 = $ids( 'page' );
 	$bloki_1  = $ids( 'wp_block' );
 	$w2       = zhr_okreg_utworz_strony();

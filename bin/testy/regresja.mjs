@@ -1,8 +1,8 @@
-// Regresja wizualna + axe (CDP, bez zależności). Każdy adres × 390/1440: zrzut całej strony, różnica pikseli wobec bazy, axe.
-// Użycie: node bin/testy/regresja.mjs --adresy PLIK --baza KATALOG --wyniki KATALOG [--ustal-baze] [--prog 0.5] [--axe axe.min.js]
-//   --ustal-baze  zapisuje zrzuty jako nową bazę (bez porównania);  --prog  dopuszczalny % różnych pikseli (domyślnie 0,5).
+// Visual regression + axe (CDP, no dependencies). Each URL × 390/1440: full-page screenshot, pixel diff against the baseline, axe.
+// Usage: node bin/testy/regresja.mjs --adresy PLIK --baza KATALOG --wyniki KATALOG [--ustal-baze] [--prog 0.5] [--axe axe.min.js]
+//   --ustal-baze  saves the screenshots as a new baseline (no comparison);  --prog  allowed % of differing pixels (default 0,5).
 //   --widths 390,768,1024  viewport widths in px (default 390,1440).
-// Wynik: KATALOG/raport.md; kod 1, gdy próg przekroczony, brak bazy albo axe > 0.
+// Output: KATALOG/raport.md; exit code 1 when the threshold is exceeded, the baseline is missing or axe > 0.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -32,7 +32,7 @@ await send('Page.enable');
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 const axeSrc = axePlik ? readFileSync(axePlik, 'utf8') : null;
 
-// Różnica dwóch PNG liczona w przeglądarce (canvas): % pikseli różniących się o więcej niż 16 na którymkolwiek kanale.
+// Difference of two PNGs computed in the browser (canvas): % of pixels differing by more than 16 on any channel.
 async function roznica(p1, p2) {
   await send('Page.navigate', { url: 'about:blank' }); await sleep(200);
   const b1 = readFileSync(p1).toString('base64'); const b2 = readFileSync(p2).toString('base64');
@@ -43,7 +43,7 @@ async function roznica(p1, p2) {
 
 const wiersze = []; let blad = false;
 for (const u of adresy) for (const w of widths) {
-  await send('Page.navigate', { url: 'about:blank' }); await sleep(200); // ta sama sekwencja w trybie bazy i porównania
+  await send('Page.navigate', { url: 'about:blank' }); await sleep(200); // the same sequence in baseline and comparison mode
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 992 });
   await new Promise(r => { onLoad = r; send('Page.navigate', { url: u }); });
   await ev('(async()=>{scrollTo(0,document.body.scrollHeight);await new Promise(r=>setTimeout(r,1200));scrollTo(0,0);await document.fonts.ready;return 1})()');
@@ -53,7 +53,7 @@ for (const u of adresy) for (const w of widths) {
     const v = JSON.parse(await ev(`axe.run({runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}).then(x=>JSON.stringify(x.violations.map(v=>v.id+'×'+v.nodes.length)))`));
     axe = v.length ? v.join(', ') : '0'; if (v.length) blad = true;
   }
-  // Drugie wczytanie w oknie o wysokości całej strony: bez zmiany rozmiaru po załadowaniu (stabilne układy ułamkowe).
+  // Second load in a window as tall as the whole page: no resize after load (stable fractional layouts).
   const h = await ev('document.documentElement.scrollHeight');
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 992 });
   await new Promise(r => { onLoad = r; send('Page.navigate', { url: u }); });

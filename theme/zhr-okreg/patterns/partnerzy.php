@@ -11,7 +11,7 @@
  */
 
 $zhr_ref = function_exists( 'zhr_okreg_synchronizowany' ) ? zhr_okreg_synchronizowany( 'partnerzy' ) : 0;
-if ( $zhr_ref ) { // Okręg ma wzorzec synchronizowany utworzony z tego wzorca: wstawiamy odwołanie.
+if ( $zhr_ref ) { // The District has a synced pattern created from this pattern: insert a reference to it.
 	echo '<!-- wp:block {"ref":' . (int) $zhr_ref . '} /-->';
 	return;
 }

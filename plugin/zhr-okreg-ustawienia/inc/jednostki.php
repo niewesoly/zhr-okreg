@@ -1,11 +1,11 @@
 <?php
 /**
- * Lista jednostek ze Spisu jednostek ZHR (spis-jednostek.zhr.pl): pobranie na serwerze w tle (WP-Cron), przypisanie
- * do województw po współrzędnych (granice PRG, dane/wojewodztwa.json), ostatnia dobra kopia, „Pobierz spis teraz”.
- * Wyświetlenie strony nigdy nie pyta spisu — czyta tylko zapisaną kopię.
- * Z listy: nazwa, adres strony w spisie, współrzędne. Z publicznej wizytówki jednostek okręgu (osobne zdarzenie, porcjami):
- * jednostka nadrzędna, e-mail kontaktowy (gdy włączone „Pokazuj kontakt e-mail”) i linki. Publiczna wizytówka nie ma
- * imienia, nazwiska ani telefonu drużynowego — nie pobieramy ich (formularz edycji po zalogowaniu jest poza zasięgiem).
+ * List of units from the ZHR unit registry (Spis jednostek, spis-jednostek.zhr.pl): fetched on the server in the background
+ * (WP-Cron), assigned to voivodeships by coordinates (PRG boundaries, dane/wojewodztwa.json), last good copy, „Pobierz spis teraz”.
+ * Displaying a page never queries the registry; it only reads the saved copy.
+ * From the list: name, registry page URL, coordinates. From the public profile of the district units (separate event, in
+ * batches): parent unit, contact e-mail (when „Pokazuj kontakt e-mail” is enabled) and links. The public profile has no
+ * first name, last name or phone of the troop leader; we do not fetch them (the edit form behind login is out of scope).
  *
  * @package zhr-okreg-ustawienia
  */
@@ -14,15 +14,15 @@ defined( 'ABSPATH' ) || exit;
 
 const ZHR_OKREG_SPIS_URL    = 'https://spis-jednostek.zhr.pl/api/index.php/scoutGroup';
 const ZHR_OKREG_SPIS_STRONA = 'https://spis-jednostek.zhr.pl/druzyna/';
-/** Jak długo pokazujemy ostatnią dobrą kopię, gdy spis nie odpowiada (jednostki zmieniają się rzadko). */
+/** How long we show the last good copy when the registry does not respond (units change rarely). */
 const ZHR_OKREG_SPIS_KOPIA = 30 * DAY_IN_SECONDS;
-/** Zdarzenie WP-Cron synchronizacji (cykliczne twicedaily + pojedyncze „od razu” / ponowienie po błędzie). */
+/** WP-Cron sync event (recurring twicedaily + single immediate / retry after an error). */
 const ZHR_OKREG_SPIS_CRON = 'zhr_okreg_spis_sync';
-/** Zdarzenie WP-Cron pobierania wizytówek (po każdym udanym pobraniu listy; dalsze porcje co minutę). */
+/** WP-Cron event for fetching unit profiles (after every successful list fetch; further batches every minute). */
 const ZHR_OKREG_KARTY_CRON = 'zhr_okreg_karty_sync';
-/** Wizytówka jest pobierana ponownie, gdy ostatnia próba była dawniej niż tyle (lista pobiera się co ~12 h). */
+/** A profile is fetched again when the last attempt is older than this (the list is fetched every ~12 h). */
 const ZHR_OKREG_KARTY_WIEK = 20 * HOUR_IN_SECONDS;
-/** Ile sekund najwyżej trwa jeden przebieg pobierania wizytówek (limit czasu PHP na hostingu bywa 30 s). */
+/** Maximum number of seconds one profile-fetching run takes (the PHP time limit on hosting is sometimes 30 s). */
 const ZHR_OKREG_KARTY_PRZEBIEG = 20;
 
 add_action( ZHR_OKREG_SPIS_CRON, 'zhr_okreg_spis_pobierz' );
@@ -37,15 +37,15 @@ add_action(
 );
 
 /**
- * Synchronizacja w tle za chwilę (pojedyncze zdarzenie; WordPress nie dubluje go w ciągu 10 minut).
+ * Background sync shortly (single event; WordPress does not duplicate it within 10 minutes).
  *
- * @param int $za Za ile sekund.
+ * @param int $za Delay in seconds.
  */
 function zhr_okreg_spis_zaplanuj( $za = 0 ) {
 	wp_schedule_single_event( time() + $za, ZHR_OKREG_SPIS_CRON );
 }
 
-/** Zmiana województw w ustawieniach (także pierwszy zapis) → pobranie w tle od razu. */
+/** Voivodeship change in the settings (also the first save) → immediate background fetch. */
 add_action(
 	'update_option_' . ZHR_OKREG_OPCJA,
 	static function ( $stare, $nowe ) {
@@ -54,9 +54,9 @@ add_action(
 		}
 		$byl = ! array_key_exists( 'spis_email', (array) $stare ) || ! empty( $stare['spis_email'] );
 		if ( $byl && empty( $nowe['spis_email'] ) ) {
-			zhr_okreg_karty_wyczysc( 'email' ); // Wyłączone: adresy usuwane z bazy od razu, nie tylko ukrywane.
+			zhr_okreg_karty_wyczysc( 'email' ); // Disabled: addresses are deleted from the database immediately, not only hidden.
 		} elseif ( ! $byl && ! empty( $nowe['spis_email'] ) ) {
-			zhr_okreg_karty_wyczysc( 'proba' ); // Włączone: wszystkie wizytówki pobierane ponownie (z adresami).
+			zhr_okreg_karty_wyczysc( 'proba' ); // Enabled: all profiles are fetched again (with addresses).
 			wp_schedule_single_event( time(), ZHR_OKREG_KARTY_CRON );
 		}
 	},
@@ -74,7 +74,7 @@ add_action(
 	2
 );
 
-/** Województwa: kod TERYT => nazwa (dane publiczne, wspólne dla wszystkich okręgów). */
+/** Voivodeships: TERYT code => name (public data, shared by all districts). */
 function zhr_okreg_wojewodztwa() {
 	return array(
 		'02' => 'dolnośląskie',
@@ -96,7 +96,7 @@ function zhr_okreg_wojewodztwa() {
 	);
 }
 
-/** Rodzaje jednostek (grupy na liście) w kolejności wyświetlania. */
+/** Unit types (groups in the list) in display order. */
 function zhr_okreg_typy_jednostek() {
 	return array(
 		'gromady'     => 'Gromady zuchowe',
@@ -108,16 +108,16 @@ function zhr_okreg_typy_jednostek() {
 }
 
 /**
- * Rodzaj jednostki z nazwy — lista spisu nie ma pola „typ”. Jednostki nadrzędne (hufce, szczepy, związki drużyn,
- * kręgi) najpierw, bo ich nazwy zawierają też „harcerek”, „zuchowych” itd.
+ * Unit type from its name: the registry list has no „typ” field. Parent units (hufce, szczepy, związki drużyn,
+ * kręgi) first, because their names also contain „harcerek”, „zuchowych” etc.
  *
- * @param string $nazwa Nazwa jednostki.
- * @return string Klucz z zhr_okreg_typy_jednostek().
+ * @param string $nazwa Unit name.
+ * @return string Key from zhr_okreg_typy_jednostek().
  */
 function zhr_okreg_typ_jednostki( $nazwa ) {
 	$nazwa = (string) $nazwa;
 	$n     = mb_strtolower( $nazwa );
-	// (*UCP): \b także przy polskich literach („Okrągłego”, „Widnokrąg” to nie krąg). Skróty: GZ, DH, DHek (wielkość liter ma znaczenie).
+	// (*UCP): \b also at Polish letters („Okrągłego”, „Widnokrąg” are not krąg). Abbreviations: GZ, DH, DHek (case-sensitive).
 	return match ( true ) {
 		(bool) preg_match( '/(*UCP)\b(hufiec|szczep|związek (drużyn|gromad)|chorągiew|krąg harcerstwa)\b/u', $n ) => 'inne',
 		(bool) preg_match( '/gromad|zuch/u', $n ) || (bool) preg_match( '/(*UCP)\b\w*GZ(ek)?\b/u', $nazwa ) => 'gromady',
@@ -128,7 +128,7 @@ function zhr_okreg_typ_jednostki( $nazwa ) {
 	};
 }
 
-/** Granice województw: kod => {bbox: [minX, minY, maxX, maxY], pierscienie: [[[lng, lat], …], …]}. */
+/** Voivodeship boundaries: code => {bbox: [minX, minY, maxX, maxY], pierscienie: [[[lng, lat], …], …]}. */
 function zhr_okreg_granice() {
 	static $granice = null;
 	if ( null === $granice ) {
@@ -140,11 +140,11 @@ function zhr_okreg_granice() {
 }
 
 /**
- * Czy punkt leży wewnątrz pierścieni (reguła parzystości: otwory i części wielokąta liczą się same).
+ * Whether the point lies inside the rings (even-odd rule: holes and polygon parts are handled automatically).
  *
- * @param float $x           Długość geograficzna.
- * @param float $y           Szerokość geograficzna.
- * @param array $pierscienie Pierścienie [[x, y], …].
+ * @param float $x           Longitude.
+ * @param float $y           Latitude.
+ * @param array $pierscienie Rings [[x, y], …].
  * @return bool
  */
 function zhr_okreg_punkt_w_pierscieniach( $x, $y, array $pierscienie ) {
@@ -163,10 +163,10 @@ function zhr_okreg_punkt_w_pierscieniach( $x, $y, array $pierscienie ) {
 }
 
 /**
- * Kody województw, w których leży punkt (zwykle jeden; przy samej granicy uproszczenie może dać dwa albo zero).
+ * Codes of the voivodeships containing the point (usually one; right at a boundary the simplification may give two or zero).
  *
- * @param float $lat Szerokość.
- * @param float $lng Długość.
+ * @param float $lat Latitude.
+ * @param float $lng Longitude.
  * @return string[]
  */
 function zhr_okreg_wojewodztwa_punktu( $lat, $lng ) {
@@ -174,18 +174,18 @@ function zhr_okreg_wojewodztwa_punktu( $lat, $lng ) {
 	foreach ( zhr_okreg_granice() as $kod => $w ) {
 		list( $x1, $y1, $x2, $y2 ) = $w['bbox'];
 		if ( $lng >= $x1 && $lng <= $x2 && $lat >= $y1 && $lat <= $y2 && zhr_okreg_punkt_w_pierscieniach( $lng, $lat, $w['pierscienie'] ) ) {
-			$kody[] = str_pad( (string) $kod, 2, '0', STR_PAD_LEFT ); // Klucze JSON „10”… PHP zamienia na liczby.
+			$kody[] = str_pad( (string) $kod, 2, '0', STR_PAD_LEFT ); // PHP turns the JSON keys „10”… into numbers.
 		}
 	}
 	return $kody;
 }
 
 /**
- * Odpowiedź spisu → jednostki z województwami. Dane z zewnątrz: każde pole sprawdzane, nic nie ginie po cichu
- * (błędne i poza Polską trafiają do raportu administratora).
+ * Registry response → units with voivodeships. External data: every field is checked, nothing is lost silently
+ * (invalid ones and those outside Poland go to the admin report).
  *
- * @param mixed $dane Zdekodowany JSON.
- * @return array{jednostki: array, bledne: array, poza: array, poprawione: int}|null Null = nieznany format.
+ * @param mixed $dane Decoded JSON.
+ * @return array{jednostki: array, bledne: array, poza: array, poprawione: int}|null Null = unknown format.
  */
 function zhr_okreg_spis_mapuj( $dane ) {
 	if ( ! is_array( $dane ) || 'OK' !== ( $dane['status'] ?? '' ) || ! is_array( $dane['list'] ?? null ) ) {
@@ -219,7 +219,7 @@ function zhr_okreg_spis_mapuj( $dane ) {
 		}
 		$lat = (float) $lat;
 		$lng = (float) $lng;
-		if ( $lng < -180 || $lng > 180 ) { // Spis zapisuje czasem długość „przekręconą” o 360° (mapa przewinięta w bok).
+		if ( $lng < -180 || $lng > 180 ) { // The registry sometimes stores a longitude wrapped by 360° (map scrolled sideways).
 			$lng = fmod( fmod( $lng + 180, 360 ) + 360, 360 ) - 180;
 			++$wynik['poprawione'];
 		}
@@ -241,10 +241,10 @@ function zhr_okreg_spis_mapuj( $dane ) {
 }
 
 /**
- * Pobiera spis i zapisuje kopię (wywołuje WP-Cron). Przy błędzie zostawia poprzednią kopię, zapisuje przyczynę
- * i planuje ponowną próbę za godzinę (stale-while-error).
+ * Fetches the registry and saves a copy (called by WP-Cron). On error keeps the previous copy, records the cause
+ * and schedules a retry in an hour (stale-while-error).
  *
- * @return array|null Aktualna kopia (nowa albo poprzednia).
+ * @return array|null Current copy (new or previous).
  */
 function zhr_okreg_spis_pobierz() {
 	$kopia = get_option( 'zhr_okreg_spis', null );
@@ -286,8 +286,8 @@ function zhr_okreg_spis_pobierz() {
 }
 
 /**
- * Dane spisu do wyświetlenia — tylko zapisana kopia, bez zapytań do spisu. Kopia starsza niż ZHR_OKREG_SPIS_KOPIA
- * nie jest pokazywana. Brak kopii (np. pierwsza wizyta przed WP-Cron) → pobranie zaplanowane w tle.
+ * Registry data for display: only the saved copy, no queries to the registry. A copy older than ZHR_OKREG_SPIS_KOPIA
+ * is not shown. No copy (e.g. first visit before WP-Cron) → fetch scheduled in the background.
  *
  * @return array|null
  */
@@ -300,12 +300,12 @@ function zhr_okreg_spis_dane() {
 }
 
 /**
- * Polska odmiana po liczebniku: 1 jednostka, 2–4 jednostki, 5 jednostek (12–14 jednostek, 22 jednostki).
+ * Polish plural form after a numeral: 1 jednostka, 2–4 jednostki, 5 jednostek (12–14 jednostek, 22 jednostki).
  *
- * @param int    $n     Liczba.
- * @param string $jeden Forma dla 1.
- * @param string $kilka Forma dla 2–4.
- * @param string $wiele Forma dla 5+.
+ * @param int    $n     Number.
+ * @param string $jeden Form for 1.
+ * @param string $kilka Form for 2–4.
+ * @param string $wiele Form for 5+.
  * @return string
  */
 function zhr_okreg_odmiana( $n, $jeden, $kilka, $wiele ) {
@@ -315,22 +315,22 @@ function zhr_okreg_odmiana( $n, $jeden, $kilka, $wiele ) {
 	return ( $n % 10 >= 2 && $n % 10 <= 4 && ( $n % 100 < 12 || $n % 100 > 14 ) ) ? $kilka : $wiele;
 }
 
-/** Ostatni błąd synchronizacji ('' gdy ostatnia próba się udała). */
+/** Last sync error ('' when the last attempt succeeded). */
 function zhr_okreg_spis_blad() {
 	return (string) ( get_option( 'zhr_okreg_spis_stan', array() )['blad'] ?? '' );
 }
 
-/** Województwa wybrane w ustawieniach (kody). */
+/** Voivodeships selected in the settings (codes). */
 function zhr_okreg_wybrane_wojewodztwa() {
 	return array_values( array_map( 'strval', (array) ( zhr_okreg_ustawienia()['wojewodztwa'] ?? array() ) ) );
 }
 
 /**
- * Jednostki z wybranych województw, pogrupowane wg rodzaju i posortowane po polsku.
+ * Units from the selected voivodeships, grouped by type and sorted in Polish order.
  *
- * @param array    $dane Dane z zhr_okreg_spis_dane().
- * @param string[] $kody Kody województw.
- * @return array<string, array> Rodzaj => jednostki (tylko niepuste grupy).
+ * @param array    $dane Data from zhr_okreg_spis_dane().
+ * @param string[] $kody Voivodeship codes.
+ * @return array<string, array> Type => units (non-empty groups only).
  */
 function zhr_okreg_jednostki_okregu( array $dane, array $kody ) {
 	$grupy = array_fill_keys( array_keys( zhr_okreg_typy_jednostek() ), array() );
@@ -351,12 +351,12 @@ function zhr_okreg_jednostki_okregu( array $dane, array $kody ) {
 }
 
 /**
- * „Pobierz spis teraz”: pobranie w tle od razu (WP-Cron uruchomiony zaraz, bez czekania na następną wizytę).
+ * „Pobierz spis teraz”: immediate background fetch (WP-Cron triggered right away, without waiting for the next visit).
  *
- * @return string Komunikat dla administratora.
+ * @return string Message for the administrator.
  */
 function zhr_okreg_spis_odswiez() {
-	wp_clear_scheduled_hook( ZHR_OKREG_SPIS_CRON ); // Także oczekujące ponowienie po błędzie; cykliczne wraca przy następnym init.
+	wp_clear_scheduled_hook( ZHR_OKREG_SPIS_CRON ); // Also a pending retry after an error; the recurring event comes back on the next init.
 	zhr_okreg_spis_zaplanuj();
 	spawn_cron();
 	return 'Pobieranie spisu zlecone — trwa zwykle kilka sekund. Odśwież tę stronę, żeby zobaczyć wynik.';
@@ -375,17 +375,17 @@ add_action(
 	}
 );
 
-/** Czy pokazywać (i przechowywać) e-maile jednostek. Domyślnie tak; każdy okręg decyduje w ustawieniach. */
+/** Whether to show (and store) unit e-mails. Yes by default; each district decides in the settings. */
 function zhr_okreg_pokaz_email() {
 	$o = zhr_okreg_ustawienia();
 	return ! array_key_exists( 'spis_email', $o ) || ! empty( $o['spis_email'] );
 }
 
 /**
- * Linki z wizytówki (jeden w wierszu): tylko http(s) z prawdziwą domeną, bez powtórzeń, najwyżej 4.
+ * Links from the profile (one per line): only http(s) with a real domain, no duplicates, at most 4.
  *
- * @param string $tekst Pole sg_links.
- * @return array<string, string> Adres => etykieta (nazwa serwisu albo domena strony).
+ * @param string $tekst The sg_links field.
+ * @return array<string, string> URL => label (service name or site domain).
  */
 function zhr_okreg_linki_jednostki( $tekst ) {
 	$out = array();
@@ -410,9 +410,9 @@ function zhr_okreg_linki_jednostki( $tekst ) {
 }
 
 /**
- * Publiczna wizytówka jednostki (scoutGroup/get/…) → dane na kartę. Tylko te pola; reszta odpowiedzi jest pomijana.
+ * Public unit profile (scoutGroup/get/…) → card data. Only these fields; the rest of the response is ignored.
  *
- * @param mixed $dane Zdekodowany JSON.
+ * @param mixed $dane Decoded JSON.
  * @return array{hufiec: string, email: string, linki: array}|null
  */
 function zhr_okreg_karta_mapuj( $dane ) {
@@ -428,7 +428,7 @@ function zhr_okreg_karta_mapuj( $dane ) {
 	);
 }
 
-/** Jednostki okręgu (z wybranych województw) jako jedna lista. */
+/** District units (from the selected voivodeships) as a single list. */
 function zhr_okreg_jednostki_lista() {
 	$dane = zhr_okreg_spis_dane();
 	$kody = zhr_okreg_wybrane_wojewodztwa();
@@ -436,15 +436,15 @@ function zhr_okreg_jednostki_lista() {
 }
 
 /**
- * Pobiera wizytówki jednostek okręgu (WP-Cron): po jednej, z przerwą, przez najwyżej ZHR_OKREG_KARTY_PRZEBIEG s;
- * resztę zostawia na kolejny przebieg za minutę. Błąd = zostaje poprzednia wizytówka. Wizytówki jednostek spoza
- * okręgu są usuwane.
+ * Fetches the profiles of the district units (WP-Cron): one at a time, with a pause, for at most ZHR_OKREG_KARTY_PRZEBIEG s;
+ * leaves the rest for the next run a minute later. Error = the previous profile stays. Profiles of units outside
+ * the district are deleted.
  */
 function zhr_okreg_karty_pobierz() {
 	$start = time();
 	$lista = zhr_okreg_jednostki_lista();
 	$karty = array_intersect_key( zhr_okreg_karty_zapisane(), array_flip( array_column( $lista, 'id' ) ) );
-	$pauza = (int) apply_filters( 'zhr_okreg_karty_pauza', 1 ); // Grzecznie wobec serwera spisu; testy ustawiają 0.
+	$pauza = (int) apply_filters( 'zhr_okreg_karty_pauza', 1 ); // Be polite to the registry server; tests set 0.
 	$n     = 0;
 	foreach ( $lista as $j ) {
 		if ( '' === $j['url'] || (int) ( $karty[ $j['id'] ]['proba'] ?? 0 ) + ZHR_OKREG_KARTY_WIEK > time() ) {
@@ -468,19 +468,19 @@ function zhr_okreg_karty_pobierz() {
 		$nowa                       = 200 === (int) wp_remote_retrieve_response_code( $odp ) ? zhr_okreg_karta_mapuj( json_decode( (string) wp_remote_retrieve_body( $odp ), true ) ) : null;
 		$karty[ $j['id'] ]          = ( $nowa ? $nowa + array( 'czas' => time() ) : ( $karty[ $j['id'] ] ?? array() ) ) + array( 'proba' => 0 );
 		$karty[ $j['id'] ]['proba'] = time();
-		update_option( 'zhr_okreg_spis_karty', $karty, false ); // Po każdej: przerwany przebieg nie traci pobranych.
+		update_option( 'zhr_okreg_spis_karty', $karty, false ); // After each one: an interrupted run does not lose what was fetched.
 	}
 	update_option( 'zhr_okreg_spis_karty', $karty, false );
 }
 
-/** Zapisane wizytówki: id jednostki => {hufiec, email, linki, czas, proba}. */
+/** Saved profiles: unit id => {hufiec, email, linki, czas, proba}. */
 function zhr_okreg_karty_zapisane() {
 	$k = get_option( 'zhr_okreg_spis_karty', array() );
 	return is_array( $k ) ? $k : array();
 }
 
 /**
- * Wizytówki do wyświetlenia: nie starsze niż ZHR_OKREG_SPIS_KOPIA, e-mail tylko przy włączonym przełączniku.
+ * Profiles for display: not older than ZHR_OKREG_SPIS_KOPIA, e-mail only when the toggle is on.
  *
  * @return array<string, array>
  */
@@ -500,9 +500,9 @@ function zhr_okreg_karty() {
 }
 
 /**
- * Czyści jedno pole we wszystkich wizytówkach ('email' po wyłączeniu przełącznika, 'proba' = pobierz wszystkie ponownie).
+ * Clears one field in all profiles ('email' after the toggle is turned off, 'proba' = fetch all again).
  *
- * @param string $pole Nazwa pola.
+ * @param string $pole Field name.
  */
 function zhr_okreg_karty_wyczysc( $pole ) {
 	$karty = zhr_okreg_karty_zapisane();

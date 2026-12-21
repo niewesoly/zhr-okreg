@@ -1,10 +1,10 @@
 <?php
 /**
- * Dane do testu „żadna strona szersza niż okno” (bin/testy/szerokosc.mjs), tylko lokalnie:
- *   wp eval-file szeroka-tabela.php        — kit stron + szeroki arkusz kodów (5 kolumn, bez Google) + strona
- *                                             /test-szeroka-tabela/ z szerokimi tabelami w kolumnach;
- *   wp eval-file szeroka-tabela.php usun   — sprzątanie (kit zostaje: usuń go osobno przed test-strony.php).
- * Dane fikcyjne.
+ * Data for the „żadna strona szersza niż okno” test (bin/testy/szerokosc.mjs), local only:
+ *   wp eval-file szeroka-tabela.php        — starter kit + wide codes sheet (5 columns, no Google) + page
+ *                                             /test-szeroka-tabela/ with wide tables in columns;
+ *   wp eval-file szeroka-tabela.php usun   — cleanup (the starter kit stays: remove it separately before test-strony.php).
+ * Fictional data.
  *
  * @package zhr-okreg
  */

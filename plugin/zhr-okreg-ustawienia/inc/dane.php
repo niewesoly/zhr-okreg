@@ -1,13 +1,13 @@
 <?php
 /**
- * Model danych okręgu: pola, role z formą żeńską/męską, wartości pochodne (KRS, administrator danych, linki).
+ * District data model: fields, roles with female/male form, derived values (KRS, data controller, links).
  *
  * @package zhr-okreg-ustawienia
  */
 
 defined( 'ABSPATH' ) || exit;
 
-/** Pola tekstowe ustawień: klucz => [etykieta, typ, podpowiedź]. */
+/** Text settings fields: key => [label, type, hint]. */
 function zhr_okreg_pola() {
 	return array(
 		'nazwa_pelna'      => array( 'Pełna nazwa jednostki', 'text', 'np. „Związek Harcerstwa Rzeczypospolitej – Okręg …”' ),
@@ -28,7 +28,7 @@ function zhr_okreg_pola() {
 	);
 }
 
-/** Pola tak/nie. */
+/** Yes/no fields. */
 function zhr_okreg_pola_tak_nie() {
 	return array(
 		'osobowosc_prawna' => 'Okręg ma osobowość prawną (jest administratorem danych na swojej stronie)',
@@ -37,7 +37,7 @@ function zhr_okreg_pola_tak_nie() {
 	);
 }
 
-/** Pola obrazów (identyfikator załącznika). */
+/** Image fields (attachment ID). */
 function zhr_okreg_pola_obrazy() {
 	return array(
 		'logo_ciemne' => 'Logo na ciemne tło (stopka)',
@@ -45,7 +45,7 @@ function zhr_okreg_pola_obrazy() {
 	);
 }
 
-/** Typowe funkcje z formą męską i żeńską. Okręg może dopisać własne (wiersze „inna funkcja”). */
+/** Common roles with male and female form. A district can add its own (rows „inna funkcja”). */
 function zhr_okreg_funkcje() {
 	return array(
 		'przewodniczacy'       => array( 'Przewodniczący Zarządu Okręgu', 'Przewodnicząca Zarządu Okręgu' ),
@@ -59,17 +59,17 @@ function zhr_okreg_funkcje() {
 	);
 }
 
-/** Liczba wierszy ról na ekranie (bez JS). */
+/** Number of role rows on the screen (no JS). */
 const ZHR_OKREG_ROLE_WIERSZE = 10;
 
-/** Surowe ustawienia (tablica). */
+/** Raw settings (array). */
 function zhr_okreg_ustawienia() {
 	$o = get_option( ZHR_OKREG_OPCJA, array() );
 	return is_array( $o ) ? $o : array();
 }
 
 /**
- * Role z ustawień: lista [klucz, tytul, email, telefon]. Tytuł w formie wybranej dla osoby.
+ * Roles from the settings: list [klucz, tytul, email, telefon]. Title in the form chosen for the person.
  *
  * @return array<int, array{klucz:string, tytul:string, email:string, telefon:string, sprawy:string}>
  */
@@ -98,13 +98,13 @@ function zhr_okreg_role() {
 }
 
 /**
- * Numery telefonów w polu tekstowym. Pole bywa wypełnione kilkoma numerami z opisami („500 000 911 (Przewodniczący),
- * 500 000 913”, „… / …”, same spacje), więc każdy numer jest osobno: ciąg cyfr z odstępami, kreskami, kropkami
- * i nawiasami, co najmniej 9 cyfr (krótsze, np. „wew. 12”, zostają tekstem). Ciąg dłuższy niż jeden numer (dwa numery
- * rozdzielone tylko spacjami) dzielony jest po grupach cyfr na numery po 9 cyfr (11 z „+” na początku).
+ * Phone numbers in a text field. The field is sometimes filled with several numbers with descriptions („500 000 911 (Przewodniczący),
+ * 500 000 913”, „… / …”, spaces only), so each number is separate: a digit string with spaces, dashes, dots
+ * and parentheses, at least 9 digits (shorter ones, e.g. „wew. 12”, stay text). A string longer than one number (two numbers
+ * separated only by spaces) is split by digit groups into numbers of 9 digits (11 with a leading „+”).
  *
- * @param string $tekst Zawartość pola.
- * @return array<int, array{0: string, 1: string}> Kawałki [tekst, tel] — tel '' dla zwykłego tekstu.
+ * @param string $tekst Field content.
+ * @return array<int, array{0: string, 1: string}> Pieces [tekst, tel] — tel is '' for plain text.
  */
 function zhr_okreg_numery( $tekst ) {
 	$tekst = (string) $tekst;
@@ -121,13 +121,13 @@ function zhr_okreg_numery( $tekst ) {
 			$out[] = array( $ciag, '' );
 			continue;
 		}
-		// Grupy cyfr z separatorami; numer kończy się, gdy zbierze 9 cyfr (11 z „+”), chyba że cały ciąg to jeden numer.
+		// Digit groups with separators; a number ends when it has 9 digits (11 with „+”), unless the whole string is one number.
 		$cel    = $cyfry <= 12 ? $cyfry : ( str_starts_with( $ciag, '+' ) ? 11 : 9 );
 		$czesci = preg_split( '/([\s.\-()]+)/u', $ciag, -1, PREG_SPLIT_DELIM_CAPTURE );
 		$numer  = '';
 		$ile    = 0;
 		foreach ( $czesci as $n => $c ) {
-			if ( 1 === $n % 2 ) { // Separator: zostaje w numerze, chyba że numer jest już pełny.
+			if ( 1 === $n % 2 ) { // Separator: stays in the number unless the number is already complete.
 				if ( $ile >= $cel ) {
 					$out[] = array( $numer, $numer );
 					$out[] = array( $c, '' );
@@ -156,9 +156,9 @@ function zhr_okreg_numery( $tekst ) {
 }
 
 /**
- * Adres tel: pierwszego numeru z pola ('' gdy nie ma numeru) — do przycisków „Zadzwoń”.
+ * tel: URL of the first number in the field ('' when there is no number) — for the „Zadzwoń” buttons.
  *
- * @param string $nr Zawartość pola.
+ * @param string $nr Field content.
  * @return string
  */
 function zhr_okreg_tel( $nr ) {
@@ -171,10 +171,10 @@ function zhr_okreg_tel( $nr ) {
 }
 
 /**
- * Pole telefonu jako HTML: każdy numer osobnym odnośnikiem tel:, opisy i separatory jako tekst.
+ * Phone field as HTML: each number as a separate tel: link, descriptions and separators as text.
  *
- * @param string $tekst Zawartość pola.
- * @return string HTML (zabezpieczony).
+ * @param string $tekst Field content.
+ * @return string HTML (escaped).
  */
 function zhr_okreg_tel_linki( $tekst ) {
 	$html = '';
@@ -185,11 +185,11 @@ function zhr_okreg_tel_linki( $tekst ) {
 }
 
 /**
- * Wartość dla powiązania bloku. Zwraca '' gdy brak danych (blok zostanie ukryty).
+ * Value for a block binding. Returns '' when there is no data (the block will be hidden).
  *
- * @param string $klucz Klucz pola albo wartości pochodnej.
- * @param array  $args  Argumenty powiązania (np. rola).
- * @return string Tekst albo HTML (już zabezpieczony).
+ * @param string $klucz Field key or derived value key.
+ * @param array  $args  Binding arguments (e.g. rola).
+ * @return string Text or HTML (already escaped).
  */
 function zhr_okreg_wartosc( $klucz, $args = array() ) {
 	$o          = zhr_okreg_ustawienia();
@@ -199,13 +199,13 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 	switch ( $klucz ) {
 		case 'nazwa':
 			return esc_html( get_bloginfo( 'name' ) );
-		case 'nazwa_zhr': // Nadtytuł: „Związek Harcerstwa Rzeczypospolitej · Okręg …”.
+		case 'nazwa_zhr': // Overline: „Związek Harcerstwa Rzeczypospolitej · Okręg …”.
 			return esc_html( 'Związek Harcerstwa Rzeczypospolitej · ' . get_bloginfo( 'name' ) );
 		case 'telefon_url':
 			return zhr_okreg_tel( $get( 'telefon' ) );
 		case 'telefon_link':
 			return zhr_okreg_tel_linki( $get( 'telefon' ) );
-		case 'telefon_przycisk': // Kontakt: „Zadzwoń: numer” (pierwszy numer z pola).
+		case 'telefon_przycisk': // Contact: „Zadzwoń: numer” (first number from the field).
 			foreach ( zhr_okreg_numery( $get( 'telefon' ) ) as $k ) {
 				if ( '' !== $k[1] ) {
 					return esc_html( 'Zadzwoń: ' . trim( $k[0] ) );
@@ -218,7 +218,7 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 			return '' === $get( 'email' ) ? '' : 'mailto:' . sanitize_email( $get( 'email' ) );
 		case 'email_link':
 			return '' === $get( 'email' ) ? '' : '<a href="' . esc_attr( 'mailto:' . sanitize_email( $get( 'email' ) ) ) . '">' . esc_html( $get( 'email' ) ) . '</a>';
-		case 'telefony_linki': // Stopka: telefon biura i telefony funkcyjne (bez powtórzeń), jeden pod drugim.
+		case 'telefony_linki': // Footer: office phone and role phones (without duplicates), one below another.
 			$linie  = array();
 			$numery = array();
 			foreach ( array_merge(
@@ -230,7 +230,7 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 				),
 				zhr_okreg_role()
 			) as $r ) {
-				// Bez powtórzeń po numerach (pole biura bywa wypełnione kilkoma numerami, które mają też funkcje niżej).
+				// No duplicate numbers (the office field is sometimes filled with several numbers that also belong to roles below).
 				$nowe = array_diff( array_filter( array_column( zhr_okreg_numery( $r['telefon'] ), 1 ) ), array_keys( $numery ) );
 				if ( ! $nowe ) {
 					continue;
@@ -239,7 +239,7 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 				$linie[] = 'tel. ' . zhr_okreg_tel_linki( $r['telefon'] ) . ( '' !== $r['tytul'] ? ' – ' . esc_html( $r['tytul'] ) : '' );
 			}
 			return implode( '<br>', $linie );
-		case 'profile_linki': // Stopka: profile okręgu w serwisach społecznościowych.
+		case 'profile_linki': // Footer: district social media profiles.
 			$linki = array();
 			foreach ( array(
 				'facebook'  => 'Facebook',
@@ -253,7 +253,7 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 			return implode( ' · ', $linki );
 		case 'krs':
 			return '' !== $krs_wlasny ? $krs_wlasny : ZHR_OKREG_KRS_ZHR;
-		case 'krs_1procent': // 1,5% idzie na KRS organizacji z OPP: zwykle ZHR.
+		case 'krs_1procent': // The 1.5% tax donation goes to the KRS of an organisation with OPP status: usually ZHR.
 			return ( '' !== $krs_wlasny && ! empty( $o['opp_wlasny'] ) ) ? $krs_wlasny : ZHR_OKREG_KRS_ZHR;
 		case 'krs_1procent_etykieta':
 			return ( '' !== $krs_wlasny && ! empty( $o['opp_wlasny'] ) && '' !== $get( 'nazwa_pelna' ) )
@@ -263,7 +263,7 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 			return '' !== $krs_wlasny
 				? esc_html( sprintf( 'KRS %s', $krs_wlasny ) )
 				: esc_html( sprintf( 'Okręg jest terenową jednostką organizacyjną Związku Harcerstwa Rzeczypospolitej (KRS ZHR %s)', ZHR_OKREG_KRS_ZHR ) );
-		case 'dane_formalne': // Stopka (makiety v3.1): „© rok nazwa · NIP Okręgu … · REGON Okręgu … · KRS … (ZHR)”.
+		case 'dane_formalne': // Footer (mockups v3.1): „© rok nazwa · NIP Okręgu … · REGON Okręgu … · KRS … (ZHR)”.
 			$czesci = array( '© ' . wp_date( 'Y' ) . ' ' . ( '' !== $get( 'nazwa_pelna' ) ? $get( 'nazwa_pelna' ) : 'Związek Harcerstwa Rzeczypospolitej – ' . get_bloginfo( 'name' ) ) );
 			if ( '' !== $get( 'nip' ) ) {
 				$czesci[] = 'NIP Okręgu ' . $get( 'nip' );
@@ -273,17 +273,17 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 			}
 			$czesci[] = '' !== $krs_wlasny ? 'KRS ' . $krs_wlasny : 'KRS ' . ZHR_OKREG_KRS_ZHR . ' (Związek Harcerstwa Rzeczypospolitej)';
 			return esc_html( implode( ' · ', $czesci ) );
-		case 'administrator': // Administrator danych na stronie (polityka prywatności).
+		case 'administrator': // Data controller on the site (privacy policy).
 			if ( ! empty( $o['osobowosc_prawna'] ) && '' !== $get( 'nazwa_pelna' ) ) {
 				return esc_html( $get( 'nazwa_pelna' ) . ( '' !== $get( 'adres' ) ? ', ' . $get( 'adres' ) : '' ) );
 			}
 			return esc_html( 'Związek Harcerstwa Rzeczypospolitej z siedzibą w Warszawie, ul. Litewska 11/13' );
-		case 'deklaracja_wstep': // Deklaracja dostępności: identyfikatory a11y-* wg wzoru ustawy.
+		case 'deklaracja_wstep': // Accessibility statement: a11y-* identifiers following the statutory template.
 			$podmiot = '' !== $get( 'nazwa_pelna' ) ? $get( 'nazwa_pelna' ) : 'Związek Harcerstwa Rzeczypospolitej – ' . get_bloginfo( 'name' );
 			return '<span id="a11y-podmiot">' . esc_html( $podmiot ) . '</span> zobowiązuje się zapewnić dostępność swojej <span id="a11y-zakres">strony internetowej</span> zgodnie z ustawą z dnia 4 kwietnia 2019 r. o dostępności cyfrowej stron internetowych i aplikacji mobilnych podmiotów publicznych.';
 		case 'deklaracja_url':
 			return 'Deklaracja dostępności dotyczy strony <a href="' . esc_url( home_url( '/' ) ) . '" id="a11y-url">' . esc_html( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) . '</a>.';
-		case 'deklaracja_kontakt': // Osoba do kontaktu = funkcja z ustawień (forma ż/m), zapasowo biuro okręgu.
+		case 'deklaracja_kontakt': // Contact person = role from the settings (female/male form), with the district office as fallback.
 			$kto = 'biuro okręgu';
 			$e   = $get( 'email' );
 			$t   = $get( 'telefon' );
@@ -344,7 +344,7 @@ function zhr_okreg_wartosc( $klucz, $args = array() ) {
 	}
 }
 
-/** Klucze dostępne do powiązania (etykiety dla edytora). */
+/** Keys available for binding (labels for the editor). */
 function zhr_okreg_klucze() {
 	$k = array(
 		'nazwa'                 => 'Nazwa okręgu (z ustawień WordPressa)',

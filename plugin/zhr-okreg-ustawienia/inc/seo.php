@@ -1,20 +1,20 @@
 <?php
 /**
- * SEO bez wtyczki SEO: dane strukturalne Organization (strona główna), Open Graph, noindex dla wyników wyszukiwania.
- * Gdy działa Yoast SEO albo Rank Math, wtyczka nie dubluje ich znaczników.
+ * SEO without an SEO plugin: Organization structured data (front page), Open Graph, noindex for search results.
+ * When Yoast SEO or Rank Math is active, the plugin does not duplicate their tags.
  *
  * @package zhr-okreg-ustawienia
  */
 
 defined( 'ABSPATH' ) || exit;
 
-/** Czy działa wtyczka SEO, która sama wypisuje JSON-LD i Open Graph. */
+/** Whether an SEO plugin that outputs JSON-LD and Open Graph itself is active. */
 function zhr_okreg_jest_wtyczka_seo() {
 	return defined( 'WPSEO_VERSION' ) || class_exists( 'RankMath' ) || defined( 'RANK_MATH_VERSION' );
 }
 
 /**
- * Dane Organization (schema.org) z ustawień okręgu.
+ * Organization data (schema.org) from the district settings.
  *
  * @return array
  */
@@ -66,7 +66,7 @@ function zhr_okreg_organizacja() {
 	if ( $id ) {
 		$d['identifier'] = $id;
 	}
-	if ( '' === $krs ) { // Okręg bez własnego wpisu: terenowa jednostka organizacyjna ZHR.
+	if ( '' === $krs ) { // District without its own registry entry: a local organisational unit of ZHR.
 		$d['parentOrganization'] = array(
 			'@type'      => 'Organization',
 			'name'       => 'Związek Harcerstwa Rzeczypospolitej',
@@ -124,7 +124,7 @@ add_action(
 	5
 );
 
-// Wyniki wyszukiwania nie trafiają do indeksu wyszukiwarek (jak 404).
+// Search results are kept out of search engine indexes (like 404).
 add_filter(
 	'wp_robots',
 	static function ( $robots ) {

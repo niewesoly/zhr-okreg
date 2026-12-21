@@ -1,6 +1,6 @@
 <?php
 /**
- * Blok „Kontakty do spraw”: tabela z funkcji w Ustawieniach okręgu (sprawa → funkcja → kontakt).
+ * Block „Kontakty do spraw”: table built from the roles in the district settings (matter → role → contact).
  *
  * @package zhr-okreg-ustawienia
  */

@@ -1,4 +1,4 @@
-// Test nagłówka i menu z klawiatury i myszy (nakładka, pułapka fokusu, podmenu, Esc) + opcjonalnie axe. Użycie: node nawigacja.mjs <URL> <szerokość> [axe.min.js]
+// Header and menu test with keyboard and mouse (overlay, focus trap, submenu, Esc) + optionally axe. Usage: node nawigacja.mjs <URL> <width> [axe.min.js]
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';

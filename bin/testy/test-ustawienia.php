@@ -1,7 +1,7 @@
 <?php
 /**
- * Test wtyczki ustawień (wp eval-file). Dane fikcyjne; po teście przywraca poprzednie ustawienia.
- * Wynik: „OK n” albo wyjątek z opisem.
+ * Settings plugin test (wp eval-file). Fictional data; restores the previous settings after the test.
+ * Result: „OK n” or an exception with a description.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -19,7 +19,7 @@ $ok         = static function ( $warunek, $opis ) use ( &$n ) {
 };
 wp_set_current_user( 0 );
 try {
-	// A: okręg z własnym KRS, osobowością prawną, bez własnego OPP; role w obu formach; HTML w danych musi być zneutralizowany.
+	// A: district with its own KRS, legal personality, no own OPP; roles in both forms; HTML in the data must be neutralised.
 	update_option(
 		ZHR_OKREG_OPCJA,
 		zhr_okreg_oczysc(
@@ -60,7 +60,7 @@ try {
 	$ok( str_ends_with( zhr_okreg_wartosc( 'dane_formalne' ), ' · NIP Okręgu 000-000-00-00 · REGON Okręgu 000000000 · KRS 0000999999' ) && str_starts_with( zhr_okreg_wartosc( 'dane_formalne' ), '© ' . wp_date( 'Y' ) . ' ' ), 'dane formalne z własnym KRS: ©, NIP i REGON Okręgu, KRS na końcu' );
 	$ok( str_starts_with( zhr_okreg_wartosc( 'administrator' ), 'Związek Harcerstwa Rzeczypospolitej – Okręg Przykładowy, ul. Przykładowa' ), 'administrator = okręg z osobowością' );
 	$ok( 'tel:+48500000000' === zhr_okreg_wartosc( 'telefon_url' ), 'tel: bez spacji' );
-	// Pole z kilkoma numerami: każdy numer osobnym odnośnikiem tel:, opisy jako tekst (T434 M2: tel:500000911500000913).
+	// Field with several numbers: each number as a separate tel: link, descriptions as text (T434 M2: tel:500000911500000913).
 	$tel_przypadki = array(
 		'500 000 911'                     => '<a href="tel:500000911">500 000 911</a>',
 		'500 000 911 (Przewodniczący), 500 000 913 (Skarbnik)' => '<a href="tel:500000911">500 000 911</a> (Przewodniczący), <a href="tel:500000913">500 000 913</a> (Skarbnik)',
@@ -97,7 +97,7 @@ try {
 	$ok( '' === zhr_okreg_wartosc( 'facebook' ), 'adres javascript: odrzucony' );
 	$ok( str_contains( zhr_okreg_wartosc( 'ozk' ), 'mailto:ozk@okreg-przykladowy.invalid' ), 'kontakt OZK' );
 
-	// B: okręg bez własnego KRS i bez osobowości prawnej; puste pola.
+	// B: district without its own KRS and without legal personality; empty fields.
 	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'adres' => '<b>ul. Testowa 2</b>' ) ) );
 	$ok( '0000057720' === zhr_okreg_wartosc( 'krs' ), 'KRS ZHR jako zapas' );
 	$ok( str_contains( zhr_okreg_wartosc( 'krs_opis' ), 'terenową jednostką organizacyjną' ), 'opis bez własnego KRS' );
@@ -110,7 +110,7 @@ try {
 	$pelny = '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"zhr-okreg/ustawienia","args":{"key":"adres"}}}}} --><p>[adres]</p><!-- /wp:paragraph -->';
 	$ok( str_contains( do_blocks( $pelny ), 'ul. Testowa 2' ), 'blok z wartością renderuje wartość' );
 	$ok( ! str_contains( (string) wp_json_encode( zhr_okreg_ustawienia() ), '<b>' ), 'brak HTML w zapisanych danych' );
-	// C: własny KRS + własny OPP → 1,5% na KRS okręgu.
+	// C: own KRS + own OPP → 1.5% tax donation to the district KRS.
 	update_option(
 		ZHR_OKREG_OPCJA,
 		zhr_okreg_oczysc(
@@ -121,12 +121,12 @@ try {
 		)
 	);
 	$ok( '0000999999' === zhr_okreg_wartosc( 'krs_1procent' ), '1,5% na KRS okręgu z własnym OPP' );
-	// Zapis z kodu bez klucza bez_rocket (jak migracja) zostawia domyślne „tak”; jawne 0 z formularza wyłącza.
+	// A save from code without the bez_rocket key (like a migration) keeps the default „tak”; an explicit 0 from the form disables it.
 	$o = zhr_okreg_oczysc( array( 'nazwa_pelna' => 'X' ) );
 	$ok( 1 === $o['bez_rocket'] && 0 === $o['osobowosc_prawna'], 'brak klucza: bez_rocket domyślnie 1, inne przełączniki 0' );
 	$ok( 0 === zhr_okreg_oczysc( array( 'bez_rocket' => '0' ) )['bez_rocket'], 'formularz: odznaczone bez_rocket = 0' );
 
-	// Stopka: telefony biura i funkcji bez powtórzeń, profile tylko wpisane.
+	// Footer: office and role phone numbers without duplicates, only profiles that were filled in.
 	update_option(
 		ZHR_OKREG_OPCJA,
 		zhr_okreg_oczysc(
@@ -169,7 +169,7 @@ try {
 	);
 	$ok( 'tel. <a href="tel:500000911">500 000 911</a> (Przewodniczący), <a href="tel:500000913">500 000 913</a><br>tel. <a href="tel:500000914">500 000 914</a> – Sekretarz Okręgu' === zhr_okreg_wartosc( 'telefony_linki' ), 'stopka: pole z dwoma numerami — osobne linki, numer funkcji już podany nie powtarza się' );
 
-	// Manifest aktualizacji (GitHub Releases): 404 przed pierwszym wydaniem = brak aktualizacji po cichu; poprawny JSON = wersja.
+	// Update manifest (GitHub Releases): 404 before the first release = silently no update; valid JSON = version.
 	if ( ! defined( 'ZHR_OKREG_MANIFEST' ) ) {
 		$ok( str_starts_with( ZHR_OKREG_MANIFEST_DOMYSLNY, 'https://github.com/' ) && str_ends_with( ZHR_OKREG_MANIFEST_DOMYSLNY, '/releases/latest/download/manifest.json' ), 'manifest domyślnie z GitHub Releases' );
 		$manifest_odp = null;
@@ -195,7 +195,7 @@ try {
 		$ok( '99.0.0' === $manifest_akt['new_version'] && '7.2' === $manifest_akt['tested'], 'manifest 200: aktualizacja, „tested” (zgodność z WordPressem)' );
 		$ok( abs( (int) get_site_option( '_site_transient_timeout_zhr_okreg_manifest' ) - time() - HOUR_IN_SECONDS ) < 60, 'manifest w cache 1 h' );
 
-		// „Sprawdź ponownie” (update-core.php?force-check=1): cache manifestu usuwany przed sprawdzeniem rdzenia (priorytet 9 < 10).
+		// „Sprawdź ponownie” (update-core.php?force-check=1): manifest cache deleted before the core check (priority 9 < 10).
 		$manifest_odp = array(
 			'response' => array( 'code' => 200 ),
 			'headers'  => array(),

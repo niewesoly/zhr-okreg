@@ -1,5 +1,5 @@
-/* Przycisk „Kopiuj” (KRS, NIP, REGON): kopiuje wartość z tej samej grupy .zo-kopiuj; na 2 s pokazuje „Skopiowano ✓”,
-   wynik ogłasza też czytnikom ekranu. */
+/* „Kopiuj” button (KRS, NIP, REGON): copies the value from the same .zo-kopiuj group; shows „Skopiowano ✓” for 2 s,
+   and also announces the result to screen readers. */
 ( () => {
 	const przyciski = document.querySelectorAll( '.zo-kopiuj button' );
 	if ( ! przyciski.length ) {
@@ -19,7 +19,7 @@
 		try {
 			await navigator.clipboard.writeText( wartosc( b ) );
 			komunikat.textContent = 'Skopiowano: ' + wartosc( b );
-			// Widoczne potwierdzenie na 2 s (szerokość przycisku bez zmian — bez przesunięcia układu).
+			// Visible confirmation for 2 s (button width unchanged — no layout shift).
 			b.dataset.tekst ||= b.textContent;
 			b.style.minWidth = b.offsetWidth + 'px';
 			b.textContent = 'Skopiowano ✓';

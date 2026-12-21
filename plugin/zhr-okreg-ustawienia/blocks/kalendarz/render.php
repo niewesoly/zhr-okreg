@@ -1,6 +1,6 @@
 <?php
 /**
- * Blok „Kalendarz Google (po kliknięciu)”.
+ * Block „Kalendarz Google (po kliknięciu)”.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -13,7 +13,7 @@ if ( '' === $zhr_adres ) {
 	echo zhr_okreg_brak_danych( zhr_okreg_pola()['kalendarz_url'][0] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*.
 	return;
 }
-if ( '' === $zhr_src ) { // Adres wpisany, ale nie da się go osadzić: gość — neutralny komunikat, administrator — co poprawić.
+if ( '' === $zhr_src ) { // URL entered but cannot be embedded: guest — a neutral message, administrator — what to fix.
 	echo '<p>' . esc_html( 'Kalendarz jest chwilowo niedostępny.' ) . '</p>' . zhr_okreg_podpowiedz( zhr_okreg_google_blad( 'kalendarz_url', $zhr_adres ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*.
 	return;
 }

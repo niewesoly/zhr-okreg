@@ -1,9 +1,9 @@
 <?php
 /**
- * Blok „Nawigacja sekcji” (szablony stron): lewa kolumna od 992 px, „W tej sekcji ▾” niżej (makiety v3.1).
+ * Block „Nawigacja sekcji” (page templates): left column from 992 px, „W tej sekcji ▾” below that (mockups v3.1).
  *
  * @package zhr-okreg-ustawienia
- * @var WP_Block $block Blok (kontekst postId).
+ * @var WP_Block $block Block (postId context).
  */
 
 defined( 'ABSPATH' ) || exit;

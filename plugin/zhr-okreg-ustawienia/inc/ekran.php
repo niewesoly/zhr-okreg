@@ -1,6 +1,6 @@
 <?php
 /**
- * Ekran „Ustawienia okręgu” (Settings API, bez JS) i lista kontrolna stron obowiązkowych.
+ * „Ustawienia okręgu” screen (Settings API, no JS) and the checklist of required pages.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -31,9 +31,9 @@ add_action(
 );
 
 /**
- * Czyści dane z formularza.
+ * Sanitizes the form data.
  *
- * @param mixed $in Dane z formularza.
+ * @param mixed $in Form data.
  * @return array
  */
 function zhr_okreg_oczysc( $in ) {
@@ -47,7 +47,7 @@ function zhr_okreg_oczysc( $in ) {
 			'email' => sanitize_email( $v ),
 			default => sanitize_text_field( $v ),
 		};
-		// Adresy Google: zły adres nie nadpisuje poprzedniego (tajny adres iCal nie trafia do bazy).
+		// Google URLs: an invalid URL does not overwrite the previous one (the secret iCal URL never reaches the database).
 		$blad = in_array( $k, array( 'kalendarz_url', 'arkusz_jednostki', 'arkusz_kody' ), true ) ? zhr_okreg_google_blad( $k, $out[ $k ] ) : '';
 		if ( '' !== $blad ) {
 			$out[ $k ] = (string) ( $stare[ $k ] ?? '' );
@@ -55,17 +55,17 @@ function zhr_okreg_oczysc( $in ) {
 		}
 	}
 	foreach ( array_keys( zhr_okreg_pola_tak_nie() ) as $k ) {
-		// Brak klucza (zapis z kodu, np. migracja) = wartość domyślna; formularz zawsze wysyła ukryte 0 przed polem.
+		// Missing key (saved from code, e.g. a migration) = default value; the form always sends a hidden 0 before the field.
 		$out[ $k ] = array_key_exists( $k, $in ) ? ( empty( $in[ $k ] ) ? 0 : 1 ) : ( 'bez_rocket' === $k ? 1 : 0 );
 	}
 	foreach ( array_keys( zhr_okreg_pola_obrazy() ) as $k ) {
 		$id        = absint( $in[ $k ] ?? 0 );
 		$out[ $k ] = ( $id && wp_attachment_is_image( $id ) ) ? $id : 0;
 	}
-	// Brak klucza (zapis z kodu) = poprzednia wartość, a bez niej domyślnie włączone.
+	// Missing key (saved from code) = previous value, and without one enabled by default.
 	$out['spis_email']  = array_key_exists( 'spis_email', $in ) ? ( empty( $in['spis_email'] ) ? 0 : 1 ) : ( array_key_exists( 'spis_email', $stare ) ? (int) ! empty( $stare['spis_email'] ) : 1 );
 	$out['wojewodztwa'] = array_values( array_intersect( array_map( 'strval', array_keys( zhr_okreg_wojewodztwa() ) ), array_map( 'strval', array_filter( (array) ( $in['wojewodztwa'] ?? array() ), 'is_scalar' ) ) ) );
-	// Strony okręgu: brak klucza (zapis z kodu) = poprzedni wybór; tylko strony.
+	// District pages: missing key (saved from code) = previous selection; pages only.
 	$out['strony'] = array();
 	foreach ( array_keys( zhr_okreg_strony_linkowane() ) as $k ) {
 		$id = absint( array_key_exists( 'strony', $in ) ? ( (array) $in['strony'] )[ $k ] ?? 0 : ( $stare['strony'][ $k ] ?? 0 ) );
@@ -93,13 +93,13 @@ function zhr_okreg_oczysc( $in ) {
 }
 
 /**
- * Komunikat o odrzuconym polu na ekranie ustawień (raz, choć WordPress przy pierwszym zapisie czyści dane dwa razy).
+ * Notice about a rejected field on the settings screen (once, although WordPress sanitizes the data twice on the first save).
  *
- * @param string $k     Klucz pola.
- * @param string $tekst Komunikat.
+ * @param string $k     Field key.
+ * @param string $tekst Message.
  */
 function zhr_okreg_blad_zapisu( $k, $tekst ) {
-	if ( ! function_exists( 'add_settings_error' ) ) { // Zapis z kodu (WP-CLI, migracja) — bez ekranu.
+	if ( ! function_exists( 'add_settings_error' ) ) { // Saved from code (WP-CLI, migration): no screen.
 		return;
 	}
 	foreach ( get_settings_errors( ZHR_OKREG_OPCJA ) as $e ) {
@@ -123,7 +123,7 @@ add_action(
 	}
 );
 
-/** Strony obowiązkowe: slug => nazwa. */
+/** Required pages: slug => name. */
 function zhr_okreg_strony_obowiazkowe() {
 	return array(
 		'dolacz'                 => 'Jak dołączyć',
@@ -136,11 +136,11 @@ function zhr_okreg_strony_obowiazkowe() {
 }
 
 /**
- * Stan strony o danym slugu: strona wybrana w „Strony okręgu”, inaczej strona o tym slugu (w dowolnym miejscu drzewa).
+ * State of the page with the given slug: the page selected in „Strony okręgu”, otherwise the page with that slug (anywhere in the tree).
  *
- * @param string $slug    Slug strony.
- * @param bool   $wybrana Czy brać stronę wybraną w ustawieniach.
- * @return array{0:string,1:int} [stan, ID]
+ * @param string $slug    Page slug.
+ * @param bool   $wybrana Whether to use the page selected in the settings.
+ * @return array{0:string,1:int} [state, ID]
  */
 function zhr_okreg_stan_strony( $slug, $wybrana = true ) {
 	$id = $wybrana ? absint( ( zhr_okreg_ustawienia()['strony'] ?? array() )[ $slug ] ?? 0 ) : 0;
@@ -150,7 +150,7 @@ function zhr_okreg_stan_strony( $slug, $wybrana = true ) {
 	$p = get_posts(
 		array(
 			'post_type'     => 'page',
-			'post_name__in' => array( $slug ), // Nie 'name': zapytanie o jedną stronę ukrywa szkice, gdy nikt nie jest zalogowany (WP-CLI).
+			'post_name__in' => array( $slug ), // Not 'name': a single-page query hides drafts when nobody is logged in (WP-CLI).
 			'post_status'   => array( 'publish', 'draft', 'pending', 'private' ),
 			'numberposts'   => 1,
 		)
@@ -161,7 +161,7 @@ function zhr_okreg_stan_strony( $slug, $wybrana = true ) {
 	return array( 'publish' === $p[0]->post_status ? 'opublikowana' : 'nieopublikowana', $p[0]->ID );
 }
 
-/** Pole formularza: etykieta + kontrolka + podpowiedź (połączona aria-describedby). */
+/** Form field: label + control + hint (linked via aria-describedby). */
 function zhr_okreg_pole( $k, $p, $v ) {
 	$id   = 'zhr-okreg-' . $k;
 	$name = ZHR_OKREG_OPCJA . '[' . $k . ']';
@@ -174,7 +174,7 @@ function zhr_okreg_pole( $k, $p, $v ) {
 	echo '</td></tr>';
 }
 
-/** Ekran ustawień. */
+/** Settings screen. */
 function zhr_okreg_ekran() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
@@ -191,7 +191,7 @@ function zhr_okreg_ekran() {
 	echo '<div class="wrap"><h1>Ustawienia okręgu</h1>';
 	echo '<p>Dane z tego ekranu pojawiają się w nagłówku, stopce i na stronach (np. Kontakt, 1,5%, polityka prywatności). Nazwę okręgu i logo ustawiasz w <a href="' . esc_url( admin_url( 'options-general.php' ) ) . '">Ustawienia → Ogólne</a> i w edytorze witryny. Wpisuj tylko adresy i telefony funkcyjne — bez prywatnych danych.</p>';
 
-	// Lista kontrolna.
+	// Checklist.
 	echo '<h2>Lista kontrolna</h2><ul>';
 	foreach ( zhr_okreg_strony_obowiazkowe() as $slug => $nazwa ) {
 		list( $stan, $id ) = zhr_okreg_stan_strony( $slug );
@@ -212,7 +212,7 @@ function zhr_okreg_ekran() {
 	}
 	echo '</ul>';
 
-	// Kit startowy: brakujące strony jako szkice (istniejących nie rusza).
+	// Starter kit: missing pages as drafts (existing ones are left untouched).
 	$kit = isset( $_GET['kit'] ) ? get_transient( 'zhr_okreg_kit_wynik_' . get_current_user_id() ) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- tylko wyświetlenie wyniku.
 	echo '<h2>Strony startowe</h2>';
 	if ( is_array( $kit ) ) {
@@ -232,7 +232,7 @@ function zhr_okreg_ekran() {
 	submit_button( 'Utwórz brakujące strony (szkice)', 'secondary', 'zhr-okreg-kit', false );
 	echo '</form>';
 
-	// Arkusze Google: cache 1 h, „Odśwież teraz” pobiera od razu.
+	// Google sheets: 1 h cache, „Odśwież teraz” fetches immediately.
 	echo '<h2 id="arkusze">Arkusze Google</h2>';
 	$odsw = isset( $_GET['odswiez'] ) ? get_transient( 'zhr_okreg_odswiez_wynik_' . get_current_user_id() ) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- tylko wyświetlenie wyniku.
 	if ( is_array( $odsw ) ) {
@@ -288,7 +288,7 @@ function zhr_okreg_ekran() {
 				'name'              => esc_attr( ZHR_OKREG_OPCJA . '[strony][' . $k . ']' ),
 				'id'                => esc_attr( $id ),
 				'selected'          => (int) ( $wybrane_strony[ $k ] ?? 0 ),
-				'show_option_none'  => esc_html( 'opublikowana' === $auto[0] ? '— automatycznie: /' . $k . '/ —' : '— automatycznie (brak strony /' . $k . '/) —' ), // wp_dropdown_pages nie escapuje tej etykiety.
+				'show_option_none'  => esc_html( 'opublikowana' === $auto[0] ? '— automatycznie: /' . $k . '/ —' : '— automatycznie (brak strony /' . $k . '/) —' ), // wp_dropdown_pages does not escape this label.
 				'option_none_value' => '0',
 				'post_status'       => array( 'publish', 'draft', 'private' ),
 			)
@@ -332,7 +332,7 @@ function zhr_okreg_ekran() {
 	echo '</form></div>';
 }
 
-/** Sekcja „Spis jednostek ZHR”: stan synchronizacji, „Odśwież teraz”, jednostki bez położenia i poza Polską. */
+/** „Spis jednostek ZHR” section: sync state, „Odśwież teraz”, units without a location and outside Poland. */
 function zhr_okreg_spis_sekcja() {
 	echo '<h2 id="spis">Spis jednostek ZHR</h2>';
 	$wynik = isset( $_GET['spis'] ) ? get_transient( 'zhr_okreg_spis_wynik_' . get_current_user_id() ) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- tylko wyświetlenie wyniku.

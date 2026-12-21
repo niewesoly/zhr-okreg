@@ -1,11 +1,11 @@
 <?php
 /**
- * Test aktualizacji N−1 → N (wp eval-file, na instalacji z paczek, nie na kopii roboczej):
- *   1. wp eval-file test-aktualizacji.php przygotuj   — dostosowania: szablon „page” zmieniony w edytorze witryny,
- *      Ustawienia okręgu, wzorzec synchronizowany „Kontakt – skrót”; zapamiętuje ich sumy i wersje.
- *   2. wp plugin update zhr-okreg-ustawienia && wp theme update zhr-okreg   (z manifestu: ZHR_OKREG_MANIFEST)
- *   3. wp eval-file test-aktualizacji.php sprawdz     — wersje wzrosły, dostosowania bez zmian i nadal działają.
- * Wynik: „OK n” albo wyjątek.
+ * Update test N−1 → N (wp eval-file, on an install from packages, not on a working copy):
+ *   1. wp eval-file test-aktualizacji.php przygotuj   — customizations: template „page” changed in the site editor,
+ *      district settings, synced pattern „Kontakt – skrót”; stores their checksums and versions.
+ *   2. wp plugin update zhr-okreg-ustawienia && wp theme update zhr-okreg   (from the manifest: ZHR_OKREG_MANIFEST)
+ *   3. wp eval-file test-aktualizacji.php sprawdz     — versions went up, customizations unchanged and still working.
+ * Result: „OK n” or an exception.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -39,7 +39,7 @@ if ( 'przygotuj' === $etap ) {
 	if ( ! zhr_okreg_synchronizowany( 'kontakt-skrot', true ) ) {
 		zhr_okreg_utworz_strony();
 	}
-	// Dostosowanie szablonu tak, jak zapisuje je edytor witryny (wpis wp_template przypisany do motywu).
+	// Template customization as the site editor saves it (wp_template post assigned to the theme).
 	foreach ( get_posts(
 		array(
 			'post_type'   => 'wp_template',

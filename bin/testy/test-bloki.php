@@ -1,8 +1,8 @@
 <?php
 /**
- * Test bloków dynamicznych wtyczki (wp eval-file): CSV z Arkusza, adresy Google, escapowanie, zapasowa kopia przy błędzie sieci,
- * kalendarz bez iframe przed kliknięciem, karty podstron. Dane fikcyjne, bez sieci (odpowiedzi podstawione filtrem).
- * Wynik: „OK n” albo wyjątek z opisem. Po teście przywraca ustawienia i usuwa strony testowe.
+ * Test of the plugin dynamic blocks (wp eval-file): CSV from Google Sheets, Google URLs, escaping, fallback copy on network error,
+ * calendar without iframe before click, subpage cards. Fictional data, no network (responses substituted by a filter).
+ * Result: „OK n” or an exception with a description. After the test it restores the settings and removes the test pages.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -18,7 +18,7 @@ $ok         = static function ( $warunek, $opis ) use ( &$n ) {
 	}
 	++$n;
 };
-$odpowiedz  = null; // Podstawiana odpowiedź HTTP (tablica albo WP_Error).
+$odpowiedz  = null; // Substituted HTTP response (array or WP_Error).
 $zapytania  = 0;
 $filtr_http = static function () use ( &$odpowiedz, &$zapytania ) {
 	++$zapytania;
@@ -28,7 +28,7 @@ add_filter( 'pre_http_request', $filtr_http, 10, 3 );
 $strony = array();
 wp_set_current_user( 0 );
 try {
-	// CSV: cudzysłowy, przecinki i nowe linie w polach, podwójny cudzysłów, BOM, CRLF, polskie znaki, wiersz notatki nad nagłówkiem, pusta kolumna.
+	// CSV: quotes, commas and newlines in fields, double quote, BOM, CRLF, Polish characters, note row above the header row, empty column.
 	$csv = "\xEF\xBB\xBF,KRS,0000000000,,\r\nID,Jednostka,\"KOD 1,5%\",,Uwagi\r\n01,\"Szczep \"\"Sosnowy Gaj\"\"\",ŻÓŁW-1,,\"pierwsza linia\ndruga, z przecinkiem\"\r\n02,Gromada Źdźbło,,,\r\n,,,,\r\n";
 	$w   = zhr_okreg_csv_wiersze( $csv );
 	$ok( array( 'ID', 'Jednostka', 'KOD 1,5%', 'Uwagi' ) === $w[0], 'nagłówek po wierszu notatki, bez pustej kolumny' );
@@ -37,7 +37,7 @@ try {
 	$ok( 3 === count( $w ) && array( '02', 'Gromada Źdźbło', '', '' ) === $w[2], 'pusty wiersz pominięty, krótki wiersz dopełniony' );
 	$ok( array() === zhr_okreg_csv_wiersze( '' ), 'pusty CSV' );
 
-	// Adresy arkusza i kalendarza.
+	// Sheet and calendar URLs.
 	$ok( 'https://docs.google.com/spreadsheets/d/AbC_1-x/export?format=csv&gid=42' === zhr_okreg_arkusz_csv_url( 'https://docs.google.com/spreadsheets/d/AbC_1-x/edit?usp=sharing#gid=42' ), 'adres edycji → eksport CSV z gid' );
 	$ok( 'https://docs.google.com/spreadsheets/d/e/2PACX-z/pub?output=csv' === zhr_okreg_arkusz_csv_url( 'https://docs.google.com/spreadsheets/d/e/2PACX-z/pubhtml' ), 'opublikuj w internecie → pub CSV' );
 	$ok( '' === zhr_okreg_arkusz_csv_url( 'https://example.invalid/spreadsheets/d/x/edit' ) && '' === zhr_okreg_arkusz_csv_url( 'http://docs.google.com/spreadsheets/d/x/edit' ), 'tylko https://docs.google.com' );
@@ -45,13 +45,13 @@ try {
 	$ok( str_contains( zhr_okreg_kalendarz_embed( 'https://calendar.google.com/calendar/u/0?cid=' . base64_encode( 'abc@group.calendar.google.com' ) ), 'mode=AGENDA' ), 'kalendarz: cid i tryb Harmonogram' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- tak Google koduje cid.
 	$ok( '' === zhr_okreg_kalendarz_embed( 'https://example.invalid/calendar?src=x' ) && '' === zhr_okreg_kalendarz_embed( 'https://calendar.google.com/calendar/embed?src=%22%3E%3Cscript%3E' ), 'kalendarz: obcy host i dziwny src odrzucone' );
 
-	// Escapowanie tabeli.
+	// Table escaping.
 	$t = zhr_okreg_arkusz_tabela( array( array( 'Nazwa<b>', 'Kontakt' ), array( '<script>alert(1)</script>', 'druzyna@okreg-przykladowy.invalid' ) ), 'Podpis & <i>' );
 	$ok( ! str_contains( $t, '<script>' ) && str_contains( $t, '&lt;script&gt;' ), 'treść komórki escapowana' );
 	$ok( str_contains( $t, '<caption>Podpis &amp; &lt;i&gt;</caption>' ) && str_contains( $t, '<th scope="col">Nazwa&lt;b&gt;</th>' ), 'caption i th scope' );
 	$ok( str_contains( $t, 'data-label="Nazwa&lt;b&gt;"' ) && str_contains( $t, 'href="mailto:druzyna@okreg-przykladowy.invalid"' ), 'etykieta karty i e-mail jako link' );
 
-	// Pobieranie: dane → cache; błąd sieci → ostatnia dobra kopia; HTML (logowanie) to nie dane.
+	// Fetching: data → cache; network error → last good copy; HTML (login) is not data.
 	$adres     = 'https://docs.google.com/spreadsheets/d/TEST-bloki/edit';
 	$klucz     = 'zhr_okreg_arkusz_' . md5( zhr_okreg_arkusz_csv_url( $adres ) );
 	$sprzatnij = static function () use ( $klucz ) {
@@ -82,7 +82,7 @@ try {
 	$ok( str_contains( zhr_okreg_arkusz_blad(), 'nie jest opublikowany' ), 'strona logowania: przyczyna „nieopublikowany”' );
 	$sprzatnij();
 
-	// Kopia zapasowa ograniczona w czasie: świeże pobranie, awaria w oknie → kopia z datą, po terminie → brak; „Odśwież teraz”.
+	// Time-limited fallback copy: fresh fetch, outage within the window → copy with its date, after the deadline → none; „Odśwież teraz”.
 	$csv_ok    = array(
 		'response' => array( 'code' => 200 ),
 		'headers'  => array(),
@@ -117,7 +117,7 @@ try {
 	$ok( $przed + 1 === $zapytania && 'Y-2' === $d3['wiersze'][1][1] && str_contains( implode( ' ', $wynik ), 'wierszy: 2' ), 'Odśwież teraz: cache usunięty, nowe dane' );
 	$sprzatnij();
 
-	// Walidacja adresów Google przy zapisie: zły adres nie nadpisuje poprzedniego, tajny iCal odrzucony.
+	// Google URL validation on save: a bad URL does not overwrite the previous one, secret iCal rejected.
 	$ical_tajny = 'https://calendar.google.com/calendar/ical/abc%40group.calendar.google.com/private-0123456789abcdef/basic.ics';
 	$ok( str_contains( zhr_okreg_google_blad( 'kalendarz_url', $ical_tajny ), 'Tajny adres' ), 'tajny adres iCal rozpoznany' );
 	$ok( '' === zhr_okreg_google_blad( 'kalendarz_url', 'https://calendar.google.com/calendar/ical/abc%40group.calendar.google.com/public/basic.ics' ) && '' === zhr_okreg_google_blad( 'kalendarz_url', 'https://calendar.google.com/calendar/embed?src=abc%40group.calendar.google.com' ), 'publiczny iCal i embed przyjęte' );
@@ -141,7 +141,7 @@ try {
 	delete_option( ZHR_OKREG_OPCJA );
 	$ok( '' === zhr_okreg_oczysc( array( 'kalendarz_url' => $ical_tajny ) )['kalendarz_url'], 'bez poprzedniej wartości pole puste' );
 
-	// Podpowiedzi na stronie: administrator widzi przyczynę, gość — neutralny komunikat.
+	// Hints on the page: the administrator sees the reason, a guest sees a neutral message.
 	update_option(
 		ZHR_OKREG_OPCJA,
 		array(
@@ -168,7 +168,7 @@ try {
 	$ok( str_contains( $adm_a, 'Google chwilowo nie odpowiada' ), 'administrator: arkusz — Google nie odpowiada' );
 	$sprzatnij();
 
-	// Render bloków.
+	// Block render.
 	update_option(
 		ZHR_OKREG_OPCJA,
 		zhr_okreg_oczysc(
@@ -197,7 +197,7 @@ try {
 	$ok( str_contains( $k, '<a href="https://calendar.google.com/calendar/ical/abc%40group.calendar.google.com/public/basic.ics">Dodaj do swojego kalendarza</a>' ), 'kalendarz: „Dodaj do swojego kalendarza” — publiczny iCal tego kalendarza' );
 	$ok( '' === zhr_okreg_kalendarz_ical( 'https://example.invalid/x' ), 'kalendarz: bez kalendarza Google nie ma adresu iCal' );
 
-	// Kontakty do spraw: prawdziwa tabela z funkcji (forma ż/m), OZK i biuro.
+	// Contacts per matter: real table from roles (female/male form), OZK and the office.
 	update_option(
 		ZHR_OKREG_OPCJA,
 		zhr_okreg_oczysc(
@@ -221,7 +221,7 @@ try {
 	$ok( str_contains( $h, '<th scope="row">Faktury i składki</th>' ) && str_contains( $h, 'Skarbniczka Zarządu Okręgu' ), 'kontakty: sprawa bez HTML, forma żeńska' );
 	$ok( str_contains( $h, 'mailto:ozk@okreg-przykladowy.invalid' ) && str_contains( $h, 'Wszystkie inne sprawy' ) && ! str_contains( $h, 'Sekretar' ), 'kontakty: OZK, biuro, funkcja bez kontaktu pominięta' );
 
-	// SEO: Organization z własnym KRS bez parentOrganization; bez KRS — terenowa jednostka ZHR.
+	// SEO: Organization with its own KRS without parentOrganization; without KRS — a local ZHR unit.
 	update_option(
 		ZHR_OKREG_OPCJA,
 		zhr_okreg_oczysc(
@@ -237,7 +237,7 @@ try {
 	$org = zhr_okreg_organizacja();
 	$ok( '0000057720' === $org['parentOrganization']['identifier']['value'] && ! isset( $org['identifier'] ), 'SEO: okręg bez KRS — parentOrganization ZHR' );
 
-	// Karty podstron: kolejność menu_order, zajawka.
+	// Subpage cards: menu_order ordering, teaser.
 	$rodzic   = wp_insert_post(
 		array(
 			'post_type'   => 'page',
@@ -291,7 +291,7 @@ try {
 	$h    = $blok->render();
 	$ok( ! str_contains( $h, '<h3' ) && 2 === substr_count( $h, '<h2 class="zo-karta__t">' ), 'podstrony bez nagłówka sekcji: karty jako h2 (bez skoku h1 → h3)' );
 
-	// „Na tej stronie”: spis H2 (kotwica z atrybutu albo z tekstu, unikalna), id dopisane do nagłówków bez id, h3 pominięte.
+	// „Na tej stronie”: list of H2s (anchor from the attribute or from the text, unique), id added to headings without an id, h3 skipped.
 	$toc_id   = wp_insert_post(
 		array(
 			'post_type'    => 'page',
@@ -338,7 +338,7 @@ try {
 	);
 	$ok( '' === trim( $blok->render() ), 'spis: dwa nagłówki H2 — nic nie pokazuje (spis od trzech)' );
 
-	// Cloudflare Rocket Loader: każdy skrypt z data-cfasync="false" (domyślnie), wyłączalne w ustawieniach.
+	// Cloudflare Rocket Loader: every script with data-cfasync="false" (default), can be turned off in settings.
 	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'bez_rocket' => '1' ) ) );
 	$ok( str_contains( wp_get_script_tag( array( 'src' => 'https://example.invalid/a.js' ) ), 'data-cfasync="false"' ) && str_contains( wp_get_inline_script_tag( '1;', array( 'type' => 'importmap' ) ), 'data-cfasync="false"' ), 'Rocket Loader: atrybut w skryptach i importmap' );
 	update_option( ZHR_OKREG_OPCJA, zhr_okreg_oczysc( array( 'bez_rocket' => '0' ) ) );
@@ -346,7 +346,7 @@ try {
 	delete_option( ZHR_OKREG_OPCJA );
 	$ok( zhr_okreg_bez_rocket_loadera(), 'Rocket Loader: domyślnie wyłączany, zanim ustawienia zapisano' );
 
-	// Szerokość treści z makiet: stałe „75rem” w treści starszych stron → zmienna --zo-szerokosc; inne szerokości bez zmian.
+	// Content width from mockups: fixed „75rem” in older page content → variable --zo-szerokosc; other widths unchanged.
 	$sz_stara = do_blocks( '<!-- wp:group {"layout":{"type":"constrained","contentSize":"75rem"}} --><div class="wp-block-group"><p>x</p></div><!-- /wp:group -->' );
 	$sz_inna  = do_blocks( '<!-- wp:group {"layout":{"type":"constrained","contentSize":"40rem"}} --><div class="wp-block-group"><p>x</p></div><!-- /wp:group -->' );
 	$sz_style = wp_style_engine_get_stylesheet_from_context( 'block-supports' );
@@ -354,7 +354,7 @@ try {
 	do_blocks( '<!-- wp:group {"layout":{"type":"constrained","contentSize":"var(u002du002dzo-szerokosc)"}} --><div class="wp-block-group"><p>x</p></div><!-- /wp:group -->' );
 	$ok( ! str_contains( wp_style_engine_get_stylesheet_from_context( 'block-supports' ), 'u002d' ), 'układ: zepsuta szerokość z kitu 0.12.2 naprawiana przy wyświetlaniu' );
 
-	// Linia „Aktualizacja” w nagłówku strony: bez niej na stronie Kontakt (P3), z nią na innych stronach.
+	// „Aktualizacja” line in the page header: absent on the Kontakt page (P3), present on other pages.
 	$akt         = '<!-- wp:group {"className":"zo-aktualizacja"} --><div class="wp-block-group zo-aktualizacja"><p>Aktualizacja:</p></div><!-- /wp:group -->';
 	$kontakt     = wp_insert_post(
 		array(
@@ -389,11 +389,11 @@ try {
 	wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query -- para do query_posts.
 	$ok( ! str_contains( $akt_kontakt . $akt_kalendarz . $akt_instr, 'zo-aktualizacja' ) && str_contains( $akt_inna, 'zo-aktualizacja' ), 'nagłówek: data aktualizacji ukryta na stronach Kontakt, Kalendarz i Dla instruktorów, na innych jest' );
 
-	// Tabela wieku z kitu: podpis tylko dla czytników ekranu (T4); inne podpisy widoczne.
+	// Age table from the starter kit: caption for screen readers only (T4); other captions visible.
 	$tabela_wieku = static fn( $podpis ) => do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>a</td></tr></tbody></table><figcaption class="wp-element-caption">' . $podpis . '</figcaption></figure><!-- /wp:table -->' );
 	$ok( str_contains( $tabela_wieku( 'Rodzaje jednostek według wieku' ), 'wp-element-caption screen-reader-text' ) && ! str_contains( $tabela_wieku( 'Kody jednostek' ), 'screen-reader-text' ), 'tabela wieku: podpis ukryty wizualnie, inne podpisy bez zmian' );
 
-	// Nazwa w nagłówku: dopisek „ZHR” na telefon, gdy tytułu strony go nie ma (N11).
+	// Name in the header: „ZHR” suffix on mobile when the site title lacks it (N11).
 	$nazwa = get_option( 'blogname' );
 	update_option( 'blogname', 'Okręg Przykładowy' );
 	$zhr_bez = do_blocks( '<!-- wp:site-title {"className":"zo-brand__title"} /-->' );
@@ -402,7 +402,7 @@ try {
 	update_option( 'blogname', $nazwa );
 	$ok( str_contains( $zhr_bez, '<span class="zo-brand__zhr"> ZHR</span></a>' ) && ! str_contains( $zhr_z, 'zo-brand__zhr' ), 'nagłówek: dopisek ZHR tylko gdy tytuł go nie ma' );
 
-	// Cloudflare Email Address Obfuscation: blok z adresem e-mail w znacznikach <!--email_off-->, raz (bez zagnieżdżania).
+	// Cloudflare Email Address Obfuscation: block with an e-mail address wrapped in <!--email_off--> markers, once (no nesting).
 	$cf_p   = '<!-- wp:paragraph --><p>Napisz: <a href="mailto:biuro@example.invalid">biuro@example.invalid</a></p><!-- /wp:paragraph -->';
 	$cf_txt = '<!-- wp:paragraph --><p>Adres: druzyna.test@example.invalid (bez odnośnika)</p><!-- /wp:paragraph -->';
 	$cf_bez = '<!-- wp:paragraph --><p>Bez adresu: spotkanie @ harcówka, 10:00.</p><!-- /wp:paragraph -->';
@@ -413,7 +413,7 @@ try {
 	$ok( 2 === substr_count( $cf_g, '<!--email_off-->' ) && 2 === substr_count( $cf_g, '<!--/email_off-->' ) && ! str_starts_with( trim( $cf_g ), '<!--email_off-->' ), 'e-mail: grupa — znaczniki tylko wokół bloków z adresem, bez zagnieżdżenia' );
 	$ok( zhr_okreg_bez_ukrywania_email( '<!--email_off-->x@example.invalid<!--/email_off-->' ) === '<!--email_off-->x@example.invalid<!--/email_off-->', 'e-mail: blok z własnymi znacznikami bez zmian' );
 
-	// Stare tabele (klasyczna treść) w kontenerze przewijanym z nazwą i fokusem; tabela bloku bez zmian.
+	// Old tables (classic content) in a scrollable container with a name and focus; block table unchanged.
 	if ( function_exists( 'wp_get_theme' ) && 'zhr-okreg' === get_stylesheet() ) {
 		$t = do_blocks( '<p>x</p><table><caption>Składki</caption><tr><td>1</td></tr></table>' );
 		$ok( str_contains( $t, '<div class="zo-przewijana" role="region" tabindex="0" aria-label="Składki (przewiń w poziomie, jeśli się nie mieści)"><table>' ), 'stara tabela w kontenerze przewijanym' );
@@ -422,12 +422,12 @@ try {
 		$ok( 1 === preg_match( '#<figure (?=[^>]*class="wp-block-table")(?![^>]*role=)(?=[^>]*tabindex="0")(?=[^>]*aria-label="Tabela \(przewiń w poziomie, jeśli się nie mieści\)")[^>]*>#', $t ), 'tabela bloku: figure z fokusem i nazwą, bez role' );
 		$t = do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>1</td></tr></tbody></table><figcaption class="wp-element-caption">Wpłaty &amp; kody</figcaption></figure><!-- /wp:table -->' );
 		$ok( str_contains( $t, 'tabindex="0"' ) && ! str_contains( $t, 'aria-label' ) && ! str_contains( $t, 'role=' ), 'tabela bloku z podpisem: fokus, nazwa z podpisu (bez aria-label i role)' );
-		// Tabela z 3 kolumnami: etykiety kolumn w komórkach (karty na telefonie); nagłówek wiersza bez etykiety; 2 kolumny bez zmian.
+		// Table with 3 columns: column labels in cells (cards on mobile); row header without a label; 2 columns unchanged.
 		$t = do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><thead><tr><th>A</th><th>B &amp; C</th><th>D</th></tr></thead><tbody><tr><th scope="row">x</th><td>1</td><td>2</td></tr></tbody></table></figure><!-- /wp:table -->' );
 		$ok( str_contains( $t, 'zo-tabela' ) && str_contains( $t, '<td data-label="B &amp; C">1</td>' ) && str_contains( $t, '<td data-label="D">2</td>' ) && str_contains( $t, '<th scope="row">x</th>' ), 'tabela 3 kolumny: data-label' );
 		$t = do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table></figure><!-- /wp:table -->' );
 		$ok( ! str_contains( $t, 'data-label' ), 'tabela 2 kolumny bez zmian' );
-		// Luki „[DO …]” wyróżnione tylko w tekście: w linku, nagłówku, komórce i <time> tak; w atrybutach, skrypcie, opcji, <mark> nie.
+		// „[DO …]” placeholders highlighted only in text: yes in a link, heading, cell and <time>; no in attributes, script, option, <mark>.
 		$l  = '<h2 id="x">Termin [DO UZUPEŁNIENIA: termin]</h2>'
 			. '<p><a href="mailto:[DO UZUPEŁNIENIA]" title="[DO POTWIERDZENIA]">[DO POTWIERDZENIA: e-mail OZK]</a> i [DO UZUPEŁNIENIA, jeśli brak] oraz [DO WYBORU: a / b] i [e-mail]</p>'
 			. '<table><tr><td data-label="[DO UZUPEŁNIENIA]">[DO UZUPEŁNIENIA]</td></tr></table>'
@@ -443,7 +443,7 @@ try {
 		$ok( str_contains( apply_filters( 'the_content', '<p>[DO UZUPEŁNIENIA]</p>' ), '<mark class="zo-luka">[DO UZUPEŁNIENIA]</mark>' ), 'luki: filtr the_content' );
 	}
 
-	// Rodzic w okruszkach (meta strony): blok „Okruszki” rdzenia i Yoast SEO podają ten sam ślad; adres strony bez zmian.
+	// Breadcrumb parent (page meta): the core „Okruszki” block and Yoast SEO show the same trail; page URL unchanged.
 	$nowa         = static function ( $tytul, $rodzic = 0, $status = 'publish' ) use ( &$strony ) {
 		$strony[] = wp_insert_post(
 			array(
@@ -518,8 +518,8 @@ try {
 	$ok( ! empty( $meta_rest['show_in_rest'] ) && 'integer' === $meta_rest['type'], 'okruszki: meta zarejestrowana w REST' );
 	$ok( ! current_user_can( 'edit_post', $okr_strona ) && ! call_user_func( $meta_rest['auth_callback'], false, ZHR_OKREG_RODZIC_OKRUSZKOW, $okr_strona ), 'okruszki: gość nie zmieni meta' );
 
-	// Nawigacja sekcji (T434 S1): grupa menu głównego z bieżącą stroną, bez linku do strony samej grupy; drzewo stron, gdy
-	// strony nie ma w menu; brak na stronie głównej i gdy nie ma innej strony w sekcji.
+	// Section navigation (T434 S1): main menu group containing the current page, without a link to the group page itself; page tree when
+	// the page is not in the menu; absent on the front page and when there is no other page in the section.
 	$sek_rodzic = wp_insert_post(
 		array(
 			'post_type'   => 'page',
@@ -607,8 +607,8 @@ try {
 	$sek_html = $sek_blok->render();
 	$ok( str_contains( $sek_html, '<summary>W tej sekcji: Jak dołączyć</summary>' ) && str_contains( $sek_html, 'aria-label="W tej sekcji: Dla rodziców (telefon)"' ) && str_contains( $sek_html, 'aria-label="W tej sekcji: Dla rodziców"' ) && 2 === substr_count( $sek_html, 'aria-current="page"' ), 'blok nawigacji sekcji: zwinięta lista na telefon i lista na komputer, różne nazwy obszarów, bieżąca strona' );
 
-	// Treść stron sprzed 0.12.0 przy wyświetlaniu (T434): przyciski Kontaktu z numerem i adresem, H3 w krokach, „NIP Okręgu”,
-	// opis linku w nowej karcie, kolumny stopki jako <nav>.
+	// Content of pages from before 0.12.0 at render time (T434): Kontakt buttons with number and address, H3 in steps, „NIP Okręgu”,
+	// description for links opening in a new tab, footer columns as <nav>.
 	update_option(
 		ZHR_OKREG_OPCJA,
 		zhr_okreg_oczysc(
@@ -629,7 +629,7 @@ try {
 	$tr = do_blocks( '<!-- wp:columns --><div class="wp-block-columns"><!-- wp:column {"className":"zo-footer__links"} --><div class="wp-block-column zo-footer__links"><!-- wp:heading --><h2 class="wp-block-heading">Na skróty</h2><!-- /wp:heading --><!-- wp:list --><ul class="wp-block-list"><!-- wp:list-item --><li><a href="https://example.invalid/">E</a></li><!-- /wp:list-item --></ul><!-- /wp:list --></div><!-- /wp:column --></div><!-- /wp:columns -->' );
 	$ok( 1 === preg_match( '#^\s*<div class="wp-block-columns[^>]*>\s*<nav aria-label="Stopka: Na skróty" class="wp-block-column zo-footer__links[^>]*>.*</h2>.*</ul>\s*</nav>\s*</div>\s*$#s', $tr ), 'stopka: kolumna linków jako <nav> z nazwą' );
 
-	// Odnośniki stopki do stron okręgu: strona wybrana w ustawieniach, strona o slugu z kitu, polityka z Ustawienia → Prywatność.
+	// Footer links to district pages: page chosen in settings, page with the starter-kit slug, privacy policy from Settings → Privacy.
 	$nowa_strona = static function ( $slug ) use ( &$strony ) {
 		$strony[] = wp_insert_post(
 			array(
@@ -697,7 +697,7 @@ try {
 	$tr = do_blocks( '<!-- wp:paragraph --><p><a href="/deklaracja-dostepnosci-x/">x</a> <a href="/strona-bez-kitu/">y</a></p><!-- /wp:paragraph -->' );
 	$ok( str_contains( $tr, 'href="/deklaracja-dostepnosci-x/"' ) && str_contains( $tr, 'href="/strona-bez-kitu/"' ), 'odnośniki spoza kitu bez zmian' );
 
-	// Logotypy partnerów: wzorzec synchronizowany zrobiony poza kitem (bez znacznika) też jest używany.
+	// Partner logos: a synced pattern made outside the starter kit (without a marker) is also used.
 	if ( ! zhr_okreg_synchronizowany( 'partnerzy', true ) ) {
 		$strony[] = wp_insert_post(
 			array(
