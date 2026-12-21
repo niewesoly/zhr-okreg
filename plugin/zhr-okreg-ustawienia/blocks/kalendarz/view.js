@@ -4,12 +4,12 @@ document.addEventListener( 'click', ( e ) => {
 	if ( ! b ) {
 		return;
 	}
-	const ramka = b.parentElement.querySelector( '.zo-kalendarz__ramka' );
+	const frame = b.parentElement.querySelector( '.zo-kalendarz__ramka' );
 	const f = document.createElement( 'iframe' );
 	f.src = b.dataset.src;
 	f.title = b.dataset.title;
-	ramka.append( f );
-	ramka.hidden = false;
+	frame.append( f );
+	frame.hidden = false;
 	b.hidden = true;
 	f.focus();
 } );

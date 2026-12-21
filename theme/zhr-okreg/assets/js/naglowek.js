@@ -1,30 +1,30 @@
 /* Header search (<details>): on open, focus goes to the field; Esc and a click outside the bar close it. Without JS plain
    <details> works. */
 ( () => {
-	const szukaj = document.querySelector( '.zo-szukaj' );
-	if ( ! szukaj ) {
+	const search = document.querySelector( '.zo-szukaj' );
+	if ( ! search ) {
 		return;
 	}
-	const zamknij = ( fokus ) => {
-		szukaj.open = false;
-		if ( fokus ) {
-			szukaj.querySelector( 'summary' ).focus();
+	const close = ( focusables ) => {
+		search.open = false;
+		if ( focusables ) {
+			search.querySelector( 'summary' ).focus();
 		}
 	};
-	szukaj.addEventListener( 'toggle', () => {
-		if ( szukaj.open ) {
-			szukaj.querySelector( 'input' ).focus();
+	search.addEventListener( 'toggle', () => {
+		if ( search.open ) {
+			search.querySelector( 'input' ).focus();
 		}
 	} );
-	szukaj.addEventListener( 'keydown', ( e ) => {
-		if ( 'Escape' === e.key && szukaj.open ) {
+	search.addEventListener( 'keydown', ( e ) => {
+		if ( 'Escape' === e.key && search.open ) {
 			e.preventDefault();
-			zamknij( true );
+			close( true );
 		}
 	} );
 	document.addEventListener( 'click', ( e ) => {
-		if ( szukaj.open && ! szukaj.contains( e.target ) ) {
-			zamknij( false );
+		if ( search.open && ! search.contains( e.target ) ) {
+			close( false );
 		}
 	} );
 } )();

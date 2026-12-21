@@ -31,7 +31,7 @@ function zhr_okreg_kit() {
 }
 
 /** Synced patterns (wp_block) created by the kit: theme pattern => title. */
-function zhr_okreg_kit_synchronizowane() {
+function zhr_okreg_kit_synced_patterns() {
 	return array(
 		'pas-1-5-procent' => 'Pas 1,5%',
 		'partnerzy'       => 'Logotypy partnerów',
@@ -43,15 +43,15 @@ function zhr_okreg_kit_synchronizowane() {
  * ID of the synced pattern created from the given theme pattern (0 = none). The theme then inserts a reference
  * instead of its own content, so a change in one place applies to the whole site.
  *
- * @param string $wzorzec  Theme pattern slug without the prefix.
- * @param bool   $odswiez Whether to read the map from the database again (after creating patterns).
+ * @param string $pattern  Theme pattern slug without the prefix.
+ * @param bool   $refresh Whether to read the map from the database again (after creating patterns).
  * @return int
  */
-function zhr_okreg_synchronizowany( $wzorzec, $odswiez = false ) {
-	static $mapa = null;
-	if ( null === $mapa || $odswiez ) {
-		$mapa = array();
-		$q    = get_posts(
+function zhr_okreg_synced_pattern( $pattern, $refresh = false ) {
+	static $unit_map = null;
+	if ( null === $unit_map || $refresh ) {
+		$unit_map = array();
+		$q        = get_posts(
 			array(
 				'post_type'   => 'wp_block',
 				'post_status' => 'publish',
@@ -62,13 +62,13 @@ function zhr_okreg_synchronizowany( $wzorzec, $odswiez = false ) {
 			)
 		);
 		foreach ( $q as $p ) {
-			$k          = (string) get_post_meta( $p->ID, '_zhr_okreg_wzorzec', true );
-			$mapa[ $k ] = $mapa[ $k ] ?? $p->ID;
+			$k              = (string) get_post_meta( $p->ID, '_zhr_okreg_wzorzec', true );
+			$unit_map[ $k ] = $unit_map[ $k ] ?? $p->ID;
 		}
 		// Synced pattern made outside the kit (e.g. during a migration, without the marker): by the kit title or the block class.
-		$brak = array_diff_key( zhr_okreg_kit_synchronizowane(), $mapa );
-		if ( $brak ) {
-			$znaczniki = array( 'partnerzy' => 'zo-partnerzy' );
+		$missing = array_diff_key( zhr_okreg_kit_synced_patterns(), $unit_map );
+		if ( $missing ) {
+			$tags = array( 'partnerzy' => 'zo-partnerzy' );
 			foreach ( get_posts(
 				array(
 					'post_type'   => 'wp_block',
@@ -78,19 +78,19 @@ function zhr_okreg_synchronizowany( $wzorzec, $odswiez = false ) {
 					'order'       => 'ASC',
 				)
 			) as $p ) {
-				foreach ( $brak as $k => $tytul ) {
-					if ( ! isset( $mapa[ $k ] ) && ( $tytul === $p->post_title || ( isset( $znaczniki[ $k ] ) && str_contains( $p->post_content, $znaczniki[ $k ] ) ) ) ) {
-						$mapa[ $k ] = $p->ID;
+				foreach ( $missing as $k => $title ) {
+					if ( ! isset( $unit_map[ $k ] ) && ( $title === $p->post_title || ( isset( $tags[ $k ] ) && str_contains( $p->post_content, $tags[ $k ] ) ) ) ) {
+						$unit_map[ $k ] = $p->ID;
 					}
 				}
 			}
 		}
 	}
-	return (int) ( $mapa[ $wzorzec ] ?? 0 );
+	return (int) ( $unit_map[ $pattern ] ?? 0 );
 }
 
 /** Pages the theme links to (footer, header, mobile menu): kit slug => title. */
-function zhr_okreg_strony_linkowane() {
+function zhr_okreg_linked_pages() {
 	return array_map( static fn( $s ) => $s[0], array_diff_key( zhr_okreg_kit(), array_flip( array( 'strona-glowna', 'skladki', 'dokumenty' ) ) ) );
 }
 
@@ -102,13 +102,13 @@ function zhr_okreg_strony_linkowane() {
  * @param string $slug Kit slug.
  * @return int Page ID or 0.
  */
-function zhr_okreg_strona_okregu( $slug ) {
-	$id = absint( ( zhr_okreg_ustawienia()['strony'] ?? array() )[ $slug ] ?? 0 );
+function zhr_okreg_district_page( $slug ) {
+	$id = absint( ( zhr_okreg_settings()['strony'] ?? array() )[ $slug ] ?? 0 );
 	if ( $id && 'page' === get_post_type( $id ) && 'publish' === get_post_status( $id ) ) {
 		return $id;
 	}
-	list( $stan, $id ) = zhr_okreg_stan_strony( $slug, false );
-	if ( 'opublikowana' === $stan ) {
+	list( $state, $id ) = zhr_okreg_page_state( $slug, false );
+	if ( 'opublikowana' === $state ) {
 		return $id;
 	}
 	$id = 'polityka-prywatnosci' === $slug ? (int) get_option( 'wp_page_for_privacy_policy' ) : 0;
@@ -121,26 +121,26 @@ function zhr_okreg_strona_okregu( $slug ) {
  */
 add_filter(
 	'render_block',
-	static function ( $html, $blok ) {
-		if ( 'core/column' === ( $blok['blockName'] ?? '' ) && str_contains( (string) ( $blok['attrs']['className'] ?? '' ), 'zo-footer__links' ) && ! str_contains( $html, '<li' ) ) {
+	static function ( $html, $block_item ) {
+		if ( 'core/column' === ( $block_item['blockName'] ?? '' ) && str_contains( (string) ( $block_item['attrs']['className'] ?? '' ), 'zo-footer__links' ) && ! str_contains( $html, '<li' ) ) {
 			return ''; // Footer column without any link: drop the lone heading too.
 		}
 		if ( ! str_contains( $html, 'href="/' ) ) {
 			return $html;
 		}
-		$strony = zhr_okreg_strony_linkowane();
-		$html   = preg_replace_callback(
+		$page_list = zhr_okreg_linked_pages();
+		$html      = preg_replace_callback(
 			'~href="/([a-z0-9-]+)/(#[^"]*)?"~',
-			static function ( $m ) use ( $strony ) {
-				$id = isset( $strony[ $m[1] ] ) ? zhr_okreg_strona_okregu( $m[1] ) : 0;
+			static function ( $m ) use ( $page_list ) {
+				$id = isset( $page_list[ $m[1] ] ) ? zhr_okreg_district_page( $m[1] ) : 0;
 				return $id ? 'href="' . esc_url( get_permalink( $id ) . ( $m[2] ?? '' ) ) . '"' : $m[0];
 			},
 			$html
 		);
-		if ( 'core/list' === ( $blok['blockName'] ?? '' ) && str_contains( (string) ( $blok['attrs']['className'] ?? '' ), 'zo-footer__list' ) ) {
+		if ( 'core/list' === ( $block_item['blockName'] ?? '' ) && str_contains( (string) ( $block_item['attrs']['className'] ?? '' ), 'zo-footer__list' ) ) {
 			$html = preg_replace_callback(
 				'~<li\b[^>]*>.*?</li>~s',
-				static fn( $m ) => preg_match( '~href="/([a-z0-9-]+)/~', $m[0], $s ) && isset( $strony[ $s[1] ] ) ? '' : $m[0],
+				static fn( $m ) => preg_match( '~href="/([a-z0-9-]+)/~', $m[0], $s ) && isset( $page_list[ $s[1] ] ) ? '' : $m[0],
 				$html
 			);
 		}
@@ -156,7 +156,7 @@ add_filter(
  * @param string $slug Slug without the „zhr-okreg/” prefix.
  * @return string '' when the pattern does not exist (another theme).
  */
-function zhr_okreg_tresc_wzorca( $slug ) {
+function zhr_okreg_pattern_content( $slug ) {
 	$w = WP_Block_Patterns_Registry::get_instance()->get_registered( 'zhr-okreg/' . $slug );
 	if ( ! $w ) {
 		return '';
@@ -164,8 +164,8 @@ function zhr_okreg_tresc_wzorca( $slug ) {
 	return preg_replace_callback(
 		'#<!-- wp:pattern \{"slug":"zhr-okreg/([a-z0-9-]+)"\} /-->#',
 		static function ( $m ) {
-			$ref = zhr_okreg_synchronizowany( $m[1] );
-			return $ref ? '<!-- wp:block {"ref":' . $ref . '} /-->' : zhr_okreg_tresc_wzorca( $m[1] );
+			$ref = zhr_okreg_synced_pattern( $m[1] );
+			return $ref ? '<!-- wp:block {"ref":' . $ref . '} /-->' : zhr_okreg_pattern_content( $m[1] );
 		},
 		(string) $w['content']
 	);
@@ -179,37 +179,37 @@ function zhr_okreg_tresc_wzorca( $slug ) {
  *
  * @return WP_Post[]
  */
-function zhr_okreg_przykladowa_tresc() {
-	$domyslne = array(
+function zhr_okreg_sample_content() {
+	$defaults = array(
 		1 => array( 'post', 'publish', array( 'hello-world', 'witaj-swiecie' ) ),
 		2 => array( 'page', 'publish', array( 'sample-page', 'przykladowa-strona' ) ),
 		3 => array( 'page', 'draft', array( 'privacy-policy', 'polityka-prywatnosci' ) ),
 	);
-	if ( '' === zhr_okreg_tresc_wzorca( 'strona-polityka-prywatnosci' ) ) {
-		unset( $domyslne[3] );
+	if ( '' === zhr_okreg_pattern_content( 'strona-polityka-prywatnosci' ) ) {
+		unset( $defaults[3] );
 	}
-	$wynik = array();
-	foreach ( $domyslne as $id => $d ) {
+	$result = array();
+	foreach ( $defaults as $id => $d ) {
 		$p = get_post( $id );
 		if ( $p && $d[0] === $p->post_type && $d[1] === $p->post_status && in_array( $p->post_name, $d[2], true )
 			&& $p->post_modified_gmt === $p->post_date_gmt && ! wp_get_post_revisions( $id ) && (int) $p->comment_count <= 1
 			&& ! in_array( $id, array( (int) get_option( 'page_on_front' ), (int) get_option( 'page_for_posts' ) ), true ) ) {
-			$wynik[] = $p;
+			$result[] = $p;
 		}
 	}
-	return $wynik;
+	return $result;
 }
 
 /**
  * Creates missing synced patterns and missing starter pages (drafts). Overwrites nothing: a page with the given
  * slug (anywhere in the tree, any status except trash) stays unchanged. Moves untouched WordPress sample content
- * to the trash (zhr_okreg_przykladowa_tresc()) before creating pages, because the Polish privacy policy draft
+ * to the trash (zhr_okreg_sample_content()) before creating pages, because the Polish privacy policy draft
  * has the slug of a kit page.
  *
  * @return array{strony: string[], wzorce: string[], pominiete: string[], prywatnosc: bool, menu: bool, kosz: string[]}
  */
-function zhr_okreg_utworz_strony() {
-	$wynik = array(
+function zhr_okreg_create_pages() {
+	$result = array(
 		'strony'     => array(),
 		'wzorce'     => array(),
 		'pominiete'  => array(),
@@ -217,42 +217,42 @@ function zhr_okreg_utworz_strony() {
 		'menu'       => false,
 		'kosz'       => array(),
 	);
-	foreach ( zhr_okreg_przykladowa_tresc() as $p ) {
+	foreach ( zhr_okreg_sample_content() as $p ) {
 		if ( wp_trash_post( $p->ID ) ) {
-			$wynik['kosz'][] = $p->post_title;
+			$result['kosz'][] = $p->post_title;
 		}
 	}
-	foreach ( zhr_okreg_kit_synchronizowane() as $slug => $tytul ) {
-		$tresc = zhr_okreg_tresc_wzorca( $slug );
-		if ( zhr_okreg_synchronizowany( $slug ) || '' === $tresc ) {
+	foreach ( zhr_okreg_kit_synced_patterns() as $slug => $title ) {
+		$content_html = zhr_okreg_pattern_content( $slug );
+		if ( zhr_okreg_synced_pattern( $slug ) || '' === $content_html ) {
 			continue;
 		}
 		$id = wp_insert_post(
 			array(
 				'post_type'    => 'wp_block',
 				'post_status'  => 'publish',
-				'post_title'   => $tytul,
-				'post_content' => wp_slash( $tresc ), // wp_insert_post() strips slashes: without this \u002d\u002d (--) in block attributes loses „\”.
+				'post_title'   => $title,
+				'post_content' => wp_slash( $content_html ), // wp_insert_post() strips slashes: without this \u002d\u002d (--) in block attributes loses „\”.
 				'meta_input'   => array( '_zhr_okreg_wzorzec' => $slug ),
 			)
 		);
 		if ( $id && ! is_wp_error( $id ) ) {
-			$wynik['wzorce'][] = $tytul;
+			$result['wzorce'][] = $title;
 		}
 	}
-	zhr_okreg_synchronizowany( '', true ); // New synced patterns visible in the same request.
-	$rodzice = array();
-	$nowe    = array();
+	zhr_okreg_synced_pattern( '', true ); // New synced patterns visible in the same request.
+	$parents   = array();
+	$new_items = array();
 	foreach ( zhr_okreg_kit() as $slug => $s ) {
-		list( $stan, $istniejaca ) = zhr_okreg_stan_strony( $slug );
-		if ( 'brak' !== $stan ) {
-			$rodzice[ $slug ]     = $istniejaca;
-			$wynik['pominiete'][] = $s[0];
+		list( $state, $existing ) = zhr_okreg_page_state( $slug );
+		if ( 'brak' !== $state ) {
+			$parents[ $slug ]      = $existing;
+			$result['pominiete'][] = $s[0];
 			continue;
 		}
-		$tresc = zhr_okreg_tresc_wzorca( $s[1] );
-		if ( '' === $tresc ) {
-			$wynik['pominiete'][] = $s[0];
+		$content_html = zhr_okreg_pattern_content( $s[1] );
+		if ( '' === $content_html ) {
+			$result['pominiete'][] = $s[0];
 			continue;
 		}
 		$id = wp_insert_post(
@@ -261,28 +261,28 @@ function zhr_okreg_utworz_strony() {
 				'post_status'  => 'draft',
 				'post_title'   => $s[0],
 				'post_name'    => $slug,
-				'post_parent'  => '' !== $s[2] ? (int) ( $rodzice[ $s[2] ] ?? 0 ) : 0,
+				'post_parent'  => '' !== $s[2] ? (int) ( $parents[ $s[2] ] ?? 0 ) : 0,
 				'post_excerpt' => $s[4],
-				'post_content' => wp_slash( $tresc ), // wp_insert_post() strips slashes: without this \u002d\u002d (--) in block attributes loses „\”.
-				'menu_order'   => count( $wynik['strony'] ) + 1,
+				'post_content' => wp_slash( $content_html ), // wp_insert_post() strips slashes: without this \u002d\u002d (--) in block attributes loses „\”.
+				'menu_order'   => count( $result['strony'] ) + 1,
 			),
 			true
 		);
 		if ( is_wp_error( $id ) ) {
-			$wynik['pominiete'][] = $s[0];
+			$result['pominiete'][] = $s[0];
 			continue;
 		}
 		if ( '' !== $s[3] ) {
 			update_post_meta( $id, '_wp_page_template', $s[3] );
 		}
-		$rodzice[ $slug ]  = $id;
-		$wynik['strony'][] = $s[0];
-		$nowe[]            = $slug;
+		$parents[ $slug ]   = $id;
+		$result['strony'][] = $s[0];
+		$new_items[]        = $slug;
 	}
 	// Breadcrumbs as in the menu: „Jak dołączyć” and „Gromady i drużyny” under „Dla rodziców”; URLs /dolacz/ and /jednostki/ unchanged.
-	foreach ( array_intersect( array( 'dolacz', 'jednostki' ), $nowe ) as $slug ) {
-		if ( ! empty( $rodzice['dla-rodzicow'] ) ) {
-			update_post_meta( $rodzice[ $slug ], ZHR_OKREG_RODZIC_OKRUSZKOW, (int) $rodzice['dla-rodzicow'] );
+	foreach ( array_intersect( array( 'dolacz', 'jednostki' ), $new_items ) as $slug ) {
+		if ( ! empty( $parents['dla-rodzicow'] ) ) {
+			update_post_meta( $parents[ $slug ], ZHR_OKREG_BREADCRUMB_PARENT_META, (int) $parents['dla-rodzicow'] );
 		}
 	}
 	// Main menu, when the site has no block menu of its own: without it the header shows a list of all pages.
@@ -296,30 +296,30 @@ function zhr_okreg_utworz_strony() {
 			'order'       => 'DESC',
 		)
 	);
-	$zastepcze = array_filter( $menus, static fn( $m ) => in_array( trim( $m->post_content ), array( '', '<!-- wp:page-list /-->' ), true ) );
-	if ( count( $zastepcze ) === count( $menus ) ) {
-		$link = static function ( $slug, $etykieta, $podmenu = '' ) use ( $rodzice ) {
-			if ( empty( $rodzice[ $slug ] ) ) {
+	$fallbacks = array_filter( $menus, static fn( $m ) => in_array( trim( $m->post_content ), array( '', '<!-- wp:page-list /-->' ), true ) );
+	if ( count( $fallbacks ) === count( $menus ) ) {
+		$link = static function ( $slug, $label_text, $submenu = '' ) use ( $parents ) {
+			if ( empty( $parents[ $slug ] ) ) {
 				return '';
 			}
 			$a = wp_json_encode(
 				array(
-					'label' => $etykieta,
+					'label' => $label_text,
 					'type'  => 'page',
-					'id'    => (int) $rodzice[ $slug ],
-					'url'   => home_url( '/' . get_page_uri( (int) $rodzice[ $slug ] ) . '/' ),
+					'id'    => (int) $parents[ $slug ],
+					'url'   => home_url( '/' . get_page_uri( (int) $parents[ $slug ] ) . '/' ),
 					'kind'  => 'post-type',
 				),
 				JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
 			);
-			return '' === $podmenu ? "<!-- wp:navigation-link $a /-->" : "<!-- wp:navigation-submenu $a -->$podmenu<!-- /wp:navigation-submenu -->";
+			return '' === $submenu ? "<!-- wp:navigation-link $a /-->" : "<!-- wp:navigation-submenu $a -->$submenu<!-- /wp:navigation-submenu -->";
 		};
 		$menu = $link( 'dla-rodzicow', 'Dla rodziców', $link( 'dla-rodzicow', 'Dla rodziców' ) . $link( 'dolacz', 'Jak dołączyć' ) . $link( 'skladki', 'Składki' ) . $link( 'bezpieczenstwo-dzieci', 'Bezpieczeństwo dzieci' ) . $link( 'jednostki', 'Gromady i drużyny' ) )
 			. $link( 'kalendarz', 'Kalendarz' )
 			. $link( 'dla-instruktorow', 'Dla instruktorów', $link( 'dla-instruktorow', 'Dla instruktorów' ) . $link( 'dokumenty', 'Dokumenty' ) )
 			. $link( '1-5procent', '1,5% podatku' ) . $link( 'kontakt', 'Kontakt' );
 		if ( '' !== $menu ) {
-			$wynik['menu'] = (bool) wp_insert_post(
+			$result['menu'] = (bool) wp_insert_post(
 				array(
 					'ID'           => $menus ? $menus[0]->ID : 0,
 					'post_type'    => 'wp_navigation',
@@ -331,14 +331,14 @@ function zhr_okreg_utworz_strony() {
 		}
 	}
 	// Ustawienia → Prywatność: only when it points to no existing page.
-	$obecna = get_post( (int) get_option( 'wp_page_for_privacy_policy' ) );
+	$current = get_post( (int) get_option( 'wp_page_for_privacy_policy' ) );
 	// Empty or the default WordPress draft („Privacy Policy”, never published): we point it to the kit page.
-	$domyslna = $obecna && 'draft' === $obecna->post_status && 'privacy-policy' === $obecna->post_name;
-	if ( ! empty( $rodzice['polityka-prywatnosci'] ) && ( ! $obecna || 'trash' === $obecna->post_status || $domyslna ) && (int) ( $obecna->ID ?? 0 ) !== (int) $rodzice['polityka-prywatnosci'] ) {
-		update_option( 'wp_page_for_privacy_policy', (int) $rodzice['polityka-prywatnosci'] );
-		$wynik['prywatnosc'] = true;
+	$default_value = $current && 'draft' === $current->post_status && 'privacy-policy' === $current->post_name;
+	if ( ! empty( $parents['polityka-prywatnosci'] ) && ( ! $current || 'trash' === $current->post_status || $default_value ) && (int) ( $current->ID ?? 0 ) !== (int) $parents['polityka-prywatnosci'] ) {
+		update_option( 'wp_page_for_privacy_policy', (int) $parents['polityka-prywatnosci'] );
+		$result['prywatnosc'] = true;
 	}
-	return $wynik;
+	return $result;
 }
 
 // The „Utwórz brakujące strony (szkice)” form on the settings screen.
@@ -349,7 +349,7 @@ add_action(
 			wp_die( esc_html( 'Brak uprawnień.' ), 403 );
 		}
 		check_admin_referer( 'zhr_okreg_utworz_strony' );
-		$w = zhr_okreg_utworz_strony();
+		$w = zhr_okreg_create_pages();
 		set_transient( 'zhr_okreg_kit_wynik_' . get_current_user_id(), $w, 5 * MINUTE_IN_SECONDS );
 		wp_safe_redirect( admin_url( 'options-general.php?page=zhr-okreg&kit=1' ) );
 		exit;

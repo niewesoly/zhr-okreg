@@ -14,9 +14,9 @@ import os
 import sys
 import urllib.request
 
-ZRODLO = 'https://ogcapi.geoportal.gov.pl/res/ims/maps/PRG/apiFeatures/collections/GranicaWojewodztwa/items?f=json&limit=20'
-TOLERANCJA = 0.003
-CEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'plugin', 'zhr-okreg-ustawienia', 'dane', 'wojewodztwa.json')
+SOURCE = 'https://ogcapi.geoportal.gov.pl/res/ims/maps/PRG/apiFeatures/collections/GranicaWojewodztwa/items?f=json&limit=20'
+TOLERANCE = 0.003
+TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'plugin', 'zhr-okreg-ustawienia', 'dane', 'wojewodztwa.json')
 
 
 def dp(pts, eps):
@@ -25,9 +25,9 @@ def dp(pts, eps):
         return pts
     keep = [False] * len(pts)
     keep[0] = keep[-1] = True
-    stos = [(0, len(pts) - 1)]
-    while stos:
-        a, b = stos.pop()
+    stack = [(0, len(pts) - 1)]
+    while stack:
+        a, b = stack.pop()
         ax, ay = pts[a]
         bx, by = pts[b]
         dx, dy = bx - ax, by - ay
@@ -40,38 +40,38 @@ def dp(pts, eps):
                 m, i = d, k
         if m > eps:
             keep[i] = True
-            stos += [(a, i), (i, b)]
+            stack += [(a, i), (i, b)]
     return [p for p, k in zip(pts, keep) if k]
 
 
 def main():
     if len(sys.argv) > 1:
-        dane = json.load(open(sys.argv[1], encoding='utf-8'))
+        data = json.load(open(sys.argv[1], encoding='utf-8'))
     else:
-        with urllib.request.urlopen(ZRODLO, timeout=300) as odp:
-            dane = json.load(odp)
-    woj = {}
-    for f in dane['features']:
-        kod = f['properties']['kod']
-        pierscienie = []
-        for wielokat in f['geometry']['coordinates']:
-            for r in wielokat:
-                u = [[round(x, 4), round(y, 4)] for x, y in dp(r, TOLERANCJA)]
+        with urllib.request.urlopen(SOURCE, timeout=300) as response:
+            data = json.load(response)
+    voivodeship = {}
+    for f in data['features']:
+        code = f['properties']['kod']
+        rings = []
+        for polygon in f['geometry']['coordinates']:
+            for r in polygon:
+                u = [[round(x, 4), round(y, 4)] for x, y in dp(r, TOLERANCE)]
                 if len(u) >= 4:
-                    pierscienie.append(u)
-        xs = [p[0] for r in pierscienie for p in r]
-        ys = [p[1] for r in pierscienie for p in r]
-        woj[kod] = {'bbox': [min(xs), min(ys), max(xs), max(ys)], 'pierscienie': pierscienie}
-    assert len(woj) == 16, f'oczekiwano 16 województw, jest {len(woj)}'
-    wynik = {
-        'zrodlo': 'Państwowy Rejestr Granic (PRG), GUGiK — ' + ZRODLO,
+                    rings.append(u)
+        xs = [p[0] for r in rings for p in r]
+        ys = [p[1] for r in rings for p in r]
+        voivodeship[code] = {'bbox': [min(xs), min(ys), max(xs), max(ys)], 'pierscienie': rings}
+    assert len(voivodeship) == 16, f'oczekiwano 16 województw, jest {len(voivodeship)}'
+    result = {
+        'zrodlo': 'Państwowy Rejestr Granic (PRG), GUGiK — ' + SOURCE,
         'stan': datetime.date.today().isoformat(),
-        'tolerancja': TOLERANCJA,
-        'woj': dict(sorted(woj.items())),
+        'tolerancja': TOLERANCE,
+        'woj': dict(sorted(voivodeship.items())),
     }
-    with open(CEL, 'w', encoding='utf-8') as out:
-        json.dump(wynik, out, ensure_ascii=False, separators=(',', ':'))
-    print(CEL, os.path.getsize(CEL), 'B,', sum(len(r) for w in woj.values() for r in w['pierscienie']), 'wierzchołków')
+    with open(TARGET, 'w', encoding='utf-8') as out:
+        json.dump(result, out, ensure_ascii=False, separators=(',', ':'))
+    print(TARGET, os.path.getsize(TARGET), 'B,', sum(len(r) for w in voivodeship.values() for r in w['pierscienie']), 'wierzchołków')
 
 
 if __name__ == '__main__':

@@ -15,7 +15,7 @@ add_action(
 			array(
 				'label'              => 'Ustawienia okręgu',
 				'get_value_callback' => static function ( array $args ) {
-					return zhr_okreg_wartosc( (string) ( $args['key'] ?? '' ), $args );
+					return zhr_okreg_value( (string) ( $args['key'] ?? '' ), $args );
 				},
 			)
 		);
@@ -35,20 +35,20 @@ add_filter(
 // in the pattern, without changing the page content. A button with its own text or its own text binding stays unchanged.
 add_filter(
 	'render_block_data',
-	static function ( $blok ) {
-		$b     = $blok['attrs']['metadata']['bindings'] ?? array();
-		$tekst = array(
+	static function ( $block_item ) {
+		$b    = $block_item['attrs']['metadata']['bindings'] ?? array();
+		$text = array(
 			'telefon_url' => array( 'Zadzwoń', 'telefon_przycisk' ),
 			'email_url'   => array( 'Napisz e-mail', 'email_przycisk' ),
 		)[ $b['url']['args']['key'] ?? '' ] ?? null;
-		if ( 'core/button' === $blok['blockName'] && $tekst && 'zhr-okreg/ustawienia' === ( $b['url']['source'] ?? '' ) && ! isset( $b['text'] )
-			&& wp_strip_all_tags( (string) ( $blok['innerHTML'] ?? '' ) ) === $tekst[0] ) {
-			$blok['attrs']['metadata']['bindings']['text'] = array(
+		if ( 'core/button' === $block_item['blockName'] && $text && 'zhr-okreg/ustawienia' === ( $b['url']['source'] ?? '' ) && ! isset( $b['text'] )
+			&& wp_strip_all_tags( (string) ( $block_item['innerHTML'] ?? '' ) ) === $text[0] ) {
+			$block_item['attrs']['metadata']['bindings']['text'] = array(
 				'source' => 'zhr-okreg/ustawienia',
-				'args'   => array( 'key' => $tekst[1] ),
+				'args'   => array( 'key' => $text[1] ),
 			);
 		}
-		return $blok;
+		return $block_item;
 	}
 );
 
@@ -67,7 +67,7 @@ add_filter(
 			if ( 'zhr-okreg/ustawienia' !== ( $b['source'] ?? '' ) ) {
 				continue;
 			}
-			if ( '' === zhr_okreg_wartosc( (string) ( $b['args']['key'] ?? '' ), (array) ( $b['args'] ?? array() ) ) ) {
+			if ( '' === zhr_okreg_value( (string) ( $b['args']['key'] ?? '' ), (array) ( $b['args'] ?? array() ) ) ) {
 				if ( current_user_can( 'manage_options' ) ) {
 					return '<p class="zhr-okreg-brak"><a href="' . esc_url( admin_url( 'options-general.php?page=zhr-okreg' ) ) . '">Uzupełnij w Ustawieniach okręgu</a></p>';
 				}
@@ -84,23 +84,23 @@ add_filter(
 add_action(
 	'enqueue_block_editor_assets',
 	static function () {
-		$wartosci = array();
-		foreach ( array_keys( zhr_okreg_klucze() ) as $k ) {
-			$wartosci[ $k ] = wp_strip_all_tags( zhr_okreg_wartosc( $k ) );
+		$values = array();
+		foreach ( array_keys( zhr_okreg_keys() ) as $k ) {
+			$values[ $k ] = wp_strip_all_tags( zhr_okreg_value( $k ) );
 		}
 		foreach ( zhr_okreg_role() as $r ) {
-			$wartosci[ 'rola_tytul:' . $r['klucz'] ]   = $r['tytul'];
-			$wartosci[ 'rola_email:' . $r['klucz'] ]   = $r['email'];
-			$wartosci[ 'rola_telefon:' . $r['klucz'] ] = $r['telefon'];
+			$values[ 'rola_tytul:' . $r['klucz'] ]   = $r['tytul'];
+			$values[ 'rola_email:' . $r['klucz'] ]   = $r['email'];
+			$values[ 'rola_telefon:' . $r['klucz'] ] = $r['telefon'];
 		}
-		$plik = plugin_dir_path( __DIR__ ) . 'assets/edytor.js';
-		wp_enqueue_script( 'zhr-okreg-edytor', plugins_url( 'assets/edytor.js', __DIR__ ), array( 'wp-blocks' ), (string) filemtime( $plik ), true );
+		$file = plugin_dir_path( __DIR__ ) . 'assets/edytor.js';
+		wp_enqueue_script( 'zhr-okreg-edytor', plugins_url( 'assets/edytor.js', __DIR__ ), array( 'wp-blocks' ), (string) filemtime( $file ), true );
 		wp_add_inline_script(
 			'zhr-okreg-edytor',
 			'window.zhrOkreg = ' . wp_json_encode(
 				array(
-					'wartosci' => $wartosci,
-					'klucze'   => zhr_okreg_klucze(),
+					'wartosci' => $values,
+					'klucze'   => zhr_okreg_keys(),
 				)
 			) . ';',
 			'before'
@@ -115,7 +115,7 @@ add_action(
 add_action(
 	'wp_enqueue_scripts',
 	static function () {
-		$url = zhr_okreg_wartosc( 'kontur_url' );
+		$url = zhr_okreg_value( 'kontur_url' );
 		if ( '' === $url ) {
 			return;
 		}
@@ -127,11 +127,11 @@ add_action(
 );
 add_filter(
 	'body_class',
-	static function ( $klasy ) {
-		if ( '' !== zhr_okreg_wartosc( 'kontur_url' ) ) {
-			$klasy[] = 'ma-kontur';
+	static function ( $class_names ) {
+		if ( '' !== zhr_okreg_value( 'kontur_url' ) ) {
+			$class_names[] = 'ma-kontur';
 		}
-		return $klasy;
+		return $class_names;
 	}
 );
 
@@ -139,7 +139,7 @@ add_filter(
 add_action(
 	'enqueue_block_assets',
 	static function () {
-		$url = zhr_okreg_wartosc( 'kontur_url' );
+		$url = zhr_okreg_value( 'kontur_url' );
 		if ( ! is_admin() || '' === $url ) {
 			return;
 		}

@@ -11,20 +11,20 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=/dev/null
 . ./zhr-okreg.conf
-BRAMKI=1
-[ "${1:-}" = "--bez-bramek" ] && BRAMKI=0
-TEMA="theme/$SLUG"
-WTYCZKA="plugin/$PLUGIN_SLUG"
+GATES=1
+[ "${1:-}" = "--bez-bramek" ] && GATES=0
+THEME_DIR="theme/$SLUG"
+PLUGIN_DIR="plugin/$PLUGIN_SLUG"
 echo "== Release $NAME $VERSION"
 
 # 1. Version headers and update identifier.
-sed -i -E "s/^Version: .*/Version: $VERSION/; s#^Update URI: .*#Update URI: $UPDATE_URI#" "$TEMA/style.css"
-sed -i -E "s/^( \* Version:\s+).*/\1$VERSION/; s#^( \* Update URI:\s+).*#\1$UPDATE_URI#" "$WTYCZKA/$PLUGIN_SLUG.php"
+sed -i -E "s/^Version: .*/Version: $VERSION/; s#^Update URI: .*#Update URI: $UPDATE_URI#" "$THEME_DIR/style.css"
+sed -i -E "s/^( \* Version:\s+).*/\1$VERSION/; s#^( \* Update URI:\s+).*#\1$UPDATE_URI#" "$PLUGIN_DIR/$PLUGIN_SLUG.php"
 sed -i -E "s/^Version: .*/Version: $VERSION/" README.md
-find "$WTYCZKA/blocks" -name '*.asset.php' -exec sed -i -E "s/'version'(\s*)=> '[^']*'/'version'\1=> '$VERSION'/" {} +
+find "$PLUGIN_DIR/blocks" -name '*.asset.php' -exec sed -i -E "s/'version'(\s*)=> '[^']*'/'version'\1=> '$VERSION'/" {} +
 
 # 2. Gates.
-if [ "$BRAMKI" = 1 ]; then
+if [ "$GATES" = 1 ]; then
 	echo "-- php -l"
 	podman run --rm -v "$PWD:/src:ro,z" docker.io/library/wordpress:cli-php8.3 sh -c 'find /src/theme /src/plugin /src/bin -name "*.php" -print0 | xargs -0 -n1 php -l | grep -v "^No syntax errors"' && { echo "ERROR: php -l"; exit 1; } || true
 	echo "-- PHPCS WordPress-Extra"
@@ -34,7 +34,7 @@ if [ "$BRAMKI" = 1 ]; then
 	bin/testy/wyciek.sh - "$ZHR_LISTA_ZAKAZANYCH" | tail -2
 	if [ -n "${ZHR_TEST_POD:-}" ] && podman pod exists "$ZHR_TEST_POD"; then
 		echo "-- WP-CLI tests ($ZHR_TEST_POD)"
-		for t in test-ustawienia test-bloki test-jednostki test-strony; do
+		for t in test-ustawienia test-bloki test-jednostki test-compat test-strony; do
 			# shellcheck disable=SC2086
 			podman run --rm --pod "$ZHR_TEST_POD" --env-file "$ZHR_TEST_ENV" $ZHR_TEST_MOUNTS -v "$PWD/bin:/bin-zo:ro,z" docker.io/library/wordpress:cli-php8.3 wp eval-file "/bin-zo/testy/$t.php" 2>&1 | grep -E '^(Success|Error)' | tee /dev/stderr | grep -q '^Success' || { echo "ERROR: $t"; exit 1; }
 		done
@@ -45,19 +45,19 @@ fi
 
 # 3. Packages (reproducible: sorted files, fixed date; no hidden files).
 rm -rf dist && mkdir -p dist
-paczka() { # parent_directory directory_name zip_file
+make_zip() { # parent_directory directory_name zip_file
 	python3 -I - "$1" "$2" "$3" <<'PY'
 import os, sys, zipfile
-baza, nazwa, cel = sys.argv[1], sys.argv[2], sys.argv[3]
-pliki = sorted(os.path.join(d, f) for d, _, fs in os.walk(os.path.join(baza, nazwa)) for f in fs if not f.startswith('.'))
-with zipfile.ZipFile(cel, 'w', zipfile.ZIP_DEFLATED) as z:
-    for p in pliki:
-        i = zipfile.ZipInfo(os.path.relpath(p, baza), (2026, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16
+base, name, target = sys.argv[1], sys.argv[2], sys.argv[3]
+files = sorted(os.path.join(d, f) for d, _, fs in os.walk(os.path.join(base, name)) for f in fs if not f.startswith('.'))
+with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as z:
+    for p in files:
+        i = zipfile.ZipInfo(os.path.relpath(p, base), (2026, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16
         z.writestr(i, open(p, 'rb').read())
 PY
 }
-paczka theme "$SLUG" "dist/$SLUG-$VERSION.zip"
-paczka plugin "$PLUGIN_SLUG" "dist/$PLUGIN_SLUG-$VERSION.zip"
+make_zip theme "$SLUG" "dist/$SLUG-$VERSION.zip"
+make_zip plugin "$PLUGIN_SLUG" "dist/$PLUGIN_SLUG-$VERSION.zip"
 (cd dist && sha256sum ./*.zip > SHA256SUMS)
 
 # 4. Release note (the „Nieopublikowane” section of CHANGELOG) and update manifest.

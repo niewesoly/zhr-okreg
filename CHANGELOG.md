@@ -4,6 +4,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Nieopublikowane]
 
+## [0.13.0] – 2026-12-21
+
+### Zmienione
+- Wewnętrzne nazwy w kodzie (funkcje, stałe i zmienne PHP, nazwy w JavaScript i skryptach) są teraz po angielsku
+  (standard firmy T441, zadanie T449, etap B). **Bez zmian dla administratorów i odwiedzających:** wygląd, ustawienia,
+  treść, nazwy opcji, bloków, wzorców i haków są takie same jak w 0.12.9.
+- Dla osób z własnym kodem (fragmenty PHP, motyw potomny): stare nazwy funkcji i stałych dalej działają jako aliasy
+  co najmniej do następnego wydania; zestawienie stara → nowa nazwa jest w `docs/deweloper.md` („Old names”).
+
 ## [0.12.9] – 2026-12-21
 ### Zmienione
 - Komentarze w kodzie, nazwy testów, komunikaty narzędzi deweloperskich i dokumentacja dla deweloperów są teraz po
