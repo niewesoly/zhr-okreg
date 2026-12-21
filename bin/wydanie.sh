@@ -20,7 +20,7 @@ echo "== Release $NAME $VERSION"
 # 1. Version headers and update identifier.
 sed -i -E "s/^Version: .*/Version: $VERSION/; s#^Update URI: .*#Update URI: $UPDATE_URI#" "$TEMA/style.css"
 sed -i -E "s/^( \* Version:\s+).*/\1$VERSION/; s#^( \* Update URI:\s+).*#\1$UPDATE_URI#" "$WTYCZKA/$PLUGIN_SLUG.php"
-sed -i -E "s/^Wersja: .*/Wersja: $VERSION/" README.md
+sed -i -E "s/^Version: .*/Version: $VERSION/" README.md
 find "$WTYCZKA/blocks" -name '*.asset.php' -exec sed -i -E "s/'version'(\s*)=> '[^']*'/'version'\1=> '$VERSION'/" {} +
 
 # 2. Gates.
