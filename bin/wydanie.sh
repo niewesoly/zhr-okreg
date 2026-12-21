@@ -34,7 +34,7 @@ if [ "$GATES" = 1 ]; then
 	bin/testy/wyciek.sh - "$ZHR_LISTA_ZAKAZANYCH" | tail -2
 	if [ -n "${ZHR_TEST_POD:-}" ] && podman pod exists "$ZHR_TEST_POD"; then
 		echo "-- WP-CLI tests ($ZHR_TEST_POD)"
-		for t in test-ustawienia test-bloki test-jednostki test-strony; do
+		for t in test-ustawienia test-bloki test-jednostki test-compat test-strony; do
 			# shellcheck disable=SC2086
 			podman run --rm --pod "$ZHR_TEST_POD" --env-file "$ZHR_TEST_ENV" $ZHR_TEST_MOUNTS -v "$PWD/bin:/bin-zo:ro,z" docker.io/library/wordpress:cli-php8.3 wp eval-file "/bin-zo/testy/$t.php" 2>&1 | grep -E '^(Success|Error)' | tee /dev/stderr | grep -q '^Success' || { echo "ERROR: $t"; exit 1; }
 		done

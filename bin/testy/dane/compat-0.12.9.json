@@ -1,0 +1,609 @@
+[
+    [
+        "zhr_okreg_odmiana",
+        [
+            1,
+            "jednostka",
+            "jednostki",
+            "jednostek"
+        ],
+        "jednostka"
+    ],
+    [
+        "zhr_okreg_odmiana",
+        [
+            3,
+            "jednostka",
+            "jednostki",
+            "jednostek"
+        ],
+        "jednostki"
+    ],
+    [
+        "zhr_okreg_odmiana",
+        [
+            12,
+            "jednostka",
+            "jednostki",
+            "jednostek"
+        ],
+        "jednostek"
+    ],
+    [
+        "zhr_okreg_odmiana",
+        [
+            22,
+            "jednostka",
+            "jednostki",
+            "jednostek"
+        ],
+        "jednostki"
+    ],
+    [
+        "zhr_okreg_numery",
+        [
+            "500 000 911 (Przewodniczący), 500 000 912"
+        ],
+        [
+            [
+                "500 000 911",
+                "tel:500000911"
+            ],
+            [
+                " (Przewodniczący), ",
+                ""
+            ],
+            [
+                "500 000 912",
+                "tel:500000912"
+            ]
+        ]
+    ],
+    [
+        "zhr_okreg_tel",
+        [
+            "+48 500 000 913 (biuro)"
+        ],
+        "tel:+48500000913"
+    ],
+    [
+        "zhr_okreg_tel_linki",
+        [
+            "500 000 914 lub 500 000 915"
+        ],
+        "<a href=\"tel:500000914\">500 000 914</a> lub <a href=\"tel:500000915\">500 000 915</a>"
+    ],
+    [
+        "zhr_okreg_arkusz_csv_url",
+        [
+            "https://docs.google.com/spreadsheets/d/ABCdef123/edit#gid=0"
+        ],
+        "https://docs.google.com/spreadsheets/d/ABCdef123/export?format=csv&gid=0"
+    ],
+    [
+        "zhr_okreg_arkusz_csv_url",
+        [
+            "https://docs.google.com/spreadsheets/d/e/2PACX-abc/pubhtml"
+        ],
+        "https://docs.google.com/spreadsheets/d/e/2PACX-abc/pub?output=csv"
+    ],
+    [
+        "zhr_okreg_arkusz_csv_url",
+        [
+            "https://example.invalid/plik.csv"
+        ],
+        ""
+    ],
+    [
+        "zhr_okreg_csv_wiersze",
+        [
+            "Kod,Nazwa\n\"1,5\",\"Drużyna \"\"Test\"\"\"\n2,Druga"
+        ],
+        [
+            [
+                "Kod",
+                "Nazwa"
+            ],
+            [
+                "1,5",
+                "Drużyna \"Test\""
+            ],
+            [
+                "2",
+                "Druga"
+            ]
+        ]
+    ],
+    [
+        "zhr_okreg_arkusz_tabela",
+        [
+            [
+                [
+                    "Kod",
+                    "Kontakt"
+                ],
+                [
+                    "1",
+                    "druzyna@example.invalid"
+                ],
+                [
+                    "2",
+                    "https://example.invalid/x"
+                ]
+            ],
+            "Kody"
+        ],
+        "<div class=\"zo-przewijana\" role=\"region\" tabindex=\"0\" aria-label=\"Kody (przewiń w poziomie, jeśli się nie mieści)\"><table class=\"zo-tabela\"><caption>Kody</caption><thead><tr><th scope=\"col\">Kod</th><th scope=\"col\">Kontakt</th></tr></thead><tbody><tr><td data-label=\"Kod\">1</td><td data-label=\"Kontakt\"><a href=\"mailto:druzyna@example.invalid\">druzyna@example.invalid</a></td></tr><tr><td data-label=\"Kod\">2</td><td data-label=\"Kontakt\"><a href=\"https://example.invalid/x\" rel=\"nofollow\">https://example.invalid/x</a></td></tr></tbody></table></div>"
+    ],
+    [
+        "zhr_okreg_przewijana",
+        [
+            "<table><tr><td>x</td></tr></table>",
+            "Podpis"
+        ],
+        "<div class=\"zo-przewijana\" role=\"region\" tabindex=\"0\" aria-label=\"Podpis (przewiń w poziomie, jeśli się nie mieści)\"><table><tr><td>x</td></tr></table></div>"
+    ],
+    [
+        "zhr_okreg_kalendarz_embed",
+        [
+            "https://calendar.google.com/calendar/u/0?cid=dGVzdEBleGFtcGxlLmludmFsaWQ"
+        ],
+        "https://calendar.google.com/calendar/embed?src=test%40example.invalid&ctz=Europe%2FWarsaw&mode=AGENDA&hl=pl"
+    ],
+    [
+        "zhr_okreg_kalendarz_ical",
+        [
+            "https://calendar.google.com/calendar/embed?src=test%40example.invalid"
+        ],
+        "https://calendar.google.com/calendar/ical/test%40example.invalid/public/basic.ics"
+    ],
+    [
+        "zhr_okreg_google_blad",
+        [
+            "arkusz_kody",
+            "https://example.invalid/"
+        ],
+        "To nie jest adres Arkusza Google. W Arkuszu Google: Plik → Udostępnij → Opublikuj w internecie → wybierz jedną kartę i format CSV → Opublikuj → skopiuj link."
+    ],
+    [
+        "zhr_okreg_typ_jednostki",
+        [
+            "1 Przykładowa Drużyna Harcerzy"
+        ],
+        "harcerzy"
+    ],
+    [
+        "zhr_okreg_typ_jednostki",
+        [
+            "Hufiec Przykładowo"
+        ],
+        "inne"
+    ],
+    [
+        "zhr_okreg_typy_jednostek",
+        [],
+        {
+            "gromady": "Gromady zuchowe",
+            "harcerek": "Drużyny harcerek",
+            "harcerzy": "Drużyny harcerzy",
+            "wedrownicze": "Drużyny wędrownicze",
+            "inne": "Inne jednostki"
+        }
+    ],
+    [
+        "zhr_okreg_punkt_w_pierscieniach",
+        [
+            5,
+            5,
+            [
+                [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        10,
+                        0
+                    ],
+                    [
+                        10,
+                        10
+                    ],
+                    [
+                        0,
+                        10
+                    ],
+                    [
+                        0,
+                        0
+                    ]
+                ]
+            ]
+        ],
+        true
+    ],
+    [
+        "zhr_okreg_punkt_w_pierscieniach",
+        [
+            15,
+            5,
+            [
+                [
+                    [
+                        0,
+                        0
+                    ],
+                    [
+                        10,
+                        0
+                    ],
+                    [
+                        10,
+                        10
+                    ],
+                    [
+                        0,
+                        10
+                    ],
+                    [
+                        0,
+                        0
+                    ]
+                ]
+            ]
+        ],
+        false
+    ],
+    [
+        "zhr_okreg_wojewodztwa_punktu",
+        [
+            50.04,
+            22
+        ],
+        [
+            "18"
+        ]
+    ],
+    [
+        "zhr_okreg_linki_jednostki",
+        [
+            "https://example.invalid/a\nhttp://localhost/x\nhttps://example.invalid/a\nftp://example.invalid"
+        ],
+        {
+            "https://example.invalid/a": "example.invalid"
+        }
+    ],
+    [
+        "zhr_okreg_karta_mapuj",
+        [
+            {
+                "sg_name": "1 Przykładowa Drużyna",
+                "sg_email": "d@example.invalid",
+                "sg_links": "https://example.invalid",
+                "sg_hufiec": "Hufiec Przykładowo",
+                "inne": "x"
+            }
+        ],
+        null
+    ],
+    [
+        "zhr_okreg_luki",
+        [
+            "<p>Tekst [DO UZUPEŁNIENIA: numer] i [DO WYBORU: a/b].</p>"
+        ],
+        "<p>Tekst <mark class=\"zo-luka\">[DO UZUPEŁNIENIA: numer]</mark> i <mark class=\"zo-luka\">[DO WYBORU: a/b]</mark>.</p>"
+    ],
+    [
+        "zhr_okreg_strony_obowiazkowe",
+        [],
+        {
+            "dolacz": "Jak dołączyć",
+            "kontakt": "Kontakt",
+            "1-5procent": "1,5% podatku",
+            "bezpieczenstwo-dzieci": "Bezpieczeństwo dzieci (z kontaktem OZK)",
+            "polityka-prywatnosci": "Polityka prywatności",
+            "deklaracja-dostepnosci": "Deklaracja dostępności"
+        }
+    ],
+    [
+        "zhr_okreg_kit",
+        [],
+        {
+            "strona-glowna": [
+                "Strona główna",
+                "strona-glowna",
+                "",
+                "",
+                ""
+            ],
+            "dolacz": [
+                "Jak dołączyć do harcerstwa",
+                "strona-dolacz",
+                "",
+                "",
+                "Gromady i drużyny ZHR prowadzą wolontariusze. Poniżej: od ilu lat, jak znaleźć drużynę blisko domu i co trzeba załatwić."
+            ],
+            "jednostki": [
+                "Gromady i drużyny",
+                "strona-jednostki",
+                "",
+                "",
+                "Lista gromad i drużyn okręgu z kontaktami."
+            ],
+            "kalendarz": [
+                "Kalendarz",
+                "strona-kalendarz",
+                "",
+                "",
+                "Biwaki, obozy, kursy i zbiórki okręgu i chorągwi."
+            ],
+            "dla-rodzicow": [
+                "Dla rodziców",
+                "strona-dla-rodzicow",
+                "",
+                "template-about",
+                "Jak dołączyć, jak działa harcerstwo, składki i bezpieczeństwo dzieci."
+            ],
+            "skladki": [
+                "Składki",
+                "strona-skladki",
+                "dla-rodzicow",
+                "",
+                "Ile, na co i jak wpłacać."
+            ],
+            "bezpieczenstwo-dzieci": [
+                "Bezpieczeństwo dzieci",
+                "bezpieczenstwo-dzieci",
+                "dla-rodzicow",
+                "page-dokument",
+                "Standardy Ochrony Małoletnich ZHR i kontakt do Okręgowego Zespołu Kryzysowego."
+            ],
+            "dla-instruktorow": [
+                "Dla instruktorek i instruktorów",
+                "strona-dla-instruktorow",
+                "",
+                "template-about",
+                "Składki, biwaki, zgłoszenia do okręgu i dokumenty."
+            ],
+            "dokumenty": [
+                "Dokumenty",
+                "strona-dokumenty",
+                "dla-instruktorow",
+                "",
+                "Dokumenty ZHR i dokumenty okręgu."
+            ],
+            "1-5procent": [
+                "Przekaż 1,5% podatku",
+                "strona-1-5procent",
+                "",
+                "",
+                "1,5% podatku przekazane ZHR z kodem jednostki z okręgu wspiera harcerki i harcerzy z regionu. Nic nie trzeba wpłacać – pieniądze przekazuje urząd skarbowy."
+            ],
+            "kontakt": [
+                "Kontakt",
+                "strona-kontakt",
+                "",
+                "template-contact",
+                "Napisz lub zadzwoń. Niżej adresy do konkretnych spraw – wiadomość trafi od razu do właściwej osoby."
+            ],
+            "polityka-prywatnosci": [
+                "Polityka prywatności",
+                "strona-polityka-prywatnosci",
+                "",
+                "page-dokument",
+                ""
+            ],
+            "deklaracja-dostepnosci": [
+                "Deklaracja dostępności",
+                "strona-deklaracja-dostepnosci",
+                "",
+                "page-dokument",
+                ""
+            ]
+        }
+    ],
+    [
+        "zhr_okreg_kit_synchronizowane",
+        [],
+        {
+            "pas-1-5-procent": "Pas 1,5%",
+            "partnerzy": "Logotypy partnerów",
+            "kontakt-skrot": "Kontakt – skrót"
+        }
+    ],
+    [
+        "zhr_okreg_strony_linkowane",
+        [],
+        {
+            "dolacz": "Jak dołączyć do harcerstwa",
+            "jednostki": "Gromady i drużyny",
+            "kalendarz": "Kalendarz",
+            "dla-rodzicow": "Dla rodziców",
+            "bezpieczenstwo-dzieci": "Bezpieczeństwo dzieci",
+            "dla-instruktorow": "Dla instruktorek i instruktorów",
+            "1-5procent": "Przekaż 1,5% podatku",
+            "kontakt": "Kontakt",
+            "polityka-prywatnosci": "Polityka prywatności",
+            "deklaracja-dostepnosci": "Deklaracja dostępności"
+        }
+    ],
+    [
+        "zhr_okreg_pola",
+        [],
+        {
+            "nazwa_pelna": [
+                "Pełna nazwa jednostki",
+                "text",
+                "np. „Związek Harcerstwa Rzeczypospolitej – Okręg …”"
+            ],
+            "adres": [
+                "Adres biura",
+                "text",
+                "ulica, kod, miejscowość"
+            ],
+            "telefon": [
+                "Telefon (funkcyjny)",
+                "tel",
+                "numer biura albo telefon funkcyjny, nie prywatny"
+            ],
+            "email": [
+                "E-mail (funkcyjny)",
+                "email",
+                ""
+            ],
+            "nip": [
+                "NIP okręgu",
+                "text",
+                ""
+            ],
+            "regon": [
+                "REGON okręgu",
+                "text",
+                ""
+            ],
+            "krs_wlasny": [
+                "KRS okręgu (jeśli okręg ma własny wpis)",
+                "text",
+                "Puste = okręg bez własnego wpisu; strona poda KRS ZHR."
+            ],
+            "ozk_email": [
+                "Okręgowy Zespół Kryzysowy – e-mail",
+                "email",
+                "Wymagane przez Standardy Ochrony Małoletnich ZHR."
+            ],
+            "ozk_telefon": [
+                "Okręgowy Zespół Kryzysowy – telefon (opcjonalnie)",
+                "tel",
+                ""
+            ],
+            "kalendarz_url": [
+                "Kalendarz Google – adres publiczny",
+                "url",
+                "Kalendarz Google → Ustawienia → wybierz kalendarz → Integrowanie kalendarza → „Publiczny adres URL kalendarza”. Nie wklejaj „Tajnego adresu w formacie iCal”."
+            ],
+            "arkusz_jednostki": [
+                "Arkusz Google – gromady i drużyny",
+                "url",
+                "W Arkuszu Google: Plik → Udostępnij → Opublikuj w internecie → jedna karta → CSV → Opublikuj; wklej skopiowany link."
+            ],
+            "arkusz_kody": [
+                "Arkusz Google – kody jednostek do 1,5%",
+                "url",
+                "Jak wyżej: Plik → Udostępnij → Opublikuj w internecie → jedna karta → CSV."
+            ],
+            "facebook": [
+                "Facebook",
+                "url",
+                ""
+            ],
+            "instagram": [
+                "Instagram",
+                "url",
+                ""
+            ],
+            "youtube": [
+                "YouTube",
+                "url",
+                ""
+            ]
+        }
+    ],
+    [
+        "zhr_okreg_pola_tak_nie",
+        [],
+        {
+            "osobowosc_prawna": "Okręg ma osobowość prawną (jest administratorem danych na swojej stronie)",
+            "opp_wlasny": "Okręg ma własny status organizacji pożytku publicznego (1,5% na KRS okręgu)",
+            "bez_rocket": "Wyłącz Rocket Loader Cloudflare dla skryptów strony (zalecane: poprawny HTML, skrypty działają od razu)"
+        }
+    ],
+    [
+        "zhr_okreg_pola_obrazy",
+        [],
+        {
+            "logo_ciemne": "Logo na ciemne tło (stopka)",
+            "kontur": "Kontur regionu (ozdoba, bez tekstu)"
+        }
+    ],
+    [
+        "zhr_okreg_funkcje",
+        [],
+        {
+            "przewodniczacy": [
+                "Przewodniczący Zarządu Okręgu",
+                "Przewodnicząca Zarządu Okręgu"
+            ],
+            "wiceprzewodniczacy": [
+                "Wiceprzewodniczący Zarządu Okręgu",
+                "Wiceprzewodnicząca Zarządu Okręgu"
+            ],
+            "skarbnik": [
+                "Skarbnik Zarządu Okręgu",
+                "Skarbniczka Zarządu Okręgu"
+            ],
+            "sekretarz": [
+                "Sekretarz Okręgu",
+                "Sekretarka Okręgu"
+            ],
+            "czlonek": [
+                "Członek Zarządu Okręgu",
+                "Członkini Zarządu Okręgu"
+            ],
+            "komendant_harcerzy": [
+                "Komendant Chorągwi Harcerzy",
+                "Komendant Chorągwi Harcerzy"
+            ],
+            "komendantka_harcerek": [
+                "Komendantka Chorągwi Harcerek",
+                "Komendantka Chorągwi Harcerek"
+            ],
+            "inna": [
+                "",
+                ""
+            ]
+        }
+    ],
+    [
+        "zhr_okreg_klucze",
+        [],
+        {
+            "nazwa": "Nazwa okręgu (z ustawień WordPressa)",
+            "nazwa_zhr": "Związek Harcerstwa Rzeczypospolitej · nazwa okręgu",
+            "telefon_link": "Telefon (link)",
+            "telefon_url": "Telefon – adres tel:",
+            "email_link": "E-mail (link)",
+            "telefon_przycisk": "Przycisk „Zadzwoń: numer”",
+            "email_przycisk": "Przycisk „Napisz: e-mail”",
+            "email_url": "E-mail – adres mailto:",
+            "telefony_linki": "Telefony: biuro i funkcje (stopka)",
+            "profile_linki": "Profile: Facebook · Instagram · YouTube (linki)",
+            "krs": "KRS (okręgu albo ZHR)",
+            "krs_1procent": "KRS do 1,5%",
+            "krs_1procent_etykieta": "KRS do 1,5% – etykieta („Numer KRS · …”)",
+            "krs_opis": "KRS – opis",
+            "dane_formalne": "© · NIP · REGON · KRS",
+            "administrator": "Administrator danych (polityka prywatności)",
+            "ozk": "Okręgowy Zespół Kryzysowy – kontakt",
+            "deklaracja_wstep": "Deklaracja dostępności – wstęp (podmiot)",
+            "deklaracja_url": "Deklaracja dostępności – adres strony",
+            "deklaracja_kontakt": "Deklaracja dostępności – osoba do kontaktu",
+            "logo_ciemne_url": "Logo na ciemne tło – adres obrazu",
+            "kontur_url": "Kontur regionu – adres obrazu",
+            "nazwa_pelna": "Pełna nazwa jednostki",
+            "adres": "Adres biura",
+            "telefon": "Telefon (funkcyjny)",
+            "email": "E-mail (funkcyjny)",
+            "nip": "NIP okręgu",
+            "regon": "REGON okręgu",
+            "krs_wlasny": "KRS okręgu (jeśli okręg ma własny wpis)",
+            "ozk_email": "Okręgowy Zespół Kryzysowy – e-mail",
+            "ozk_telefon": "Okręgowy Zespół Kryzysowy – telefon (opcjonalnie)",
+            "kalendarz_url": "Kalendarz Google – adres publiczny",
+            "arkusz_jednostki": "Arkusz Google – gromady i drużyny",
+            "arkusz_kody": "Arkusz Google – kody jednostek do 1,5%",
+            "facebook": "Facebook",
+            "instagram": "Instagram",
+            "youtube": "YouTube"
+        }
+    ]
+]
