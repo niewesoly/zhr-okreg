@@ -51,7 +51,7 @@ async function pomiar(url) {
 }
 
 let blad = false;
-console.log('| Adres | LCP ms | CLS | TBT ms | Razem KB | JS KB | CSS KB | Fonty KB | Obrazy KB | Żądania | Obce domeny | jQuery | Cele |');
+console.log('| URL | LCP ms | CLS | TBT ms | Total KB | JS KB | CSS KB | Fonts KB | Images KB | Requests | Third-party domains | jQuery | Targets |');
 console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|');
 for (const url of argv) {
   const p = [];
@@ -67,6 +67,6 @@ for (const url of argv) {
   if (obce.length) odch.push('obce');
   if (p.some(x => x.jquery)) odch.push('jQuery');
   if (odch.length) blad = true;
-  console.log(`| ${new URL(url).pathname}${new URL(url).search} | ${m('lcp')} | ${m('cls').toFixed(3)} | ${m('tbt')} | ${m('kb')} | ${m('js')} | ${m('css')} | ${m('fonty')} | ${m('obrazy')} | ${m('zadania')} | ${obce.join(', ') || '0'} | ${p.some(x => x.jquery) ? 'tak' : 'nie'} | ${odch.length ? '✘ ' + odch.join(', ') : '✔'} |`);
+  console.log(`| ${new URL(url).pathname}${new URL(url).search} | ${m('lcp')} | ${m('cls').toFixed(3)} | ${m('tbt')} | ${m('kb')} | ${m('js')} | ${m('css')} | ${m('fonty')} | ${m('obrazy')} | ${m('zadania')} | ${obce.join(', ') || '0'} | ${p.some(x => x.jquery) ? 'yes' : 'no'} | ${odch.length ? '✘ ' + odch.join(', ') : '✔'} |`);
 }
 process.exit(blad ? 1 : 0);

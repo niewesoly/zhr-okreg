@@ -125,26 +125,26 @@ try {
 		),
 		static fn( $p ) => 1 === preg_match( '/(?<!\\\\)u002d/', $p->post_content )
 	);
-	$ok( array() === $zepsute, 'kit: atrybuty z „--” zapisane z ukośnikiem (\\u002d), nie „u002d”' );
-	$ok( in_array( 'Składki', $w1['pominiete'], true ) || in_array( 'Składki okręgu', $w1['pominiete'], true ) || ! in_array( 'Składki', $w1['strony'], true ), 'istniejąca strona pominięta' );
-	$ok( get_post( $istniejaca )->post_content === $przed, 'istniejąca strona bez zmian' );
-	$ok( count( $w1['strony'] ) + count( $w1['pominiete'] ) === count( zhr_okreg_kit() ), 'każda strona kitu: utworzona albo pominięta' );
+	$ok( array() === $zepsute, 'kit: attributes with „--” saved with a backslash (\\u002d), not „u002d”' );
+	$ok( in_array( 'Składki', $w1['pominiete'], true ) || in_array( 'Składki okręgu', $w1['pominiete'], true ) || ! in_array( 'Składki', $w1['strony'], true ), 'existing page skipped' );
+	$ok( get_post( $istniejaca )->post_content === $przed, 'existing page unchanged' );
+	$ok( count( $w1['strony'] ) + count( $w1['pominiete'] ) === count( zhr_okreg_kit() ), 'every kit page: created or skipped' );
 	if ( $przykladowe_ok && (int) get_post( 1 )->comment_count <= 1 ) {
-		$ok( array( 'Hello world!', 'Privacy Policy' ) === $w1['kosz'], 'kosz: nieruszone „Hello world!” i szkic polityki prywatności w raporcie' );
-		$ok( 'trash' === get_post_status( 1 ) && 'trash' === get_post_status( 3 ), 'kosz: nieruszona treść w koszu' );
-		$ok( 'publish' === get_post_status( 2 ), 'kosz: zmieniona „Przykładowa strona” zostaje' );
-		$ok( ! in_array( 'Polityka prywatności', $w1['pominiete'], true ) || 'polityka-prywatnosci' !== $wiersze[3]['post_name'], 'kosz: polski szkic polityki nie blokuje strony z kitu' );
+		$ok( array( 'Hello world!', 'Privacy Policy' ) === $w1['kosz'], 'trash: untouched „Hello world!” and privacy policy draft in the report' );
+		$ok( 'trash' === get_post_status( 1 ) && 'trash' === get_post_status( 3 ), 'trash: untouched content in the trash' );
+		$ok( 'publish' === get_post_status( 2 ), 'trash: modified „Przykładowa strona” stays' );
+		$ok( ! in_array( 'Polityka prywatności', $w1['pominiete'], true ) || 'polityka-prywatnosci' !== $wiersze[3]['post_name'], 'trash: Polish policy draft does not block the kit page' );
 	}
 	$nowe = array_diff( $ids( 'page' ), $strony_0, array( $wlasna, $domyslna ) );
-	$ok( count( $nowe ) === count( $w1['strony'] ), 'liczba nowych stron = raport' );
+	$ok( count( $nowe ) === count( $w1['strony'] ), 'number of new pages = report' );
 	foreach ( $nowe as $nowa_id ) {
 		$p = get_post( $nowa_id );
-		$ok( 'draft' === $p->post_status && '' !== trim( $p->post_content ), "szkic z treścią: {$p->post_name}" );
-		$ok( ! str_contains( $p->post_content, 'wp:pattern' ), "wzorce rozwinięte: {$p->post_name}" );
-		$ok( '' === trim( $p->post_content ) || null !== parse_blocks( $p->post_content ), "bloki: {$p->post_name}" );
+		$ok( 'draft' === $p->post_status && '' !== trim( $p->post_content ), "draft with content: {$p->post_name}" );
+		$ok( ! str_contains( $p->post_content, 'wp:pattern' ), "patterns expanded: {$p->post_name}" );
+		$ok( '' === trim( $p->post_content ) || null !== parse_blocks( $p->post_content ), "blocks: {$p->post_name}" );
 	}
 	foreach ( array_keys( zhr_okreg_kit_synchronizowane() ) as $wzorzec ) {
-		$ok( zhr_okreg_synchronizowany( $wzorzec, true ) > 0, "wzorzec synchronizowany: $wzorzec" );
+		$ok( zhr_okreg_synchronizowany( $wzorzec, true ) > 0, "synced pattern: $wzorzec" );
 	}
 	$glowna = get_posts(
 		array(
@@ -155,7 +155,7 @@ try {
 		)
 	);
 	if ( $glowna && in_array( $glowna[0]->ID, $nowe, true ) ) {
-		$ok( str_contains( $glowna[0]->post_content, '<!-- wp:block {"ref":' . zhr_okreg_synchronizowany( 'pas-1-5-procent' ) . '} /-->' ), 'strona główna używa wzorca synchronizowanego „Pas 1,5%”' );
+		$ok( str_contains( $glowna[0]->post_content, '<!-- wp:block {"ref":' . zhr_okreg_synchronizowany( 'pas-1-5-procent' ) . '} /-->' ), 'home page uses the synced pattern „Pas 1,5%”' );
 	}
 	$pp = get_posts(
 		array(
@@ -165,7 +165,7 @@ try {
 			'numberposts'   => 1,
 		)
 	);
-	$ok( (int) get_option( 'wp_page_for_privacy_policy' ) === $pp[0]->ID, 'strona polityki prywatności w ustawieniach prywatności' );
+	$ok( (int) get_option( 'wp_page_for_privacy_policy' ) === $pp[0]->ID, 'privacy policy page in the privacy settings' );
 	$d = get_posts(
 		array(
 			'post_type'     => 'page',
@@ -177,7 +177,7 @@ try {
 	if ( in_array( $d[0]->ID, $nowe, true ) ) {
 		$h = do_blocks( $d[0]->post_content );
 		foreach ( array( 'a11y-wstep', 'a11y-podmiot', 'a11y-zakres', 'a11y-url', 'a11y-status', 'a11y-data-publikacja', 'a11y-data-aktualizacja', 'a11y-data-sporzadzenie', 'a11y-data-przeglad', 'a11y-procedura', 'a11y-architektura', 'a11y-komunikacja' ) as $a ) {
-			$ok( 1 === substr_count( $h, 'id="' . $a . '"' ), "deklaracja: $a raz" );
+			$ok( 1 === substr_count( $h, 'id="' . $a . '"' ), "accessibility statement: $a once" );
 		}
 	}
 
@@ -190,19 +190,19 @@ try {
 			'order'         => 'ASC',
 		)
 	);
-	$ok( 2 === count( $rodz ) && in_array( $rodz[1]->ID, $nowe, true ), 'okruszki: nowa „Jak dołączyć” i „Dla rodziców” są' );
+	$ok( 2 === count( $rodz ) && in_array( $rodz[1]->ID, $nowe, true ), 'breadcrumbs: new „Jak dołączyć” and „Dla rodziców” exist' );
 	if ( 2 === count( $rodz ) ) {
-		$ok( (int) get_post_meta( $rodz[1]->ID, ZHR_OKREG_RODZIC_OKRUSZKOW, true ) === (int) $rodz[0]->ID && 0 === (int) $rodz[1]->post_parent, 'okruszki: „Jak dołączyć” pod „Dla rodziców”, adres bez rodzica' );
+		$ok( (int) get_post_meta( $rodz[1]->ID, ZHR_OKREG_RODZIC_OKRUSZKOW, true ) === (int) $rodz[0]->ID && 0 === (int) $rodz[1]->post_parent, 'breadcrumbs: „Jak dołączyć” under „Dla rodziców”, URL without parent' );
 	}
-	$ok( count( array_diff( $ids( 'wp_navigation' ), $nav_0 ) ) <= 1, 'menu główne: najwyżej jedno nowe' );
-	$ok( $w1['menu'] || array_filter( $nav_0, static fn( $m ) => ! in_array( trim( get_post( $m )->post_content ), array( '', '<!-- wp:page-list /-->' ), true ) ), 'menu główne utworzone, gdy strona miała tylko menu zastępcze albo żadne' );
+	$ok( count( array_diff( $ids( 'wp_navigation' ), $nav_0 ) ) <= 1, 'main menu: at most one new' );
+	$ok( $w1['menu'] || array_filter( $nav_0, static fn( $m ) => ! in_array( trim( get_post( $m )->post_content ), array( '', '<!-- wp:page-list /-->' ), true ) ), 'main menu created when the site had only a fallback menu or none' );
 
 	// Second click: nothing new.
 	$strony_1 = $ids( 'page' );
 	$bloki_1  = $ids( 'wp_block' );
 	$w2       = zhr_okreg_utworz_strony();
-	$ok( array() === $w2['strony'] && array() === $w2['wzorce'] && ! $w2['menu'] && array() === $w2['kosz'], 'idempotencja: raport pusty' );
-	$ok( $ids( 'page' ) === $strony_1 && $ids( 'wp_block' ) === $bloki_1, 'idempotencja: brak nowych wpisów' );
+	$ok( array() === $w2['strony'] && array() === $w2['wzorce'] && ! $w2['menu'] && array() === $w2['kosz'], 'idempotence: empty report' );
+	$ok( $ids( 'page' ) === $strony_1 && $ids( 'wp_block' ) === $bloki_1, 'idempotence: no new posts' );
 } finally {
 	foreach ( array_merge( array_diff( $ids( 'page' ), $strony_0 ), array_diff( $ids( 'wp_block' ), $bloki_0 ), array_diff( $ids( 'wp_navigation' ), $nav_0 ) ) as $usun_id ) {
 		wp_delete_post( $usun_id, true );

@@ -7,15 +7,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 nowy=${1:-}
-[[ "$nowy" =~ ^[a-z][a-z0-9-]*[a-z0-9]$ ]] || { echo "Podaj slug: małe litery, cyfry, myślniki (np. harcerski-okreg)"; exit 2; }
+[[ "$nowy" =~ ^[a-z][a-z0-9-]*[a-z0-9]$ ]] || { echo "Give a slug: lowercase letters, digits, hyphens (e.g. harcerski-okreg)"; exit 2; }
 # shellcheck source=/dev/null
 . ./zhr-okreg.conf 2>/dev/null || . ./*.conf
 stary=$SLUG
-[ "$nowy" != "$stary" ] || { echo "To ten sam slug."; exit 2; }
+[ "$nowy" != "$stary" ] || { echo "That is the same slug."; exit 2; }
 stary_pref=${stary//-/_}
 nowy_pref=${nowy//-/_}
 camel() { echo "$1" | sed -E 's/-([a-z0-9])/\U\1/g'; }
-echo "Zmiana: $stary → $nowy (prefiks $stary_pref → $nowy_pref)"
+echo "Change: $stary → $nowy (prefix $stary_pref → $nowy_pref)"
 
 # 1. Contents of text files (excluding .git, fonts and licenses).
 git ls-files -co --exclude-standard | grep -vE '\.(woff2|png|jpg|webp|zip)$|LICENSE' | while read -r f; do
@@ -31,7 +31,7 @@ done
 
 # 3. Check: no trace of the old technical name.
 if grep -rnIiE "$stary|$stary_pref|$(camel "$stary")" --exclude-dir=.git --exclude-dir=dist . ; then
-	echo "BŁĄD: zostały ślady starej nazwy (wyżej)."; exit 1
+	echo "ERROR: traces of the old name remain (above)."; exit 1
 fi
-find . -path ./.git -prune -o -iname "*$stary*" -print | grep . && { echo "BŁĄD: pliki ze starą nazwą"; exit 1; }
-echo "OK: brak śladów „$stary”. Dalej: php -l, PHPCS, testy WP-CLI na nowych katalogach (theme/$nowy, plugin/$nowy-ustawienia)."
+find . -path ./.git -prune -o -iname "*$stary*" -print | grep . && { echo "ERROR: files with the old name"; exit 1; }
+echo "OK: no traces of '$stary'. Next: php -l, PHPCS, WP-CLI tests on the new directories (theme/$nowy, plugin/$nowy-ustawienia)."

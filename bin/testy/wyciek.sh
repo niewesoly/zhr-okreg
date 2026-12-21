@@ -9,7 +9,7 @@ set -euo pipefail
 export LC_ALL=C.UTF-8
 base=${1%/}
 lista=$2
-[ -s "$lista" ] || { echo "Brak listy zakazanych ciągów: $lista" >&2; exit 2; }
+[ -s "$lista" ] || { echo "Missing forbidden-strings list: $lista" >&2; exit 2; }
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -32,23 +32,23 @@ n=0
 strony=0
 while read -r u; do
 	strony=$((strony + 1))
-	if ! curl -fsS "$u" > "$tmp/s.html"; then echo "Błąd pobrania: $u"; n=$((n + 1)); continue; fi
+	if ! curl -fsS "$u" > "$tmp/s.html"; then echo "Fetch error: $u"; n=$((n + 1)); continue; fi
 	t=$(grep -ciEf "$lista" "$tmp/s.html" || true)
-	if [ "$t" -gt 0 ]; then echo "WYCIEK $u ($t linii):"; grep -oiEf "$lista" "$tmp/s.html" | sort | uniq -c; n=$((n + t)); fi
+	if [ "$t" -gt 0 ]; then echo "LEAK $u ($t lines):"; grep -oiEf "$lista" "$tmp/s.html" | sort | uniq -c; n=$((n + t)); fi
 done < "$tmp/wszystkie"
 r=$(grep -rliEf "$lista" --exclude-dir=.git --exclude=LICENSE-OFL.txt "$repo" || true)
 r=$(for f in $r; do rel=${f#"$repo"/}; if dozwolone | grep -qxF "$rel"; then if filtruj "$rel" < "$f" | grep -qiEf "$lista"; then echo "$f"; fi; else echo "$f"; fi; done)
-if [ -n "$r" ]; then echo "WYCIEK w repozytorium:"; echo "$r"; n=$((n + $(echo "$r" | wc -l))); fi
+if [ -n "$r" ]; then echo "LEAK in the repository:"; echo "$r"; n=$((n + $(echo "$r" | wc -l))); fi
 # History: tree of every commit, commit messages and all git database objects (also unreachable ones — gc before a release).
 hist=0
 wyklucz=()
 while read -r d; do [ -n "$d" ] && wyklucz+=(":(exclude)$d"); done < <(dozwolone)
 for c in $(git -C "$repo" rev-list --all); do # Files with exceptions are checked (with the filter) by the object pass below.
 	t=$(git -C "$repo" grep -I -i -E -l -f "$lista" "$c" -- . ':(exclude)*LICENSE-OFL.txt' "${wyklucz[@]}" || true)
-	if [ -n "$t" ]; then echo "WYCIEK w historii:"; echo "$t"; hist=$((hist + $(echo "$t" | wc -l))); fi
+	if [ -n "$t" ]; then echo "LEAK in history:"; echo "$t"; hist=$((hist + $(echo "$t" | wc -l))); fi
 done
 t=$(git -C "$repo" log --all --format='%H %B' | grep -ciEf "$lista" || true)
-if [ "$t" -gt 0 ]; then echo "WYCIEK w opisach commitów: $t"; hist=$((hist + t)); fi
+if [ "$t" -gt 0 ]; then echo "LEAK in commit messages: $t"; hist=$((hist + t)); fi
 # Objects except the font license file (it contains author names not on the list, but the EREs may match by accident).
 ofl=$(git -C "$repo" rev-parse -q --verify "HEAD:theme/zhr-okreg/assets/fonts/LICENSE-OFL.txt" || true)
 # Versions of files with exceptions (from every commit): checked separately after removing the allowed terms.
@@ -56,10 +56,10 @@ git -C "$repo" rev-list --objects --all | awk -v l="$(dozwolone | paste -sd' ')"
 t=$(git -C "$repo" cat-file --batch-all-objects --batch-check='%(objectname) %(objecttype)' | awk '$2=="blob"||$2=="commit"{print $1}' | grep -v "^${ofl:-brak}$" | grep -v -x -F -f <(cut -d' ' -f1 "$tmp/dozw-obiekty"; echo brak) | git -C "$repo" cat-file --batch | grep -aciEf "$lista" || true)
 while read -r sha sciezka; do
 	[ -n "$sha" ] || continue
-	if git -C "$repo" cat-file blob "$sha" | filtruj "$sciezka" | grep -qiEf "$lista"; then echo "WYCIEK w historii pliku z wyjątkami: $sciezka ($sha)"; t=$((t + 1)); fi
+	if git -C "$repo" cat-file blob "$sha" | filtruj "$sciezka" | grep -qiEf "$lista"; then echo "LEAK in history of a file with exceptions: $sciezka ($sha)"; t=$((t + 1)); fi
 done < "$tmp/dozw-obiekty"
-if [ "$t" -gt 0 ]; then echo "WYCIEK w obiektach git: $t (git reflog expire --expire=now --all && git gc --prune=now)"; hist=$((hist + t)); fi
+if [ "$t" -gt 0 ]; then echo "LEAK in git objects: $t (git reflog expire --expire=now --all && git gc --prune=now)"; hist=$((hist + t)); fi
 n=$((n + hist))
-echo "Commitów: $(git -C "$repo" rev-list --all | wc -l), trafień w historii: $hist"
-echo "Stron: $strony, plików repozytorium sprawdzonych: $(git -C "$repo" ls-files | wc -l), trafień: $n"
+echo "Commits: $(git -C "$repo" rev-list --all | wc -l), hits in history: $hist"
+echo "Pages: $strony, repository files checked: $(git -C "$repo" ls-files | wc -l), hits: $n"
 [ "$n" -eq 0 ]

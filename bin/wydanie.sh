@@ -15,7 +15,7 @@ BRAMKI=1
 [ "${1:-}" = "--bez-bramek" ] && BRAMKI=0
 TEMA="theme/$SLUG"
 WTYCZKA="plugin/$PLUGIN_SLUG"
-echo "== Wydanie $NAME $VERSION"
+echo "== Release $NAME $VERSION"
 
 # 1. Version headers and update identifier.
 sed -i -E "s/^Version: .*/Version: $VERSION/; s#^Update URI: .*#Update URI: $UPDATE_URI#" "$TEMA/style.css"
@@ -26,20 +26,20 @@ find "$WTYCZKA/blocks" -name '*.asset.php' -exec sed -i -E "s/'version'(\s*)=> '
 # 2. Gates.
 if [ "$BRAMKI" = 1 ]; then
 	echo "-- php -l"
-	podman run --rm -v "$PWD:/src:ro,z" docker.io/library/wordpress:cli-php8.3 sh -c 'find /src/theme /src/plugin /src/bin -name "*.php" -print0 | xargs -0 -n1 php -l | grep -v "^No syntax errors"' && { echo "BŁĄD: php -l"; exit 1; } || true
+	podman run --rm -v "$PWD:/src:ro,z" docker.io/library/wordpress:cli-php8.3 sh -c 'find /src/theme /src/plugin /src/bin -name "*.php" -print0 | xargs -0 -n1 php -l | grep -v "^No syntax errors"' && { echo "ERROR: php -l"; exit 1; } || true
 	echo "-- PHPCS WordPress-Extra"
 	podman run --rm -v zhr-phpcs:/tools -v "$PWD:/src:ro,z" docker.io/library/composer:2 /tools/vendor/bin/phpcs --standard=WordPress-Extra --extensions=php -q /src/theme /src/plugin /src/bin
-	echo "-- wyciek (repozytorium z historią)"
-	[ -s "${ZHR_LISTA_ZAKAZANYCH:-}" ] || { echo "BŁĄD: ustaw ZHR_LISTA_ZAKAZANYCH (plik spoza repozytorium)"; exit 1; }
+	echo "-- leak check (repository with history)"
+	[ -s "${ZHR_LISTA_ZAKAZANYCH:-}" ] || { echo "ERROR: set ZHR_LISTA_ZAKAZANYCH (a file outside the repository)"; exit 1; }
 	bin/testy/wyciek.sh - "$ZHR_LISTA_ZAKAZANYCH" | tail -2
 	if [ -n "${ZHR_TEST_POD:-}" ] && podman pod exists "$ZHR_TEST_POD"; then
-		echo "-- testy WP-CLI ($ZHR_TEST_POD)"
+		echo "-- WP-CLI tests ($ZHR_TEST_POD)"
 		for t in test-ustawienia test-bloki test-jednostki test-strony; do
 			# shellcheck disable=SC2086
-			podman run --rm --pod "$ZHR_TEST_POD" --env-file "$ZHR_TEST_ENV" $ZHR_TEST_MOUNTS -v "$PWD/bin:/bin-zo:ro,z" docker.io/library/wordpress:cli-php8.3 wp eval-file "/bin-zo/testy/$t.php" 2>&1 | grep -E '^(Success|Error)' | tee /dev/stderr | grep -q '^Success' || { echo "BŁĄD: $t"; exit 1; }
+			podman run --rm --pod "$ZHR_TEST_POD" --env-file "$ZHR_TEST_ENV" $ZHR_TEST_MOUNTS -v "$PWD/bin:/bin-zo:ro,z" docker.io/library/wordpress:cli-php8.3 wp eval-file "/bin-zo/testy/$t.php" 2>&1 | grep -E '^(Success|Error)' | tee /dev/stderr | grep -q '^Success' || { echo "ERROR: $t"; exit 1; }
 		done
 	else
-		echo "-- testy WP-CLI pominięte (brak ZHR_TEST_POD)"
+		echo "-- WP-CLI tests skipped (no ZHR_TEST_POD)"
 	fi
 fi
 
@@ -81,4 +81,4 @@ cat > dist/manifest.json <<JSON
 {"wersja":"$VERSION","wymaga_wp":"7.2","testowano_wp":"7.2","wymaga_php":"8.3","notka":"$URL/NOTKA-$VERSION.md","motyw":{"paczka":"$URL/$SLUG-$VERSION.zip"},"wtyczka":{"paczka":"$URL/$PLUGIN_SLUG-$VERSION.zip"}}
 JSON
 ls -l dist
-echo "== Gotowe (nic nie opublikowano)."
+echo "== Done (nothing published)."

@@ -31,7 +31,7 @@ await send('Emulation.setDeviceMetricsOverride', { width: +W, height: 900, devic
 await send('Emulation.setScriptExecutionDisabled', { value: true });
 await load(); await sleep(300);
 const bezJs = await ev(`(() => { const b = document.querySelector('.zo-jednostki'); const vis = el => !!el && el.getClientRects().length > 0; return { pasek: vis(b.querySelector('.zo-jednostki__pasek')), nav: vis(b.querySelector('.zo-jednostki__rodzaje')), karty: [...b.querySelectorAll('.zo-jednostka')].filter(vis).length, wszystkie: b.querySelectorAll('.zo-jednostka').length }; })()`);
-ok(!bezJs.pasek && bezJs.nav && bezJs.karty === bezJs.wszystkie && bezJs.wszystkie > 1, 'bez JS: lista i nawigacja, bez paska');
+ok(!bezJs.pasek && bezJs.nav && bezJs.karty === bezJs.wszystkie && bezJs.wszystkie > 1, 'without JS: list and navigation, no bar');
 await send('Emulation.setScriptExecutionDisabled', { value: false });
 
 // With JS.
@@ -45,8 +45,8 @@ const stan = () => ev(`(() => { const b = document.querySelector('.zo-jednostki'
   etykieta: b.querySelector('label[for="' + b.querySelector('.zo-jednostki__pole input').id + '"]')?.textContent, fokus: document.activeElement?.className || document.activeElement?.tagName,
   pierwsza: b.querySelector('.zo-jednostka').dataset.szukaj }; })()`);
 let s = await stan();
-ok(!s.pasek && s.nav === true && s.etykieta === 'Szukaj jednostki' && s.wynik === '' && s.czysc && s.pusto, 'z JS: pasek z etykietą, nawigacja ukryta, bez komunikatu na starcie');
-ok(s.przyciski[0][1] === s.wszystkie && s.przyciski[0][2] === 'true' && s.przyciski.slice(1).reduce((a, p) => a + p[1], 0) === s.wszystkie, 'przyciski: Wszystkie = suma rodzajów');
+ok(!s.pasek && s.nav === true && s.etykieta === 'Szukaj jednostki' && s.wynik === '' && s.czysc && s.pusto, 'with JS: bar with label, navigation hidden, no message at start');
+ok(s.przyciski[0][1] === s.wszystkie && s.przyciski[0][2] === 'true' && s.przyciski.slice(1).reduce((a, p) => a + p[1], 0) === s.wszystkie, 'buttons: Wszystkie = sum of types');
 
 // Query: first word of the first card name without Polish diacritics, typed on the keyboard (insertText).
 const slowo = s.pierwsza.split(/\s+/).find(w => w.length > 3 && /\p{L}/u.test(w));
@@ -55,12 +55,12 @@ await ev(`document.querySelector('.zo-jednostki__pole input').focus(); true`);
 await send('Input.insertText', { text: bezZnakow });
 await sleep(100);
 s = await stan();
-ok(s.widoczne >= 1 && s.wynik === '' && !s.czysc, `szukanie „${bezZnakow}”: wynik od razu, komunikat jeszcze nie (czeka na przerwę w pisaniu)`);
+ok(s.widoczne >= 1 && s.wynik === '' && !s.czysc, `search „${bezZnakow}”: results at once, message not yet (waits for a pause in typing)`);
 await sleep(600);
 s = await stan();
-ok(s.widoczne === s.przyciski[0][1] && s.przyciski.slice(1).reduce((a, p) => a + p[1], 0) === s.widoczne, 'liczby na przyciskach = pasujące jednostki');
-ok(s.grupy.every(([, ukryta, ile, widoczne]) => ile === widoczne && ukryta === (widoczne === 0)), 'grupy: liczba w nagłówku = widoczne karty, puste grupy ukryte');
-ok(s.widoczne === s.wszystkie ? s.wynik.startsWith('Wszystkie jednostki') : s.wynik === `Znaleziono ${s.widoczne} ${s.widoczne === 1 ? 'jednostkę' : (s.widoczne % 10 >= 2 && s.widoczne % 10 <= 4 && (s.widoczne % 100 < 12 || s.widoczne % 100 > 14)) ? 'jednostki' : 'jednostek'} z ${s.wszystkie}.`, 'region na żywo: liczba wyników z odmianą');
+ok(s.widoczne === s.przyciski[0][1] && s.przyciski.slice(1).reduce((a, p) => a + p[1], 0) === s.widoczne, 'counts on buttons = matching units');
+ok(s.grupy.every(([, ukryta, ile, widoczne]) => ile === widoczne && ukryta === (widoczne === 0)), 'groups: count in heading = visible cards, empty groups hidden');
+ok(s.widoczne === s.wszystkie ? s.wynik.startsWith('Wszystkie jednostki') : s.wynik === `Znaleziono ${s.widoczne} ${s.widoczne === 1 ? 'jednostkę' : (s.widoczne % 10 >= 2 && s.widoczne % 10 <= 4 && (s.widoczne % 100 < 12 || s.widoczne % 100 > 14)) ? 'jednostki' : 'jednostek'} z ${s.wszystkie}.`, 'live region: result count with plural form');
 
 // Layout by block width (container queries): 1 column < 40rem, 2 < 60rem, 3 columns; nothing overflows;
 // names do not break mid-word (hyphenation only); each type button on one line.
@@ -71,18 +71,18 @@ const uklad = await ev(`(() => { const b = document.querySelector('.zo-jednostki
   return { szer, k, oczekiwane: szer < 40 * rem ? 1 : szer < 60 * rem ? 2 : 3, kontener: getComputedStyle(b).containerType,
     wystaje: [...b.querySelectorAll('.zo-jednostka, .zo-jednostka__nazwa, .zo-jednostka__linki a, .zo-jednostki__pasek')].filter(e => e.scrollWidth > e.clientWidth + 1).length,
     nazwy: t.overflowWrap + '/' + t.hyphens, przyciski: [...b.querySelectorAll('.zo-jednostki__typy button')].filter(x => x.getBoundingClientRect().height > tap + 4).length }; })()`);
-ok(uklad.kontener === 'inline-size' && uklad.k === uklad.oczekiwane, `kolumny wg szerokości bloku (${uklad.szer} px → ${uklad.k}, oczekiwane ${uklad.oczekiwane})`);
-ok(uklad.wystaje === 0 && uklad.nazwy === 'normal/auto' && uklad.przyciski === 0, `nic nie wystaje (${uklad.wystaje}), nazwy ${uklad.nazwy}, przyciski w jednej linii (${uklad.przyciski} złamanych)`);
+ok(uklad.kontener === 'inline-size' && uklad.k === uklad.oczekiwane, `columns by block width (${uklad.szer} px → ${uklad.k}, expected ${uklad.oczekiwane})`);
+ok(uklad.wystaje === 0 && uklad.nazwy === 'normal/auto' && uklad.przyciski === 0, `nothing overflows (${uklad.wystaje}), names ${uklad.nazwy}, buttons on one line (${uklad.przyciski} broken)`);
 
 // No results: message; Esc clears.
 await send('Input.insertText', { text: 'qqqxyz' });
 await sleep(600);
 s = await stan();
-ok(s.widoczne === 0 && !s.pusto && s.wynik.startsWith('Znaleziono 0 jednostek') && s.przyciski.every(p => p[1] === 0), 'brak wyników: komunikat, zera na przyciskach');
+ok(s.widoczne === 0 && !s.pusto && s.wynik.startsWith('Znaleziono 0 jednostek') && s.przyciski.every(p => p[1] === 0), 'no results: message, zeros on buttons');
 await key('Escape', 'Escape', 27);
 await sleep(600);
 s = await stan();
-ok(s.widoczne === s.wszystkie && s.pusto && s.czysc && s.wynik.startsWith('Wszystkie jednostki'), 'Esc: pole wyczyszczone, wszystkie jednostki');
+ok(s.widoczne === s.wszystkie && s.pusto && s.czysc && s.wynik.startsWith('Wszystkie jednostki'), 'Esc: field cleared, all units');
 
 // Type filter by keyboard (Tab to the button, Enter).
 const typ = s.przyciski[1];
@@ -90,13 +90,13 @@ await ev(`document.querySelector('.zo-jednostki__typy button[data-typ="${typ[0]}
 await key('Enter', 'Enter', 13, '\r');
 await sleep(600);
 s = await stan();
-ok(s.widoczne === typ[1] && s.przyciski[1][2] === 'true' && s.przyciski[0][2] === 'false' && s.grupy.filter(g => !g[1]).length === 1, `rodzaj „${typ[0]}”: tylko jego karty, aria-pressed`);
+ok(s.widoczne === typ[1] && s.przyciski[1][2] === 'true' && s.przyciski[0][2] === 'false' && s.grupy.filter(g => !g[1]).length === 1, `type „${typ[0]}”: only its cards, aria-pressed`);
 
 if (AXE) {
   await load(); await sleep(500);
   await send('Runtime.evaluate', { expression: readFileSync(AXE, 'utf8') });
   const v = await ev(`axe.run(document.querySelector('.zo-jednostki'), { runOnly: ['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice'] }).then(x => x.violations.map(v => v.id + ' (' + v.nodes.length + ')'))`);
-  ok(v.length === 0, 'axe bloku: ' + JSON.stringify(v));
+  ok(v.length === 0, 'block axe: ' + JSON.stringify(v));
 }
 console.log(`OK ${n} (${W} px)`);
 ws.close(); chrome.kill();

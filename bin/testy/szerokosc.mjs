@@ -27,10 +27,10 @@ for (const w of szerokosci) {
   for (const u of adresy) {
     await new Promise(r => { onLoad = r; send('Page.navigate', { url: u }); }); await sleep(300);
     const r = (await send('Runtime.evaluate', { expression: `(() => { const d = document.documentElement; const szer = [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > d.clientWidth + 1 && !e.closest('.zo-przewijana, .wp-block-table, [hidden]')).slice(0, 3).map(e => e.tagName + '.' + String(e.className).split(' ')[0]); const wym = [...document.querySelectorAll('.wp-block-details:not(.zo-szukaj):not([open]) > summary')].filter(e => { const z = document.createRange(); z.selectNodeContents(e); return e.offsetHeight > Math.max(56, z.getBoundingClientRect().height + 20) + 1; }).map(e => 'pytanie ' + e.offsetHeight + ' px').concat(d.clientWidth < 576 ? [...document.querySelectorAll('.zo-hero .wp-block-button__link')].filter(e => e.offsetHeight < 48).map(e => 'przycisk powitania ' + e.offsetHeight + ' px') : []); return { s: d.scrollWidth, k: d.clientWidth, szer, wym }; })()`, returnByValue: true })).result.value;
-    if (r.s > r.k) { console.error(`FAIL: ${u} przy ${w} px: strona ${r.s} px > okno ${r.k} px (${r.szer.join(', ')})`); koniec(1); await new Promise(() => {}); }
-    if (r.wym.length) { console.error(`FAIL: ${u} przy ${w} px: ${r.wym.join(', ')}`); koniec(1); await new Promise(() => {}); }
+    if (r.s > r.k) { console.error(`FAIL: ${u} at ${w} px: page ${r.s} px > window ${r.k} px (${r.szer.join(', ')})`); koniec(1); await new Promise(() => {}); }
+    if (r.wym.length) { console.error(`FAIL: ${u} at ${w} px: ${r.wym.join(', ')}`); koniec(1); await new Promise(() => {}); }
     n++;
   }
 }
-console.log(`OK ${n} (${adresy.length} stron × ${szerokosci.join('/')} px)`);
+console.log(`OK ${n} (${adresy.length} pages × ${szerokosci.join('/')} px)`);
 koniec(0);

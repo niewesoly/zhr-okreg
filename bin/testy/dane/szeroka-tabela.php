@@ -26,7 +26,7 @@ if ( $usuwanie ) {
 		unset( $o['arkusz_kody'] );
 		update_option( ZHR_OKREG_OPCJA, $o );
 	}
-	WP_CLI::success( 'usunięto' );
+	WP_CLI::success( 'removed' );
 	return;
 }
 
@@ -75,4 +75,4 @@ $nowa  = wp_insert_post(
 		'post_content' => $tresc,
 	)
 );
-WP_CLI::success( "strona $nowa, arkusz kodów: 5 kolumn" );
+WP_CLI::success( "page $nowa, codes sheet: 5 columns" );
