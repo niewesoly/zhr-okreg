@@ -6,32 +6,32 @@
 # editor and the district settings (different option name). The script does not commit — check `git status` and run the tests.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-nowy=${1:-}
-[[ "$nowy" =~ ^[a-z][a-z0-9-]*[a-z0-9]$ ]] || { echo "Give a slug: lowercase letters, digits, hyphens (e.g. harcerski-okreg)"; exit 2; }
+new_slug=${1:-}
+[[ "$new_slug" =~ ^[a-z][a-z0-9-]*[a-z0-9]$ ]] || { echo "Give a slug: lowercase letters, digits, hyphens (e.g. harcerski-okreg)"; exit 2; }
 # shellcheck source=/dev/null
 . ./zhr-okreg.conf 2>/dev/null || . ./*.conf
-stary=$SLUG
-[ "$nowy" != "$stary" ] || { echo "That is the same slug."; exit 2; }
-stary_pref=${stary//-/_}
-nowy_pref=${nowy//-/_}
+old_slug=$SLUG
+[ "$new_slug" != "$old_slug" ] || { echo "That is the same slug."; exit 2; }
+old_prefix=${old_slug//-/_}
+new_prefix=${new_slug//-/_}
 camel() { echo "$1" | sed -E 's/-([a-z0-9])/\U\1/g'; }
-echo "Change: $stary → $nowy (prefix $stary_pref → $nowy_pref)"
+echo "Change: $old_slug → $new_slug (prefix $old_prefix → $new_prefix)"
 
 # 1. Contents of text files (excluding .git, fonts and licenses).
 git ls-files -co --exclude-standard | grep -vE '\.(woff2|png|jpg|webp|zip)$|LICENSE' | while read -r f; do
 	[ -f "$f" ] || continue
-	sed -i -e "s/${stary_pref^^}/${nowy_pref^^}/g" -e "s/$stary_pref/$nowy_pref/g" -e "s/$stary/$nowy/g" \
-		-e "s/$(camel "$stary")/$(camel "$nowy")/g" "$f"
+	sed -i -e "s/${old_prefix^^}/${new_prefix^^}/g" -e "s/$old_prefix/$new_prefix/g" -e "s/$old_slug/$new_slug/g" \
+		-e "s/$(camel "$old_slug")/$(camel "$new_slug")/g" "$f"
 done
 # 2. Directory and file names.
-[ -d "theme/$stary" ] && git mv "theme/$stary" "theme/$nowy" 2>/dev/null || mv "theme/$stary" "theme/$nowy"
-[ -d "plugin/$stary-ustawienia" ] && { git mv "plugin/$stary-ustawienia" "plugin/$nowy-ustawienia" 2>/dev/null || mv "plugin/$stary-ustawienia" "plugin/$nowy-ustawienia"; }
-[ -f "plugin/$nowy-ustawienia/$stary-ustawienia.php" ] && { git mv "plugin/$nowy-ustawienia/$stary-ustawienia.php" "plugin/$nowy-ustawienia/$nowy-ustawienia.php" 2>/dev/null || mv "plugin/$nowy-ustawienia/$stary-ustawienia.php" "plugin/$nowy-ustawienia/$nowy-ustawienia.php"; }
-[ -f "$stary.conf" ] && { git mv "$stary.conf" "$nowy.conf" 2>/dev/null || mv "$stary.conf" "$nowy.conf"; }
+[ -d "theme/$old_slug" ] && git mv "theme/$old_slug" "theme/$new_slug" 2>/dev/null || mv "theme/$old_slug" "theme/$new_slug"
+[ -d "plugin/$old_slug-ustawienia" ] && { git mv "plugin/$old_slug-ustawienia" "plugin/$new_slug-ustawienia" 2>/dev/null || mv "plugin/$old_slug-ustawienia" "plugin/$new_slug-ustawienia"; }
+[ -f "plugin/$new_slug-ustawienia/$old_slug-ustawienia.php" ] && { git mv "plugin/$new_slug-ustawienia/$old_slug-ustawienia.php" "plugin/$new_slug-ustawienia/$new_slug-ustawienia.php" 2>/dev/null || mv "plugin/$new_slug-ustawienia/$old_slug-ustawienia.php" "plugin/$new_slug-ustawienia/$new_slug-ustawienia.php"; }
+[ -f "$old_slug.conf" ] && { git mv "$old_slug.conf" "$new_slug.conf" 2>/dev/null || mv "$old_slug.conf" "$new_slug.conf"; }
 
 # 3. Check: no trace of the old technical name.
-if grep -rnIiE "$stary|$stary_pref|$(camel "$stary")" --exclude-dir=.git --exclude-dir=dist . ; then
+if grep -rnIiE "$old_slug|$old_prefix|$(camel "$old_slug")" --exclude-dir=.git --exclude-dir=dist . ; then
 	echo "ERROR: traces of the old name remain (above)."; exit 1
 fi
-find . -path ./.git -prune -o -iname "*$stary*" -print | grep . && { echo "ERROR: files with the old name"; exit 1; }
-echo "OK: no traces of '$stary'. Next: php -l, PHPCS, WP-CLI tests on the new directories (theme/$nowy, plugin/$nowy-ustawienia)."
+find . -path ./.git -prune -o -iname "*$old_slug*" -print | grep . && { echo "ERROR: files with the old name"; exit 1; }
+echo "OK: no traces of '$old_slug'. Next: php -l, PHPCS, WP-CLI tests on the new directories (theme/$new_slug, plugin/$new_slug-ustawienia)."

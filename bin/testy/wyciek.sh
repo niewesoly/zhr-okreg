@@ -8,16 +8,16 @@
 set -euo pipefail
 export LC_ALL=C.UTF-8
 base=${1%/}
-lista=$2
-[ -s "$lista" ] || { echo "Missing forbidden-strings list: $lista" >&2; exit 2; }
+list_file=$2
+[ -s "$list_file" ] || { echo "Missing forbidden-strings list: $list_file" >&2; exit 2; }
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-dozw="$repo/bin/testy/wyciek-dozwolone.txt"
-dozwolone() { [ -f "$dozw" ] && awk -F'\t' '!/^#/ && NF == 2 { print $1 }' "$dozw" | sort -u || true; }
-filtruj() { # path; stdin → stdout without the allowed terms of this path
+allow_file="$repo/bin/testy/wyciek-dozwolone.txt"
+allowed_paths() { [ -f "$allow_file" ] && awk -F'\t' '!/^#/ && NF == 2 { print $1 }' "$allow_file" | sort -u || true; }
+filter_hits() { # path; stdin → stdout without the allowed terms of this path
 	local t
-	t=$( [ -f "$dozw" ] && awk -F'\t' -v p="$1" '!/^#/ && NF == 2 && $1 == p { print $2 }' "$dozw" | paste -sd'|' || true)
+	t=$( [ -f "$allow_file" ] && awk -F'\t' -v p="$1" '!/^#/ && NF == 2 && $1 == p { print $2 }' "$allow_file" | paste -sd'|' || true)
 	if [ -n "$t" ]; then sed -E "s/($t)//gI"; else cat; fi
 }
 loc() { grep -oE '<loc>[^<]+' | sed 's/<loc>//; s/&amp;/\&/g'; }
@@ -29,37 +29,37 @@ else
 	{ echo "$base/"; cat "$tmp/adresy"; } | sort -u > "$tmp/wszystkie"
 fi
 n=0
-strony=0
+pages=0
 while read -r u; do
-	strony=$((strony + 1))
+	pages=$((pages + 1))
 	if ! curl -fsS "$u" > "$tmp/s.html"; then echo "Fetch error: $u"; n=$((n + 1)); continue; fi
-	t=$(grep -ciEf "$lista" "$tmp/s.html" || true)
-	if [ "$t" -gt 0 ]; then echo "LEAK $u ($t lines):"; grep -oiEf "$lista" "$tmp/s.html" | sort | uniq -c; n=$((n + t)); fi
+	t=$(grep -ciEf "$list_file" "$tmp/s.html" || true)
+	if [ "$t" -gt 0 ]; then echo "LEAK $u ($t lines):"; grep -oiEf "$list_file" "$tmp/s.html" | sort | uniq -c; n=$((n + t)); fi
 done < "$tmp/wszystkie"
-r=$(grep -rliEf "$lista" --exclude-dir=.git --exclude=LICENSE-OFL.txt "$repo" || true)
-r=$(for f in $r; do rel=${f#"$repo"/}; if dozwolone | grep -qxF "$rel"; then if filtruj "$rel" < "$f" | grep -qiEf "$lista"; then echo "$f"; fi; else echo "$f"; fi; done)
+r=$(grep -rliEf "$list_file" --exclude-dir=.git --exclude=LICENSE-OFL.txt "$repo" || true)
+r=$(for f in $r; do rel=${f#"$repo"/}; if allowed_paths | grep -qxF "$rel"; then if filter_hits "$rel" < "$f" | grep -qiEf "$list_file"; then echo "$f"; fi; else echo "$f"; fi; done)
 if [ -n "$r" ]; then echo "LEAK in the repository:"; echo "$r"; n=$((n + $(echo "$r" | wc -l))); fi
 # History: tree of every commit, commit messages and all git database objects (also unreachable ones — gc before a release).
 hist=0
-wyklucz=()
-while read -r d; do [ -n "$d" ] && wyklucz+=(":(exclude)$d"); done < <(dozwolone)
+exclude_args=()
+while read -r d; do [ -n "$d" ] && exclude_args+=(":(exclude)$d"); done < <(allowed_paths)
 for c in $(git -C "$repo" rev-list --all); do # Files with exceptions are checked (with the filter) by the object pass below.
-	t=$(git -C "$repo" grep -I -i -E -l -f "$lista" "$c" -- . ':(exclude)*LICENSE-OFL.txt' "${wyklucz[@]}" || true)
+	t=$(git -C "$repo" grep -I -i -E -l -f "$list_file" "$c" -- . ':(exclude)*LICENSE-OFL.txt' "${exclude_args[@]}" || true)
 	if [ -n "$t" ]; then echo "LEAK in history:"; echo "$t"; hist=$((hist + $(echo "$t" | wc -l))); fi
 done
-t=$(git -C "$repo" log --all --format='%H %B' | grep -ciEf "$lista" || true)
+t=$(git -C "$repo" log --all --format='%H %B' | grep -ciEf "$list_file" || true)
 if [ "$t" -gt 0 ]; then echo "LEAK in commit messages: $t"; hist=$((hist + t)); fi
 # Objects except the font license file (it contains author names not on the list, but the EREs may match by accident).
 ofl=$(git -C "$repo" rev-parse -q --verify "HEAD:theme/zhr-okreg/assets/fonts/LICENSE-OFL.txt" || true)
 # Versions of files with exceptions (from every commit): checked separately after removing the allowed terms.
-git -C "$repo" rev-list --objects --all | awk -v l="$(dozwolone | paste -sd' ')" 'BEGIN { n = split(l, a, " "); for (i = 1; i <= n; i++) ok[a[i]] = 1 } NF == 2 && ok[$2]' | sort -u > "$tmp/dozw-obiekty"
-t=$(git -C "$repo" cat-file --batch-all-objects --batch-check='%(objectname) %(objecttype)' | awk '$2=="blob"||$2=="commit"{print $1}' | grep -v "^${ofl:-brak}$" | grep -v -x -F -f <(cut -d' ' -f1 "$tmp/dozw-obiekty"; echo brak) | git -C "$repo" cat-file --batch | grep -aciEf "$lista" || true)
-while read -r sha sciezka; do
+git -C "$repo" rev-list --objects --all | awk -v l="$(allowed_paths | paste -sd' ')" 'BEGIN { n = split(l, a, " "); for (i = 1; i <= n; i++) ok[a[i]] = 1 } NF == 2 && ok[$2]' | sort -u > "$tmp/dozw-obiekty"
+t=$(git -C "$repo" cat-file --batch-all-objects --batch-check='%(objectname) %(objecttype)' | awk '$2=="blob"||$2=="commit"{print $1}' | grep -v "^${ofl:-brak}$" | grep -v -x -F -f <(cut -d' ' -f1 "$tmp/dozw-obiekty"; echo brak) | git -C "$repo" cat-file --batch | grep -aciEf "$list_file" || true)
+while read -r sha file_path; do
 	[ -n "$sha" ] || continue
-	if git -C "$repo" cat-file blob "$sha" | filtruj "$sciezka" | grep -qiEf "$lista"; then echo "LEAK in history of a file with exceptions: $sciezka ($sha)"; t=$((t + 1)); fi
+	if git -C "$repo" cat-file blob "$sha" | filter_hits "$file_path" | grep -qiEf "$list_file"; then echo "LEAK in history of a file with exceptions: $file_path ($sha)"; t=$((t + 1)); fi
 done < "$tmp/dozw-obiekty"
 if [ "$t" -gt 0 ]; then echo "LEAK in git objects: $t (git reflog expire --expire=now --all && git gc --prune=now)"; hist=$((hist + t)); fi
 n=$((n + hist))
 echo "Commits: $(git -C "$repo" rev-list --all | wc -l), hits in history: $hist"
-echo "Pages: $strony, repository files checked: $(git -C "$repo" ls-files | wc -l), hits: $n"
+echo "Pages: $pages, repository files checked: $(git -C "$repo" ls-files | wc -l), hits: $n"
 [ "$n" -eq 0 ]
