@@ -350,6 +350,7 @@ function zhr_okreg_registry_fetch() {
 		update_option( 'zhr_okreg_spis', $new_items, false );
 		update_option( 'zhr_okreg_spis_stan', array( 'blad' => '' ), false );
 		wp_schedule_single_event( time(), ZHR_OKREG_PROFILES_CRON );
+		zhr_okreg_map_html( zhr_okreg_district_units( $new_items, zhr_okreg_selected_voivodeships() ), zhr_okreg_selected_voivodeships() ); // Places the markers now, not during a visit.
 		return $new_items;
 	}
 	$error_text = match ( true ) {

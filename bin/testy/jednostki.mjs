@@ -97,6 +97,15 @@ const nearest = await ev(`JSON.stringify((() => { const b = document.querySelect
 ok(!nearest || (nearest.visible === nearest.expected && nearest.empty), `town without a unit: nearest units shown (${JSON.stringify(nearest)})`);
 ok(!nearest || (nearest.counts[0] === nearest.expected && nearest.counts.slice(1).reduce((a, x) => a + x, 0) === nearest.expected), `town without a unit: button counts match the cards (${JSON.stringify(nearest)})`);
 
+// Map: a town shows only its own units, also when another unit has the town in its name; typing goes back to text search.
+const onMap = await ev(`JSON.stringify((() => { const b = document.querySelector('.zo-units'); const pins = [...b.querySelectorAll('.zo-map button')]; b.querySelector('.zo-units__filters button')?.click(); return pins.map(p => { p.click(); const v = [...b.querySelectorAll('.zo-unit:not([hidden])')]; return { town: p.dataset.town, count: +p.querySelector('b').textContent, own: v.every(li => li.dataset.town === p.dataset.town), join: v.filter(li => !['hufce', 'inne'].includes(li.closest('.zo-units__group').dataset.typ)).length, pressed: pins.filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.town).join() }; }); })())`).then(JSON.parse);
+ok(onMap.length > 0 && onMap.every(t => t.own && t.join === t.count && t.pressed === t.town), `map: each town shows its own units, as many as its marker says (${JSON.stringify(onMap.filter(t => !t.own || t.join !== t.count))})`);
+ok(await ev(`(() => { const b = document.querySelector('.zo-units'); const q = b.querySelector('input'); q.dispatchEvent(new Event('input')); return b.querySelectorAll('.zo-map [aria-pressed="true"]').length; })()`) === 0, 'map: typing clears the chosen town');
+// A town in the address (links of the map block, „Twoja miejscowość” field), without Polish diacritics.
+const asked = onMap[onMap.length - 1];
+await new Promise(r => { onLoad = r; send('Page.navigate', { url: URL_ + (URL_.includes('?') ? '&' : '?') + 'miejscowosc=' + encodeURIComponent(asked.town.toLowerCase()) }); }); await sleep(500);
+ok(await ev(`(() => { const v = [...document.querySelectorAll('.zo-unit:not([hidden])')]; return v.length > 0 && v.every(li => li.dataset.town === ${JSON.stringify(asked.town)}); })()`), `address with a town: only units of „${asked.town}”`);
+
 if (AXE) {
   await load(); await sleep(500);
   await send('Runtime.evaluate', { expression: readFileSync(AXE, 'utf8') });

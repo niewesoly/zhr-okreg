@@ -3,7 +3,7 @@
 	const { registerBlockType } = wp.blocks;
 	const el = wp.element.createElement;
 	const { InspectorControls, useBlockProps } = wp.blockEditor;
-	const { PanelBody, SelectControl, TextControl } = wp.components;
+	const { PanelBody, SelectControl, TextControl, ToggleControl } = wp.components;
 	const SSR = wp.serverSideRender;
 
 	const preview = ( name ) => ( props ) =>
@@ -25,6 +25,20 @@
 		},
 	} );
 	registerBlockType( 'zhr-okreg/jednostki', { edit: preview( 'zhr-okreg/jednostki' ) } );
+	registerBlockType( 'zhr-okreg/unit-map', {
+		edit( props ) {
+			const { attributes: a, setAttributes: set } = props;
+			const toggle = ( key, label ) => el( ToggleControl, { label, checked: a[ key ], onChange: ( v ) => set( { [ key ]: v } ), __nextHasNoMarginBottom: true } );
+			return el( wp.element.Fragment, null,
+				el( InspectorControls, null, el( PanelBody, { title: 'Mapa gromad i drużyn' },
+					toggle( 'map', 'Pokaż mapę' ),
+					toggle( 'field', 'Pokaż pole „Twoja miejscowość”' ),
+					toggle( 'dark', 'Na ciemnym tle' )
+				) ),
+				preview( 'zhr-okreg/unit-map' )( props )
+			);
+		},
+	} );
 	registerBlockType( 'zhr-okreg/kalendarz', {
 		edit( props ) {
 			const { attributes: a, setAttributes: set } = props;

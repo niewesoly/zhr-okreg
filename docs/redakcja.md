@@ -49,7 +49,8 @@ stałą szerokość (np. 800 px) — na telefonie strona przewija się w bok.
   Adres kalendarza jest w Ustawieniach okręgu (prosi o to administratora). Blok wczytuje kalendarz dopiero po kliknięciu
   i ma tytuł.
 - [ ] **Dokument, arkusz, formularz Google** — zamiast ramki daj link, np. „Lista sprzętu (Dokument Google, otwiera się
-  w nowej karcie)”. Lista gromad i drużyn ze spisu ZHR — blok **„Lista jednostek (spis ZHR)”**; tabele z arkusza
+  w nowej karcie)”. Lista gromad i drużyn ze spisu ZHR — blok **„Lista jednostek (spis ZHR)”**;
+  mapa okręgu i pole „Twoja miejscowość” — blok **„Mapa gromad i drużyn”**; tabele z arkusza
   (gromady, kody 1,5%) — blok **„Tabela z Arkusza Google”**.
 - [ ] **Mapa** — link „Pokaż na mapie” do Map Google / OpenStreetMap; adres napisz tekstem.
 - [ ] **Film YouTube** — blok **Osadzenie → YouTube** (wklej sam adres filmu), nie kod `<iframe>`.

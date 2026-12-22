@@ -20,3 +20,8 @@
 - **Użycie:** Spis jednostek podaje położenie, ale nie miejscowość. Jednostka dostaje najbliższe miasto (do 5 km — sama nazwa,
   dalej — z odległością). Wsi nie ma na liście.
 - **Odtworzenie:** `python3 -I bin/miasta.py`.
+
+# Poziomice (`relief.json`)
+
+- Ozdoba wewnątrz mapy gromad i drużyn, taka sama dla każdego okręgu. Kształt wymyślony (wzór matematyczny), nie są to
+  prawdziwe wysokości. Nie pochodzi z żadnego źródła zewnętrznego.

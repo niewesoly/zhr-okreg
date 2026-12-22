@@ -56,6 +56,7 @@ $cleanup = static function () {
 	delete_option( 'zhr_okreg_spis' );
 	delete_option( 'zhr_okreg_spis_stan' );
 	delete_option( 'zhr_okreg_spis_karty' );
+	delete_option( 'zhr_okreg_unit_map' );
 	wp_clear_scheduled_hook( ZHR_OKREG_REGISTRY_CRON );
 	wp_clear_scheduled_hook( ZHR_OKREG_PROFILES_CRON );
 };
@@ -211,6 +212,61 @@ try {
 	$ok( str_contains( $h, '<nav class="zo-jednostki__rodzaje zo-units__type-nav" aria-label="Rodzaje jednostek">' ) && str_contains( $h, 'href="#jednostki-gromady"' ) && str_contains( $h, '<h2 id="jednostki-gromady"' ) && str_contains( $h, 'aria-labelledby="jednostki-harcerek"' ), 'navigation by type, headings with anchors' );
 	$ok( 4 === substr_count( $h, '<li class="zo-jednostka zo-unit"' ) && ! str_contains( $h, 'Wędrownicz' ) && ! str_contains( $h, 'jednostki-wedrownicze' ), 'only units from the selected voivodeship (4 cards)' );
 	$ok( str_contains( $h, 'zuchy zuchenki' ) && str_contains( $h, '<p class="zo-unit__town">' ) && str_contains( $h, 'data-nearest=' ) && str_contains( $h, 'zo-units__reset' ), 'cards: words people type, town; nearest units for towns without one' );
+	// Map (0.15.0): towns with units to join, in the directory as buttons for the script, in the block as links; no request.
+	$ok( str_contains( $h, '<details class="zo-units__map">' ) && str_contains( $h, '<button type="button" data-town="' ) && str_contains( $h, 'viewBox="-4 -4 1008 ' ), 'directory: map with town buttons' );
+	$ok( 4 === substr_count( $h, ' data-town="' ) - substr_count( $h, '<button type="button" data-town="' ), 'cards carry their town for the exact filter' );
+	$map_data = get_option( 'zhr_okreg_spis' );
+	$towns    = zhr_okreg_map_towns( zhr_okreg_district_units( $map_data, array( '14' ) ) );
+	$ok( 4 === array_sum( array_column( $towns, 'n' ) ), 'map: every group and troop counted once' );
+	$parent             = $map_data['jednostki'][0];
+	$parent['nazwa']    = 'Przykładowy Hufiec Harcerek';
+	$parent['typ']      = 'inne';
+	$with_parent        = $map_data;
+	$with_parent['jednostki'][] = $parent;
+	$ok( zhr_okreg_map_towns( zhr_okreg_district_units( $with_parent, array( '14' ) ) ) === $towns, 'map: a hufiec is not counted' );
+	$saved_layout = get_option( 'zhr_okreg_unit_map' );
+	$render();
+	$ok( is_array( $saved_layout ) && get_option( 'zhr_okreg_unit_map' ) === $saved_layout, 'map: layout saved with the fetch, not counted again on a view' );
+	$map_page   = (int) wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'Jednostki – test mapy',
+		)
+	);
+	$with_pages = static fn( $o ) => array( 'strony' => array( 'jednostki' => $map_page ) ) + (array) $o;
+	add_filter( 'option_' . ZHR_OKREG_OPTION, $with_pages );
+	$m      = do_blocks( '<!-- wp:zhr-okreg/unit-map {"field":true,"dark":true} /-->' );
+	$m_only = do_blocks( '<!-- wp:zhr-okreg/unit-map {"field":true,"map":false} /-->' );
+	remove_filter( 'option_' . ZHR_OKREG_OPTION, $with_pages );
+	wp_delete_post( $map_page, true );
+	$first = (string) array_key_first( $towns );
+	$ok( str_contains( $m, 'miejscowosc=' . rawurlencode( $first ) ) && str_contains( $m, 'is-dark is-boxed' ) && str_contains( $m, '4 gromady i drużyny w ' ) && ! str_contains( $m, '<button type="button"' ), 'block: links to the directory, note with declension' );
+	$ok( str_contains( $m_only, 'name="miejscowosc"' ) && ! str_contains( $m_only, '<svg' ) && ( get_option( 'permalink_structure' ) || str_contains( $m_only, 'name="page_id"' ) ), 'field only: GET form, keeps the query of a plain permalink' );
+	$ok( 1 === $queries, 'map: no request to the registry' );
+	// Marker rule: at least 44 px between centres and no label on another marker or label, on the narrowest phone.
+	$check_layout = static function ( array $points, $height, $all_labels ) use ( $ok ) {
+		$placed = zhr_okreg_map_place( $points, $height );
+		$ok( zhr_okreg_map_place( $points, $height ) === $placed, 'placement: the same towns give the same map' );
+		foreach ( $placed as $a => $p ) {
+			$ok( ! $all_labels || $p[3], "placement: label of $a fits" );
+			foreach ( $placed as $b => $q ) {
+				if ( $a === $b ) {
+					continue;
+				}
+				$ok( hypot( $p[0] - $q[0], $p[1] - $q[1] ) >= 44, "placement: $a and $b at least 44 px apart" );
+				$box = zhr_okreg_map_label_box( $p, mb_strlen( zhr_okreg_map_label( $a ) ) * 7.4 + 2 );
+				$ok( ! $p[3] || zhr_okreg_map_overlap( $box, array( $q[0] - 16, $q[1] - 16, $q[0] + 16, $q[1] + 16 ) ) < 12, "placement: label of $a clear of $b" );
+			}
+		}
+	};
+	// A tight row (two towns 11 px apart, like neighbours on a phone) and a crowd of 25 towns.
+	$check_layout( array( 'Przykładów Małopolski' => array( 65, 135 ), 'Przykładowice' => array( 54, 138 ), 'Przykładów' => array( 97, 140 ), 'Wzorów' => array( 126, 136 ), 'Wzorowice' => array( 156, 137 ), 'Próbna' => array( 178, 144 ), 'Próbno' => array( 34, 96 ), 'Testowo' => array( 105, 43 ), 'Testów' => array( 148, 102 ) ), 326, true );
+	$crowd = array();
+	for ( $i = 0; $i < 25; $i++ ) {
+		$crowd[ 'Miasto ' . chr( 65 + $i ) ] = array( 60 + ( $i * 37 ) % 160, 60 + ( $i * 53 ) % 190 );
+	}
+	$check_layout( $crowd, 326, false );
 	$old_copy = get_option( 'zhr_okreg_spis' );
 	update_option( 'zhr_okreg_spis', array_merge( $old_copy, array( 'jednostki' => array_map( static fn( $j ) => array_diff_key( $j, array_flip( array( 'lat', 'lng', 'miasto', 'km' ) ) ), $old_copy['jednostki'] ) ) ), false );
 	$ok( str_contains( $render(), 'Razem: 4' ) && 1 === count( $singles() ) && 1 === $queries, 'copy from before 0.14.0: shown without towns, new fetch scheduled' );

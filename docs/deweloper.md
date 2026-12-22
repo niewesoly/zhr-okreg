@@ -19,7 +19,8 @@ and `WebSocket`), Google Chrome (CDP tests), python3.
 | ├ `inc/ekran.php` | screen Settings → „Ustawienia okręgu” (Settings API, no JS), sanitisation `zhr_okreg_oczysc()`, checklist |
 | ├ `inc/powiazania.php` | block binding source `zhr-okreg/ustawienia`, hiding blocks with an empty binding, values in the editor |
 | ├ `inc/jednostki.php` + `dane/` | unit list from the ZHR unit registry (Spis jednostek): voivodeships (TERYT), PRG boundaries `dane/wojewodztwa.json` (source and licence: `dane/ZRODLO.md`), towns `dane/miasta.json` (PRNG, built by `bin/miasta.py`), point in polygon, mapping and validation, WP-Cron synchronisation |
-| ├ `inc/bloki.php` + `blocks/` | dynamic blocks `zhr-okreg/arkusz`, `/jednostki`, `/kalendarz`, `/podstrony`, `/kontakty`, `/na-tej-stronie` (rendered in PHP, editor in `blocks/edytor.js` with `ServerSideRender`), block list for the Editor role |
+| ├ `inc/unit-map.php` + `dane/relief.json` | district map: towns with units, outline, marker placement (decorative relief, invented) |
+| ├ `inc/bloki.php` + `blocks/` | dynamic blocks `zhr-okreg/arkusz`, `/jednostki`, `/unit-map`, `/kalendarz`, `/podstrony`, `/kontakty`, `/na-tej-stronie` (rendered in PHP, editor in `blocks/edytor.js` with `ServerSideRender`), block list for the Editor role |
 | ├ `inc/kalendarz.php` | next events from the public Google calendar: iCal parser, recurrence, hourly WP-Cron copy, list HTML |
 | ├ `inc/strony.php` | starter kit (page drafts from theme patterns, synced patterns, menu, privacy page, untouched WordPress sample content to the trash) |
 | ├ `inc/okruszki.php` + `assets/okruszki.js` | "breadcrumb parent" (page meta, field in the document panel) for the Breadcrumbs block and Yoast SEO |
@@ -137,6 +138,14 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   in `.zo-jednostka__nr`, parent unit, „E-mail:” with `mailto:` (`antispambot()` — HTML entities, random; a screen
   reader and the browser read it normally, a simple bot does not), links (`screen-reader-text` with the unit name), „Profil
   w spisie ZHR”. Links in the same card, „Stan na” + source; the error cause for the administrator only.
+- **Map** (`inc/unit-map.php`, block `zhr-okreg/unit-map`, attributes `map`, `field`, `dark`): one marker per town with the
+  number of its groups and troops (parent units and „Inne” are not counted). No script: links and the „Twoja miejscowość” GET
+  form lead to the directory with `?miejscowosc=…`. In the directory the same map has buttons. A town from the map or the
+  address filters by the exact town (`data-town`), because a parent unit's name can contain another town.
+  **Marker rule:** centres at least 44 px apart on a 278 px wide map (a 320 px phone), labels clear of markers and labels; a
+  line leads to the real place. A label that does not fit appears with the pointer or the focus. The layout is counted
+  after a registry fetch (0.5 s for 9 towns, 1 s for 25) and saved in the option `zhr_okreg_unit_map`; the same towns
+  always give the same map. After changing the rule, change the number in `zhr_okreg_map_layout()`.
 - **Search** (`blocks/jednostki/view.js`, `viewScript` — only on pages with the block, approx. 3 KB, no dependencies):
   the `role="search"` bar is in the HTML with `hidden` (label, `input type=search`, button „Wyczyść”, group of type
   buttons with `aria-pressed`); the script shows it and hides the `<nav>`. Search over `data-szukaj` (name + parent

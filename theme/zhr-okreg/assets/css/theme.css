@@ -686,6 +686,68 @@ ol.is-style-kroki { --zo-kroki-odstep: var(--wp--preset--spacing--50); counter-r
 @media (prefers-reduced-motion: reduce) { :is(.zo-unit, .zo-jednostka) { transition: none; } }
 .zo-unit__town { font-weight: 600; color: var(--wp--preset--color--heading); }
 .zo-units__empty > * + * { margin-block-start: var(--wp--preset--spacing--30); }
+
+/* Map of groups and troops: markers like the step circles, 44 px touch target; positions come from inc/unit-map.php */
+.zo-map { position: relative; }
+.zo-map svg { display: block; width: 100%; height: auto; }
+.zo-map__land { fill: var(--wp--preset--color--n-100); }
+.zo-map :is(.zo-map__relief, .zo-map__border, .zo-map__leads path) { fill: none; vector-effect: non-scaling-stroke; }
+.zo-map__relief { stroke: #c3cba4; stroke-width: .75px; }
+.zo-map__border { stroke: var(--wp--preset--color--moss); stroke-width: 1.5px; }
+.zo-map__leads path { stroke: var(--zo-map-pin); stroke-width: 1.25px; }
+.zo-map__leads circle { fill: var(--zo-map-pin); }
+.zo-map { --zo-map-pin: var(--wp--preset--color--moss); --zo-map-halo: var(--wp--preset--color--white); }
+.zo-map ul { list-style: none; margin: 0; padding: 0; }
+.zo-map li { position: absolute; margin: 0; transform: translate(-50%, -50%); }
+.zo-map :is(a, button) { display: grid; place-items: center; width: var(--zo-tap); height: var(--zo-tap); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--wp--preset--color--heading); text-decoration: none; cursor: pointer; }
+.zo-map b { display: grid; place-items: center; box-sizing: border-box; width: 32px; height: 32px; border: 1px solid transparent; border-radius: 50%; background: var(--zo-map-pin); color: var(--wp--preset--color--white); font: 700 .9375rem/1 var(--wp--preset--font-family--head); }
+.zo-map__town { position: absolute; white-space: nowrap; font: 600 13px/16px var(--wp--preset--font-family--head); text-shadow: 0 0 3px var(--zo-map-halo), 0 0 3px var(--zo-map-halo), 0 0 4px var(--zo-map-halo); }
+.is-r > * > .zo-map__town { left: 40px; top: 14px; }
+.is-l > * > .zo-map__town { right: 40px; top: 14px; }
+.is-t > * > .zo-map__town { bottom: 40px; left: 50%; transform: translateX(-50%); }
+.is-b > * > .zo-map__town { top: 40px; left: 50%; transform: translateX(-50%); }
+.zo-map__town.is-tight { opacity: 0; } /* No room for the name: it appears with the pointer or the focus. */
+.zo-map li:is(:hover, :focus-within) { z-index: 1; }
+.zo-map :is(a, button):is(:hover, :focus-visible, [aria-pressed="true"]) > .zo-map__town { opacity: 1; }
+.zo-map :is(a, button):hover > .zo-map__town { text-decoration: underline; text-underline-offset: 3px; }
+.zo-map :is(a, button):hover b { background: var(--wp--preset--color--moss-dark); }
+.zo-map button[aria-pressed="true"] b { background: var(--wp--preset--color--olive); color: var(--wp--preset--color--lime); }
+.is-dark .zo-map { --zo-map-pin: var(--wp--preset--color--lime); --zo-map-halo: var(--wp--preset--color--olive-2); }
+.is-dark .zo-map__land { fill: var(--wp--preset--color--olive-2); }
+.is-dark .zo-map__relief { stroke: #46511f; }
+.is-dark .zo-map a { color: var(--wp--preset--color--white); }
+.is-dark .zo-map b { color: var(--wp--preset--color--olive); }
+.is-dark .zo-map a:hover b { background: var(--wp--preset--color--white); }
+.zo-unit-map__note { margin: .75rem 0 0; font-size: var(--wp--preset--font-size--sm); color: var(--wp--preset--color--muted); }
+.is-dark > .zo-unit-map__note { color: var(--wp--preset--color--on-dark-muted); }
+.zo-near label { display: block; margin-bottom: 6px; font: 600 var(--wp--preset--font-size--sm)/1.3 var(--wp--preset--font-family--head); color: var(--wp--preset--color--heading); }
+.zo-near__row { display: flex; flex-wrap: wrap; gap: var(--wp--preset--spacing--20); max-width: 30rem; }
+.zo-near input { flex: 1 1 12rem; min-width: 0; min-height: var(--wp--custom--tap-lg); padding: 0 1rem; border: 1px solid var(--wp--preset--color--field); border-radius: var(--wp--custom--radius--sm); background: var(--wp--preset--color--white); color: var(--wp--preset--color--heading); font: inherit; }
+.zo-near button { min-height: var(--wp--custom--tap-lg); cursor: pointer; }
+.zo-unit-map.is-boxed { margin-block: 2rem 2.5rem; padding: var(--wp--preset--spacing--50); border: 1px solid var(--wp--preset--color--line); border-radius: var(--wp--custom--radius--base); background: var(--wp--preset--color--white); }
+.is-boxed .zo-map { max-width: 440px; margin: 1.75rem auto 0; }
+.zo-units__map { border-top: 1px solid var(--wp--preset--color--line); padding-top: .25rem; }
+.zo-units__map summary { display: flex; align-items: center; gap: .5rem; min-height: var(--zo-tap); cursor: pointer; font: 600 var(--wp--preset--font-size--sm)/1.3 var(--wp--preset--font-family--head); color: var(--wp--preset--color--moss); }
+.zo-units__map summary::-webkit-details-marker { display: none; }
+.zo-units__map summary::before { content: ""; width: 8px; height: 8px; margin-left: 3px; border: solid; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.zo-units__map[open] summary::before { transform: rotate(45deg); }
+.zo-units__map .zo-map { max-width: 460px; margin: 1rem auto .5rem; }
+@media (max-width: 480px) {
+	.zo-unit-map.is-boxed { padding: 1.25rem .75rem; }
+	.is-boxed .zo-map { margin-inline: -.6rem; }
+	.zo-units__map .zo-map { margin-inline: -.9rem; }
+}
+/* „Kim jesteśmy”: the map takes the place of the decorative outline */
+.zo-kim:has(> .zo-unit-map) > .zo-kontur { display: none; }
+.zo-sekcja.zo-kim:has(> .zo-unit-map) { padding-top: var(--wp--preset--spacing--80); }
+.zo-kim > .zo-unit-map { max-width: 420px !important; margin-block-start: 2.5rem; }
+@media (min-width: 1200px) {
+	.zo-sekcja.zo-kim:has(> .zo-unit-map) { display: grid; grid-template-columns: repeat(2, minmax(0, calc((var(--wp--style--global--wide-size) - 4rem) / 2))); justify-content: center; gap: 4rem; align-items: center; padding-top: var(--wp--preset--spacing--90); }
+	.zo-kim:has(> .zo-unit-map) > * { width: 100%; max-width: none !important; margin: 0 !important; }
+	.zo-kim:has(> .zo-unit-map) > .zo-kim__tekst > * { max-width: var(--wp--custom--measure); }
+	.zo-kim > .zo-unit-map { justify-self: center; width: min(500px, 100%); }
+}
+@media print { .zo-unit-map, .zo-units__map { display: none; } }
 /* Phones: three cards per group, the rest after „Pokaż wszystkie” (view.js); a search or a filter shows every match. */
 .zo-units__more { display: none; width: 100%; min-height: var(--wp--custom--tap-lg); margin-top: var(--wp--preset--spacing--40); border: 1px solid var(--wp--preset--color--moss); border-radius: var(--wp--custom--radius--pill); background: transparent; color: var(--wp--preset--color--moss); font: 600 var(--wp--preset--font-size--sm)/1.3 var(--wp--preset--font-family--head); cursor: pointer; }
 .zo-units__more:hover { background: var(--wp--preset--color--n-50); }
