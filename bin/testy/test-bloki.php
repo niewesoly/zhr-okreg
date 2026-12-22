@@ -362,7 +362,7 @@ try {
 	$ok( ! str_contains( wp_style_engine_get_stylesheet_from_context( 'block-supports' ), 'u002d' ), 'layout: broken width from starter kit 0.12.2 fixed at render time' );
 
 	// „Aktualizacja” line in the page header: only on fees and documents.
-	$updated_block    = '<!-- wp:group {"className":"zo-aktualizacja"} --><div class="wp-block-group zo-aktualizacja"><p>Aktualizacja:</p></div><!-- /wp:group -->';
+	$updated_block    = '<!-- wp:group {"className":"zo-aktualizacja"} --><div class="wp-block-group zo-aktualizacja"><p>Aktualizacja:</p><time datetime="2026-01-02">2.01.2026</time></div><!-- /wp:group -->';
 	$contact          = wp_insert_post(
 		array(
 			'post_type'   => 'page',
@@ -404,9 +404,12 @@ try {
 	update_post_meta( $toc_id, '_wp_page_template', 'page-dokument' );
 	query_posts( array( 'page_id' => $toc_id ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts -- test: dokument.
 	$updated_document = do_blocks( $updated_block );
+	$updated_no_date  = do_blocks( preg_replace( '#<time.*?</time>#', '', $updated_block ) );
 	delete_post_meta( $toc_id, '_wp_page_template' );
 	wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query -- para do query_posts.
 	$ok( ! str_contains( $updated_contact . $updated_calendar . $updated_instr . $updated_other, 'zo-aktualizacja' ) && str_contains( $updated_fees, 'zo-aktualizacja' ) && str_contains( $updated_document, 'zo-aktualizacja' ), 'header: update date only on fees and documents' );
+
+	$ok( '' === trim( $updated_no_date ), 'header: no bare „Aktualizacja:” label without a date' );
 
 	// Age table from the starter kit: caption for screen readers only (T4); other captions visible.
 	$age_table = static fn( $caption ) => do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>a</td></tr></tbody></table><figcaption class="wp-element-caption">' . $caption . '</figcaption></figure><!-- /wp:table -->' );

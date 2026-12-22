@@ -459,6 +459,9 @@ add_filter(
 		if ( ! str_contains( (string) ( $block_item['attrs']['className'] ?? '' ), 'zo-aktualizacja' ) || ! is_page() ) {
 			return $html;
 		}
+		if ( ! str_contains( (string) $html, '<time' ) ) {
+			return ''; // Not edited since publication: WordPress prints no date, so no bare label either.
+		}
 		$id = get_queried_object_id();
 		if ( 'page-dokument' === get_page_template_slug( $id ) || preg_match( '/skladki|dokumenty/', (string) get_post_field( 'post_name', $id ) ) ) {
 			return $html;
