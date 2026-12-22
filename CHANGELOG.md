@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Nieopublikowane]
 
+## [0.13.1] – 2026-12-22
+
 ### Zmienione
 - Klasy CSS i zmienne CSS, które tworzy tylko kod (nie są zapisane w treści stron), mają teraz także nazwy angielskie
   (standard firmy T441, zadanie T449, etap C). **Bez zmian dla administratorów i odwiedzających:** wygląd, treść,
