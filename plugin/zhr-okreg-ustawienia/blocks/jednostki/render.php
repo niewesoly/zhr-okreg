@@ -1,7 +1,7 @@
 <?php
 /**
  * Block „Lista jednostek (spis ZHR)”: unit cards from the voivodeships selected in the settings, grouped by type.
- * On a card: name, parent unit, contact e-mail (when enabled), unit links and the profile in the registry.
+ * On a card: name, town, parent unit, contact e-mail (when enabled), unit links and the profile in the registry.
  * Without JS: a plain list with links to groups; view.js adds search and a type filter.
  *
  * @package zhr-okreg-ustawienia
@@ -18,19 +18,23 @@ if ( ! $zhr_codes ) {
 $zhr_data        = zhr_okreg_registry_data();
 $zhr_groups      = $zhr_data ? zhr_okreg_district_units( $zhr_data, $zhr_codes ) : array();
 $zhr_profiles    = $zhr_groups ? zhr_okreg_profiles() : array();
-$zhr_types       = zhr_okreg_unit_types();
+$zhr_types       = zhr_okreg_unit_groups();
 $zhr_short       = array(
-	'gromady'     => array( 'Gromady', 'Gromada zuchowa' ),
-	'harcerek'    => array( 'Harcerek', 'Drużyna harcerek' ),
-	'harcerzy'    => array( 'Harcerzy', 'Drużyna harcerzy' ),
-	'wedrownicze' => array( 'Wędrownicze', 'Drużyna wędrownicza' ),
-	'inne'        => array( 'Inne', '' ),
+	// Type on a card; words people type that are not in unit names.
+	'gromady'     => array( 'Gromada zuchowa', 'zuchy zuchenki gromada zuchowa' ),
+	'harcerek'    => array( 'Drużyna harcerek', 'harcerki dziewczęta drużyna harcerek' ),
+	'harcerzy'    => array( 'Drużyna harcerzy', 'harcerze chłopcy drużyna harcerzy' ),
+	'wedrownicze' => array( 'Drużyna wędrownicza', 'wędrownicy wędrowniczki wędrownicza' ),
+	'hufce'       => array( '', 'hufiec hufce szczep związek drużyn' ),
+	'inne'        => array( '', '' ),
 );
+$zhr_nearest     = $zhr_groups ? zhr_okreg_towns_without_units( array_merge( ...array_values( $zhr_groups ) ), $zhr_codes ) : array();
+$zhr_emails      = array_column( array_filter( zhr_okreg_role(), static fn( $r ) => in_array( $r['klucz'], array( 'komendantka_harcerek', 'komendant_harcerzy' ), true ) && '' !== $r['email'] ), 'email', 'tytul' );
 $zhr_voivodeship = array_intersect_key( zhr_okreg_voivodeships(), array_flip( $zhr_codes ) );
 $zhr_count       = array_sum( array_map( 'count', $zhr_groups ) );
 $zhr_id          = wp_unique_id( 'zo-jednostki-' );
 ?>
-<div <?php echo get_block_wrapper_attributes( array( 'class' => 'zo-jednostki zo-units' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- funkcja rdzenia zwraca bezpieczne atrybuty. ?>>
+<div <?php echo get_block_wrapper_attributes( array( 'class' => 'zo-jednostki zo-units' ) + ( $zhr_nearest ? array( 'data-nearest' => wp_json_encode( $zhr_nearest ) ) : array() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- funkcja rdzenia zwraca bezpieczne atrybuty. ?>>
 	<?php if ( ! $zhr_data ) : ?>
 		<p><?php echo esc_html( 'Lista jednostek jest chwilowo niedostępna. Zajrzyj do Spisu jednostek ZHR.' ); ?></p>
 	<?php elseif ( ! $zhr_groups ) : ?>
@@ -53,7 +57,7 @@ $zhr_id          = wp_unique_id( 'zo-jednostki-' );
 			<div class="zo-jednostki__szukaj zo-units__search">
 				<label for="<?php echo esc_attr( $zhr_id . '-q' ); ?>">Szukaj jednostki</label>
 				<div class="zo-jednostki__pole zo-units__field">
-					<input id="<?php echo esc_attr( $zhr_id . '-q' ); ?>" type="search" autocomplete="off" placeholder="Nazwa, numer, hufiec…" aria-describedby="<?php echo esc_attr( $zhr_id . '-wynik' ); ?>">
+					<input id="<?php echo esc_attr( $zhr_id . '-q' ); ?>" type="search" autocomplete="off" placeholder="Miejscowość, nazwa, numer…" aria-describedby="<?php echo esc_attr( $zhr_id . '-wynik' ); ?>">
 					<button type="button" class="zo-jednostki__czysc zo-units__clear" aria-label="Wyczyść wyszukiwanie" hidden>×</button>
 				</div>
 			</div>
@@ -61,7 +65,7 @@ $zhr_id          = wp_unique_id( 'zo-jednostki-' );
 				<div class="zo-jednostki__typy zo-units__filters" role="group" aria-label="Rodzaj jednostki">
 					<button type="button" data-typ="" aria-pressed="true">Wszystkie <span class="zo-jednostki__ile zo-units__count"><?php echo (int) $zhr_count; ?></span></button>
 					<?php foreach ( $zhr_groups as $zhr_type => $zhr_list ) : ?>
-						<button type="button" data-typ="<?php echo esc_attr( $zhr_type ); ?>" aria-pressed="false"><?php echo esc_html( $zhr_short[ $zhr_type ][0] ); ?> <span class="zo-jednostki__ile zo-units__count"><?php echo (int) count( $zhr_list ); ?></span></button>
+						<button type="button" data-typ="<?php echo esc_attr( $zhr_type ); ?>" aria-pressed="false"><?php echo esc_html( $zhr_types[ $zhr_type ] ); ?> <span class="zo-jednostki__ile zo-units__count"><?php echo (int) count( $zhr_list ); ?></span></button>
 					<?php endforeach; ?>
 				</div>
 			<?php endif; ?>
@@ -89,9 +93,9 @@ $zhr_id          = wp_unique_id( 'zo-jednostki-' );
 						);
 						$zhr_number = preg_match( '/^(\d{1,3})\.?\s+(.+)$/u', $zhr_j['nazwa'], $zhr_m ) ? $zhr_m : array( '', '', $zhr_j['nazwa'] );
 						?>
-						<li class="zo-jednostka zo-unit" data-szukaj="<?php echo esc_attr( $zhr_j['nazwa'] . ' ' . $zhr_k['hufiec'] ); ?>">
-							<?php if ( '' !== $zhr_short[ $zhr_type ][1] ) : ?>
-								<p class="zo-jednostka__rodzaj zo-unit__type"><?php echo esc_html( $zhr_short[ $zhr_type ][1] ); ?></p>
+						<li class="zo-jednostka zo-unit" data-id="<?php echo esc_attr( $zhr_j['id'] ); ?>" data-szukaj="<?php echo esc_attr( implode( ' ', array( $zhr_j['nazwa'], $zhr_k['hufiec'], $zhr_j['miasto'] ?? '', $zhr_short[ $zhr_type ][1] ) ) ); ?>">
+							<?php if ( '' !== $zhr_short[ $zhr_type ][0] ) : ?>
+								<p class="zo-jednostka__rodzaj zo-unit__type"><?php echo esc_html( $zhr_short[ $zhr_type ][0] ); ?></p>
 							<?php endif; ?>
 							<h3 class="zo-jednostka__nazwa zo-unit__name">
 								<?php if ( '' !== $zhr_number[1] ) : ?>
@@ -99,6 +103,9 @@ $zhr_id          = wp_unique_id( 'zo-jednostki-' );
 								<?php endif; ?>
 								<span><?php echo esc_html( $zhr_number[2] ); ?></span>
 							</h3>
+							<?php if ( '' !== ( $zhr_j['miasto'] ?? '' ) ) : ?>
+								<p class="zo-unit__town"><?php echo esc_html( $zhr_j['miasto'] . ( $zhr_j['km'] ? sprintf( ' – ok. %d km', $zhr_j['km'] ) : '' ) ); ?></p>
+							<?php endif; ?>
 							<?php if ( '' !== $zhr_k['hufiec'] ) : ?>
 								<p class="zo-jednostka__nadrzedna zo-unit__parent"><?php echo esc_html( $zhr_k['hufiec'] ); ?></p>
 							<?php endif; ?>
@@ -120,7 +127,21 @@ $zhr_id          = wp_unique_id( 'zo-jednostki-' );
 				</ul>
 			</section>
 		<?php endforeach; ?>
-		<p class="zo-jednostki__pusto zo-units__empty" hidden>Nie ma jednostki pasującej do wyszukiwania. Sprawdź pisownię albo wybierz „Wszystkie”.</p>
+		<div class="zo-jednostki__pusto zo-units__empty" hidden>
+			<p>Nie ma jednostki pasującej do wyszukiwania. Sprawdź pisownię albo wpisz najbliższe miasto.</p>
+			<?php if ( $zhr_emails ) : ?>
+				<!--email_off--><p>Możesz też zapytać o drużynę w okolicy:
+				<?php
+				$zhr_first = true;
+				foreach ( $zhr_emails as $zhr_title => $zhr_email ) {
+					echo ( $zhr_first ? '' : ', ' ) . esc_html( $zhr_title ) . ' – <a href="' . esc_attr( 'mailto:' . antispambot( $zhr_email ) ) . '">' . esc_html( antispambot( $zhr_email ) ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- stałe i esc_*.
+					$zhr_first = false;
+				}
+				?>
+				.</p><!--/email_off-->
+			<?php endif; ?>
+			<p class="wp-block-button is-style-outline"><button type="button" class="wp-block-button__link wp-element-button zo-units__reset">Pokaż wszystkie jednostki</button></p>
+		</div>
 	<?php endif; ?>
 	<?php echo zhr_okreg_admin_hint( zhr_okreg_registry_error() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*. ?>
 	<p class="zo-arkusz__stan zo-arkusz__status">

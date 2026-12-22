@@ -1,4 +1,5 @@
-/* Unit list: search while typing and a type filter. Without JS a list with links to groups remains. */
+/* Unit list: search while typing (also a town: units there or the three nearest ones) and a type filter; on phones a group
+   starts with three cards. Without JS a list with links to groups remains. */
 ( () => {
 	const norm = ( s ) => s.toLowerCase().replace( /ł/g, 'l' ).normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' );
 	const plural = ( n ) => {
@@ -19,11 +20,14 @@
 		const buttons = [ ...bar.querySelectorAll( 'button[data-typ]' ) ];
 		const groups = [ ...block.querySelectorAll( ':is(.zo-units__group, .zo-jednostki__grupa)' ) ];
 		const cards = [ ...block.querySelectorAll( ':is(.zo-unit, .zo-jednostka)' ) ].map( ( li ) => [ li, norm( li.dataset.szukaj || '' ), li.closest( ':is(.zo-units__group, .zo-jednostki__grupa)' ).dataset.typ ] );
+		const byId = new Map( cards.map( ( [ li ] ) => [ li.dataset.id, li ] ) );
+		const towns = Object.entries( JSON.parse( block.dataset.nearest || '{}' ) ).map( ( [ town, near ] ) => [ norm( town ), town, near ] );
 		let kind = '';
 		let timer;
 
 		const filter = ( announce ) => {
-			const words = norm( q.value.trim() ).split( /\s+/ ).filter( Boolean );
+			const typed = norm( q.value.trim() );
+			const words = typed.split( /\s+/ ).filter( Boolean );
 			const matching = {};
 			let visible = 0;
 			for ( const [ li, text, unitType ] of cards ) {
@@ -32,6 +36,14 @@
 				li.hidden = ! matches || ( '' !== kind && kind !== unitType );
 				visible += ! li.hidden;
 			}
+			// A town without a unit: its three nearest units, whatever the type.
+			const town = typed.length > 2 && ! Object.values( matching ).some( Boolean ) && ( towns.find( ( t ) => t[ 0 ] === typed ) || towns.find( ( t ) => t[ 0 ].startsWith( typed ) ) );
+			const near = town ? town[ 2 ].filter( ( [ id ] ) => byId.has( id ) ) : [];
+			for ( const [ id ] of near ) {
+				byId.get( id ).hidden = false;
+				visible++;
+			}
+			block.classList.toggle( 'is-filtered', '' !== typed || '' !== kind );
 			for ( const g of groups ) {
 				const n = g.querySelectorAll( ':is(.zo-unit, .zo-jednostka):not([hidden])' ).length;
 				g.hidden = 0 === n;
@@ -47,7 +59,7 @@
 			if ( announce ) {
 				// Screen reader message after a pause in typing, not on every letter.
 				timer = setTimeout( () => {
-					result.textContent = visible === cards.length ? `Wszystkie jednostki: ${ visible }.` : `Znaleziono ${ visible } ${ plural( visible ) } z ${ cards.length }.`;
+					result.textContent = near.length ? `${ town[ 1 ] }: nie ma tu jeszcze jednostki. Najbliższe są ok. ${ [ ...new Set( [ near[ 0 ][ 1 ], near.at( -1 )[ 1 ] ] ) ].join( '–' ) } km stąd.` : visible === cards.length ? `Wszystkie jednostki: ${ visible }.` : `Znaleziono ${ visible } ${ plural( visible ) } z ${ cards.length }.`;
 				}, 400 );
 			}
 		};
@@ -59,15 +71,40 @@
 				filter( true );
 			}
 		} );
+		const setKind = ( value ) => {
+			kind = value;
+			buttons.forEach( ( x ) => x.setAttribute( 'aria-pressed', String( x.dataset.typ === value ) ) );
+		};
 		clear.addEventListener( 'click', () => {
 			q.value = '';
 			filter( true );
 			q.focus();
 		} );
+		block.querySelector( '.zo-units__reset' )?.addEventListener( 'click', () => {
+			q.value = '';
+			setKind( '' );
+			filter( true );
+			q.focus();
+		} );
+		for ( const g of groups ) {
+			const extra = g.querySelectorAll( ':is(.zo-unit, .zo-jednostka)' );
+			if ( extra.length > 4 ) {
+				const more = document.createElement( 'button' );
+				more.type = 'button';
+				more.className = 'zo-units__more';
+				more.textContent = `Pokaż wszystkie: ${ g.querySelector( 'h2' ).firstChild.textContent.trim() } (${ extra.length })`;
+				more.addEventListener( 'click', () => {
+					g.classList.remove( 'is-short' );
+					more.remove();
+					extra[ 3 ].querySelector( 'a' )?.focus();
+				} );
+				g.classList.add( 'is-short' );
+				g.append( more );
+			}
+		}
 		for ( const b of buttons ) {
 			b.addEventListener( 'click', () => {
-				kind = b.dataset.typ;
-				buttons.forEach( ( x ) => x.setAttribute( 'aria-pressed', String( x === b ) ) );
+				setKind( b.dataset.typ );
 				filter( true );
 			} );
 		}
