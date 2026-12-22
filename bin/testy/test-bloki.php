@@ -27,6 +27,13 @@ $http_filter   = static function () use ( &$response_body, &$queries ) {
 add_filter( 'pre_http_request', $http_filter, 10, 3 );
 $page_list = array();
 wp_set_current_user( 0 );
+// Pages without content get no links (0.13.2): test pages created without content get a line of text.
+$fill_content = static function ( $data ) {
+	$data['post_content'] = 'page' === $data['post_type'] && '' === $data['post_content'] ? '<p>Treść.</p>' : $data['post_content'];
+	return $data;
+};
+add_filter( 'wp_insert_post_data', $fill_content );
+
 try {
 	// CSV: quotes, commas and newlines in fields, double quote, BOM, CRLF, Polish characters, note row above the header row, empty column.
 	$csv = "\xEF\xBB\xBF,KRS,0000000000,,\r\nID,Jednostka,\"KOD 1,5%\",,Uwagi\r\n01,\"Szczep \"\"Sosnowy Gaj\"\"\",ŻÓŁW-1,,\"pierwsza linia\ndruga, z przecinkiem\"\r\n02,Gromada Źdźbło,,,\r\n,,,,\r\n";
@@ -354,7 +361,7 @@ try {
 	do_blocks( '<!-- wp:group {"layout":{"type":"constrained","contentSize":"var(u002du002dzo-szerokosc)"}} --><div class="wp-block-group"><p>x</p></div><!-- /wp:group -->' );
 	$ok( ! str_contains( wp_style_engine_get_stylesheet_from_context( 'block-supports' ), 'u002d' ), 'layout: broken width from starter kit 0.12.2 fixed at render time' );
 
-	// „Aktualizacja” line in the page header: absent on the Kontakt page (P3), present on other pages.
+	// „Aktualizacja” line in the page header: only on fees and documents.
 	$updated_block    = '<!-- wp:group {"className":"zo-aktualizacja"} --><div class="wp-block-group zo-aktualizacja"><p>Aktualizacja:</p></div><!-- /wp:group -->';
 	$contact          = wp_insert_post(
 		array(
@@ -386,8 +393,20 @@ try {
 	$updated_instr = do_blocks( $updated_block );
 	query_posts( array( 'page_id' => $toc_id ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts -- test: inna strona.
 	$updated_other = do_blocks( $updated_block );
+	wp_update_post(
+		array(
+			'ID'        => $contact_calendar,
+			'post_name' => 'skladki-test',
+		)
+	);
+	query_posts( array( 'page_id' => $contact_calendar ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts -- test: strona składek.
+	$updated_fees = do_blocks( $updated_block );
+	update_post_meta( $toc_id, '_wp_page_template', 'page-dokument' );
+	query_posts( array( 'page_id' => $toc_id ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts -- test: dokument.
+	$updated_document = do_blocks( $updated_block );
+	delete_post_meta( $toc_id, '_wp_page_template' );
 	wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query -- para do query_posts.
-	$ok( ! str_contains( $updated_contact . $updated_calendar . $updated_instr, 'zo-aktualizacja' ) && str_contains( $updated_other, 'zo-aktualizacja' ), 'header: update date hidden on the „Kontakt”, „Kalendarz” and „Dla instruktorów” pages, shown on others' );
+	$ok( ! str_contains( $updated_contact . $updated_calendar . $updated_instr . $updated_other, 'zo-aktualizacja' ) && str_contains( $updated_fees, 'zo-aktualizacja' ) && str_contains( $updated_document, 'zo-aktualizacja' ), 'header: update date only on fees and documents' );
 
 	// Age table from the starter kit: caption for screen readers only (T4); other captions visible.
 	$age_table = static fn( $caption ) => do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>a</td></tr></tbody></table><figcaption class="wp-element-caption">' . $caption . '</figcaption></figure><!-- /wp:table -->' );
@@ -440,7 +459,66 @@ try {
 		$ok( str_contains( $lm, '<td data-label="[DO UZUPEŁNIENIA]"><mark class="zo-luka zo-placeholder">[DO UZUPEŁNIENIA]</mark></td>' ), 'placeholders: table cell, attribute unchanged' );
 		$ok( str_contains( $lm, '<!-- [DO UZUPEŁNIENIA] -->' ) && str_contains( $lm, 'var a="[DO UZUPEŁNIENIA]";' ) && str_contains( $lm, '<option>[DO UZUPEŁNIENIA]</option>' ) && str_contains( $lm, '<mark>[DO POTWIERDZENIA]</mark>' ), 'placeholders: comment, script, option, existing mark unchanged' );
 		$ok( zhr_okreg_placeholders( $lm ) === $lm && '<p>Bez luk</p>' === zhr_okreg_placeholders( '<p>Bez luk</p>' ), 'placeholders: second pass unchanged' );
-		$ok( str_contains( apply_filters( 'the_content', '<p>[DO UZUPEŁNIENIA]</p>' ), '<mark class="zo-luka zo-placeholder">[DO UZUPEŁNIENIA]</mark>' ), 'placeholders: the_content filter' );
+		$ok( str_contains( zhr_okreg_placeholders( '<li><strong>[liczba]</strong> drużyn</li><p>Stan na: [data], tab[0]</p>' ), '[data]</mark>, tab[0]' ), 'placeholders: [liczba] and [data] too, not other brackets' );
+		// Visitors: the smallest element with a gap disappears, with the list, details block or heading left empty; contact links stay.
+		$as_editor       = get_users(
+			array(
+				'role'   => 'administrator',
+				'number' => 1,
+				'fields' => 'ids',
+			)
+		);
+		$gap_page        = wp_insert_post(
+			array(
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+				'post_title'  => 'Luki test',
+			)
+		);
+		$page_list[]     = $gap_page;
+		$post_before     = $GLOBALS['post'] ?? null;
+		$GLOBALS['post'] = get_post( $gap_page ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test: strona w pętli.
+		wp_set_current_user( (int) $as_editor[0] );
+		$ok( str_contains( apply_filters( 'the_content', '<p>[DO UZUPEŁNIENIA]</p>' ), '<mark class="zo-luka zo-placeholder">[DO UZUPEŁNIENIA]</mark>' ), 'gaps: an editor sees them highlighted' );
+		$ok( '<p>[data]</p>' === zhr_okreg_hide_gaps( '<p>[data]</p>' ), 'gaps: nothing removed for an editor' );
+		wp_set_current_user( 0 );
+		foreach ( array(
+			'<p>A</p><p>Termin: [DO UZUPEŁNIENIA: data].</p><p>B</p>' => '<p>A</p><p>B</p>',
+			'<ul><li><strong>[liczba]</strong> drużyn</li><li>Stałe</li></ul>' => '<ul><li>Stałe</li></ul>',
+			'<p>A</p><ul class="zo-liczby"><li><strong>[liczba]</strong> drużyn</li> <li>[liczba]</li></ul>' => '<p>A</p>',
+			'<ul><li>Lista<ul><li>[data]</li><li>x</li></ul></li></ul>' => '<ul><li>Lista<ul><li>x</li></ul></li></ul>',
+			'<figure><img src="a.jpg" alt=""/><figcaption>fot. [DO UZUPEŁNIENIA: autor zdjęcia]</figcaption></figure>' => '<figure><img src="a.jpg" alt=""/></figure>',
+			'<h2>Koszty</h2><p>[DO UZUPEŁNIENIA]</p><h2>Dalej</h2><p>x</p>' => '<h2>Dalej</h2><p>x</p>',
+			'<h2>Koszty</h2><p>[DO UZUPEŁNIENIA]</p><h3>Obóz</h3><p>x</p>' => '<h2>Koszty</h2><h3>Obóz</h3><p>x</p>',
+			'<details><summary>Ile?</summary><p>[DO UZUPEŁNIENIA]</p></details><p>x</p>' => '<p>x</p>',
+			'<details><summary>Ile?</summary><p>[DO UZUPEŁNIENIA]</p><p>x</p></details>' => '<details><summary>Ile?</summary><p>x</p></details>',
+			'<table><tbody><tr><td>a</td><td>[DO UZUPEŁNIENIA]</td></tr><tr><td>b</td><td>1</td></tr></tbody></table>' => '<table><tbody><tr><td>b</td><td>1</td></tr></tbody></table>',
+			'<p>Zgłoś do Zespołu Kryzysowego: [DO POTWIERDZENIA: e-mail] albo na <a href="mailto:a@example.invalid">a@example.invalid</a>.</p>' => '<p>Zgłoś do Zespołu Kryzysowego albo na <a href="mailto:a@example.invalid">a@example.invalid</a>.</p>',
+			'<p>Strona jest częściowo zgodna. [DO POTWIERDZENIA: stan]</p>' => '<p>Strona jest częściowo zgodna.</p>',
+			'<p>[DO WYBORU] Zapewniamy tłumacza.</p><p>x</p>' => '<p>x</p>',
+			'<script>var a = b[data];</script><p>[data]</p>' => '<script>var a = b[data];</script>',
+			'<pre>x[data]</pre><path d="M0"/><p title="[data]">Bez luki</p>' => '<pre>x[data]</pre><path d="M0"/><p title="[data]">Bez luki</p>',
+		) as $gap_in => $gap_out ) {
+			$ok( zhr_okreg_hide_gaps( $gap_in ) === $gap_out, 'gaps for a visitor: ' . $gap_in . ' → ' . zhr_okreg_hide_gaps( $gap_in ) );
+		}
+		$ok( ! str_contains( apply_filters( 'the_content', '<p>Zostaje</p><p>[DO WYBORU: a]</p>' ), 'WYBORU' ), 'gaps: the_content filter for a visitor' );
+		$long = str_repeat( '<p>Długi tekst <a href="#x">z odnośnikiem</a> i dalszy ciąg.</p>', 4000 );
+		$ok( zhr_okreg_hide_gaps( $long . '<p>[data]</p>' ) === $long, 'gaps: long page (no regex limit)' );
+		$GLOBALS['post'] = $post_before; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test: przywrócenie.
+		// Typography: no-break space after one-letter words and postcodes, text only.
+		$nb = "\u{A0}";
+		$ok( "<p title=\"a i b\">Zbiórka w{$nb}lesie i{$nb}<b>w{$nb}polu</b> o{$nb}8, 00-001{$nb}Przykładowo</p><code>a i b</code>" === zhr_okreg_typography( '<p title="a i b">Zbiórka w lesie i <b>w polu</b> o 8, 00-001 Przykładowo</p><code>a i b</code>' ), 'typography: one-letter words and postcode; attributes and code unchanged' );
+		$ok( '<a href="mailto:a@example.invalid">a@<wbr>example.invalid</a> <span class="zo-nowrap">e-mailem</span>' === zhr_okreg_typography( '<a href="mailto:a@example.invalid">a@example.invalid</a> e-mailem' ), 'typography: address may break after @, „e-mail” does not break' );
+		$extract = static fn( $content, $intro = '' ) => zhr_okreg_search_extract(
+			new WP_Post(
+				(object) array(
+					'post_content' => $content,
+					'post_excerpt' => $intro,
+				)
+			)
+		);
+		$ok( 'Zajawka' === $extract( '<p>x</p>', '<b>Zajawka</b>' ) && 'Składki opłaca się co miesiąc u drużynowej albo drużynowego.' === $extract( '<h2>Składki członkowskie w naszym okręgu harcerskim. Nagłówek</h2><table><tr><td>Komórka tabeli z bardzo długim tekstem, który nie jest wstępem.</td></tr></table><p>Konto: 00 0000 0000 0000 0000 0000 0000 0000</p><p>Termin [DO UZUPEŁNIENIA: termin] i bardzo długie zdanie z luką w środku.</p><p>Składki opłaca się co miesiąc u drużynowej albo drużynowego.</p>' ) && '' === $extract( '<p>Krótko.</p>' ), 'search extract: intro, otherwise the first full sentence; no table, number or gap' );
+		$ok( str_contains( apply_filters( 'the_content', '<iframe src="https://example.invalid/x"></iframe>' ), 'title="Osadzony dokument: example.invalid"' ) && str_contains( apply_filters( 'the_content', '<iframe title="Mapa" src="https://example.invalid/x"></iframe>' ), 'title="Mapa"' ), 'embedded document: title added only when missing' );
 	}
 
 	// Breadcrumb parent (page meta): the core „Okruszki” block and Yoast SEO show the same trail; page URL unchanged.
@@ -592,6 +670,47 @@ try {
 	$section_tree = zhr_okreg_section( $section_b );
 	$ok( 'Sek Rodzice' === $section_tree['tytul'] && array( 'Sek Jak dołączyć', 'Sek Składki' ) === array_column( $section_tree['linki'], 'etykieta' ), 'section without the page in the menu: parent and siblings from the page tree' );
 	$ok( null === zhr_okreg_section( $section_outside ) && null === zhr_okreg_section( 0 ), 'section: page without other pages in the section (menu item without a group, without children) — none' );
+	$ok( zhr_okreg_breadcrumb_parent( $section_a ) === $section_parent && zhr_okreg_breadcrumb_parent( $section_g2 ) === $section_g && 0 === zhr_okreg_breadcrumb_parent( $section_parent ) && 0 === zhr_okreg_breadcrumb_parent( $section_outside ), 'breadcrumbs: parent from the menu group, none for the group page or outside the menu' );
+	// Restricted and unfinished pages: visitors get no links to them.
+	wp_update_post(
+		array(
+			'ID'            => $section_a,
+			'post_password' => 'x',
+		)
+	);
+	$ok( ! in_array( 'Jak dołączyć', array_column( zhr_okreg_section( $section_parent )['linki'], 'etykieta' ), true ), 'section: no link to a page the visitor cannot read' );
+	wp_update_post(
+		array(
+			'ID'            => $section_a,
+			'post_password' => '',
+			'post_content'  => '<!-- wp:paragraph --><p>Lorem Ipsum is simply dummy text</p><!-- /wp:paragraph -->',
+		)
+	);
+	$link_block   = static fn( $url ) => do_blocks( '<!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link" href="' . $url . '">Strona</a></div><!-- /wp:button -->' );
+	$link_menu    = static fn( $id ) => render_block( parse_blocks( $section_link( $id, 'Pozycja' ) )[0] );
+	$link_in_text = '<!-- wp:paragraph --><p>Zobacz <a href="' . get_permalink( $section_a ) . '">stronę</a> później.</p><!-- /wp:paragraph -->';
+	$ok( isset( zhr_okreg_unfinished_pages()[ $section_a ] ) && '' === $link_block( get_permalink( $section_a ) ) && '' === trim( $link_menu( $section_a ) ) && str_contains( do_blocks( $link_in_text ), 'stronę' ), 'page with sample text: no button or menu item for a visitor, a link in a sentence stays' );
+	$ok( ! in_array( 'Jak dołączyć', array_column( zhr_okreg_section( $section_parent )['linki'], 'etykieta' ), true ) && array( 'brak treści (tekst przykładowy albo pusta strona)' ) === zhr_okreg_content_gaps( get_post( $section_a ) ), 'page with sample text: not in the section, listed for editors' );
+	wp_update_post(
+		array(
+			'ID'           => $section_a,
+			'post_content' => '<!-- wp:paragraph --><p>Prawdziwa treść.</p><!-- /wp:paragraph -->',
+		)
+	);
+	$ok( ! isset( zhr_okreg_unfinished_pages()[ $section_a ] ) && str_contains( $link_block( get_permalink( $section_a ) ), 'Strona' ) && str_contains( $link_block( 'https://example.invalid/' ), 'Strona' ), 'page with content: the link is back at once; other sites unchanged' );
+	$unfinished = static fn( $content ) => zhr_okreg_page_unfinished( new WP_Post( (object) array( 'post_content' => $content ) ) );
+	$ok( $unfinished( '' ) && $unfinished( '<!-- wp:paragraph --><p>&nbsp;</p><!-- /wp:paragraph -->' ) && $unfinished( '<p>[DO UZUPEŁNIENIA: opis]</p>' ) && ! $unfinished( '<!-- wp:zhr-okreg/jednostki /-->' ) && ! $unfinished( '[formularz id="1"]' ) && ! $unfinished( '<img src="a.jpg">' ), 'unfinished: empty or only a gap; not a dynamic block, shortcode or image' );
+	$ok(
+		array( 'miejsca do uzupełnienia: 2', 'obrazy z odnośnikiem bez opisu (tekst alternatywny): 1' ) === zhr_okreg_content_gaps(
+			new WP_Post(
+				(object) array(
+					'post_type'    => 'page',
+					'post_content' => '<p>[liczba] [DO WYBORU: a]</p><a href="#"><img src="a.jpg" alt=""></a><a href="#"><img src="b.jpg" alt="Opis"></a>',
+				)
+			)
+		),
+		'content gaps for editors: counts'
+	);
 	$section_html = do_blocks( '<!-- wp:zhr-okreg/w-tej-sekcji {"metadata":{}} /-->' );
 	$ok( '' === trim( $section_html ), 'section navigation block outside a page: nothing' );
 	$section_block = new WP_Block(

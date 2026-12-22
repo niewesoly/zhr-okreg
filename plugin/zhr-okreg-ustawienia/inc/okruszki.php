@@ -3,7 +3,7 @@
  * Breadcrumb parent: a page can show a different parent in the breadcrumbs than in the page tree (URL unchanged),
  * e.g. „Strona główna › Dla rodziców › Jak dołączyć” for the URL /dolacz/. Page meta, a field in the editor document
  * panel; used by the „Okruszki” block (core) and, when Yoast SEO is active, by its breadcrumbs and JSON-LD.
- * No meta or an invalid page = the real parent (as before).
+ * No meta = the page of the menu group the page belongs to, so breadcrumbs and menu say the same; not in the menu = the real parent.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -32,7 +32,8 @@ add_action(
 );
 
 /**
- * Breadcrumb parent of a page: a published page, not the page itself, not its descendant, not the front page. 0 = none.
+ * Breadcrumb parent of a page (meta, otherwise the menu group): a published page, not the page itself, not its descendant,
+ * not the front page. 0 = none.
  *
  * @param int $post_id Page.
  * @return int
@@ -40,6 +41,7 @@ add_action(
 function zhr_okreg_breadcrumb_parent( $post_id ) {
 	$post_id = (int) $post_id;
 	$r       = $post_id ? (int) get_post_meta( $post_id, ZHR_OKREG_BREADCRUMB_PARENT_META, true ) : 0;
+	$r       = $r ? $r : (int) ( zhr_okreg_section( $post_id )['strona'] ?? 0 );
 	$p       = $r ? get_post( $r ) : null;
 	if ( ! $p || 'page' !== $p->post_type || 'publish' !== $p->post_status || $r === $post_id
 		|| (int) get_option( 'page_on_front' ) === $r || in_array( $post_id, array_map( 'intval', get_post_ancestors( $p ) ), true ) ) {
