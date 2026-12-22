@@ -654,8 +654,8 @@ ol.is-style-kroki { --zo-kroki-odstep: var(--wp--preset--spacing--50); counter-r
 :is(.zo-units__clear, .zo-jednostki__czysc) { position: absolute; inset-block-start: 2px; inset-inline-end: 2px; width: var(--zo-tap); height: var(--zo-tap); border: 0; border-radius: 50%; background: transparent; color: var(--wp--preset--color--muted); font: 600 1.25rem/1 var(--wp--preset--font-family--head); cursor: pointer; }
 :is(.zo-units__clear, .zo-jednostki__czysc):hover { background: var(--wp--preset--color--n-50); color: var(--wp--preset--color--heading); }
 :is(.zo-units__filters, .zo-jednostki__typy) { display: flex; flex-wrap: wrap; gap: var(--wp--preset--spacing--20); }
+:is(.zo-units__filters, .zo-jednostki__typy) button { padding-inline: .75rem; }
 @container zo-jednostki (min-width: 40rem) { :is(.zo-units__bar, .zo-jednostki__pasek) { padding: var(--wp--preset--spacing--40) var(--wp--preset--spacing--50); } }
-@container zo-jednostki (min-width: 60rem) { :is(.zo-units__bar, .zo-jednostki__pasek) { grid-template-columns: minmax(18rem, 26rem) 1fr; align-items: end; } :is(.zo-units__filters, .zo-jednostki__typy) { justify-content: flex-end; } }
 /* Groups and cards: type accent from the palette, like tiles (.zo-kafel). */
 :is(.zo-units__group, .zo-jednostki__grupa) { scroll-margin-top: var(--wp--preset--spacing--50); --zo-akcent: var(--wp--preset--color--line); }
 :is(.zo-units--gromady, .zo-jednostki--gromady) { --zo-akcent: var(--wp--preset--color--lime); }

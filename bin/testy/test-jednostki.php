@@ -191,6 +191,11 @@ try {
 	$ok( 1 === $queries && is_array( get_option( 'zhr_okreg_spis' ) ) && '' === zhr_okreg_registry_error(), 'WP-Cron fetches and stores the copy' );
 	wp_clear_scheduled_hook( ZHR_OKREG_REGISTRY_CRON );
 	$h = $render();
+	// No result: the chorągiew addresses from the settings (T465 M2).
+	$with_role = static fn( $o ) => array( 'role' => array( array( 'funkcja' => 'komendantka_harcerek', 'email' => 'harcerki@okreg-przykladowy.invalid' ) ) ) + (array) $o;
+	add_filter( 'option_' . ZHR_OKREG_OPTION, $with_role );
+	$ok( 1 === preg_match( '#zo-units__empty" hidden>.*mailto:harcerki@okreg-przykladowy\.invalid.*zo-units__reset#s', html_entity_decode( $render() ) ), 'empty result: chorągiew address and the reset button' );
+	remove_filter( 'option_' . ZHR_OKREG_OPTION, $with_role );
 	$render();
 	$ok( 1 === $queries && array() === $singles(), 'views with a copy: zero requests and events' );
 	update_option( ZHR_OKREG_OPTION, zhr_okreg_sanitize( array( 'wojewodztwa' => array( '14' ) ) ) );
