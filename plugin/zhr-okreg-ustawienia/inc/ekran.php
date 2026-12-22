@@ -212,6 +212,8 @@ function zhr_okreg_settings_screen() {
 	}
 	echo '</ul>';
 
+	zhr_okreg_gaps_section();
+
 	// Starter kit: missing pages as drafts (existing ones are left untouched).
 	$kit = isset( $_GET['kit'] ) ? get_transient( 'zhr_okreg_kit_wynik_' . get_current_user_id() ) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- tylko wyświetlenie wyniku.
 	echo '<h2>Strony startowe</h2>';
@@ -330,6 +332,58 @@ function zhr_okreg_settings_screen() {
 	echo '</tbody></table>';
 	submit_button( 'Zapisz ustawienia okręgu' );
 	echo '</form></div>';
+}
+
+/** „Luki w treści” section: what visitors do not see yet and what editors still have to supply, page by page. */
+function zhr_okreg_gaps_section() {
+	$rows = array();
+	foreach ( get_posts(
+		array(
+			'post_type'   => array( 'page', 'wp_block' ),
+			'post_status' => 'publish',
+			'numberposts' => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_numberposts -- ekran administratora; okręg ma zwykle kilkadziesiąt stron.
+			'orderby'     => 'title',
+			'order'       => 'ASC',
+		)
+	) as $post ) {
+		$gaps  = zhr_okreg_content_gaps( $post );
+		$title = '' !== $post->post_title ? $post->post_title : '#' . $post->ID;
+		if ( $gaps ) {
+			$rows[] = '<li><a href="' . esc_url( (string) get_edit_post_link( $post->ID ) ) . '">' . esc_html( $title ) . '</a> — ' . esc_html( implode( '; ', $gaps ) ) . '</li>';
+		}
+	}
+	echo '<h2 id="luki">Luki w treści</h2>';
+	if ( ! $rows ) {
+		echo '<p>✔ Brak luk w opublikowanych stronach.</p>';
+		return;
+	}
+	echo '<p>Odwiedzający nie widzą miejsc oznaczonych [DO UZUPEŁNIENIA] ani odnośników do stron bez treści. Uzupełnij je tutaj:</p><ul style="list-style: disc; padding-left: 1.5em;">' . implode( '', $rows ) . '</ul>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- zbudowane z esc_*.
+}
+
+/**
+ * Content gaps of a page in words: missing content, [DO …] places, links with an image only and no alternative text.
+ *
+ * @param WP_Post $post Page or synced pattern.
+ * @return string[]
+ */
+function zhr_okreg_content_gaps( $post ) {
+	$gaps = array();
+	if ( 'page' === $post->post_type && zhr_okreg_page_unfinished( $post ) ) {
+		$gaps[] = 'brak treści (tekst przykładowy albo pusta strona)';
+	}
+	$places = preg_match_all( '/\[(?:DO (?:UZUPEŁNIENIA|POTWIERDZENIA|WYBORU)\b[^\[\]]*|liczba|data|autor zdjęcia)\]/u', $post->post_content );
+	if ( $places ) {
+		$gaps[] = 'miejsca do uzupełnienia: ' . $places;
+	}
+	$images = 0;
+	preg_match_all( '#<a\b[^>]*>(.*?)</a>#s', $post->post_content, $links );
+	foreach ( $links[1] as $inside ) {
+		$images += '' === trim( wp_strip_all_tags( $inside ) ) && str_contains( $inside, '<img' ) && ! preg_match( '#\balt="[^"]+#', $inside ) ? 1 : 0;
+	}
+	if ( $images ) {
+		$gaps[] = 'obrazy z odnośnikiem bez opisu (tekst alternatywny): ' . $images;
+	}
+	return $gaps;
 }
 
 /** „Spis jednostek ZHR” section: sync state, „Odśwież teraz”, units without a location and outside Poland. */

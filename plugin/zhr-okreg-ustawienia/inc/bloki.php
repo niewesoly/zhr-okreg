@@ -479,7 +479,7 @@ add_filter(
  * parent and siblings, and for a page without a parent — its children. No link to another page = no navigation.
  *
  * @param int $post_id Page.
- * @return array{tytul: string, linki: array<int, array{etykieta: string, url: string, biezaca: bool}>}|null
+ * @return array{tytul: string, strona: int, linki: array<int, array{etykieta: string, url: string, id: int, biezaca: bool}>}|null „strona”: page of the menu group, 0 = none or a section from the page tree.
  */
 function zhr_okreg_section( $post_id ) {
 	$post_id = (int) $post_id;
@@ -487,9 +487,10 @@ function zhr_okreg_section( $post_id ) {
 		return null;
 	}
 	$here = untrailingslashit( (string) wp_parse_url( (string) get_permalink( $post_id ), PHP_URL_PATH ) );
+	// Plain permalinks („?page_id=5”) have no path: match by ID only.
 	// A link with an anchor (e.g. „/dla-instruktorow/#dokumenty”) leads to a part of a page, so it is not the current page.
 	$has_id = static fn( $a ) => ! str_contains( (string) ( $a['url'] ?? '' ), '#' ) && ( ( (int) ( $a['id'] ?? 0 ) === $post_id && 'post-type' === ( $a['kind'] ?? 'post-type' ) )
-		|| ( '' !== (string) ( $a['url'] ?? '' ) && untrailingslashit( (string) wp_parse_url( (string) $a['url'], PHP_URL_PATH ) ) === $here ) );
+		|| ( '' !== $here && '' !== (string) ( $a['url'] ?? '' ) && untrailingslashit( (string) wp_parse_url( (string) $a['url'], PHP_URL_PATH ) ) === $here ) );
 	$menu   = get_posts(
 		array(
 			'post_type'   => 'wp_navigation',
@@ -520,14 +521,17 @@ function zhr_okreg_section( $post_id ) {
 						$links[] = array(
 							'etykieta' => wp_strip_all_tags( (string) $d['attrs']['label'] ),
 							'url'      => (string) ( $d['attrs']['url'] ?? '' ),
+							'id'       => 'post-type' === ( $d['attrs']['kind'] ?? '' ) ? (int) ( $d['attrs']['id'] ?? 0 ) : 0,
 							'biezaca'  => $has_id( $d['attrs'] ),
 						);
 					}
 				}
 				if ( $yes ) {
+					$own_url = (string) ( $b['attrs']['url'] ?? '' );
 					return array(
-						'tytul' => wp_strip_all_tags( (string) ( $b['attrs']['label'] ?? '' ) ),
-						'linki' => $links,
+						'tytul'  => wp_strip_all_tags( (string) ( $b['attrs']['label'] ?? '' ) ),
+						'linki'  => $links,
+						'strona' => 'post-type' === ( $b['attrs']['kind'] ?? '' ) ? (int) ( $b['attrs']['id'] ?? 0 ) : ( str_contains( $own_url, '#' ) ? 0 : url_to_postid( $own_url ) ),
 					);
 				}
 			}
@@ -550,16 +554,20 @@ function zhr_okreg_section( $post_id ) {
 			)
 		);
 		$s           = array(
-			'tytul' => get_the_title( $front_page ),
-			'linki' => array_map(
+			'tytul'  => get_the_title( $front_page ),
+			'strona' => 0,
+			'linki'  => array_map(
 				static fn( $p ) => array(
 					'etykieta' => get_the_title( $p ),
 					'url'      => get_permalink( $p ),
+					'id'       => $p->ID,
 					'biezaca'  => $p->ID === $post_id,
 				),
 				$page_list
 			),
 		);
 	}
+	// Visitors do not get links to pages they cannot read or that have no content yet.
+	$s['linki'] = array_values( array_filter( $s['linki'], static fn( $l ) => $l['biezaca'] || ! ( ( $l['id'] && zhr_okreg_page_restricted( $l['id'] ) ) || zhr_okreg_hide_link( $l['url'] ) ) ) );
 	return '' !== $s['tytul'] && array_filter( $s['linki'], static fn( $l ) => ! $l['biezaca'] ) ? $s : null;
 }

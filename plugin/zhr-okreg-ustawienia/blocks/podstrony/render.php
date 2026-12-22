@@ -17,6 +17,8 @@ $zhr_children = $zhr_parent ? get_pages(
 		'sort_column'  => 'menu_order,post_title',
 	)
 ) : array();
+// Visitors: no cards for pages they cannot read or that have no content yet.
+$zhr_children = array_filter( $zhr_children, static fn( $p ) => ! zhr_okreg_page_restricted( $p->ID ) && ! zhr_okreg_hide_link( get_permalink( $p ) ) );
 if ( ! $zhr_children ) {
 	return;
 }

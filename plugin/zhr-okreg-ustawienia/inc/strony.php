@@ -117,7 +117,7 @@ function zhr_okreg_district_page( $slug ) {
 
 /**
  * Theme links to kit pages („/dolacz/”, „/kontakt/#dane”) replaced at render time with the URL of the district page.
- * A footer list item leading to a page the district does not have disappears (instead of a 404 error).
+ * An item of the footer list or of the „popular links” list (404, search) leading to a page the district does not have disappears (instead of a 404 error).
  */
 add_filter(
 	'render_block',
@@ -137,7 +137,7 @@ add_filter(
 			},
 			$html
 		);
-		if ( 'core/list' === ( $block_item['blockName'] ?? '' ) && str_contains( (string) ( $block_item['attrs']['className'] ?? '' ), 'zo-footer__list' ) ) {
+		if ( 'core/list' === ( $block_item['blockName'] ?? '' ) && preg_match( '/zo-footer__list|zo-popular/', (string) ( $block_item['attrs']['className'] ?? '' ) ) ) {
 			$html = preg_replace_callback(
 				'~<li\b[^>]*>.*?</li>~s',
 				static fn( $m ) => preg_match( '~href="/([a-z0-9-]+)/~', $m[0], $s ) && isset( $page_list[ $s[1] ] ) ? '' : $m[0],
@@ -147,6 +147,104 @@ add_filter(
 		return $html;
 	},
 	20,
+	2
+);
+
+/**
+ * Page the current visitor cannot read: with a password or for members only (Ultimate Member).
+ *
+ * @param int $post_id Page.
+ * @return bool
+ */
+function zhr_okreg_page_restricted( $post_id ) {
+	if ( current_user_can( 'edit_post', $post_id ) ) {
+		return false;
+	}
+	$access = function_exists( 'UM' ) && is_callable( array( UM(), 'access' ) ) ? UM()->access() : null;
+	return post_password_required( $post_id ) || ( is_object( $access ) && is_callable( array( $access, 'is_restricted' ) ) && $access->is_restricted( $post_id ) );
+}
+
+/**
+ * Whether the page content is missing: empty, only content gaps, or sample text („Lorem ipsum”, Bootstrap demo).
+ *
+ * @param WP_Post $post Page.
+ * @return bool
+ */
+function zhr_okreg_page_unfinished( $post ) {
+	$content = (string) $post->post_content;
+	if ( preg_match( '/lorem ipsum|collapsible group item/i', $content ) ) {
+		return true;
+	}
+	// A page with its own template, media, a form, a shortcode or a dynamic block has something to show.
+	if ( '' !== (string) get_page_template_slug( $post ) || preg_match( '#<(?:img|iframe|video|audio|form|table)\b|<!-- wp:(?!spacer|separator)[a-z0-9/-]+ (?:\{.*?\} )?/-->#s', $content ) ) {
+		return false;
+	}
+	return '' === trim( str_replace( '&nbsp;', '', preg_replace( '/\[DO [^\[\]]*\]/u', '', wp_strip_all_tags( $content ) ) ) );
+}
+
+/**
+ * Published pages without content: ID => URL path. Kept until any page changes.
+ *
+ * @return array<int, string>
+ */
+function zhr_okreg_unfinished_pages() {
+	$found = get_transient( 'zhr_okreg_unfinished' );
+	if ( ! is_array( $found ) ) {
+		$found = array();
+		$skip  = array( (int) get_option( 'page_on_front' ), (int) get_option( 'page_for_posts' ) );
+		foreach ( get_pages() as $page ) {
+			if ( ! in_array( $page->ID, $skip, true ) && zhr_okreg_page_unfinished( $page ) ) {
+				$found[ $page->ID ] = zhr_okreg_url_path( get_permalink( $page ) );
+			}
+		}
+		set_transient( 'zhr_okreg_unfinished', $found, DAY_IN_SECONDS );
+	}
+	return $found;
+}
+foreach ( array( 'save_post_page', 'deleted_post', 'trashed_post', 'permalink_structure_changed', 'update_option_page_on_front', 'update_option_page_for_posts' ) as $zhr_okreg_hook ) {
+	add_action( $zhr_okreg_hook, static fn() => delete_transient( 'zhr_okreg_unfinished' ), 10, 0 );
+}
+unset( $zhr_okreg_hook );
+
+/** URL path without the trailing slash (with „?page_id=5” for plain permalinks); '' for an address on another site or a part of a page („#…”). */
+function zhr_okreg_url_path( $url ) {
+	$url  = (string) $url;
+	$host = wp_parse_url( $url, PHP_URL_HOST );
+	if ( str_contains( $url, '#' ) || ( $host && wp_parse_url( home_url(), PHP_URL_HOST ) !== $host ) ) {
+		return '';
+	}
+	preg_match( '/(?:^|&)page_id=\d+/', (string) wp_parse_url( $url, PHP_URL_QUERY ), $id );
+	return untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) ) . ( $id ? '?' . ltrim( $id[0], '&' ) : '' );
+}
+
+/**
+ * Whether to leave a link out for this visitor: the page has no content yet. Editors see every link.
+ *
+ * @param string $url Link URL.
+ * @return bool
+ */
+function zhr_okreg_hide_link( $url ) {
+	$path = zhr_okreg_url_path( $url );
+	return '' !== $path && ! current_user_can( 'edit_pages' ) && in_array( $path, zhr_okreg_unfinished_pages(), true );
+}
+
+/** Menu items, buttons, tiles and stand-alone links to a page without content are not shown to visitors. */
+add_filter(
+	'render_block',
+	static function ( $html, $block_item ) {
+		$name = (string) ( $block_item['blockName'] ?? '' );
+		$tile = 'core/group' === $name && str_contains( (string) ( $block_item['attrs']['className'] ?? '' ), 'zo-kafel' ) && ! str_contains( (string) ( $block_item['attrs']['className'] ?? '' ), 'zo-kafle' );
+		if ( ! $tile && ! in_array( $name, array( 'core/navigation-link', 'core/button', 'core/list-item', 'core/paragraph' ), true ) ) {
+			return $html;
+		}
+		if ( ! preg_match( '#<a\b[^>]*\bhref="([^"]+)"[^>]*>(.*?)</a>#s', (string) $html, $m ) ) {
+			return $html;
+		}
+		// A link inside a sentence stays: removing it would change the text.
+		$alone = $tile || trim( wp_strip_all_tags( $html ) ) === trim( wp_strip_all_tags( $m[2] ) );
+		return $alone && zhr_okreg_hide_link( html_entity_decode( $m[1] ) ) ? '' : $html;
+	},
+	30,
 	2
 );
 

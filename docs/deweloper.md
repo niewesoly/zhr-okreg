@@ -201,11 +201,18 @@ the privacy policy draft only when the theme provides the pattern `strona-polity
 Report: `kosz` (titles) in the message after the click.
 
 ### Content gaps
+Visitors never see content gaps: `zhr_okreg_hide_gaps()` (theme, `the_content`, priority 19) removes the smallest element with
+a gap and containers left empty; a complete sentence before the gap and any element with a `mailto:`/`tel:` link stay. Users who
+can edit the page get the highlight below. `zhr_okreg_content_gaps()` lists gaps on the settings screen (`#luki`).
+Links to pages without content (`zhr_okreg_page_unfinished()`, list in the transient `zhr_okreg_unfinished`, cleared on every page
+save) are left out for visitors by `zhr_okreg_hide_link()`: menu, buttons, tiles, stand-alone links, section navigation, sub-page cards.
+
 `zhr_okreg_luki()` (theme, filter `the_content`, priority 20): the text `[DO UZUPEŁNIENIA…]`, `[DO POTWIERDZENIA…]`,
 `[DO WYBORU…]` in `<mark class="zo-luka">`. Text nodes only (`wp_html_split`), not inside `script/style/textarea/title/option/svg`
 and an existing `<mark>`; attributes (e.g. `href`, `title`, `data-label`) unchanged. Style in `theme.css` (5.4:1, no change to line height).
 
 ### Breadcrumb parent
+Without the meta below, the parent is the page of the menu group (`zhr_okreg_section()['strona']`), otherwise the real parent.
 Page meta `_zhr_okreg_rodzic_okruszkow` (page ID; `show_in_rest`, write = `edit_post`), the field „Rodzic w okruszkach”
 in the document panel (`assets/okruszki.js`). `zhr_okreg_rodzic_okruszkow()` accepts only a published page, not the page
 itself, not a descendant, not the front page (otherwise 0 = the real parent). `zhr_okreg_okruszki_podmien()` replaces the ancestors
@@ -265,8 +272,8 @@ Do not use real sheets of any district, neither in tests nor in screenshots.
 | `wp eval-file /bin-zo/testy/test-compat.php` | old names after T449: all 0.12.9 functions and constants exist with the same values, hooks keep the old callback names and priorities, old names return the results recorded on 0.12.9 (`testy/dane/compat-0.12.9.json`; the English classes added in 0.13.1 are removed before comparing) |
 | `wp eval-file /bin-zo/testy/test-strony.php` | starter kit: creation, idempotency, no overwriting, privacy page, `a11y-*` statement, trash only for untouched sample content (IDs 1–3 restored), breadcrumb parent |
 | `wp eval-file …/test-aktualizacji.php przygotuj\|sprawdz` | update N−1 → N from the manifest keeps customisations (install from packages, `ZHR_OKREG_MANIFEST`) |
-| `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | header and menu overlay from the keyboard, axe |
-| `node bin/testy/szerokosc.mjs URL…` | no page is wider than the window at 390 / 768 / 1280 / 1440 px, a collapsed FAQ question is 56 px (longer ones: text + 20 px), welcome buttons on mobile ≥ 48 px; data: `wp eval-file /bin-zo/testy/dane/szeroka-tabela.php` (kit, codes sheet with 5 columns without Google, page `/test-szeroka-tabela/` with wide tables in columns; `… usun` cleans up) — run it for all kit pages and this page |
+| `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | header and menu overlay from the keyboard (every focused element is visible), axe |
+| `node bin/testy/szerokosc.mjs URL…` | no page is wider than the window at 320 / 390 / 768 / 820 / 1024 / 1280 / 1440 px, the KRS number fits its card, a collapsed FAQ question is 56 px (longer ones: text + 20 px), welcome buttons on mobile ≥ 48 px; data: `wp eval-file /bin-zo/testy/dane/szeroka-tabela.php` (kit, codes sheet with 5 columns without Google, page `/test-szeroka-tabela/` with wide tables in columns; `… usun` cleans up) — run it for all kit pages and this page |
 | `node bin/testy/budzet.mjs URL…` | LCP ≤ 2.5 s, CLS 0, transfer ≤ 500 KB, JS ≤ 30 KB, 0 third-party domains |
 | `node bin/testy/regresja.mjs --adresy … --baza … --wyniki …` | visual regression + axe, `--widths` (default 390,1440; keep a baseline with district data outside the repository) |
 | `bin/testy/wyciek.sh ADRES\|- LISTA` | no forbidden strings in published pages, files and the **whole git history**; PATH+term exceptions in `bin/testy/wyciek-dozwolone.txt` (the names of the 16 voivodeships only in `inc/jednostki.php` and `test-jednostki.php`) |

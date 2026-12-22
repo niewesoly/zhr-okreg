@@ -1,14 +1,32 @@
 <!-- wp:template-part {"slug":"header","tagName":"div","className":"zo-header-wrap"} /-->
-<!-- wp:group {"tagName":"main","anchor":"tresc","className":"zo-page","layout":{"type":"constrained"}} -->
-<main id="tresc" class="wp-block-group zo-page"><!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Nie ma takiej strony</h1>
+<!-- wp:group {"tagName":"main","anchor":"tresc","layout":{"type":"default"}} -->
+<main id="tresc" class="wp-block-group"><!-- wp:group {"className":"zo-subhero zo-subhero--plain","backgroundColor":"olive","textColor":"white","layout":{"type":"constrained","contentSize":"var(--zo-szerokosc)"}} -->
+<div class="wp-block-group zo-subhero zo-subhero--plain has-white-color has-olive-background-color has-text-color has-background"><!-- wp:heading {"level":1,"className":"zo-subhero__h1"} -->
+<h1 class="wp-block-heading zo-subhero__h1">Nie ma takiej strony</h1>
 <!-- /wp:heading -->
+<!-- wp:paragraph {"className":"zo-lead"} -->
+<p class="zo-lead">Adres mógł się zmienić albo strona została usunięta.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"zo-page","layout":{"type":"constrained","contentSize":"var(--zo-szerokosc)"}} -->
+<div class="wp-block-group zo-page"><!-- wp:search {"label":"Szukaj w serwisie","buttonText":"Szukaj"} /-->
 <!-- wp:paragraph -->
-<p>Adres mógł się zmienić albo strona została usunięta. Spróbuj wyszukać to, czego szukasz, albo wróć na stronę główną.</p>
+<p>Możesz też przejść do:</p>
 <!-- /wp:paragraph -->
-<!-- wp:search {"label":"Szukaj w serwisie","buttonText":"Szukaj"} /-->
-<!-- wp:paragraph -->
-<p><a href="/">Strona główna</a></p>
-<!-- /wp:paragraph --></main>
+<!-- wp:list {"className":"zo-popular"} -->
+<ul class="wp-block-list zo-popular"><!-- wp:list-item -->
+<li><a href="/">Strona główna</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><a href="/dolacz/">Jak dołączyć</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><a href="/jednostki/">Gromady i drużyny</a></li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><a href="/kontakt/">Kontakt</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list --></div>
+<!-- /wp:group --></main>
 <!-- /wp:group -->
 <!-- wp:template-part {"slug":"footer","tagName":"div"} /-->

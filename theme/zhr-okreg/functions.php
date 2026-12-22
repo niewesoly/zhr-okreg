@@ -159,6 +159,9 @@ add_filter(
 		if ( isset( $items[0]['label'] ) && 'Home' === $items[0]['label'] ) {
 			$items[0]['label'] = __( 'Strona główna', 'zhr-okreg' );
 		}
+		if ( is_search() && '' === trim( get_search_query( false ) ) ) {
+			$items[ array_key_last( $items ) ]['label'] = __( 'Szukaj w serwisie', 'zhr-okreg' );
+		}
 		return $items;
 	}
 );
@@ -195,34 +198,165 @@ add_filter(
 	}
 );
 
+/** Content gap: text the district still has to supply. */
+const ZHR_OKREG_GAP = '/\[(?:DO (?:UZUPEŁNIENIA|POTWIERDZENIA|WYBORU)\b[^\[\]]*|liczba|data|autor zdjęcia)\]/u';
+
 /**
- * Content gaps („[DO UZUPEŁNIENIA…]”, „[DO POTWIERDZENIA…]”, „[DO WYBORU…]”) shown as in the mockups: <mark class="zo-luka zo-placeholder">.
- * Only in text (wp_html_split: tags and comments separately), so attributes and link URLs stay unchanged;
- * skips text in script/style/textarea/title/option/svg and inside an existing <mark>.
+ * Runs a callback on text nodes only (wp_html_split: tags and comments separately, so attributes and link URLs stay unchanged).
+ *
+ * @param string   $html      HTML.
+ * @param callable $callback  fn( text ) => text.
+ * @param string   $skip_tags Elements whose text stays unchanged, „a|b|c”.
+ * @return string
+ */
+function zhr_okreg_map_text( $html, $callback, $skip_tags = 'script|style|textarea|title|option|svg|pre|code' ) {
+	$skip  = '';
+	$parts = wp_html_split( (string) $html );
+	foreach ( $parts as $i => $c ) {
+		if ( '<' === ( $c[0] ?? '' ) ) {
+			if ( preg_match( "#^<(/?)($skip_tags)\\b#i", $c, $m ) && ( '' === $skip || strtolower( $m[2] ) === $skip ) ) {
+				$skip = '/' === $m[1] || str_ends_with( $c, '/>' ) ? '' : strtolower( $m[2] );
+			}
+		} elseif ( '' === $skip ) {
+			$parts[ $i ] = $callback( $c ) ?? $c;
+		}
+	}
+	return implode( '', $parts );
+}
+
+/**
+ * Content gaps are for editors only: a visitor does not see the smallest element with a gap (paragraph, heading, list item,
+ * table row, photo caption), nor a list, details block or heading left without content. An element with an e-mail or phone
+ * link stays (e.g. a child safety contact) and loses only the gap text. So does a complete sentence followed by a note for the
+ * editors: on legal pages, hiding it would silently drop statements such as „częściowo zgodna”.
+ *
+ * @param string $html Content HTML.
+ * @return string
+ */
+function zhr_okreg_hide_gaps( $html ) {
+	if ( ! preg_match( ZHR_OKREG_GAP, (string) $html ) || current_user_can( 'edit_post', (int) get_the_ID() ) ) {
+		return $html;
+	}
+	$gone = '<!--zo-gap-->';
+	$html = zhr_okreg_map_text( $html, static fn( $c ) => preg_replace( '/(?<=[.!?])(?<!fot\.)\s*' . substr( ZHR_OKREG_GAP, 1 ), '', $c ) );
+	foreach ( array( 'figcaption', 'p', 'h[1-6]', 'summary', 'li', 'dd', 'tr' ) as $tag ) {
+		$html = preg_replace_callback(
+			"#<($tag)\\b[^>]*+>(?:[^<]++|<(?!/?\\1\\b))*+</\\1>#u",
+			static function ( $m ) use ( $gone ) {
+				if ( ! preg_match( ZHR_OKREG_GAP, wp_strip_all_tags( $m[0] ) ) ) {
+					return $m[0];
+				}
+				return preg_match( '#href="(?:mailto|tel):#', $m[0] ) ? preg_replace( '/:?\s*' . substr( ZHR_OKREG_GAP, 1 ), '', $m[0] ) : $gone;
+			},
+			$html
+		) ?? $html;
+	}
+	$empty = "(?:\\s|$gone)*$gone(?:\\s|$gone)*";
+	do {
+		$before = $html;
+		// Containers with nothing but gaps; a definition row or details block with only its label; a heading with nothing below it.
+		$html = preg_replace( "#<(ul|ol|dl|tbody|table|figure|div|section|details)\\b[^>]*+>$empty</\\1>#", $gone, $html ) ?? $html;
+		$html = preg_replace( "#<(details|div)\\b[^>]*+>\\s*(?:<summary\\b[^>]*+>(?:[^<]++|<(?!/summary))*+</summary>|<p class=\"[^\"]*zo-dl__dt[^\"]*\">[^<]*+</p>)$empty</\\1>#", $gone, $html ) ?? $html;
+		$html = preg_replace_callback(
+			"#<h([2-6])\\b[^>]*+>(?:[^<]++|<(?!/h\\1))*+</h\\1>$empty(?=</(?:div|section)>|<h([1-6])\\b|$)#",
+			static fn( $m ) => isset( $m[2] ) && $m[2] > $m[1] ? $m[0] : $gone,
+			$html
+		) ?? $html;
+	} while ( $before !== $html );
+	$html = str_replace( $gone, '', $html );
+	// Anything left (text outside the elements above).
+	return zhr_okreg_map_text( $html, static fn( $c ) => preg_replace( ZHR_OKREG_GAP, '', $c ) );
+}
+add_filter( 'the_content', 'zhr_okreg_hide_gaps', 19 );
+
+/**
+ * Content gaps („[DO UZUPEŁNIENIA…]”, „[DO POTWIERDZENIA…]”, „[DO WYBORU…]”, „[liczba]”…) shown to editors as in the mockups:
+ * <mark class="zo-luka zo-placeholder">. Only in text, not in code or inside an existing <mark>.
  *
  * @param string $html Content HTML.
  * @return string
  */
 function zhr_okreg_placeholders( $html ) {
-	if ( ! str_contains( (string) $html, '[DO ' ) ) {
+	if ( ! preg_match( ZHR_OKREG_GAP, (string) $html ) ) {
 		return $html;
 	}
-	$skip  = '';
-	$parts = wp_html_split( $html );
-	foreach ( $parts as $i => $c ) {
-		if ( '<' === ( $c[0] ?? '' ) ) {
-			if ( preg_match( '#^<(/?)(script|style|textarea|title|option|svg|mark)\b#i', $c, $m ) && ( '' === $skip || strtolower( $m[2] ) === $skip ) ) {
-				$skip = '/' === $m[1] || str_ends_with( $c, '/>' ) ? '' : strtolower( $m[2] );
-			}
-			continue;
-		}
-		if ( '' === $skip && str_contains( $c, '[DO ' ) ) {
-			$parts[ $i ] = preg_replace( '/\[DO (?:UZUPEŁNIENIA|POTWIERDZENIA|WYBORU)\b[^\[\]]*\]/u', '<mark class="zo-luka zo-placeholder">$0</mark>', $c );
-		}
-	}
-	return implode( '', $parts );
+	return zhr_okreg_map_text( $html, static fn( $c ) => preg_replace( ZHR_OKREG_GAP, '<mark class="zo-luka zo-placeholder">$0</mark>', $c ), 'script|style|textarea|title|option|svg|mark' );
 }
 add_filter( 'the_content', 'zhr_okreg_luki', 20 );
+
+/**
+ * Polish typography at render time: no line ends with a one-letter word (a, i, o, u, w, z), a postcode stays with its town,
+ * „e-mail” stays on one line, an e-mail address may break after „@”. Text only, not in code, forms or attributes.
+ *
+ * @param string $html HTML.
+ * @return string
+ */
+function zhr_okreg_typography( $html ) {
+	$html = preg_replace( '#(<a\b[^>]*href="mailto:[^>]*>[^<@]*@)(?=[^<])#', '$1<wbr>', (string) $html ) ?? $html;
+	return zhr_okreg_map_text(
+		$html,
+		static fn( $c ) => preg_replace(
+			array( '/(?<![\p{L}\p{N}])([aiouwz])[ \t\r\n]+(?=\S|$)/iu', '/(?<!\d)(\d{2}-\d{3})[ \t\r\n]+(?=\p{Lu})/u', '/(?<![\p{L}\p{N}])e-mail\p{L}*/iu' ),
+			array( "$1\u{A0}", "$1\u{A0}", '<span class="zo-nowrap">$0</span>' ),
+			$c
+		)
+	);
+}
+add_filter( 'the_content', 'zhr_okreg_typography', 30 );
+add_filter( 'render_block_core/template-part', 'zhr_okreg_typography' );
+add_filter( 'render_block_core/post-title', 'zhr_okreg_typography' );
+
+// Embedded documents without a title get one from their address (WCAG 4.1.2).
+add_filter(
+	'the_content',
+	static function ( $html ) {
+		if ( ! str_contains( (string) $html, '<iframe' ) ) {
+			return $html;
+		}
+		$p = new WP_HTML_Tag_Processor( $html );
+		while ( $p->next_tag( 'iframe' ) ) {
+			if ( '' === trim( (string) $p->get_attribute( 'title' ) ) ) {
+				/* translators: %s: adres witryny, z której pochodzi dokument. */
+				$p->set_attribute( 'title', sprintf( __( 'Osadzony dokument: %s', 'zhr-okreg' ), (string) wp_parse_url( (string) $p->get_attribute( 'src' ), PHP_URL_HOST ) ) );
+			}
+		}
+		return $p->get_updated_html();
+	},
+	21
+);
+
+/**
+ * Photo sizes for cropped frames: the browser picks a file by width, but a landscape photo in a portrait frame is scaled to the
+ * frame height, so the needed width is height × photo ratio. Frames: hero, section photos 4:3 and 4:5 (theme.css).
+ * WordPress puts „auto” before the sizes of lazy photos; Chrome would then use the frame width alone, so it is taken off again.
+ */
+add_filter( 'wp_content_img_tag', static fn( $img ) => preg_replace( '/ sizes="auto, (?=max\(100vw, |\(min-width: 1200px\) )/', ' sizes="', (string) $img ) );
+add_filter(
+	'render_block',
+	static function ( $html, $block ) {
+		$class_name = (string) ( $block['attrs']['className'] ?? '' );
+		if ( ! preg_match( '/\bzo-(?:hero|foto--43|foto--45)(?![\w-])/', $class_name, $frame ) || ! preg_match( '/\bwp-image-(\d+)/', (string) $html, $id ) ) {
+			return $html;
+		}
+		$meta = wp_get_attachment_metadata( (int) $id[1] );
+		if ( empty( $meta['width'] ) || empty( $meta['height'] ) ) {
+			return $html;
+		}
+		$ratio = $meta['width'] / $meta['height'];
+		$sizes = array(
+			'zo-hero'     => sprintf( 'max(100vw, %dpx)', ceil( 520 * $ratio ) ),
+			'zo-foto--43' => sprintf( '(min-width: 1200px) %1$dpx, %2$dvw', ceil( 640 * max( 1, $ratio * 3 / 4 ) ), ceil( 100 * max( 1, $ratio * 3 / 4 ) ) ),
+			'zo-foto--45' => sprintf( '(min-width: 1200px) %1$dpx, %2$dvw', ceil( 640 * max( 1, $ratio ) ), ceil( 100 * max( 1, $ratio * 9 / 16 ) ) ),
+		)[ $frame[0] ];
+		$p     = new WP_HTML_Tag_Processor( (string) $html );
+		if ( $p->next_tag( 'img' ) ) {
+			$p->set_attribute( 'sizes', $sizes );
+		}
+		return $p->get_updated_html();
+	},
+	10,
+	2
+);
 
 // Links opening in a new tab: a description for screen readers when missing (CSS adds the ↗ icon). Also in menus and plugin blocks.
 add_filter(
@@ -318,8 +452,8 @@ add_filter(
 );
 
 /**
- * The „Aktualizacja: …” line is hidden on the Kontakt, Kalendarz and Dla instruktorów pages (as in the mockup, P3, P6). It stays on
- * other pages, including the accessibility statement, where the date is required.
+ * The „Aktualizacja: …” line only where the date matters: documents (template „Dokument”, including the accessibility statement,
+ * where it is required), fees and 1,5%. Elsewhere an old date only suggests an abandoned page.
  */
 add_filter(
 	'render_block_core/group',
@@ -327,16 +461,124 @@ add_filter(
 		if ( ! str_contains( (string) ( $block_item['attrs']['className'] ?? '' ), 'zo-aktualizacja' ) || ! is_page() ) {
 			return $html;
 		}
-		$id = get_queried_object_id();
-		if ( 'template-contact' === get_page_template_slug( $id ) ) {
-			return '';
+		if ( ! str_contains( (string) $html, '<time' ) ) {
+			return ''; // Not edited since publication: WordPress prints no date, so no bare label either.
 		}
-		foreach ( array( 'kontakt', 'kalendarz', 'dla-instruktorow' ) as $slug ) {
+		$id = get_queried_object_id();
+		if ( 'page-dokument' === get_page_template_slug( $id ) || preg_match( '/skladki|dokumenty/', (string) get_post_field( 'post_name', $id ) ) ) {
+			return $html;
+		}
+		foreach ( array( 'skladki', 'dokumenty', '1-5procent', 'bezpieczenstwo-dzieci', 'polityka-prywatnosci', 'deklaracja-dostepnosci' ) as $slug ) {
 			if ( function_exists( 'zhr_okreg_strona_okregu' ) && zhr_okreg_strona_okregu( $slug ) === $id ) {
-				return '';
+				return $html;
 			}
 		}
-		return $html;
+		return '';
+	},
+	10,
+	2
+);
+
+// ---------- Search results ----------
+
+// An empty search lists nothing (WordPress would list the whole site).
+add_action(
+	'pre_get_posts',
+	static function ( $query ) {
+		if ( ! is_admin() && $query->is_main_query() && $query->is_search() && '' === trim( (string) $query->get( 's' ) ) ) {
+			$query->set( 'post__in', array( 0 ) );
+		}
+	}
+);
+
+/**
+ * Result extract: the page intro, otherwise its first full sentence (no tables, menus or text for screen readers).
+ *
+ * @param WP_Post $post Result.
+ * @return string Text.
+ */
+function zhr_okreg_search_extract( $post ) {
+	if ( '' !== trim( $post->post_excerpt ) ) {
+		return wp_strip_all_tags( $post->post_excerpt );
+	}
+	$text  = preg_replace( '#<(table|script|style|figure|h[1-6])\b.*?</\1>#is', '', strip_shortcodes( excerpt_remove_blocks( $post->post_content ) ) );
+	$first = '';
+	foreach ( preg_split( '#</p>|</li>|\n\s*\n#i', (string) $text ) as $part ) {
+		$part = trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( $part ), ENT_QUOTES, 'UTF-8' ) ) );
+		if ( mb_strlen( preg_replace( '/[^\p{L}]/u', '', $part ) ) < 40 || preg_match( ZHR_OKREG_GAP, $part ) ) {
+			continue; // Labels, numbers, gaps.
+		}
+		if ( preg_match( '/[.!?]/', $part ) ) {
+			return wp_trim_words( $part, 40, '…' );
+		}
+		$first = '' === $first ? $part : $first;
+	}
+	return wp_trim_words( $first, 40, '…' );
+}
+
+add_filter(
+	'render_block_core/post-excerpt',
+	static function ( $html, $block, $instance ) {
+		$post = is_search() ? get_post( (int) ( $instance->context['postId'] ?? 0 ) ) : null;
+		if ( ! $post ) {
+			return $html;
+		}
+		if ( post_password_required( $post ) || ( function_exists( 'zhr_okreg_page_restricted' ) && zhr_okreg_page_restricted( $post->ID ) ) ) {
+			return ''; // Members only: nothing from the content.
+		}
+		$text = zhr_okreg_search_extract( $post );
+		return '' === $text ? '' : '<div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">' . zhr_okreg_typography( esc_html( $text ) ) . '</p></div>';
+	},
+	10,
+	3
+);
+
+// Section path above the result title: two pages with the same name can be told apart.
+add_filter(
+	'render_block_core/post-title',
+	static function ( $html, $block, $instance ) {
+		$id = is_search() ? (int) ( $instance->context['postId'] ?? 0 ) : 0;
+		if ( ! $id ) {
+			return $html;
+		}
+		$parent = function_exists( 'zhr_okreg_breadcrumb_parent' ) ? zhr_okreg_breadcrumb_parent( $id ) : 0;
+		$trail  = $parent ? array_merge( array( $parent ), get_post_ancestors( $parent ) ) : get_post_ancestors( $id );
+		$path   = 'page' === get_post_type( $id ) ? array_map( 'get_the_title', array_reverse( $trail ) ) : array( __( 'Aktualności', 'zhr-okreg' ) );
+		return '<p class="zo-results__path">' . esc_html( implode( ' › ', array_merge( array( __( 'Strona główna', 'zhr-okreg' ) ), array_map( 'wp_strip_all_tags', $path ) ) ) ) . '</p>' . $html;
+	},
+	10,
+	3
+);
+
+// Title and number of results; without a search phrase only an invitation to type one.
+add_filter(
+	'render_block_core/query-title',
+	static function ( $html, $block ) {
+		if ( ! is_search() || 'search' !== ( $block['attrs']['type'] ?? '' ) ) {
+			return $html;
+		}
+		$phrase = trim( get_search_query( false ) );
+		/* translators: %s: szukane słowa. */
+		$title = '' === $phrase ? __( 'Szukaj w serwisie', 'zhr-okreg' ) : sprintf( __( 'Wyniki wyszukiwania: „%s”', 'zhr-okreg' ), $phrase );
+		return preg_replace_callback( '#(<h1\b[^>]*>).*?(</h1>)#s', static fn( $m ) => $m[1] . esc_html( $title ) . $m[2], (string) $html, 1 );
+	},
+	10,
+	2
+);
+add_filter(
+	'render_block_core/paragraph',
+	static function ( $html, $block ) {
+		$class_name = (string) ( $block['attrs']['className'] ?? '' );
+		if ( ! is_search() || ! str_contains( $class_name, 'zo-results__' ) ) {
+			return $html;
+		}
+		$phrase = trim( get_search_query( false ) );
+		if ( str_contains( $class_name, 'zo-results__count' ) ) {
+			$found = (int) $GLOBALS['wp_query']->found_posts;
+			/* translators: %d: liczba wyników. */
+			return $found ? '<p class="zo-results__count wp-block-paragraph">' . esc_html( sprintf( __( 'Liczba wyników: %d', 'zhr-okreg' ), $found ) ) . '</p>' : '';
+		}
+		return '' === $phrase && str_contains( $class_name, 'zo-results__none' ) ? '<p class="zo-results__none wp-block-paragraph">' . esc_html__( 'Wpisz, czego szukasz, albo skorzystaj z odnośników.', 'zhr-okreg' ) . '</p>' : $html;
 	},
 	10,
 	2
