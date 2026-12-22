@@ -15,7 +15,7 @@ Szukanie po miejscowości, kody 1,5% i kalendarz (audyt T465, zadanie T466).
 - **Kody do 1,5%: wyszukiwarka i przycisk „Kopiuj”.** Lista ułożona według nazw, bez pustych wierszy. Arkusz z innymi
   nagłówkami kolumn wygląda jak dotąd.
 - **Najbliższe wydarzenia z kalendarza** na stronie Kalendarz i w sekcji strony głównej: nazwa, data, godzina, miejsce. Lista
-  pobiera się w tle raz na godzinę; opisy, linki do rozmów i zaproszone osoby nie są pobierane na stronę.
+  pobiera się w tle raz na godzinę; opisów, linków do rozmów i zaproszonych osób strona nie zapisuje ani nie pokazuje.
   **Uwaga:** na istniejącej stronie głównej dodaj blok „Kalendarz okręgu” z opcją „Tylko listę wydarzeń”.
 
 ### Zmienione
