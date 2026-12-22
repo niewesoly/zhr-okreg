@@ -428,10 +428,10 @@ try {
 			'file'   => 'test-m9.jpg',
 		)
 	);
-	$photo = static fn( $frame ) => do_blocks( '<!-- wp:image {"id":' . $photo_id . ',"className":"' . $frame . '"} --><figure class="wp-block-image ' . $frame . '"><img src="x.jpg" alt="" class="wp-image-' . $photo_id . '"/></figure><!-- /wp:image -->' );
+	$photo   = static fn( $frame ) => do_blocks( '<!-- wp:image {"id":' . $photo_id . ',"className":"' . $frame . '"} --><figure class="wp-block-image ' . $frame . '"><img src="x.jpg" alt="" class="wp-image-' . $photo_id . '"/></figure><!-- /wp:image -->' );
 	$ok( str_contains( $photo( 'zo-foto zo-foto--45' ), 'sizes="(min-width: 1200px) 960px, 100vw"' ) && ! str_contains( $photo( 'inne' ), 'sizes=' ), 'cropped photo: sizes from the frame height' );
-	$tag   = static fn( $sizes ) => apply_filters( 'wp_content_img_tag', '<img src="x.jpg" sizes="' . $sizes . '">', 'the_content', 0 );
-	$ok( str_contains( $tag( 'auto, (min-width: 1200px) 960px, 100vw' ), 'sizes="(min-width' ) && str_contains( $tag( 'auto, (max-width: 300px) 100vw, 300px' ), 'sizes="auto, ' ), 'cropped photo: no „auto”, other photos keep it' );
+	$img_tag = static fn( $sizes ) => apply_filters( 'wp_content_img_tag', '<img src="x.jpg" sizes="' . $sizes . '">', 'the_content', 0 );
+	$ok( str_contains( $img_tag( 'auto, (min-width: 1200px) 960px, 100vw' ), 'sizes="(min-width' ) && str_contains( $img_tag( 'auto, (max-width: 300px) 100vw, 300px' ), 'sizes="auto, ' ), 'cropped photo: no „auto”, other photos keep it' );
 
 	// Age table from the starter kit: caption for screen readers only (T4); other captions visible.
 	$age_table = static fn( $caption ) => do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>a</td></tr></tbody></table><figcaption class="wp-element-caption">' . $caption . '</figcaption></figure><!-- /wp:table -->' );
