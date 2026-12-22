@@ -328,7 +328,9 @@ add_filter(
 /**
  * Photo sizes for cropped frames: the browser picks a file by width, but a landscape photo in a portrait frame is scaled to the
  * frame height, so the needed width is height × photo ratio. Frames: hero, section photos 4:3 and 4:5 (theme.css).
+ * WordPress puts „auto” before the sizes of lazy photos; Chrome would then use the frame width alone, so it is taken off again.
  */
+add_filter( 'wp_content_img_tag', static fn( $img ) => preg_replace( '/ sizes="auto, (?=max\(100vw, |\(min-width: 1200px\) )/', ' sizes="', (string) $img ) );
 add_filter(
 	'render_block',
 	static function ( $html, $block ) {

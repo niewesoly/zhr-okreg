@@ -411,6 +411,28 @@ try {
 
 	$ok( '' === trim( $updated_no_date ), 'header: no bare „Aktualizacja:” label without a date' );
 
+	// Cropped photo frames: file width from frame height × photo ratio, without „auto” (M9); other photos unchanged.
+	$photo_id    = wp_insert_attachment(
+		array(
+			'post_mime_type' => 'image/jpeg',
+			'post_title'     => 'Test',
+		),
+		'test-m9.jpg'
+	);
+	$page_list[] = $photo_id;
+	wp_update_attachment_metadata(
+		$photo_id,
+		array(
+			'width'  => 2400,
+			'height' => 1600,
+			'file'   => 'test-m9.jpg',
+		)
+	);
+	$photo = static fn( $frame ) => do_blocks( '<!-- wp:image {"id":' . $photo_id . ',"className":"' . $frame . '"} --><figure class="wp-block-image ' . $frame . '"><img src="x.jpg" alt="" class="wp-image-' . $photo_id . '"/></figure><!-- /wp:image -->' );
+	$ok( str_contains( $photo( 'zo-foto zo-foto--45' ), 'sizes="(min-width: 1200px) 960px, 100vw"' ) && ! str_contains( $photo( 'inne' ), 'sizes=' ), 'cropped photo: sizes from the frame height' );
+	$tag   = static fn( $sizes ) => apply_filters( 'wp_content_img_tag', '<img src="x.jpg" sizes="' . $sizes . '">', 'the_content', 0 );
+	$ok( str_contains( $tag( 'auto, (min-width: 1200px) 960px, 100vw' ), 'sizes="(min-width' ) && str_contains( $tag( 'auto, (max-width: 300px) 100vw, 300px' ), 'sizes="auto, ' ), 'cropped photo: no „auto”, other photos keep it' );
+
 	// Age table from the starter kit: caption for screen readers only (T4); other captions visible.
 	$age_table = static fn( $caption ) => do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>a</td></tr></tbody></table><figcaption class="wp-element-caption">' . $caption . '</figcaption></figure><!-- /wp:table -->' );
 	$ok( str_contains( $age_table( 'Rodzaje jednostek według wieku' ), 'wp-element-caption screen-reader-text' ) && ! str_contains( $age_table( 'Kody jednostek' ), 'screen-reader-text' ), 'age table: caption visually hidden, other captions unchanged' );

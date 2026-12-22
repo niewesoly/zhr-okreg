@@ -23,7 +23,7 @@ Poprawki po audycie wyglądu i obsługi strony (T465, zadanie T466).
 - Kafle na najwęższych telefonach w jednej kolumnie; listy plików na całą szerokość ramki; zdjęcia osób w jednakowych ramkach.
 - Lupa na wysokości menu, ikona w polu wyszukiwania, strzałki podmenu przy swoich nazwach, kolejność klawisza Tab na telefonie.
 - Telefony, kody pocztowe i słowo „e-mail” nie dzielą się między linie; linie nie kończą się na „w”, „z”, „i”, „o”, „a”, „u”.
-- Zdjęcia w wysokich ramkach są wczytywane w wystarczającym rozmiarze.
+- Zdjęcia w wysokich ramkach są wczytywane w wystarczającym rozmiarze (wcześniej bywały nieostre).
 
 ### Zmienione
 - Wyniki wyszukiwania: ścieżka do strony, krótki wyciąg z treści, liczba wyników; puste pole nie wypisuje już całej strony.
