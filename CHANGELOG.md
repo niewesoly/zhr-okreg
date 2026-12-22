@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Nieopublikowane]
 
+## [0.14.1] – 2026-12-22
+
+### Poprawione
+- Lista kodów do 1,5% mieści się na telefonie także przy długich kodach (w 0.14.0 strona dawała się przesuwać w bok).
+
 ## [0.14.0] – 2026-12-22
 
 Szukanie po miejscowości, kody 1,5% i kalendarz (audyt T465, zadanie T466).

@@ -619,7 +619,7 @@ ol.is-style-kroki { --zo-kroki-odstep: var(--wp--preset--spacing--50); counter-r
 .zo-codes__copy .zo-kopiuj__wartosc { font-weight: 700; color: var(--wp--preset--color--heading); }
 .zo-codes__button { min-height: var(--zo-tap); padding: 0 1rem; border: 1px solid var(--wp--preset--color--moss); border-radius: var(--wp--custom--radius--pill); background: transparent; color: var(--wp--preset--color--moss); font: 600 var(--wp--preset--font-size--sm)/1.3 var(--wp--preset--font-family--head); cursor: pointer; }
 .zo-codes__button:hover { background: var(--wp--preset--color--n-50); }
-@media (max-width: 36em) { .zo-codes__copy { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 48em) { .zo-codes__copy { flex-direction: column; align-items: flex-start; } .zo-codes__table { table-layout: fixed; } .zo-codes__table :is(td, thead th + th) { width: 50%; white-space: normal; } .zo-codes__table :is(th, td) { overflow-wrap: anywhere; } }
 .zo-codes__other { display: block; font-size: var(--wp--preset--font-size--sm); color: var(--wp--preset--color--muted); }
 :is(.zo-arkusz__status, .zo-arkusz__stan) { font-size: var(--wp--preset--font-size--sm); color: var(--wp--preset--color--muted); }
 @media (max-width: 767.98px) {

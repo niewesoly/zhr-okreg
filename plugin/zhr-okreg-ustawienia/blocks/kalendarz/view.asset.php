@@ -7,5 +7,5 @@
 
 return array(
 	'dependencies' => array(),
-	'version'      => '0.14.0',
+	'version'      => '0.14.1',
 );
