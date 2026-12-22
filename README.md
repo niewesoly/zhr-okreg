@@ -1,6 +1,6 @@
 # ZHR Okręg — WordPress theme for ZHR districts
 
-Version: 0.14.1
+Version: 0.14.2
 
 > The slug `zhr-okreg` (theme directory, plugin `zhr-okreg-ustawienia`, prefixes) is **final**. The display name and the palette are **provisional** — to be agreed with ZHR headquarters before sharing with other districts.
 
