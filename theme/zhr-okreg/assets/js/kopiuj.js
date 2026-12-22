@@ -23,11 +23,11 @@
 			b.dataset.tekst ||= b.textContent;
 			b.style.minWidth = b.offsetWidth + 'px';
 			b.textContent = 'Skopiowano ✓';
-			b.classList.add( 'is-skopiowano' );
+			b.classList.add( 'is-skopiowano', 'is-copied' );
 			clearTimeout( b.zoCzas );
 			b.zoCzas = setTimeout( () => {
 				b.textContent = b.dataset.tekst;
-				b.classList.remove( 'is-skopiowano' );
+				b.classList.remove( 'is-skopiowano', 'is-copied' );
 			}, 2000 );
 		} catch {
 			message.textContent = 'Nie udało się skopiować. Zaznacz numer i skopiuj ręcznie.';

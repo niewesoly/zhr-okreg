@@ -7,18 +7,18 @@
 		}
 		return n % 10 >= 2 && n % 10 <= 4 && ( n % 100 < 12 || n % 100 > 14 ) ? 'jednostki' : 'jednostek';
 	};
-	document.querySelectorAll( '.zo-jednostki' ).forEach( ( block ) => {
-		const bar = block.querySelector( '.zo-jednostki__pasek' );
+	document.querySelectorAll( ':is(.zo-units, .zo-jednostki)' ).forEach( ( block ) => {
+		const bar = block.querySelector( ':is(.zo-units__bar, .zo-jednostki__pasek)' );
 		if ( ! bar ) {
 			return;
 		}
 		const q = bar.querySelector( 'input' );
-		const clear = bar.querySelector( '.zo-jednostki__czysc' );
-		const result = block.querySelector( '.zo-jednostki__wynik' );
-		const emptyNote = block.querySelector( '.zo-jednostki__pusto' );
+		const clear = bar.querySelector( ':is(.zo-units__clear, .zo-jednostki__czysc)' );
+		const result = block.querySelector( ':is(.zo-units__result, .zo-jednostki__wynik)' );
+		const emptyNote = block.querySelector( ':is(.zo-units__empty, .zo-jednostki__pusto)' );
 		const buttons = [ ...bar.querySelectorAll( 'button[data-typ]' ) ];
-		const groups = [ ...block.querySelectorAll( '.zo-jednostki__grupa' ) ];
-		const cards = [ ...block.querySelectorAll( '.zo-jednostka' ) ].map( ( li ) => [ li, norm( li.dataset.szukaj || '' ), li.closest( '.zo-jednostki__grupa' ).dataset.typ ] );
+		const groups = [ ...block.querySelectorAll( ':is(.zo-units__group, .zo-jednostki__grupa)' ) ];
+		const cards = [ ...block.querySelectorAll( ':is(.zo-unit, .zo-jednostka)' ) ].map( ( li ) => [ li, norm( li.dataset.szukaj || '' ), li.closest( ':is(.zo-units__group, .zo-jednostki__grupa)' ).dataset.typ ] );
 		let kind = '';
 		let timer;
 
@@ -33,13 +33,13 @@
 				visible += ! li.hidden;
 			}
 			for ( const g of groups ) {
-				const n = g.querySelectorAll( '.zo-jednostka:not([hidden])' ).length;
+				const n = g.querySelectorAll( ':is(.zo-unit, .zo-jednostka):not([hidden])' ).length;
 				g.hidden = 0 === n;
-				g.querySelector( '.zo-jednostki__ile' ).textContent = n;
+				g.querySelector( ':is(.zo-units__count, .zo-jednostki__ile)' ).textContent = n;
 			}
 			// Counts on buttons: how many units of each type match the typed text.
 			for ( const b of buttons ) {
-				b.querySelector( '.zo-jednostki__ile' ).textContent = b.dataset.typ ? matching[ b.dataset.typ ] || 0 : Object.values( matching ).reduce( ( a, n ) => a + n, 0 );
+				b.querySelector( ':is(.zo-units__count, .zo-jednostki__ile)' ).textContent = b.dataset.typ ? matching[ b.dataset.typ ] || 0 : Object.values( matching ).reduce( ( a, n ) => a + n, 0 );
 			}
 			clear.hidden = '' === q.value;
 			emptyNote.hidden = visible > 0;
@@ -71,7 +71,7 @@
 				filter( true );
 			} );
 		}
-		block.querySelector( '.zo-jednostki__rodzaje' )?.setAttribute( 'hidden', '' );
+		block.querySelector( ':is(.zo-units__type-nav, .zo-jednostki__rodzaje)' )?.setAttribute( 'hidden', '' );
 		bar.hidden = false;
 		filter( false );
 	} );
