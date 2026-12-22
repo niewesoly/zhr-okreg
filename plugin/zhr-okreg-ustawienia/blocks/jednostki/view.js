@@ -20,7 +20,7 @@
 		const buttons = [ ...bar.querySelectorAll( 'button[data-typ]' ) ];
 		const groups = [ ...block.querySelectorAll( ':is(.zo-units__group, .zo-jednostki__grupa)' ) ];
 		const cards = [ ...block.querySelectorAll( ':is(.zo-unit, .zo-jednostka)' ) ].map( ( li ) => [ li, norm( li.dataset.szukaj || '' ), li.closest( ':is(.zo-units__group, .zo-jednostki__grupa)' ).dataset.typ ] );
-		const byId = new Map( cards.map( ( [ li ] ) => [ li.dataset.id, li ] ) );
+		const byId = new Map( cards.map( ( card ) => [ card[ 0 ].dataset.id, card ] ) );
 		const towns = Object.entries( JSON.parse( block.dataset.nearest || '{}' ) ).map( ( [ town, near ] ) => [ norm( town ), town, near ] );
 		let kind = '';
 		let timer;
@@ -36,12 +36,17 @@
 				li.hidden = ! matches || ( '' !== kind && kind !== unitType );
 				visible += ! li.hidden;
 			}
-			// A town without a unit: its three nearest units, whatever the type.
+			// A town without a unit: its three nearest units, counted and filtered by type like any other match.
 			const town = typed.length > 2 && ! Object.values( matching ).some( Boolean ) && ( towns.find( ( t ) => t[ 0 ] === typed ) || towns.find( ( t ) => t[ 0 ].startsWith( typed ) ) );
-			const near = town ? town[ 2 ].filter( ( [ id ] ) => byId.has( id ) ) : [];
-			for ( const [ id ] of near ) {
-				byId.get( id ).hidden = false;
-				visible++;
+			const near = [];
+			for ( const place of town ? town[ 2 ].filter( ( [ id ] ) => byId.has( id ) ) : [] ) {
+				const [ li, , unitType ] = byId.get( place[ 0 ] );
+				matching[ unitType ]++;
+				if ( '' === kind || kind === unitType ) {
+					li.hidden = false;
+					visible++;
+					near.push( place );
+				}
 			}
 			block.classList.toggle( 'is-filtered', '' !== typed || '' !== kind );
 			for ( const g of groups ) {
