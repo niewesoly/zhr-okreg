@@ -20,6 +20,7 @@
 <!-- wp:paragraph -->
 <p><?php esc_html_e( 'Biwaki, obozy, kursy i zbiórki okręgu i chorągwi są w jednym Kalendarzu Google.', 'zhr-okreg' ); ?></p>
 <!-- /wp:paragraph -->
+<!-- wp:zhr-okreg/kalendarz {"ile":3,"tylkoLista":true} /-->
 <!-- wp:buttons -->
 <div class="wp-block-buttons"><!-- wp:button -->
 <div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( home_url( '/kalendarz/' ) ); ?>"><?php esc_html_e( 'Kalendarz okręgu', 'zhr-okreg' ); ?></a></div>

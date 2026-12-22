@@ -2,11 +2,15 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "zhr-okreg/kalendarz",
-	"title": "Kalendarz Google (po kliknięciu)",
+	"title": "Kalendarz okręgu",
 	"category": "widgets",
-	"description": "Kalendarz z Ustawień okręgu. Wczytuje się z Google dopiero po kliknięciu przycisku — bez plików cookies wcześniej.",
+	"description": "Najbliższe wydarzenia z kalendarza podanego w Ustawieniach okręgu. Pełny kalendarz wczytuje się z Google dopiero po kliknięciu — bez plików cookies wcześniej.",
 	"keywords": [ "kalendarz", "google", "wydarzenia" ],
 	"textdomain": "zhr-okreg",
+	"attributes": {
+		"ile": { "type": "integer", "default": 5 },
+		"tylkoLista": { "type": "boolean", "default": false }
+	},
 	"supports": { "html": false },
 	"editorScript": "zhr-okreg-bloki-edytor",
 	"viewScript": "file:./view.js",

@@ -26,6 +26,7 @@ require __DIR__ . '/inc/powiazania.php';
 require __DIR__ . '/inc/bezpieczenstwo.php';
 require __DIR__ . '/inc/bloki.php';
 require __DIR__ . '/inc/jednostki.php';
+require __DIR__ . '/inc/kalendarz.php';
 require __DIR__ . '/inc/strony.php';
 require __DIR__ . '/inc/okruszki.php';
 require __DIR__ . '/inc/seo.php';
@@ -38,5 +39,6 @@ register_deactivation_hook(
 	static function () {
 		wp_clear_scheduled_hook( ZHR_OKREG_REGISTRY_CRON );
 		wp_clear_scheduled_hook( ZHR_OKREG_PROFILES_CRON );
+		wp_clear_scheduled_hook( ZHR_OKREG_CALENDAR_CRON );
 	}
 );

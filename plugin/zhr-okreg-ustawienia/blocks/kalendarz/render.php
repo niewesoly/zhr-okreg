@@ -1,8 +1,9 @@
 <?php
 /**
- * Block „Kalendarz Google (po kliknięciu)”.
+ * Block „Kalendarz okręgu”: next events (saved copy) and the Google calendar after a click.
  *
  * @package zhr-okreg-ustawienia
+ * @var array $attributes Block attributes.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -17,8 +18,21 @@ if ( '' === $zhr_src ) { // URL entered but cannot be embedded: guest — a neut
 	echo '<p>' . esc_html( 'Kalendarz jest chwilowo niedostępny.' ) . '</p>' . zhr_okreg_admin_hint( zhr_okreg_google_error( 'kalendarz_url', $zhr_address ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*.
 	return;
 }
+$zhr_events = zhr_okreg_events_list( max( 1, min( 20, (int) ( $attributes['ile'] ?? 5 ) ) ) );
+$zhr_hint   = zhr_okreg_admin_hint( (string) ( get_option( 'zhr_okreg_events', array() )['blad'] ?? '' ) );
+if ( ! empty( $attributes['tylkoLista'] ) ) {
+	if ( '' !== $zhr_events . $zhr_hint ) {
+		echo '<div ' . get_block_wrapper_attributes() . '>' . $zhr_events . $zhr_hint . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*.
+	}
+	return;
+}
 ?>
 <div <?php echo get_block_wrapper_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- funkcja rdzenia zwraca bezpieczne atrybuty. ?>>
+	<?php if ( '' !== $zhr_events ) : ?>
+		<h2 class="wp-block-heading">Najbliższe wydarzenia</h2>
+		<?php echo $zhr_events; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*. ?>
+	<?php endif; ?>
+	<?php echo $zhr_hint; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*. ?>
 	<section class="zo-kalendarz zo-calendar" aria-label="<?php echo esc_attr( 'Kalendarz Google na tej stronie' ); ?>">
 		<button type="button" class="wp-element-button zo-kalendarz__pokaz zo-calendar__show" data-src="<?php echo esc_url( $zhr_src ); ?>" data-title="<?php echo esc_attr( 'Kalendarz – ' . get_bloginfo( 'name' ) . ' (Google)' ); ?>">Pokaż kalendarz z Google</button>
 		<p>Kalendarz wczytuje się z Google dopiero po kliknięciu. Google może przy tym zapisać swoje pliki cookies.</p>

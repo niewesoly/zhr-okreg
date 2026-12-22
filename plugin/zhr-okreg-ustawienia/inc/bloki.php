@@ -203,7 +203,7 @@ function zhr_okreg_sheet_data( $address ) {
 }
 
 /**
- * „Odśwież teraz”: deletes the cache of the sheets from the settings and fetches them again (the fallback copy stays in case Google fails).
+ * „Odśwież teraz”: deletes the cache of the sheets from the settings and fetches them and the calendar again (the fallback copy stays in case Google fails).
  *
  * @return array<string, string> Field label => result.
  */
@@ -225,6 +225,11 @@ function zhr_okreg_sheet_refresh() {
 		} else {
 			$result[ zhr_okreg_fields()[ $k ][0] ] = ( $data ? 'pokazujemy ostatnią kopię z ' . wp_date( 'j.m.Y, H:i', $data['czas'] ) . '. ' : '' ) . $error_text;
 		}
+	}
+	if ( '' !== (string) ( zhr_okreg_settings()['kalendarz_url'] ?? '' ) ) {
+		zhr_okreg_calendar_fetch();
+		$saved = (array) get_option( 'zhr_okreg_events', array() );
+		$result[ zhr_okreg_fields()['kalendarz_url'][0] ] = '' === ( $saved['blad'] ?? '' ) ? sprintf( 'pobrano, najbliższych wydarzeń: %d.', count( $saved['wydarzenia'] ?? array() ) ) : $saved['blad'];
 	}
 	return $result;
 }
