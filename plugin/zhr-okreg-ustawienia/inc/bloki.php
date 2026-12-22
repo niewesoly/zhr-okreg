@@ -487,9 +487,10 @@ function zhr_okreg_section( $post_id ) {
 		return null;
 	}
 	$here = untrailingslashit( (string) wp_parse_url( (string) get_permalink( $post_id ), PHP_URL_PATH ) );
+	// Plain permalinks („?page_id=5”) have no path: match by ID only.
 	// A link with an anchor (e.g. „/dla-instruktorow/#dokumenty”) leads to a part of a page, so it is not the current page.
 	$has_id = static fn( $a ) => ! str_contains( (string) ( $a['url'] ?? '' ), '#' ) && ( ( (int) ( $a['id'] ?? 0 ) === $post_id && 'post-type' === ( $a['kind'] ?? 'post-type' ) )
-		|| ( '' !== (string) ( $a['url'] ?? '' ) && untrailingslashit( (string) wp_parse_url( (string) $a['url'], PHP_URL_PATH ) ) === $here ) );
+		|| ( '' !== $here && '' !== (string) ( $a['url'] ?? '' ) && untrailingslashit( (string) wp_parse_url( (string) $a['url'], PHP_URL_PATH ) ) === $here ) );
 	$menu   = get_posts(
 		array(
 			'post_type'   => 'wp_navigation',

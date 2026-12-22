@@ -206,11 +206,15 @@ foreach ( array( 'save_post_page', 'deleted_post', 'trashed_post', 'permalink_st
 }
 unset( $zhr_okreg_hook );
 
-/** URL path without the trailing slash; '' for an address on another site or a part of a page („#…”). */
+/** URL path without the trailing slash (with „?page_id=5” for plain permalinks); '' for an address on another site or a part of a page („#…”). */
 function zhr_okreg_url_path( $url ) {
 	$url  = (string) $url;
 	$host = wp_parse_url( $url, PHP_URL_HOST );
-	return str_contains( $url, '#' ) || ( $host && wp_parse_url( home_url(), PHP_URL_HOST ) !== $host ) ? '' : untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+	if ( str_contains( $url, '#' ) || ( $host && wp_parse_url( home_url(), PHP_URL_HOST ) !== $host ) ) {
+		return '';
+	}
+	preg_match( '/(?:^|&)page_id=\d+/', (string) wp_parse_url( $url, PHP_URL_QUERY ), $id );
+	return untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) ) . ( $id ? '?' . ltrim( $id[0], '&' ) : '' );
 }
 
 /**
