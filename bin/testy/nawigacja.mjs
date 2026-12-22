@@ -55,6 +55,11 @@ if (mobileMode) {
   // reopen for axe
   for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); await sleep(500);
 } else {
+  // Closed header: every element reached with Tab is visible (T465 B2: links of nested menu groups took focus while hidden).
+  await ev(`document.activeElement.blur();true`);
+  const hidden = [];
+  for (let i = 0; i < 60; i++) { await key('Tab'); const s = await ev(`(()=>{const a=document.activeElement;if(!a.closest('header'))return a===document.body||!a.classList.contains('skip-link')?'end':'';return a.checkVisibility({opacityProperty:true,visibilityProperty:true})?'':(a.textContent||a.tagName).trim().slice(0,30)})()`); if (s === 'end') break; if (s) hidden.push(s); }
+  out.hiddenFocus = hidden;
   out.desktop = await ev(`JSON.stringify([...document.querySelectorAll('header .wp-block-navigation-submenu__toggle')].map(b=>({name:(b.getAttribute('aria-label')||b.textContent).trim(),expanded:b.getAttribute('aria-expanded')})))`);
   await ev(`document.querySelector('header .wp-block-navigation-submenu__toggle').focus();true`); await key('Enter'); await sleep(250);
   out.desktopAfterEnter = await ev(`document.querySelector('header .wp-block-navigation-submenu__toggle').getAttribute('aria-expanded')`);
@@ -66,3 +71,4 @@ if (AXE) { await ev(`new Promise((r,j)=>{const s=document.createElement('script'
   out.axe = await ev(`axe.run({runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}).then(x=>JSON.stringify(x.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].html.slice(0,120)])))`); }
 console.log(JSON.stringify(out, null, 1));
 ws.close(); chrome.kill();
+if (out.hiddenFocus?.length) { console.error('FAIL: focus on hidden menu items: ' + out.hiddenFocus.join(', ')); process.exitCode = 1; }

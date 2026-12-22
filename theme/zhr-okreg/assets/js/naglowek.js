@@ -28,3 +28,16 @@
 		}
 	} );
 } )();
+/* Tab order = visual order: below the menu breakpoint (theme.css, 68.75em) the „Menu” button is the last one in the header, so
+   search and „Dołącz” go before it in the DOM. The menu itself is never moved (the Interactivity API controls it). */
+( () => {
+	const nav = document.querySelector( '.zo-header__actions > .zo-nav' );
+	if ( ! nav ) {
+		return;
+	}
+	const tools = [ ...nav.parentElement.children ].filter( ( e ) => e !== nav );
+	const wide = matchMedia( '(min-width: 68.75em)' );
+	const arrange = () => wide.matches ? nav.after( ...tools ) : nav.before( ...tools );
+	arrange();
+	wide.addEventListener( 'change', arrange );
+} )();
