@@ -4,6 +4,39 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Nieopublikowane]
 
+## [0.13.2] – 2026-12-22
+
+Poprawki po audycie wyglądu i obsługi strony (T465, zadanie T466).
+
+### Poprawione
+- **Luki w treści widzą tylko redaktorzy.** Miejsca „[DO UZUPEŁNIENIA…]”, „[DO POTWIERDZENIA…]”, „[DO WYBORU…]”, „[liczba]”, „[data]”
+  i „[autor zdjęcia]” znikają dla odwiedzających razem z akapitem lub punktem listy, w którym stoją. Pełne zdanie przed
+  dopiskiem zostaje, zostaje też każdy akapit z adresem e-mail lub telefonem. **Uwaga:** sprawdź deklarację dostępności
+  i politykę prywatności — brakujące obowiązkowe dane nie są już widoczne na stronie, ale nadal trzeba je uzupełnić.
+- Odnośniki do stron bez treści (pustych albo z tekstem przykładowym „Lorem ipsum”) nie pokazują się odwiedzającym
+  w menu, na przyciskach i w nawigacji sekcji. Wracają same po uzupełnieniu strony.
+- Numer KRS zawsze mieści się w swojej karcie (wcześniej wychodził poza nią przy szerokości 782–1024 px).
+- Klawiatura: niewidoczne pozycje podmenu „Dla instruktorów” nie przejmują już fokusu.
+- Kontakt: tabela adresów nie obcina e-maili; w wąskim miejscu wiersze są kartami.
+- Powiększony tekst w przeglądarce nie rozbija nagłówka strony — menu zmienia się wtedy w przycisk „Menu”.
+- Linie poziomicowe łagodnie znikają przy tekście, bez prostokątów w tle.
+- Kafle na najwęższych telefonach w jednej kolumnie; listy plików na całą szerokość ramki; zdjęcia osób w jednakowych ramkach.
+- Lupa na wysokości menu, ikona w polu wyszukiwania, strzałki podmenu przy swoich nazwach, kolejność klawisza Tab na telefonie.
+- Telefony, kody pocztowe i słowo „e-mail” nie dzielą się między linie; linie nie kończą się na „w”, „z”, „i”, „o”, „a”, „u”.
+- Zdjęcia w wysokich ramkach są wczytywane w wystarczającym rozmiarze.
+
+### Zmienione
+- Wyniki wyszukiwania: ścieżka do strony, krótki wyciąg z treści, liczba wyników; puste pole nie wypisuje już całej strony.
+  Wyszukiwarka, kategorie i „Nie ma takiej strony” mają oliwkowy nagłówek.
+- Okruszki pokazują ten sam dział co menu. „Rodzic w okruszkach” ustawiony na stronie nadal ma pierwszeństwo.
+- „Aktualizacja: …” tylko na dokumentach, składkach i 1,5%.
+- Strony tylko dla zalogowanych nie są wymieniane w nawigacji sekcji.
+- Menu na telefonie: grupy w „Dla instruktorów” są od razu rozwinięte.
+- Tabele ze starych stron wyglądają jak pozostałe tabele.
+
+### Dodane
+- Ustawienia okręgu → **Luki w treści**: lista stron z miejscami do uzupełnienia, bez treści albo z obrazem-odnośnikiem bez opisu.
+
 ## [0.13.1] – 2026-12-22
 
 ### Zmienione

@@ -149,6 +149,10 @@ zniknie samo), kliknij **Opublikuj**, a w panelu po prawej jeszcze raz **Opublik
 - Lista kontrolna w Ustawieniach okręgu pokazuje ✔ przy stronie dopiero, gdy jest **opublikowana**.
 ![Strona główna](img/15-strona-glowna-1280.png)
 
+Odwiedzający nie widzą tych miejsc ani odnośników do stron bez treści. Listę wszystkich luk masz w **Ustawienia → Ustawienia
+okręgu → Luki w treści**. Przed publikacją deklaracji dostępności i polityki prywatności uzupełnij wszystkie luki: brak nie będzie
+widoczny na stronie, a te dane są obowiązkowe.
+
 ## 8. Arkusze i Kalendarz Google
 Strona pokazuje dwie tabele z Arkuszy Google (**gromady i drużyny** oraz **kody jednostek do 1,5%**) i **Kalendarz Google**.
 Okręg prowadzi je dalej w Google — strona tylko je wyświetla. Kroki w Google robisz na **swoim koncie Google**, na
