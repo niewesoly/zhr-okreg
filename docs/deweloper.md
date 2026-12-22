@@ -18,8 +18,9 @@ and `WebSocket`), Google Chrome (CDP tests), python3.
 | ├ `inc/dane.php` | data model: fields (`zhr_okreg_pola()`, `_tak_nie()`, `_obrazy()`), roles with masculine/feminine form, `zhr_okreg_wartosc( $klucz, $args )` — the **only** place that turns settings into text/HTML |
 | ├ `inc/ekran.php` | screen Settings → „Ustawienia okręgu” (Settings API, no JS), sanitisation `zhr_okreg_oczysc()`, checklist |
 | ├ `inc/powiazania.php` | block binding source `zhr-okreg/ustawienia`, hiding blocks with an empty binding, values in the editor |
-| ├ `inc/jednostki.php` + `dane/` | unit list from the ZHR unit registry (Spis jednostek): voivodeships (TERYT), PRG boundaries `dane/wojewodztwa.json` (source and licence: `dane/ZRODLO.md`), point in polygon, mapping and validation, WP-Cron synchronisation |
+| ├ `inc/jednostki.php` + `dane/` | unit list from the ZHR unit registry (Spis jednostek): voivodeships (TERYT), PRG boundaries `dane/wojewodztwa.json` (source and licence: `dane/ZRODLO.md`), towns `dane/miasta.json` (PRNG, built by `bin/miasta.py`), point in polygon, mapping and validation, WP-Cron synchronisation |
 | ├ `inc/bloki.php` + `blocks/` | dynamic blocks `zhr-okreg/arkusz`, `/jednostki`, `/kalendarz`, `/podstrony`, `/kontakty`, `/na-tej-stronie` (rendered in PHP, editor in `blocks/edytor.js` with `ServerSideRender`), block list for the Editor role |
+| ├ `inc/kalendarz.php` | next events from the public Google calendar: iCal parser, recurrence, hourly WP-Cron copy, list HTML |
 | ├ `inc/strony.php` | starter kit (page drafts from theme patterns, synced patterns, menu, privacy page, untouched WordPress sample content to the trash) |
 | ├ `inc/okruszki.php` + `assets/okruszki.js` | "breadcrumb parent" (page meta, field in the document panel) for the Breadcrumbs block and Yoast SEO |
 | ├ `inc/seo.php`, `bezpieczenstwo.php` | meta/JSON-LD; security headers, disabled XML-RPC, REST user list for guests |
@@ -68,6 +69,14 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
 - `zhr-okreg/kalendarz`: `zhr_okreg_kalendarz_embed()` — only `https://calendar.google.com`, identifier from `src=`,
   `cid=` (base64) or `/calendar/ical/ID/…`, validated with a regular expression; result `embed?src=…&ctz=Europe/Warsaw&mode=AGENDA&hl=pl`.
   HTML without an iframe; `view.js` creates the iframe (with `title`) only after a click and moves focus. 0 requests to Google before the click.
+  Attributes: `ile` (1–20, default 5), `tylkoLista` (list without the Google calendar).
+- Next events (`inc/kalendarz.php`): `ZHR_OKREG_CALENDAR_CRON` (hourly) reads the public iCal and saves the option `zhr_okreg_events`
+  (`wydarzenia`, `pominiete`, `czas`, `blad`). Views only read it (at most 7 days old). Stored per event: title, start, end, all-day,
+  place — never descriptions, call links or attendees; links are cut out of titles and places. Private and cancelled events are skipped.
+  Recurrence: DAILY/WEEKLY/MONTHLY/YEARLY with INTERVAL, COUNT, UNTIL, WKST, BYDAY, BYMONTHDAY, BYMONTH, plus EXDATE and RECURRENCE-ID;
+  any other rule is skipped and counted for the administrator. At most 10 dates per title are stored; a title is listed once.
+- 1,5% codes: `zhr_okreg_codes_table()` recognises the columns by heading; unknown headings → `zhr_okreg_sheet_table()` as before.
+  Search in `blocks/arkusz/view.js`, copying by the theme script `kopiuj.js`.
 - Validation on save: `zhr_okreg_google_blad( $klucz, $adres )` (the same parsers as the blocks; secret iCal
   `/calendar/ical/…/private…` rejected). `zhr_okreg_oczysc()` then keeps the previous value and adds
   `add_settings_error` (only when the screen exists — a save from WP-CLI/migration silently keeps the previous value).
@@ -88,7 +97,7 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   `zhr_okreg_pokaz_email()`). We store only: the name (`sanitize_text_field`, ≤ 200 characters), the profile address in the registry (slug
   `^[a-z0-9-]+$`, otherwise no link), the type (from the name), the parent unit, the e-mail (`is_email`, only with the switch
   on — turning it off immediately clears the addresses in the database, turning it on fetches the profiles again) and links. The location is used
-  only to assign the voivodeship. The privacy policy pattern has the paragraph „Lista gromad i drużyn (Spis jednostek ZHR)”.
+  to assign the voivodeship and the nearest town (`zhr_okreg_nearest_town()`: ≤ 5 km = the town itself); coordinates are never printed. The privacy policy pattern has the paragraph „Lista gromad i drużyn (Spis jednostek ZHR)”.
   The server queries the registry, not the visitor's browser.
 - **Voivodeships:** `zhr_okreg_wojewodztwa()` (TERYT code ⇒ name), setting `wojewodztwa` (list of codes; `zhr_okreg_oczysc()`
   lets through only known codes). Boundaries: `dane/wojewodztwa.json` from PRG (GUGiK, „bezpłatnie i do dowolnego
@@ -267,6 +276,7 @@ Do not use real sheets of any district, neither in tests nor in screenshots.
 |---|---|
 | `wp eval-file /bin-zo/testy/test-ustawienia.php` | data model and bindings (KRS, data controller, role forms, hiding empty ones, Rocket Loader, phones and profiles in the footer, manifest 404/200) |
 | `wp eval-file /bin-zo/testy/test-bloki.php` | CSV from the Sheet, Google addresses and validation on save (secret iCal), escaping, fallback copy (7 days), „Odśwież teraz”, administrator hints, calendar, contacts, „Na tej stronie”, SEO, gaps `zo-luka`, breadcrumb parent (core and Yoast) |
+| `wp eval-file /bin-zo/testy/test-kalendarz.php` | calendar: recurrence, exceptions, moved events, daylight saving, no private fields, saved copy and errors, 0 requests on view (fictional feed) |
 | `wp eval-file /bin-zo/testy/test-jednostki.php` | unit list: point in polygon, PRG boundaries (known points), mapping of the fictional recording `testy/dane/spis-jednostek.json` (no coordinates, longitude −338, bad slug, HTML in the name), types, synchronisation only in WP-Cron (display = 0 requests), last copy on errors and retry in 1 h, 30 days, „Pobierz spis teraz”, settings, render and screen; unit profiles (`testy/dane/spis-karty.json`: tags, bad e-mail, `javascript:`, `ftp:`, duplicates, > 4 links, troop leader data in the response — not stored), error 500 and an old copy, 30 days, e-mail switch (database cleanup, refetch), voivodeship change |
 | `node bin/testy/jednostki.mjs URL SZER [axe.js]` | layout by block width (number of columns, nothing overflows, names without word breaks, buttons on one line — run it for a wide block and in the content column); the block's search in the browser: without JS the list and navigation, with JS the bar with a label, search without Polish diacritics, counts on the buttons and in the headings, live region with inflection, no results, Esc, type from the keyboard, axe; works on any data |
 | `wp eval-file /bin-zo/testy/test-compat.php` | old names after T449: all 0.12.9 functions and constants exist with the same values, hooks keep the old callback names and priorities, old names return the results recorded on 0.12.9 (`testy/dane/compat-0.12.9.json`; the English classes added in 0.13.1 are removed before comparing) |

@@ -114,6 +114,16 @@ function zhr_okreg_unit_types() {
 	);
 }
 
+/** Groups of the list in display order: unit types plus parent units, which are not something to join. */
+function zhr_okreg_unit_groups() {
+	$types = zhr_okreg_unit_types();
+	$other = array_pop( $types );
+	return $types + array(
+		'hufce' => 'Hufce i związki drużyn',
+		'inne'  => $other,
+	);
+}
+
 /**
  * Unit type from its name: the registry list has no „typ” field. Parent units (hufce, szczepy, związki drużyn,
  * kręgi) first, because their names also contain „harcerek”, „zuchowych” etc.
@@ -187,6 +197,72 @@ function zhr_okreg_point_voivodeships( $lat, $lng ) {
 	return $codes;
 }
 
+/** Polish towns: [[name, latitude, longitude, voivodeship code], …] (PRNG, see dane/ZRODLO.md). */
+function zhr_okreg_towns() {
+	static $towns = null;
+	if ( null === $towns ) {
+		$data  = json_decode( (string) file_get_contents( plugin_dir_path( __DIR__ ) . 'dane/miasta.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik lokalny wtyczki.
+		$towns = is_array( $data['miasta'] ?? null ) ? $data['miasta'] : array();
+	}
+	return $towns;
+}
+
+/** Distance between two points in km (great circle). */
+function zhr_okreg_distance( $lat1, $lng1, $lat2, $lng2 ) {
+	$a = sin( deg2rad( $lat2 - $lat1 ) / 2 ) ** 2 + cos( deg2rad( $lat1 ) ) * cos( deg2rad( $lat2 ) ) * sin( deg2rad( $lng2 - $lng1 ) / 2 ) ** 2;
+	return 12742 * asin( min( 1, sqrt( $a ) ) );
+}
+
+/**
+ * Nearest town of a unit: the registry has coordinates but no town.
+ *
+ * @param float $lat Latitude.
+ * @param float $lng Longitude.
+ * @return array{miasto: string, km: int} „km” 0 = in the town (up to 5 km from its centre).
+ */
+function zhr_okreg_nearest_town( $lat, $lng ) {
+	$name = '';
+	$best = INF;
+	foreach ( zhr_okreg_towns() as $t ) {
+		$km = zhr_okreg_distance( $lat, $lng, $t[1], $t[2] );
+		if ( $km < $best ) {
+			$best = $km;
+			$name = $t[0];
+		}
+	}
+	return array(
+		'miasto' => $name,
+		'km'     => $best <= 5 || INF === $best ? 0 : (int) round( $best ),
+	);
+}
+
+/**
+ * Towns of the voivodeships where no listed unit is: name => the three nearest units [[id, km], …].
+ *
+ * @param array    $units Listed units.
+ * @param string[] $codes Voivodeship codes.
+ * @return array<string, array<int, array{0: string, 1: int}>>
+ */
+function zhr_okreg_towns_without_units( array $units, array $codes ) {
+	$units  = array_filter( $units, static fn( $j ) => isset( $j['lat'], $j['lng'] ) );
+	$taken  = array_column( $units, 'miasto', 'miasto' );
+	$result = array();
+	foreach ( $units ? zhr_okreg_towns() : array() as $t ) {
+		if ( isset( $taken[ $t[0] ] ) || ! in_array( (string) $t[3], $codes, true ) ) {
+			continue;
+		}
+		$near = array();
+		foreach ( $units as $j ) {
+			$near[ $j['id'] ] = zhr_okreg_distance( $t[1], $t[2], $j['lat'], $j['lng'] );
+		}
+		asort( $near );
+		foreach ( array_slice( $near, 0, 3, true ) as $id => $km ) {
+			$result[ $t[0] ][] = array( (string) $id, max( 1, (int) round( $km ) ) );
+		}
+	}
+	return $result;
+}
+
 /**
  * Registry response → units with voivodeships. External data: every field is checked, nothing is lost silently
  * (invalid ones and those outside Poland go to the admin report).
@@ -242,7 +318,9 @@ function zhr_okreg_registry_map( $data ) {
 		$result['jednostki'][] = $j + array(
 			'typ' => zhr_okreg_unit_type( $j['nazwa'] ),
 			'woj' => $voivodeship,
-		);
+			'lat' => round( $lat, 3 ),
+			'lng' => round( $lng, 3 ),
+		) + zhr_okreg_nearest_town( $lat, $lng );
 	}
 	return $result;
 }
@@ -300,7 +378,7 @@ function zhr_okreg_registry_fetch() {
  */
 function zhr_okreg_registry_data() {
 	$data = get_option( 'zhr_okreg_spis', null );
-	if ( ! is_array( $data ) ) {
+	if ( ! is_array( $data ) || ! isset( $data['jednostki'][0]['miasto'] ) ) { // Also a copy from before 0.14.0, without towns.
 		zhr_okreg_registry_schedule();
 	}
 	return ( is_array( $data ) && (int) ( $data['czas'] ?? 0 ) + ZHR_OKREG_REGISTRY_COPY_MAX_AGE > time() ) ? $data : null;
@@ -337,13 +415,15 @@ function zhr_okreg_selected_voivodeships() {
  *
  * @param array    $data Data from zhr_okreg_registry_data().
  * @param string[] $codes Voivodeship codes.
- * @return array<string, array> Type => units (non-empty groups only).
+ * @return array<string, array> Group => units (non-empty groups only).
  */
 function zhr_okreg_district_units( array $data, array $codes ) {
-	$groups = array_fill_keys( array_keys( zhr_okreg_unit_types() ), array() );
+	$groups = array_fill_keys( array_keys( zhr_okreg_unit_groups() ), array() );
 	foreach ( $data['jednostki'] as $j ) {
 		if ( array_intersect( $j['woj'], $codes ) ) {
-			$groups[ $j['typ'] ][] = $j;
+			// Parent units have their own group; the stored type stays „inne”.
+			$parent                                    = 'inne' === $j['typ'] && preg_match( '/(*UCP)\b(hufiec|szczep|związek (drużyn|gromad))\b/iu', $j['nazwa'] );
+			$groups[ $parent ? 'hufce' : $j['typ'] ][] = $j;
 		}
 	}
 	$collator = class_exists( 'Collator' ) ? new Collator( 'pl_PL' ) : null;

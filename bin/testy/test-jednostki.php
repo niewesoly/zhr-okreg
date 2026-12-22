@@ -131,7 +131,41 @@ try {
 	$ok( '' === $by_id['907']['url'] && ! str_contains( $by_id['907']['nazwa'], '<' ) && str_contains( $by_id['907']['nazwa'], '& Spółka' ), 'bad slug → no link; tags stripped from the name' );
 	$ok( 'harcerzy' === $by_id['909']['typ'] && 'gromady' === $by_id['901']['typ'] && 'wedrownicze' === $by_id['904']['typ'], 'types in the recording' );
 	$ok( null === zhr_okreg_registry_map( array( 'status' => 'ERR' ) ) && null === zhr_okreg_registry_map( null ) && null === zhr_okreg_registry_map( array( 'status' => 'OK' ) ), 'unknown format → null' );
-	$ok( ! isset( $by_id['901']['lat'] ) && array( 'id', 'nazwa', 'url', 'typ', 'woj' ) === array_keys( $by_id['901'] ), 'we store only id, name, URL, type and voivodeships' );
+	$ok( array( 'id', 'nazwa', 'url', 'typ', 'woj', 'lat', 'lng', 'miasto', 'km' ) === array_keys( $by_id['901'] ), 'we store only id, name, URL, type, voivodeships, position and nearest town' );
+
+	// Towns: the registry has only coordinates (T465 M2). Up to 5 km = in the town, further = with the distance.
+	$ok( count( zhr_okreg_towns() ) > 950 && array() === array_filter( zhr_okreg_towns(), static fn( $t ) => ! isset( zhr_okreg_voivodeships()[ $t[3] ] ) || $t[1] < 49 || $t[1] > 55 || $t[2] < 14 || $t[2] > 24.2 ), 'towns: complete list, coordinates in Poland, known voivodeship codes' );
+	$ok( abs( zhr_okreg_distance( 52.23, 21.012, 50.062, 19.937 ) - 252 ) < 3, 'distance Warszawa–Kraków ≈ 252 km' );
+	$ok(
+		array(
+			'miasto' => 'Warszawa',
+			'km'     => 0,
+		) === zhr_okreg_nearest_town( 52.24, 21.02 ) && array(
+			'miasto' => 'Zakopane',
+			'km'     => 7,
+		) === zhr_okreg_nearest_town( 49.236, 19.955 ),
+		'nearest town: name, over 5 km also the distance'
+	);
+	$near = zhr_okreg_towns_without_units( $unit_map['jednostki'], array( '14' ) );
+	$ok( ! isset( $near['Warszawa'] ) && ! isset( $near['Kraków'] ) && isset( $near['Radom'] ) && 3 === count( $near['Radom'] ) && $near['Radom'][0][1] <= $near['Radom'][1][1] && array() === zhr_okreg_towns_without_units( array( array( 'id' => '1' ) ), array( '14' ) ), 'towns without units: three nearest in order, only selected voivodeships, copy without coordinates → none' );
+	$split = zhr_okreg_district_units(
+		array(
+			'jednostki' => array(
+				array(
+					'nazwa' => 'Przykładowy Hufiec Harcerzy',
+					'typ'   => 'inne',
+					'woj'   => array( '14' ),
+				),
+				array(
+					'nazwa' => 'Przykładowa Grupa',
+					'typ'   => 'inne',
+					'woj'   => array( '14' ),
+				),
+			),
+		),
+		array( '14' )
+	);
+	$ok( array( 'hufce', 'inne' ) === array_keys( $split ), 'hufce and związki separate from other units' );
 
 	// Settings: only known voivodeship codes.
 	$o = zhr_okreg_sanitize( array( 'wojewodztwa' => array( '14', '99', '<b>', '02', array( 'x' ) ) ) );
@@ -157,6 +191,18 @@ try {
 	$ok( 1 === $queries && is_array( get_option( 'zhr_okreg_spis' ) ) && '' === zhr_okreg_registry_error(), 'WP-Cron fetches and stores the copy' );
 	wp_clear_scheduled_hook( ZHR_OKREG_REGISTRY_CRON );
 	$h = $render();
+	// No result: the chorągiew addresses from the settings (T465 M2).
+	$with_role = static fn( $o ) => array(
+		'role' => array(
+			array(
+				'funkcja' => 'komendantka_harcerek',
+				'email'   => 'harcerki@okreg-przykladowy.invalid',
+			),
+		),
+	) + (array) $o;
+	add_filter( 'option_' . ZHR_OKREG_OPTION, $with_role );
+	$ok( 1 === preg_match( '#zo-units__empty" hidden>.*mailto:harcerki@okreg-przykladowy\.invalid.*zo-units__reset#s', html_entity_decode( $render() ) ), 'empty result: chorągiew address and the reset button' );
+	remove_filter( 'option_' . ZHR_OKREG_OPTION, $with_role );
 	$render();
 	$ok( 1 === $queries && array() === $singles(), 'views with a copy: zero requests and events' );
 	update_option( ZHR_OKREG_OPTION, zhr_okreg_sanitize( array( 'wojewodztwa' => array( '14' ) ) ) );
@@ -164,6 +210,12 @@ try {
 	$ok( str_contains( $h, 'Razem: 4 jednostki (województwo: mazowieckie).' ), 'summary with declension and voivodeship' );
 	$ok( str_contains( $h, '<nav class="zo-jednostki__rodzaje zo-units__type-nav" aria-label="Rodzaje jednostek">' ) && str_contains( $h, 'href="#jednostki-gromady"' ) && str_contains( $h, '<h2 id="jednostki-gromady"' ) && str_contains( $h, 'aria-labelledby="jednostki-harcerek"' ), 'navigation by type, headings with anchors' );
 	$ok( 4 === substr_count( $h, '<li class="zo-jednostka zo-unit"' ) && ! str_contains( $h, 'Wędrownicz' ) && ! str_contains( $h, 'jednostki-wedrownicze' ), 'only units from the selected voivodeship (4 cards)' );
+	$ok( str_contains( $h, 'zuchy zuchenki' ) && str_contains( $h, '<p class="zo-unit__town">' ) && str_contains( $h, 'data-nearest=' ) && str_contains( $h, 'zo-units__reset' ), 'cards: words people type, town; nearest units for towns without one' );
+	$old_copy = get_option( 'zhr_okreg_spis' );
+	update_option( 'zhr_okreg_spis', array_merge( $old_copy, array( 'jednostki' => array_map( static fn( $j ) => array_diff_key( $j, array_flip( array( 'lat', 'lng', 'miasto', 'km' ) ) ), $old_copy['jednostki'] ) ) ), false );
+	$ok( str_contains( $render(), 'Razem: 4' ) && 1 === count( $singles() ) && 1 === $queries, 'copy from before 0.14.0: shown without towns, new fetch scheduled' );
+	update_option( 'zhr_okreg_spis', $old_copy, false );
+	wp_clear_scheduled_hook( ZHR_OKREG_REGISTRY_CRON );
 	$ok( strpos( $h, '1 Przykładowa Gromada' ) < strpos( $h, '8 Przykładowa Gromada' ), 'natural sort' );
 	$ok( ! str_contains( $h, '<script' ) && str_contains( $h, 'Zuchów &amp; Spółka</span>' ) && 3 === substr_count( $h, 'Profil w spisie ZHR' ) && str_contains( $h, 'href="https://spis-jednostek.zhr.pl/druzyna/2-przykladowa-druzyna-harcerek-zorza-2"' ), 'escaping; unit without a link as text' );
 	$ok( ! str_contains( $h, 'target=' ) && str_contains( $h, 'Stan na: <time datetime=' ) && ! str_contains( $h, 'zhr-okreg-brak' ), 'links in the same tab, „Stan na”, guest without hints' );

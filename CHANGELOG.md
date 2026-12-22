@@ -4,6 +4,26 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Nieopublikowane]
 
+## [0.14.0] – 2026-12-22
+
+Szukanie po miejscowości, kody 1,5% i kalendarz (audyt T465, zadanie T466).
+
+### Dodane
+- **Gromady i drużyny: szukanie po miejscowości.** Na karcie jest najbliższe miasto. Dla miasta bez jednostki strona pokazuje
+  trzy najbliższe z odległością. Działają też słowa „zuchy”, „harcerki”, „harcerze”, „wędrownicy”. Gdy nic nie pasuje, są
+  adresy obu chorągwi i przycisk „Pokaż wszystkie jednostki”.
+- **Kody do 1,5%: wyszukiwarka i przycisk „Kopiuj”.** Lista ułożona według nazw, bez pustych wierszy. Arkusz z innymi
+  nagłówkami kolumn wygląda jak dotąd.
+- **Najbliższe wydarzenia z kalendarza** na stronie Kalendarz i w sekcji strony głównej: nazwa, data, godzina, miejsce. Lista
+  pobiera się w tle raz na godzinę; opisów, linków do rozmów i zaproszonych osób strona nie zapisuje ani nie pokazuje.
+  **Uwaga:** na istniejącej stronie głównej dodaj blok „Kalendarz okręgu” z opcją „Tylko listę wydarzeń”.
+
+### Zmienione
+- Lista jednostek: pełne nazwy rodzajów na przyciskach, osobna grupa „Hufce i związki drużyn”, na telefonie krótsze karty
+  i skrócone długie grupy.
+- Krok „Znajdź drużynę” kieruje do wyszukiwarki, także na istniejących stronach.
+- Blok „Kalendarz Google (po kliknięciu)” nazywa się „Kalendarz okręgu”.
+
 ## [0.13.2] – 2026-12-22
 
 Poprawki po audycie wyglądu i obsługi strony (T465, zadanie T466).

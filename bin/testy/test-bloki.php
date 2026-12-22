@@ -58,6 +58,12 @@ try {
 	$ok( str_contains( $t, '<caption>Podpis &amp; &lt;i&gt;</caption>' ) && str_contains( $t, '<th scope="col">Nazwa&lt;b&gt;</th>' ), 'caption and th scope' );
 	$ok( str_contains( $t, 'data-label="Nazwa&lt;b&gt;"' ) && str_contains( $t, 'href="mailto:druzyna@okreg-przykladowy.invalid"' ), 'card label and e-mail as a link' );
 
+	// 1,5% codes (T465 M4): recognised headings → name, code, „Kopiuj”, sorted; unknown headings → plain table.
+	$codes = zhr_okreg_codes_table( array( array( 'ID jednostki', 'Jednostka', 'KOD 1,5%', 'KOD 1,5% alternatywny' ), array( '01', 'Żuraw <b>', 'PRZ-ZURAW', '' ), array( '02', 'Dąb', 'PRZ-DAB', 'PRZ-002' ), array( '03', '', 'PRZ-X', '' ), array( '04', 'Bez kodu', '', '' ) ), 'Kody' );
+	$ok( 2 === substr_count( $codes, 'zo-codes__button' ) && strpos( $codes, 'Dąb' ) < strpos( $codes, 'Żuraw &lt;b&gt;' ) && str_contains( $codes, 'albo: PRZ-002' ) && 1 === substr_count( $codes, 'albo:' ) && ! str_contains( $codes, 'Bez kodu' ), 'codes: sorted, escaped, copy button, alternative code, empty rows hidden' );
+	$ok( '' === zhr_okreg_codes_table( array( array( 'A', 'B' ), array( '1', '2' ) ), 'Kody' ), 'codes: unknown headings → plain table' );
+	$ok( str_contains( apply_filters( 'the_content', '<p>W tabeli „Gromady i drużyny Okręgu” wybierz miejscowość. Przy każdej jednostce jest kontakt.</p>' ), 'wpisz swoją miejscowość' ), 'old „W tabeli…” step corrected at render time' );
+
 	// Fetching: data → cache; network error → last good copy; HTML (login) is not data.
 	$address = 'https://docs.google.com/spreadsheets/d/TEST-bloki/edit';
 	$key     = 'zhr_okreg_arkusz_' . md5( zhr_okreg_sheet_csv_url( $address ) );

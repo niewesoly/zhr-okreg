@@ -24,7 +24,7 @@
 <!-- /wp:heading -->
 <!-- wp:list {"ordered":true,"className":"is-style-kroki"} -->
 <ol class="wp-block-list is-style-kroki"><!-- wp:list-item -->
-<li><strong><?php esc_html_e( 'Znajdź drużynę blisko domu', 'zhr-okreg' ); ?></strong> <?php esc_html_e( 'W tabeli „Gromady i drużyny” wybierz miejscowość. Przy każdej jednostce jest kontakt.', 'zhr-okreg' ); ?></li>
+<li><strong><?php esc_html_e( 'Znajdź drużynę blisko domu', 'zhr-okreg' ); ?></strong> <?php esc_html_e( 'Na stronie „Gromady i drużyny” wpisz swoją miejscowość. Zobaczysz jednostki na miejscu albo najbliższe.', 'zhr-okreg' ); ?></li>
 <!-- /wp:list-item -->
 <!-- wp:list-item -->
 <li><strong><?php esc_html_e( 'Napisz lub zadzwoń do drużynowej albo drużynowego', 'zhr-okreg' ); ?></strong> <?php esc_html_e( 'Jeśli przy jednostce nie ma kontaktu, napisz do okręgu – wskażemy najbliższą gromadę albo drużynę.', 'zhr-okreg' ); ?></li>

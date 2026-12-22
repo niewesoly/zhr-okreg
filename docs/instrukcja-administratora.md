@@ -199,13 +199,18 @@ wpisz „arkusz” → **Tabela z Arkusza Google** → w panelu po prawej (zakł
 
 **Co widzi odwiedzający:** tabelę z podpisem, pod nią „**Stan na:** data, godzina · **Otwórz w Arkuszu Google**”.
 Na telefonie każdy wiersz jest kartą (bez przewijania w bok).
+
+**Kody do 1,5%** wyglądają inaczej: lista ułożona według nazw, pole **„Szukaj jednostki albo kodu”** i przycisk **„Kopiuj”**
+przy każdym kodzie. Strona rozpoznaje kolumny po nagłówkach: nazwa („Jednostka” albo „Nazwa”), kod („Kod…”) i — jeśli jest —
+kod alternatywny („Kod… alternatywny”). Wiersze bez nazwy albo bez kodu są pomijane. Przy innych nagłówkach strona pokazuje
+zwykłą tabelę.
 ![Tabela na stronie](img/26-arkusz-strona.png)
 ![Tabela na telefonie](img/27-arkusz-telefon.png)
 
 **Odświeżanie:** strona pobiera arkusz z Google **najwyżej raz na godzinę** i pokazuje zapamiętaną kopię. Zmiana w arkuszu
 pojawia się na stronie **do godziny** później (plus czas, w którym Google ponownie publikuje arkusz — zwykle kilka minut).
 Nowy adres w ustawieniach działa od razu. **Odśwież teraz:** Ustawienia okręgu → sekcja **Arkusze Google** → przycisk
-**Odśwież teraz** — strona od razu pobiera oba arkusze i pisze, ile wierszy pobrała albo co poszło nie tak.
+**Odśwież teraz** — strona od razu pobiera oba arkusze i wydarzenia z kalendarza i pisze, ile wierszy pobrała albo co poszło nie tak.
 
 **Gdy coś nie działa:**
 | Sytuacja | Co widzi odwiedzający | Co zrobić |
@@ -241,12 +246,16 @@ Opublikowane materiały i ustawienia → **Zakończ publikowanie**), strona nada
 Google” i **„Dodaj do swojego kalendarza”** — publiczny adres iCal tego samego kalendarza (subskrypcja w Google, Apple,
 Outlooku); strona tworzy go sama z adresu w ustawieniach.
 
-**Gdzie się pokazuje:** blok **„Kalendarz Google (po kliknięciu)”** — jest już na stronie startowej *Kalendarz*
+**Gdzie się pokazuje:** blok **„Kalendarz okręgu”** — jest już na stronie startowej *Kalendarz*
 (strona główna ma przycisk „Kalendarz okręgu”, który do niej prowadzi). Gdzie indziej wstawisz go tak: **+** → wpisz
-„kalendarz” → **Kalendarz Google (po kliknięciu)**. Nie myl go z blokiem WordPressa „Kalendarz” (to kalendarz wpisów).
+„kalendarz” → **Kalendarz okręgu**. Nie myl go z blokiem WordPressa „Kalendarz” (to kalendarz wpisów).
 ![Wstawianie bloku kalendarza](img/35-wstawianie-kalendarza.png)
 
 **Co widzi odwiedzający:**
+- **Najbliższe wydarzenia:** lista 5 najbliższych wydarzeń (na nowej stronie głównej 3): nazwa, data, godzina i miejsce.
+  Wydarzenie, które się powtarza, jest na liście raz, z dopiskiem „Następny termin”. W ustawieniach bloku
+  zmienisz liczbę wydarzeń albo zostawisz tylko listę, bez kalendarza Google. Strona **nie pokazuje i nie zapisuje** opisów
+  wydarzeń, linków do rozmów wideo ani zaproszonych osób; pomija wydarzenia prywatne i odwołane.
 - **Przed kliknięciem:** przycisk **„Pokaż kalendarz z Google”**, zdanie „Kalendarz wczytuje się z Google dopiero po
   kliknięciu. Google może przy tym zapisać swoje pliki cookies.” i link „Otwórz w Kalendarzu Google”. Strona **nie łączy się
   z Google**, dopóki ktoś nie kliknie (sprawdzone: 0 połączeń z Google przed kliknięciem) — dlatego nie potrzeba baneru
@@ -254,8 +263,9 @@ Outlooku); strona tworzy go sama z adresu w ustawieniach.
 - **Po kliknięciu:** w tym samym miejscu wczytuje się kalendarz w widoku **Harmonogram** (lista najbliższych wydarzeń), po
   polsku, w czasie polskim. Przycisk znika, a kursor klawiatury przechodzi do kalendarza; czytnik ekranu ogłasza go jako
   „Kalendarz – <nazwa okręgu> (Google)”.
-- Kalendarz jest pokazywany na żywo z Google — nowe wydarzenie widać od razu po odświeżeniu strony (strona niczego nie
-  zapamiętuje).
+- Kalendarz po kliknięciu jest pokazywany na żywo z Google. **Listę wydarzeń** serwer strony pobiera w tle raz na godzinę
+  (przeglądarka odwiedzającego nie łączy się przy tym z Google); „Odśwież teraz” w Ustawieniach okręgu robi to od razu. Gdy
+  Google nie odpowiada, strona pokazuje ostatnią kopię najwyżej 7 dni.
 ![Kalendarz przed kliknięciem](img/28-kalendarz-przed.png)
 
 **Gdy coś nie działa:**
@@ -263,6 +273,8 @@ Outlooku); strona tworzy go sama z adresu w ustawieniach.
   który nie jest adresem Kalendarza Google: odwiedzający widzą „Kalendarz jest chwilowo niedostępny.”, a zalogowany
   administrator — co jest nie tak i link do Ustawień okręgu. Skopiuj adres jeszcze raz (krok 4).
 - Puste pole: odwiedzający nie widzą bloku, administrator widzi link „Uzupełnij w Ustawieniach okręgu: …”.
+- Nie ma listy wydarzeń albo brakuje jednego: zalogowany administrator widzi przyczynę pod listą (kalendarz nie jest
+  publiczny, Google nie odpowiada, wydarzenie ma regułę powtarzania, której strona nie obsługuje).
 - Po kliknięciu Google pokazuje pusty kalendarz albo komunikat o braku dostępu: kalendarz nie jest publiczny (krok 3) —
   wyłączenie albo włączenie udostępniania może potrwać u Google do kilku godzin.
 
@@ -282,19 +294,23 @@ położenie leży w wybranych województwach.
 tabelą z Arkusza Google). Na innej stronie: **+** → wpisz „jednostki” → **Lista jednostek (spis ZHR)**. Blok nie ma
 ustawień — zawsze pokazuje województwa z Ustawień okręgu.
 
-**Co widzi odwiedzający:** liczbę jednostek, pole **„Szukaj jednostki”** i przyciski z rodzajami (Wszystkie, Gromady,
-Harcerek, Harcerzy, Wędrownicze, Inne — np. hufce i szczepy) z liczbami. Pod nimi karty jednostek pogrupowane wg rodzaju.
-Na karcie: rodzaj, numer i nazwa, jednostka nadrzędna (hufiec, szczep), **e-mail** jednostki (kliknięcie otwiera
+**Co widzi odwiedzający:** liczbę jednostek, pole **„Szukaj jednostki”** i przyciski z rodzajami (Wszystkie, Gromady
+zuchowe, Drużyny harcerek, Drużyny harcerzy, Drużyny wędrownicze, Hufce i związki drużyn, Inne) z liczbami. Pod nimi karty jednostek pogrupowane wg rodzaju.
+Na karcie: rodzaj, numer i nazwa, **miejscowość**, jednostka nadrzędna (hufiec, szczep), **e-mail** jednostki (kliknięcie otwiera
 pocztę), linki do strony www i profili (Facebook, Instagram, TikTok, YouTube) i **Profil w spisie ZHR**. Na dole
 „**Stan na:** data, godzina · Źródło: Spis jednostek ZHR”.
-- Wyszukiwanie działa od razu przy pisaniu (nazwa, numer, hufiec; polskie znaki można pominąć), liczby na przyciskach
+- Wyszukiwanie działa od razu przy pisaniu (miejscowość, nazwa, numer, hufiec albo słowo „zuchy”, „harcerki”, „harcerze”, „wędrownicy”; polskie znaki można pominąć), liczby na przyciskach
   pokazują, ile jednostek każdego rodzaju pasuje. **Esc** czyści pole. Bez JavaScriptu (rzadko) zamiast pola i przycisków
   są odnośniki do grup.
+- Gdy w wpisanym **mieście nie ma jednostki**, strona pokazuje trzy najbliższe z odległością w linii prostej. Gdy nic nie
+  pasuje — adresy komendantki i komendanta chorągwi z Ustawień okręgu i przycisk „Pokaż wszystkie jednostki”.
+- Na telefonie grupy dłuższe niż 4 jednostki są skrócone do 3, z przyciskiem pokazującym resztę.
 - Wszystkie dane na karcie (e-mail, linki, jednostka nadrzędna) jednostka sama wpisała w spisie jako publiczne. **Imienia,
   nazwiska ani telefonu drużynowego** publiczny spis nie podaje, więc strona ich nie pokazuje.
 - Rodzaj jednostki strona rozpoznaje **po nazwie** (spis nie podaje rodzaju osobno). Nazwa bez słów „gromada”, „harcerek”,
   „harcerzy”, „wędrowni…” ani skrótu (GZ, DH, DHek) trafia do „Inne jednostki”.
-- Strona nie pokazuje miejscowości ani mapy — spis nie podaje miejscowości osobno.
+- Spis nie podaje miejscowości, więc strona dobiera **najbliższe miasto** do położenia jednostki w spisie: do 5 km sama nazwa,
+  dalej z odległością („– ok. 9 km”). Lista obejmuje miasta, bez wsi. Złą miejscowość poprawia się w spisie (znacznik na mapie).
 
 **Odświeżanie:** strona pobiera spis w tle **dwa razy na dobę** i od razu po zmianie województw. Zaraz potem, też w tle,
 pobiera publiczne profile jednostek okręgu (e-mail, linki, jednostka nadrzędna) — każdy raz na dobę, po kolei, z przerwami
@@ -324,7 +340,7 @@ decyduje: w formularzu ustawień, pod województwami, pole **„Pokazuj kontakt 
   pokazuje gotowy tekst — skopiuj tylko tę sekcję) i daj osobie od RODO do sprawdzenia fragment `[DO POTWIERDZENIA]`.
 - Gdy wyłączysz pole i zapiszesz, adresy e-mail są od razu **usuwane** z bazy strony, a karty pokazują tylko linki
   i „Profil w spisie ZHR”. Po ponownym włączeniu strona pobierze profile od nowa.
-- Położenia jednostek strona nie pokazuje — służy tylko do wyboru województwa. O odwiedzających nic do spisu nie trafia
+- Położenie jednostki służy do wyboru województwa i najbliższego miasta. Dokładnych współrzędnych strona nie pokazuje. O odwiedzających nic do spisu nie trafia
   (spis pyta serwer strony, nie przeglądarka odwiedzającego).
 
 ## 10. Menu i stopka

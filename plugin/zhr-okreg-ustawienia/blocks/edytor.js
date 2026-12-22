@@ -25,7 +25,21 @@
 		},
 	} );
 	registerBlockType( 'zhr-okreg/jednostki', { edit: preview( 'zhr-okreg/jednostki' ) } );
-	registerBlockType( 'zhr-okreg/kalendarz', { edit: preview( 'zhr-okreg/kalendarz' ) } );
+	registerBlockType( 'zhr-okreg/kalendarz', {
+		edit( props ) {
+			const { attributes: a, setAttributes: set } = props;
+			return el( wp.element.Fragment, null,
+				el( InspectorControls, null, el( PanelBody, { title: 'Kalendarz' },
+					el( TextControl, { label: 'Ile najbliższych wydarzeń (1–20)', type: 'number', min: 1, max: 20, value: a.ile, onChange: ( v ) => set( { ile: parseInt( v, 10 ) || 5 } ), __nextHasNoMarginBottom: true } ),
+					el( SelectControl, { label: 'Co pokazać', value: a.tylkoLista ? 'lista' : 'calosc', options: [
+						{ label: 'Wydarzenia i kalendarz Google po kliknięciu', value: 'calosc' },
+						{ label: 'Tylko listę wydarzeń', value: 'lista' },
+					], onChange: ( v ) => set( { tylkoLista: 'lista' === v } ), __nextHasNoMarginBottom: true } )
+				) ),
+				preview( 'zhr-okreg/kalendarz' )( props )
+			);
+		},
+	} );
 	registerBlockType( 'zhr-okreg/kontakty', { edit: preview( 'zhr-okreg/kontakty' ) } );
 	registerBlockType( 'zhr-okreg/na-tej-stronie', { edit: preview( 'zhr-okreg/na-tej-stronie' ) } );
 	registerBlockType( 'zhr-okreg/w-tej-sekcji', { edit: preview( 'zhr-okreg/w-tej-sekcji' ) } );

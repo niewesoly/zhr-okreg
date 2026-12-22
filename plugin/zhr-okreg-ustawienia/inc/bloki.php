@@ -203,7 +203,7 @@ function zhr_okreg_sheet_data( $address ) {
 }
 
 /**
- * „Odśwież teraz”: deletes the cache of the sheets from the settings and fetches them again (the fallback copy stays in case Google fails).
+ * „Odśwież teraz”: deletes the cache of the sheets from the settings and fetches them and the calendar again (the fallback copy stays in case Google fails).
  *
  * @return array<string, string> Field label => result.
  */
@@ -225,6 +225,11 @@ function zhr_okreg_sheet_refresh() {
 		} else {
 			$result[ zhr_okreg_fields()[ $k ][0] ] = ( $data ? 'pokazujemy ostatnią kopię z ' . wp_date( 'j.m.Y, H:i', $data['czas'] ) . '. ' : '' ) . $error_text;
 		}
+	}
+	if ( '' !== (string) ( zhr_okreg_settings()['kalendarz_url'] ?? '' ) ) {
+		zhr_okreg_calendar_fetch();
+		$saved = (array) get_option( 'zhr_okreg_events', array() );
+		$result[ zhr_okreg_fields()['kalendarz_url'][0] ] = '' === ( $saved['blad'] ?? '' ) ? sprintf( 'pobrano, najbliższych wydarzeń: %d.', count( $saved['wydarzenia'] ?? array() ) ) : $saved['blad'];
 	}
 	return $result;
 }
@@ -251,6 +256,49 @@ function zhr_okreg_sheet_table( array $rows, $caption ) {
 		$h .= '</tr>';
 	}
 	return zhr_okreg_scrollable( $h . '</tbody></table>', $caption );
+}
+
+/**
+ * 1,5% codes: unit, code and a „Kopiuj” button in one row, sorted by name, with a search bar (view.js; without JS the full list).
+ *
+ * @param array  $rows    CSV rows (the first = headings).
+ * @param string $caption Table caption.
+ * @return string HTML; '' when the headings are not recognised (the plain table is used then).
+ */
+function zhr_okreg_codes_table( array $rows, $caption ) {
+	$name = null;
+	$code = null;
+	$alt  = null;
+	foreach ( (array) array_shift( $rows ) as $i => $k ) {
+		if ( preg_match( '/kod/iu', $k ) ) {
+			if ( preg_match( '/altern/iu', $k ) ) {
+				$alt ??= $i;
+			} else {
+				$code ??= $i;
+			}
+		} elseif ( preg_match( '/jednostk|nazwa/iu', $k ) && ! preg_match( '/^\s*(id|nr|numer)\b/iu', $k ) ) {
+			$name ??= $i;
+		}
+	}
+	if ( null === $name || null === $code ) {
+		return '';
+	}
+	$rows     = array_filter( $rows, static fn( $w ) => '' !== trim( $w[ $name ] ?? '' ) && '' !== trim( $w[ $code ] ?? '' ) );
+	$collator = class_exists( 'Collator' ) ? new Collator( 'pl_PL' ) : null;
+	if ( $collator ) {
+		$collator->setAttribute( Collator::NUMERIC_COLLATION, Collator::ON ); // 2 before 10.
+	}
+	usort( $rows, static fn( $a, $b ) => $collator ? $collator->compare( $a[ $name ], $b[ $name ] ) : strnatcasecmp( $a[ $name ], $b[ $name ] ) );
+	$id = wp_unique_id( 'zo-kody-' );
+	$h  = '<div class="zo-codes"><div class="zo-units__search zo-codes__bar" role="search" aria-label="Kody jednostek" hidden><label for="' . $id . '">Szukaj jednostki albo kodu</label><div class="zo-units__field"><input id="' . $id . '" type="search" autocomplete="off" placeholder="Nazwa jednostki albo kod" aria-describedby="' . $id . '-wynik"><button type="button" class="zo-units__clear" aria-label="Wyczyść wyszukiwanie" hidden>×</button></div></div>'
+		. '<p class="zo-units__result zo-codes__result" id="' . $id . '-wynik" role="status"></p>'
+		. '<table class="zo-codes__table"><caption>' . esc_html( $caption ) . '</caption><thead><tr><th scope="col">Jednostka</th><th scope="col">Kod</th></tr></thead><tbody>';
+	foreach ( $rows as $w ) {
+		$other = null === $alt ? '' : trim( $w[ $alt ] ?? '' );
+		$h    .= '<tr><th scope="row">' . esc_html( $w[ $name ] ) . '</th><td><div class="zo-kopiuj zo-codes__copy"><span class="zo-kopiuj__wartosc">' . esc_html( trim( $w[ $code ] ) ) . '</span><button type="button" class="zo-codes__button">Kopiuj</button></div>'
+			. ( '' === $other ? '' : '<span class="zo-codes__other">albo: ' . esc_html( $other ) . '</span>' ) . '</td></tr>';
+	}
+	return $h . '</tbody></table></div>';
 }
 
 /**
