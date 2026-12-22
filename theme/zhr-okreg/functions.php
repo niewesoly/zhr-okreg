@@ -303,6 +303,9 @@ function zhr_okreg_typography( $html ) {
 	);
 }
 add_filter( 'the_content', 'zhr_okreg_typography', 30 );
+
+// The „Znajdź drużynę” step in content saved before 0.14.0 spoke of a table; the directory is searched by town now.
+add_filter( 'the_content', static fn( $html ) => preg_replace( '/W tabeli „Gromady i drużyny[^”<]*” wybierz miejscowość\. Przy każdej jednostce jest kontakt\./u', 'Na stronie „Gromady i drużyny” wpisz swoją miejscowość. Zobaczysz jednostki na miejscu albo najbliższe.', (string) $html ) ?? $html, 18 );
 add_filter( 'render_block_core/template-part', 'zhr_okreg_typography' );
 add_filter( 'render_block_core/post-title', 'zhr_okreg_typography' );
 

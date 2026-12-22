@@ -25,7 +25,8 @@ $zhr_data = zhr_okreg_sheet_data( $zhr_address );
 		<div class="wp-block-button zo-arkusz-link zo-arkusz-link--nad zo-arkusz-link--above"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $zhr_address ); ?>" target="_blank" rel="noopener"><span class="zo-arkusz-link__t">Lista kodów jednostek</span> <em>Arkusz Google · otwiera się w nowej karcie</em></a></div>
 	<?php endif; ?>
 	<?php if ( $zhr_data ) : ?>
-		<?php echo zhr_okreg_sheet_table( $zhr_data['wiersze'], $zhr_caption ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- tabela escapowana w funkcji. ?>
+		<?php $zhr_codes = 'arkusz_kody' === $zhr_key ? zhr_okreg_codes_table( $zhr_data['wiersze'], $zhr_caption ) : ''; ?>
+		<?php echo '' !== $zhr_codes ? $zhr_codes : zhr_okreg_sheet_table( $zhr_data['wiersze'], $zhr_caption ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- tabela escapowana w funkcji. ?>
 	<?php else : ?>
 		<p><?php echo esc_html( 'Tabela jest chwilowo niedostępna. Otwórz ją bezpośrednio w Arkuszu Google.' ); ?></p>
 		<?php echo zhr_okreg_admin_hint( zhr_okreg_sheet_error() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*. ?>

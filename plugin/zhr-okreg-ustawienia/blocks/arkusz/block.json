@@ -14,5 +14,6 @@
 	"supports": { "html": false, "align": [ "wide" ] },
 	"editorScript": "zhr-okreg-bloki-edytor",
 	"style": "file:../tabela.css",
+	"viewScript": "file:./view.js",
 	"render": "file:./render.php"
 }

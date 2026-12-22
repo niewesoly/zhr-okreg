@@ -596,6 +596,21 @@ ol.is-style-kroki { --zo-kroki-odstep: var(--wp--preset--spacing--50); counter-r
 .wp-block-table thead { border: 0; }
 :is(.wp-block-table, :is(.zo-table, .zo-tabela), :is(.zo-scrollable, .zo-przewijana) > table) tr:last-child > * { border-bottom: 0; }
 :is(.zo-table, .zo-tabela) caption, .wp-block-table figcaption { padding-bottom: var(--wp--preset--spacing--30); font: 600 var(--wp--preset--font-size--sm)/1.4 var(--wp--preset--font-family--head); color: var(--wp--preset--color--muted); text-align: left; }
+/* 1,5% codes: unit | code and „Kopiuj”, one row also on phones */
+.zo-codes > * + * { margin-block-start: var(--wp--preset--spacing--40); }
+.zo-codes [hidden] { display: none; }
+.zo-codes__table { width: 100%; border-collapse: collapse; }
+.zo-codes__table caption { padding-bottom: var(--wp--preset--spacing--30); text-align: start; font: 600 var(--wp--preset--font-size--sm)/1.3 var(--wp--preset--font-family--head); color: var(--wp--preset--color--heading); }
+.zo-codes__table :is(th, td) { padding: var(--wp--preset--spacing--30) 0; border: 0; border-bottom: 1px solid var(--wp--preset--color--line); background: transparent; color: inherit; text-align: start; vertical-align: middle; }
+.zo-codes__table th[scope="row"] { padding-inline-end: var(--wp--preset--spacing--40); font: 600 1rem/1.4 var(--wp--preset--font-family--body); color: var(--wp--preset--color--heading); }
+.zo-codes__table thead th { font: 600 var(--wp--preset--font-size--sm)/1.3 var(--wp--preset--font-family--head); color: var(--wp--preset--color--muted); }
+.zo-codes__table :is(td, thead th + th) { width: 1%; white-space: nowrap; }
+.zo-codes__copy { display: flex; align-items: center; justify-content: space-between; gap: var(--wp--preset--spacing--20) var(--wp--preset--spacing--40); }
+.zo-codes__copy .zo-kopiuj__wartosc { font-weight: 700; color: var(--wp--preset--color--heading); }
+.zo-codes__button { min-height: var(--zo-tap); padding: 0 1rem; border: 1px solid var(--wp--preset--color--moss); border-radius: var(--wp--custom--radius--pill); background: transparent; color: var(--wp--preset--color--moss); font: 600 var(--wp--preset--font-size--sm)/1.3 var(--wp--preset--font-family--head); cursor: pointer; }
+.zo-codes__button:hover { background: var(--wp--preset--color--n-50); }
+@media (max-width: 36em) { .zo-codes__copy { flex-direction: column; align-items: flex-start; } }
+.zo-codes__other { display: block; font-size: var(--wp--preset--font-size--sm); color: var(--wp--preset--color--muted); }
 :is(.zo-arkusz__status, .zo-arkusz__stan) { font-size: var(--wp--preset--font-size--sm); color: var(--wp--preset--color--muted); }
 @media (max-width: 767.98px) {
 	table:is(.zo-table, .zo-tabela) { border: 0; border-radius: 0; background: transparent; } /* no border around the cards — the caption does not touch the border (N9) */
@@ -659,6 +674,18 @@ ol.is-style-kroki { --zo-kroki-odstep: var(--wp--preset--spacing--50); counter-r
 :is(.zo-unit__profile, .zo-jednostka__profil) { margin-top: auto !important; font-size: var(--wp--preset--font-size--sm); }
 :is(.zo-unit__profile, .zo-jednostka__profil) a { display: inline-block; min-height: 24px; }
 @media (prefers-reduced-motion: reduce) { :is(.zo-unit, .zo-jednostka) { transition: none; } }
+.zo-unit__town { font-weight: 600; color: var(--wp--preset--color--heading); }
+.zo-units__empty > * + * { margin-block-start: var(--wp--preset--spacing--30); }
+/* Phones: three cards per group, the rest after „Pokaż wszystkie” (view.js); a search or a filter shows every match. */
+.zo-units__more { display: none; width: 100%; min-height: var(--wp--custom--tap-lg); margin-top: var(--wp--preset--spacing--40); border: 1px solid var(--wp--preset--color--moss); border-radius: var(--wp--custom--radius--pill); background: transparent; color: var(--wp--preset--color--moss); font: 600 var(--wp--preset--font-size--sm)/1.3 var(--wp--preset--font-family--head); cursor: pointer; }
+.zo-units__more:hover { background: var(--wp--preset--color--n-50); }
+@container zo-jednostki (max-width: 39.99rem) {
+	:is(.zo-units__filters, .zo-jednostki__typy) { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--wp--preset--spacing--40)); padding: 4px var(--wp--preset--spacing--40); scrollbar-width: thin; }
+	:is(.zo-units__filters, .zo-jednostki__typy) button { flex: none; }
+	:is(.zo-unit, .zo-jednostka) { gap: var(--wp--preset--spacing--20); padding: var(--wp--preset--spacing--40); }
+	.zo-units:not(.is-filtered) .is-short :is(.zo-unit, .zo-jednostka):nth-child(n + 4) { display: none; }
+	.zo-units:not(.is-filtered) .is-short .zo-units__more { display: block; }
+}
 
 /* Calendar after a click */
 :is(.zo-calendar, .zo-kalendarz) { padding: var(--wp--preset--spacing--50); border: 1px solid var(--wp--preset--color--line); border-radius: var(--wp--custom--radius--base); background: var(--wp--preset--color--white); }
