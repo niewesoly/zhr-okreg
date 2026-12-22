@@ -27,10 +27,10 @@ $zhr_level   = '' !== $zhr_heading ? 'h3' : 'h2'; // Cards under a section headi
 	<?php if ( '' !== $zhr_heading ) : ?>
 		<h2 class="wp-block-heading"><?php echo esc_html( $zhr_heading ); ?></h2>
 	<?php endif; ?>
-	<ul class="zo-karty">
+	<ul class="zo-karty zo-cards">
 		<?php foreach ( $zhr_children as $zhr_p ) : ?>
-			<li class="zo-karta">
-				<<?php echo esc_attr( $zhr_level ); ?> class="zo-karta__t"><a href="<?php echo esc_url( get_permalink( $zhr_p ) ); ?>"><?php echo esc_html( get_the_title( $zhr_p ) ); ?></a></<?php echo esc_attr( $zhr_level ); ?>>
+			<li class="zo-karta zo-card">
+				<<?php echo esc_attr( $zhr_level ); ?> class="zo-karta__t zo-card__t"><a href="<?php echo esc_url( get_permalink( $zhr_p ) ); ?>"><?php echo esc_html( get_the_title( $zhr_p ) ); ?></a></<?php echo esc_attr( $zhr_level ); ?>>
 				<?php if ( has_excerpt( $zhr_p ) ) : ?>
 					<p><?php echo esc_html( wp_strip_all_tags( get_the_excerpt( $zhr_p ) ) ); ?></p>
 				<?php endif; ?>

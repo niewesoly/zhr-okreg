@@ -24,13 +24,13 @@ $zhr_list = static function ( $links ) {
 	return $html . '</ul>';
 };
 ?>
-<div <?php echo get_block_wrapper_attributes( array( 'class' => 'zo-sekcja-nav' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- funkcja rdzenia zwraca bezpieczne atrybuty. ?>>
-	<details class="zo-sekcja-nav__m">
+<div <?php echo get_block_wrapper_attributes( array( 'class' => 'zo-sekcja-nav zo-section-nav' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- funkcja rdzenia zwraca bezpieczne atrybuty. ?>>
+	<details class="zo-sekcja-nav__m zo-section-nav__m">
 		<summary>W tej sekcji: <?php echo esc_html( $zhr_current ); ?></summary>
 		<nav aria-label="<?php echo esc_attr( 'W tej sekcji: ' . $zhr_s['tytul'] . ' (telefon)' ); ?>"><?php echo $zhr_list( $zhr_s['linki'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- zbudowane z esc_*. ?></nav>
 	</details>
-	<nav class="zo-sekcja-nav__d" aria-label="<?php echo esc_attr( 'W tej sekcji: ' . $zhr_s['tytul'] ); ?>">
-		<p class="zo-sekcja-nav__t"><?php echo esc_html( $zhr_s['tytul'] ); ?></p>
+	<nav class="zo-sekcja-nav__d zo-section-nav__d" aria-label="<?php echo esc_attr( 'W tej sekcji: ' . $zhr_s['tytul'] ); ?>">
+		<p class="zo-sekcja-nav__t zo-section-nav__t"><?php echo esc_html( $zhr_s['tytul'] ); ?></p>
 		<?php echo $zhr_list( $zhr_s['linki'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- zbudowane z esc_*. ?>
 	</nav>
 </div>

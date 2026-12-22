@@ -262,7 +262,7 @@ Do not use real sheets of any district, neither in tests nor in screenshots.
 | `wp eval-file /bin-zo/testy/test-bloki.php` | CSV from the Sheet, Google addresses and validation on save (secret iCal), escaping, fallback copy (7 days), „Odśwież teraz”, administrator hints, calendar, contacts, „Na tej stronie”, SEO, gaps `zo-luka`, breadcrumb parent (core and Yoast) |
 | `wp eval-file /bin-zo/testy/test-jednostki.php` | unit list: point in polygon, PRG boundaries (known points), mapping of the fictional recording `testy/dane/spis-jednostek.json` (no coordinates, longitude −338, bad slug, HTML in the name), types, synchronisation only in WP-Cron (display = 0 requests), last copy on errors and retry in 1 h, 30 days, „Pobierz spis teraz”, settings, render and screen; unit profiles (`testy/dane/spis-karty.json`: tags, bad e-mail, `javascript:`, `ftp:`, duplicates, > 4 links, troop leader data in the response — not stored), error 500 and an old copy, 30 days, e-mail switch (database cleanup, refetch), voivodeship change |
 | `node bin/testy/jednostki.mjs URL SZER [axe.js]` | layout by block width (number of columns, nothing overflows, names without word breaks, buttons on one line — run it for a wide block and in the content column); the block's search in the browser: without JS the list and navigation, with JS the bar with a label, search without Polish diacritics, counts on the buttons and in the headings, live region with inflection, no results, Esc, type from the keyboard, axe; works on any data |
-| `wp eval-file /bin-zo/testy/test-compat.php` | old names after T449: all 0.12.9 functions and constants exist with the same values, hooks keep the old callback names and priorities, old names return the results recorded on 0.12.9 (`testy/dane/compat-0.12.9.json`) |
+| `wp eval-file /bin-zo/testy/test-compat.php` | old names after T449: all 0.12.9 functions and constants exist with the same values, hooks keep the old callback names and priorities, old names return the results recorded on 0.12.9 (`testy/dane/compat-0.12.9.json`; the English classes added in 0.13.1 are removed before comparing) |
 | `wp eval-file /bin-zo/testy/test-strony.php` | starter kit: creation, idempotency, no overwriting, privacy page, `a11y-*` statement, trash only for untouched sample content (IDs 1–3 restored), breadcrumb parent |
 | `wp eval-file …/test-aktualizacji.php przygotuj\|sprawdz` | update N−1 → N from the manifest keeps customisations (install from packages, `ZHR_OKREG_MANIFEST`) |
 | `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | header and menu overlay from the keyboard, axe |
@@ -429,6 +429,81 @@ pattern and template names and attributes, gettext strings, manifest keys, env v
 | `ZHR_OKREG_SPIS_KOPIA` | `ZHR_OKREG_REGISTRY_COPY_MAX_AGE` |
 | `ZHR_OKREG_SPIS_STRONA` | `ZHR_OKREG_REGISTRY_PAGE` |
 | `ZHR_OKREG_SPIS_URL` | `ZHR_OKREG_REGISTRY_URL` |
+
+## Old CSS names (T449, 0.13.1)
+
+Since 0.13.1 the classes and custom properties that only the code renders have English names, next to the old ones:
+
+- Markup from PHP carries the old class and then the English one (`class="zo-tabela zo-table"`).
+- CSS selectors match either name: `:is(.zo-table, .zo-tabela)`, with the same specificity as before.
+- Custom properties keep their old definitions; uses read `var(--zo-accent, var(--zo-akcent))`, so a site can set either name.
+- JS queries either name and toggles both state classes (`is-skopiowano`, `is-copied`).
+
+Not renamed (content and contracts): every class used in patterns, template parts and templates (admins and the kit save
+them in page content), block style names (`is-style-*`), all `.zo-kolumny-odwrocone` rules (the 1.5 % page),
+`--zo-margines`, `--zo-szerokosc`, element suffixes that are not Polish words (`__t`, `__d`, `__m`), the runtime unit-type
+modifier values (`--gromady`, `--harcerek` …, data keys), the `@container zo-jednostki` name, keyframe names, element
+ids and anchors (`#jednostki-gromady`). `--zo-ikona-x` is defined but not used, so it has no new name.
+The old names are removed in a later, announced release.
+
+| Old class | New class |
+|---|---|
+| `zo-arkusz-link--nad` | `zo-arkusz-link--above` |
+| `zo-arkusz__stan` | `zo-arkusz__status` |
+| `zo-jednostki` | `zo-units` |
+| `zo-jednostki__czysc` | `zo-units__clear` |
+| `zo-jednostki__grupa` | `zo-units__group` |
+| `zo-jednostki__ile` | `zo-units__count` |
+| `zo-jednostki__karty` | `zo-units__cards` |
+| `zo-jednostki__liczba` | `zo-units__tally` |
+| `zo-jednostki__pasek` | `zo-units__bar` |
+| `zo-jednostki__pole` | `zo-units__field` |
+| `zo-jednostki__pusto` | `zo-units__empty` |
+| `zo-jednostki__razem` | `zo-units__total` |
+| `zo-jednostki__rodzaje` | `zo-units__type-nav` |
+| `zo-jednostki__szukaj` | `zo-units__search` |
+| `zo-jednostki__typy` | `zo-units__filters` |
+| `zo-jednostki__wynik` | `zo-units__result` |
+| `zo-jednostki--gromady` | `zo-units--gromady` |
+| `zo-jednostki--harcerek` | `zo-units--harcerek` |
+| `zo-jednostki--harcerzy` | `zo-units--harcerzy` |
+| `zo-jednostki--wedrownicze` | `zo-units--wedrownicze` |
+| `zo-jednostka` | `zo-unit` |
+| `zo-jednostka__email` | `zo-unit__email` |
+| `zo-jednostka__linki` | `zo-unit__links` |
+| `zo-jednostka__nadrzedna` | `zo-unit__parent` |
+| `zo-jednostka__nazwa` | `zo-unit__name` |
+| `zo-jednostka__nr` | `zo-unit__number` |
+| `zo-jednostka__profil` | `zo-unit__profile` |
+| `zo-jednostka__rodzaj` | `zo-unit__type` |
+| `zo-kalendarz` | `zo-calendar` |
+| `zo-kalendarz__linki` | `zo-calendar__links` |
+| `zo-kalendarz__pokaz` | `zo-calendar__show` |
+| `zo-kalendarz__ramka` | `zo-calendar__frame` |
+| `zo-karta` | `zo-card` |
+| `zo-karta__t` | `zo-card__t` |
+| `zo-karty` | `zo-cards` |
+| `zo-kontakty` | `zo-contacts` |
+| `zo-luka` | `zo-placeholder` |
+| `zo-przewijana` | `zo-scrollable` |
+| `zo-tabela` | `zo-table` |
+| `zo-sekcja-nav` | `zo-section-nav` |
+| `zo-sekcja-nav__d` | `zo-section-nav__d` |
+| `zo-sekcja-nav__m` | `zo-section-nav__m` |
+| `zo-sekcja-nav__t` | `zo-section-nav__t` |
+| `is-skopiowano` | `is-copied` |
+
+| Old custom property | New custom property |
+|---|---|
+| `--zo-akcent` | `--zo-accent` |
+| `--zo-ikona-ext` | `--zo-icon-ext` |
+| `--zo-ikona-lupa` | `--zo-icon-search` |
+| `--zo-ikona-menu` | `--zo-icon-menu` |
+| `--zo-kroki-odstep` | `--zo-steps-gap` |
+| `--zo-naglowek` | `--zo-header-h` |
+| `--zo-pasek` | `--zo-bar-h` |
+| `--zo-sekcja-k` | `--zo-section-col` |
+| `--zo-sekcja-o` | `--zo-section-gap` |
 
 ## What is never in the repository
 - **Data of any district**: names, addresses, phones, e-mails, the district's NIP/REGON/KRS, surnames, unit names, sheet

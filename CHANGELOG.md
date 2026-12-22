@@ -4,6 +4,38 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Nieopublikowane]
 
+## [0.13.1] – 2026-12-22
+
+### Zmienione
+- Klasy CSS i zmienne CSS, które tworzy tylko kod (nie są zapisane w treści stron), mają teraz także nazwy angielskie
+  (standard firmy T441, zadanie T449, etap C). **Bez zmian dla administratorów i odwiedzających:** wygląd, treść,
+  klasy używane we wzorcach i style bloków są takie same jak w 0.13.0.
+- Dla osób z własnym CSS („Dodatkowy CSS”, motyw potomny): stare nazwy dalej działają — strona wysyła starą i nową
+  klasę, a stare zmienne CSS nadal można ustawiać — co najmniej do następnego zapowiedzianego wydania. Zestawienie
+  stara → nowa nazwa jest też w `docs/deweloper.md` („Old CSS names”).
+- Klasy:
+  `zo-arkusz-link--nad` → `zo-arkusz-link--above`, `zo-arkusz__stan` → `zo-arkusz__status`, `zo-jednostki` →
+  `zo-units`, `zo-jednostki__czysc` → `zo-units__clear`, `zo-jednostki__grupa` → `zo-units__group`,
+  `zo-jednostki__ile` → `zo-units__count`, `zo-jednostki__karty` → `zo-units__cards`, `zo-jednostki__liczba` →
+  `zo-units__tally`, `zo-jednostki__pasek` → `zo-units__bar`, `zo-jednostki__pole` → `zo-units__field`,
+  `zo-jednostki__pusto` → `zo-units__empty`, `zo-jednostki__razem` → `zo-units__total`, `zo-jednostki__rodzaje` →
+  `zo-units__type-nav`, `zo-jednostki__szukaj` → `zo-units__search`, `zo-jednostki__typy` → `zo-units__filters`,
+  `zo-jednostki__wynik` → `zo-units__result`, `zo-jednostki--gromady` → `zo-units--gromady`, `zo-jednostki--harcerek`
+  → `zo-units--harcerek`, `zo-jednostki--harcerzy` → `zo-units--harcerzy`, `zo-jednostki--wedrownicze` →
+  `zo-units--wedrownicze`, `zo-jednostka` → `zo-unit`, `zo-jednostka__email` → `zo-unit__email`, `zo-jednostka__linki`
+  → `zo-unit__links`, `zo-jednostka__nadrzedna` → `zo-unit__parent`, `zo-jednostka__nazwa` → `zo-unit__name`,
+  `zo-jednostka__nr` → `zo-unit__number`, `zo-jednostka__profil` → `zo-unit__profile`, `zo-jednostka__rodzaj` →
+  `zo-unit__type`, `zo-kalendarz` → `zo-calendar`, `zo-kalendarz__linki` → `zo-calendar__links`, `zo-kalendarz__pokaz`
+  → `zo-calendar__show`, `zo-kalendarz__ramka` → `zo-calendar__frame`, `zo-karta` → `zo-card`, `zo-karta__t` →
+  `zo-card__t`, `zo-karty` → `zo-cards`, `zo-kontakty` → `zo-contacts`, `zo-luka` → `zo-placeholder`, `zo-przewijana`
+  → `zo-scrollable`, `zo-tabela` → `zo-table`, `zo-sekcja-nav` → `zo-section-nav`, `zo-sekcja-nav__d` →
+  `zo-section-nav__d`, `zo-sekcja-nav__m` → `zo-section-nav__m`, `zo-sekcja-nav__t` → `zo-section-nav__t`,
+  `is-skopiowano` → `is-copied`
+- Zmienne CSS:
+  `--zo-akcent` → `--zo-accent`, `--zo-ikona-ext` → `--zo-icon-ext`, `--zo-ikona-lupa` → `--zo-icon-search`,
+  `--zo-ikona-menu` → `--zo-icon-menu`, `--zo-kroki-odstep` → `--zo-steps-gap`, `--zo-naglowek` → `--zo-header-h`,
+  `--zo-pasek` → `--zo-bar-h`, `--zo-sekcja-k` → `--zo-section-col`, `--zo-sekcja-o` → `--zo-section-gap`
+
 ## [0.13.0] – 2026-12-21
 
 ### Zmienione

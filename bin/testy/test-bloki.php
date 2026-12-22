@@ -190,7 +190,7 @@ try {
 	$response_body = new WP_Error( 'http_request_failed', 'timeout' );
 	$h             = do_blocks( '<!-- wp:zhr-okreg/arkusz {"zrodlo":"arkusz_kody"} /-->' );
 	$ok( str_contains( $h, 'chwilowo niedostępna' ) && str_contains( $h, 'Lista kodów jednostek' ), 'sheet without data and without a copy: message + link' );
-	$ok( zhr_okreg_sheet_table( array( array( 'A' ), array( '1' ) ), 'Kody <x>' ) === '<div class="zo-przewijana" role="region" tabindex="0" aria-label="Kody &lt;x&gt; (przewiń w poziomie, jeśli się nie mieści)"><table class="zo-tabela"><caption>Kody &lt;x&gt;</caption><thead><tr><th scope="col">A</th></tr></thead><tbody><tr><td data-label="A">1</td></tr></tbody></table></div>', 'sheet table in a scrollable region with a name (escaped)' );
+	$ok( zhr_okreg_sheet_table( array( array( 'A' ), array( '1' ) ), 'Kody <x>' ) === '<div class="zo-przewijana zo-scrollable" role="region" tabindex="0" aria-label="Kody &lt;x&gt; (przewiń w poziomie, jeśli się nie mieści)"><table class="zo-tabela zo-table"><caption>Kody &lt;x&gt;</caption><thead><tr><th scope="col">A</th></tr></thead><tbody><tr><td data-label="A">1</td></tr></tbody></table></div>', 'sheet table in a scrollable region with a name (escaped)' );
 	$ok( '' === trim( do_blocks( '<!-- wp:zhr-okreg/arkusz /-->' ) ), 'sheet without a URL in settings: guest sees nothing' );
 	$k = do_blocks( '<!-- wp:zhr-okreg/kalendarz /-->' );
 	$ok( ! str_contains( $k, '<iframe' ) && str_contains( $k, 'data-src="https://calendar.google.com/calendar/embed?src=abc%40group.calendar.google.com' ) && str_contains( $k, 'Pokaż kalendarz z Google' ), 'calendar: no iframe before click' );
@@ -289,7 +289,7 @@ try {
 		array( 'postId' => $parent_page )
 	);
 	$h          = $block_item->render();
-	$ok( ! str_contains( $h, '<h3' ) && 2 === substr_count( $h, '<h2 class="zo-karta__t">' ), 'subpages without a section heading: cards as h2 (no h1 → h3 jump)' );
+	$ok( ! str_contains( $h, '<h3' ) && 2 === substr_count( $h, '<h2 class="zo-karta__t zo-card__t">' ), 'subpages without a section heading: cards as h2 (no h1 → h3 jump)' );
 
 	// „Na tej stronie”: list of H2s (anchor from the attribute or from the text, unique), id added to headings without an id, h3 skipped.
 	$toc_id      = wp_insert_post(
@@ -416,7 +416,7 @@ try {
 	// Old tables (classic content) in a scrollable container with a name and focus; block table unchanged.
 	if ( function_exists( 'wp_get_theme' ) && 'zhr-okreg' === get_stylesheet() ) {
 		$t = do_blocks( '<p>x</p><table><caption>Składki</caption><tr><td>1</td></tr></table>' );
-		$ok( str_contains( $t, '<div class="zo-przewijana" role="region" tabindex="0" aria-label="Składki (przewiń w poziomie, jeśli się nie mieści)"><table>' ), 'old table in a scrollable container' );
+		$ok( str_contains( $t, '<div class="zo-przewijana zo-scrollable" role="region" tabindex="0" aria-label="Składki (przewiń w poziomie, jeśli się nie mieści)"><table>' ), 'old table in a scrollable container' );
 		$t = do_blocks( '<!-- wp:table --><figure class="wp-block-table"><table><tbody><tr><td>1</td></tr></tbody></table></figure><!-- /wp:table -->' );
 		$ok( ! str_contains( $t, 'zo-przewijana' ), 'block table without a container' );
 		$ok( 1 === preg_match( '#<figure (?=[^>]*class="wp-block-table")(?![^>]*role=)(?=[^>]*tabindex="0")(?=[^>]*aria-label="Tabela \(przewiń w poziomie, jeśli się nie mieści\)")[^>]*>#', $t ), 'block table: figure with focus and name, no role' );
@@ -434,13 +434,13 @@ try {
 			. '<time datetime="2027-01-01">[DO UZUPEŁNIENIA: data]</time><!-- [DO UZUPEŁNIENIA] -->'
 			. '<script>var a="[DO UZUPEŁNIENIA]";</script><select><option>[DO UZUPEŁNIENIA]</option></select><mark>[DO POTWIERDZENIA]</mark>';
 		$lm = zhr_okreg_placeholders( $l );
-		$ok( 6 === substr_count( $lm, '<mark class="zo-luka">' ) && str_contains( $lm, ' i [e-mail]' ), 'placeholders: 6 highlights (heading, link, 2 in a paragraph, cell, time; not [e-mail])' );
-		$ok( str_contains( $lm, '<h2 id="x">Termin <mark class="zo-luka">[DO UZUPEŁNIENIA: termin]</mark></h2>' ), 'placeholders: heading' );
-		$ok( str_contains( $lm, '<a href="mailto:[DO UZUPEŁNIENIA]" title="[DO POTWIERDZENIA]"><mark class="zo-luka">[DO POTWIERDZENIA: e-mail OZK]</mark></a>' ), 'placeholders: link — attributes unchanged, text highlighted' );
-		$ok( str_contains( $lm, '<td data-label="[DO UZUPEŁNIENIA]"><mark class="zo-luka">[DO UZUPEŁNIENIA]</mark></td>' ), 'placeholders: table cell, attribute unchanged' );
+		$ok( 6 === substr_count( $lm, '<mark class="zo-luka zo-placeholder">' ) && str_contains( $lm, ' i [e-mail]' ), 'placeholders: 6 highlights (heading, link, 2 in a paragraph, cell, time; not [e-mail])' );
+		$ok( str_contains( $lm, '<h2 id="x">Termin <mark class="zo-luka zo-placeholder">[DO UZUPEŁNIENIA: termin]</mark></h2>' ), 'placeholders: heading' );
+		$ok( str_contains( $lm, '<a href="mailto:[DO UZUPEŁNIENIA]" title="[DO POTWIERDZENIA]"><mark class="zo-luka zo-placeholder">[DO POTWIERDZENIA: e-mail OZK]</mark></a>' ), 'placeholders: link — attributes unchanged, text highlighted' );
+		$ok( str_contains( $lm, '<td data-label="[DO UZUPEŁNIENIA]"><mark class="zo-luka zo-placeholder">[DO UZUPEŁNIENIA]</mark></td>' ), 'placeholders: table cell, attribute unchanged' );
 		$ok( str_contains( $lm, '<!-- [DO UZUPEŁNIENIA] -->' ) && str_contains( $lm, 'var a="[DO UZUPEŁNIENIA]";' ) && str_contains( $lm, '<option>[DO UZUPEŁNIENIA]</option>' ) && str_contains( $lm, '<mark>[DO POTWIERDZENIA]</mark>' ), 'placeholders: comment, script, option, existing mark unchanged' );
 		$ok( zhr_okreg_placeholders( $lm ) === $lm && '<p>Bez luk</p>' === zhr_okreg_placeholders( '<p>Bez luk</p>' ), 'placeholders: second pass unchanged' );
-		$ok( str_contains( apply_filters( 'the_content', '<p>[DO UZUPEŁNIENIA]</p>' ), '<mark class="zo-luka">[DO UZUPEŁNIENIA]</mark>' ), 'placeholders: the_content filter' );
+		$ok( str_contains( apply_filters( 'the_content', '<p>[DO UZUPEŁNIENIA]</p>' ), '<mark class="zo-luka zo-placeholder">[DO UZUPEŁNIENIA]</mark>' ), 'placeholders: the_content filter' );
 	}
 
 	// Breadcrumb parent (page meta): the core „Okruszki” block and Yoast SEO show the same trail; page URL unchanged.

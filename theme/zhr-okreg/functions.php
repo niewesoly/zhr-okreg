@@ -143,7 +143,7 @@ add_filter(
 				$caption = preg_match( '#<caption[^>]*>(.*?)</caption>#is', $m[0], $c ) ? trim( wp_strip_all_tags( $c[1] ) ) : '';
 				/* translators: %s: podpis tabeli albo słowo „Tabela”. */
 				$label_text = sprintf( __( '%s (przewiń w poziomie, jeśli się nie mieści)', 'zhr-okreg' ), '' !== $caption ? $caption : __( 'Tabela', 'zhr-okreg' ) );
-				return '<div class="zo-przewijana" role="region" tabindex="0" aria-label="' . esc_attr( $label_text ) . '">' . $m[0] . '</div>';
+				return '<div class="zo-przewijana zo-scrollable" role="region" tabindex="0" aria-label="' . esc_attr( $label_text ) . '">' . $m[0] . '</div>';
 			},
 			$html
 		);
@@ -191,12 +191,12 @@ add_filter(
 			) . '</tbody>',
 			$html
 		);
-		return preg_replace( '#<table\b(?: class="([^"]*)")?#', '<table class="$1 zo-tabela"', $html, 1 );
+		return preg_replace( '#<table\b(?: class="([^"]*)")?#', '<table class="$1 zo-tabela zo-table"', $html, 1 );
 	}
 );
 
 /**
- * Content gaps („[DO UZUPEŁNIENIA…]”, „[DO POTWIERDZENIA…]”, „[DO WYBORU…]”) shown as in the mockups: <mark class="zo-luka">.
+ * Content gaps („[DO UZUPEŁNIENIA…]”, „[DO POTWIERDZENIA…]”, „[DO WYBORU…]”) shown as in the mockups: <mark class="zo-luka zo-placeholder">.
  * Only in text (wp_html_split: tags and comments separately), so attributes and link URLs stay unchanged;
  * skips text in script/style/textarea/title/option/svg and inside an existing <mark>.
  *
@@ -217,7 +217,7 @@ function zhr_okreg_placeholders( $html ) {
 			continue;
 		}
 		if ( '' === $skip && str_contains( $c, '[DO ' ) ) {
-			$parts[ $i ] = preg_replace( '/\[DO (?:UZUPEŁNIENIA|POTWIERDZENIA|WYBORU)\b[^\[\]]*\]/u', '<mark class="zo-luka">$0</mark>', $c );
+			$parts[ $i ] = preg_replace( '/\[DO (?:UZUPEŁNIENIA|POTWIERDZENIA|WYBORU)\b[^\[\]]*\]/u', '<mark class="zo-luka zo-placeholder">$0</mark>', $c );
 		}
 	}
 	return implode( '', $parts );

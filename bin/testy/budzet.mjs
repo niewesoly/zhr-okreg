@@ -14,7 +14,7 @@ const median = a => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 async function measure(url) {
   const port = 9300 + Math.floor(Math.random() * 600);
-  const dir = mkdtempSync(join(tmpdir(), 'zo-budzet-'));
+  const dir = mkdtempSync(join(tmpdir(), 'zo-budget-'));
   const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, 'about:blank'], { stdio: 'ignore' });
   let ws;
   try {

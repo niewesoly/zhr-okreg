@@ -238,7 +238,7 @@ function zhr_okreg_sheet_refresh() {
  */
 function zhr_okreg_sheet_table( array $rows, $caption ) {
 	$heading = array_shift( $rows );
-	$h       = '<table class="zo-tabela"><caption>' . esc_html( $caption ) . '</caption><thead><tr>';
+	$h       = '<table class="zo-tabela zo-table"><caption>' . esc_html( $caption ) . '</caption><thead><tr>';
 	foreach ( $heading as $k ) {
 		$h .= '<th scope="col">' . esc_html( $k ) . '</th>';
 	}
@@ -262,7 +262,7 @@ function zhr_okreg_sheet_table( array $rows, $caption ) {
  * @return string
  */
 function zhr_okreg_scrollable( $table, $caption ) {
-	return '<div class="zo-przewijana" role="region" tabindex="0" aria-label="' . esc_attr( $caption . ' (przewiń w poziomie, jeśli się nie mieści)' ) . '">' . $table . '</div>';
+	return '<div class="zo-przewijana zo-scrollable" role="region" tabindex="0" aria-label="' . esc_attr( $caption . ' (przewiń w poziomie, jeśli się nie mieści)' ) . '">' . $table . '</div>';
 }
 
 /**

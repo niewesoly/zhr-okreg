@@ -145,10 +145,20 @@ foreach ( $GLOBALS['wp_filter']['admin_init']->callbacks as $callbacks ) {
 }
 $ok( 'zhr_okreg_oczysc' === ( get_registered_settings()['zhr_okreg_ustawienia']['sanitize_callback'] ?? null ), 'setting keeps the old sanitize callback name' );
 
-// Old names return what 0.12.9 returned (golden results recorded on 0.12.9).
+// Old names return what 0.12.9 returned (golden results recorded on 0.12.9). Since 0.13.1 (T449 phase C) the markup
+// carries an English class right after each old one; only those additions are removed before comparing.
+$added_classes = array(
+	'zo-przewijana zo-scrollable' => 'zo-przewijana',
+	'zo-tabela zo-table'          => 'zo-tabela',
+	'zo-luka zo-placeholder'      => 'zo-luka',
+);
 wp_set_current_user( 0 );
 foreach ( json_decode( (string) file_get_contents( __DIR__ . '/dane/compat-0.12.9.json' ), true ) as [ $old_function, $args, $expected ] ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local test file.
-	$ok( call_user_func_array( $old_function, $args ) === $expected, "same result as 0.12.9: $old_function" );
+	$result = call_user_func_array( $old_function, $args );
+	if ( is_string( $result ) ) {
+		$result = strtr( $result, $added_classes );
+	}
+	$ok( $result === $expected, "same result as 0.12.9: $old_function" );
 }
 
 WP_CLI::success( "OK $n" );

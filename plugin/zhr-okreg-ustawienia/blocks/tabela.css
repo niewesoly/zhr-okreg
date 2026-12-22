@@ -1,11 +1,11 @@
 /* Block tables (sheet, contacts): on mobile, rows as cards (no horizontal page scrolling). Colours come from the theme. */
-.zo-tabela { width: 100%; border-collapse: collapse; }
-.zo-tabela caption { text-align: left; }
-.zo-tabela :is(th, td) { text-align: left; vertical-align: top; overflow-wrap: break-word; }
+:is(.zo-table, .zo-tabela) { width: 100%; border-collapse: collapse; }
+:is(.zo-table, .zo-tabela) caption { text-align: left; }
+:is(.zo-table, .zo-tabela) :is(th, td) { text-align: left; vertical-align: top; overflow-wrap: break-word; }
 @media (max-width: 767.98px) {
-	.zo-tabela, .zo-tabela :is(tbody, tr, td, tbody th) { display: block; }
-	.zo-tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-	.zo-tabela td { display: flex; justify-content: space-between; gap: 1rem; text-align: right; }
-	.zo-tabela td::before { content: attr(data-label); flex: none; max-width: 50%; text-align: left; font-weight: 600; }
+	:is(.zo-table, .zo-tabela), :is(.zo-table, .zo-tabela) :is(tbody, tr, td, tbody th) { display: block; }
+	:is(.zo-table, .zo-tabela) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	:is(.zo-table, .zo-tabela) td { display: flex; justify-content: space-between; gap: 1rem; text-align: right; }
+	:is(.zo-table, .zo-tabela) td::before { content: attr(data-label); flex: none; max-width: 50%; text-align: left; font-weight: 600; }
 }
 .screen-reader-text { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
