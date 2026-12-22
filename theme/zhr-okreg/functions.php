@@ -285,7 +285,7 @@ function zhr_okreg_placeholders( $html ) {
 add_filter( 'the_content', 'zhr_okreg_luki', 20 );
 
 /**
- * Polish typography at render time: no line ends with a one-letter word (a, i, o, u, w, z), a postcode stays with its town,
+ * Polish typography at render time: no line ends with a one-letter word (a, i, o, u, w, z), a postcode stays on one line and with its town,
  * „e-mail” stays on one line, an e-mail address may break after „@”. Text only, not in code, forms or attributes.
  *
  * @param string $html HTML.
@@ -296,8 +296,8 @@ function zhr_okreg_typography( $html ) {
 	return zhr_okreg_map_text(
 		$html,
 		static fn( $c ) => preg_replace(
-			array( '/(?<![\p{L}\p{N}])([aiouwz])[ \t\r\n]+(?=\S|$)/iu', '/(?<!\d)(\d{2}-\d{3})[ \t\r\n]+(?=\p{Lu})/u', '/(?<![\p{L}\p{N}])e-mail\p{L}*/iu' ),
-			array( "$1\u{A0}", "$1\u{A0}", '<span class="zo-nowrap">$0</span>' ),
+			array( '/(?<![\p{L}\p{N}])([aiouwz])[ \t\r\n]+(?=\S|$)/iu', '/(?<!\d)(\d{2}-\d{3})[ \t\r\n]+(?=\p{Lu})/u', '/(?<![\d-])\d{2}-\d{3}(?![\d-])/', '/(?<![\p{L}\p{N}])e-mail\p{L}*/iu' ),
+			array( "$1\u{A0}", "$1\u{A0}", '<span class="zo-nowrap">$0</span>', '<span class="zo-nowrap">$0</span>' ),
 			$c
 		)
 	);

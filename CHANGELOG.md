@@ -4,6 +4,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Nieopublikowane]
 
+## [0.14.2] – 2026-12-22
+
+### Poprawione
+- Kod pocztowy nie dzieli się na dwie linie (Kontakt i stopka na telefonie).
+- Gromady i drużyny: po wpisaniu miasta bez jednostki liczby na przyciskach zgadzają się z pokazanymi kartami, a wybór
+  rodzaju działa też dla najbliższych jednostek.
+- Podpis listy kodów do 1,5% ma znów szary kolor.
+
 ## [0.14.1] – 2026-12-22
 
 ### Poprawione

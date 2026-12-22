@@ -93,8 +93,9 @@ s = await state();
 ok(s.widoczne === unitType[1] && s.przyciski[1][2] === 'true' && s.przyciski[0][2] === 'false' && s.grupy.filter(g => !g[1]).length === 1, `type „${unitType[0]}”: only its cards, aria-pressed`);
 
 // A town without a unit (data-nearest): its nearest units instead of an empty list (T465 M2).
-const nearest = await ev(`JSON.stringify((() => { const b = document.querySelector('.zo-units'); const t = Object.entries(JSON.parse(b.dataset.nearest || '{}'))[0]; if (!t) return null; b.querySelector('.zo-units__filters button')?.click(); const q = b.querySelector('input'); q.value = t[0]; q.dispatchEvent(new Event('input')); return { town: t[0], expected: t[1].length, visible: b.querySelectorAll('.zo-unit:not([hidden])').length, empty: b.querySelector('.zo-units__empty').hidden }; })())`).then(JSON.parse);
+const nearest = await ev(`JSON.stringify((() => { const b = document.querySelector('.zo-units'); const t = Object.entries(JSON.parse(b.dataset.nearest || '{}'))[0]; if (!t) return null; b.querySelector('.zo-units__filters button')?.click(); const q = b.querySelector('input'); q.value = t[0]; q.dispatchEvent(new Event('input')); return { town: t[0], expected: t[1].length, visible: b.querySelectorAll('.zo-unit:not([hidden])').length, empty: b.querySelector('.zo-units__empty').hidden, counts: [...b.querySelectorAll('.zo-units__filters button .zo-units__count')].map(x => +x.textContent) }; })())`).then(JSON.parse);
 ok(!nearest || (nearest.visible === nearest.expected && nearest.empty), `town without a unit: nearest units shown (${JSON.stringify(nearest)})`);
+ok(!nearest || (nearest.counts[0] === nearest.expected && nearest.counts.slice(1).reduce((a, x) => a + x, 0) === nearest.expected), `town without a unit: button counts match the cards (${JSON.stringify(nearest)})`);
 
 if (AXE) {
   await load(); await sleep(500);

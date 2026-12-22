@@ -538,7 +538,7 @@ try {
 		$GLOBALS['post'] = $post_before; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test: przywrócenie.
 		// Typography: no-break space after one-letter words and postcodes, text only.
 		$nb = "\u{A0}";
-		$ok( "<p title=\"a i b\">Zbiórka w{$nb}lesie i{$nb}<b>w{$nb}polu</b> o{$nb}8, 00-001{$nb}Przykładowo</p><code>a i b</code>" === zhr_okreg_typography( '<p title="a i b">Zbiórka w lesie i <b>w polu</b> o 8, 00-001 Przykładowo</p><code>a i b</code>' ), 'typography: one-letter words and postcode; attributes and code unchanged' );
+		$ok( "<p title=\"a i b\">Zbiórka w{$nb}lesie i{$nb}<b>w{$nb}polu</b> o{$nb}8, <span class=\"zo-nowrap\">00-001</span>{$nb}Przykładowo</p><code>a i b 00-001</code>" === zhr_okreg_typography( '<p title="a i b">Zbiórka w lesie i <b>w polu</b> o 8, 00-001 Przykładowo</p><code>a i b 00-001</code>' ), 'typography: one-letter words and postcode; attributes and code unchanged' );
 		$ok( '<a href="mailto:a@example.invalid">a@<wbr>example.invalid</a> <span class="zo-nowrap">e-mailem</span>' === zhr_okreg_typography( '<a href="mailto:a@example.invalid">a@example.invalid</a> e-mailem' ), 'typography: address may break after @, „e-mail” does not break' );
 		$extract = static fn( $content, $intro = '' ) => zhr_okreg_search_extract(
 			new WP_Post(
