@@ -33,6 +33,7 @@
 <li><strong><?php esc_html_e( 'Przyjdź na zbiórkę', 'zhr-okreg' ); ?></strong> <?php esc_html_e( 'Pierwsza zbiórka jest otwarta. Dla osoby poniżej 16 lat rodzic podpisuje pisemną zgodę.', 'zhr-okreg' ); ?></li>
 <!-- /wp:list-item --></ol>
 <!-- /wp:list -->
+<!-- wp:zhr-okreg/unit-map {"map":false,"field":true} /-->
 <!-- wp:buttons {"className":"zo-po-krokach"} -->
 <div class="wp-block-buttons zo-po-krokach"><!-- wp:button -->
 <div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( home_url( '/dolacz/' ) ); ?>"><?php esc_html_e( 'Wszystko o dołączaniu', 'zhr-okreg' ); ?></a></div>

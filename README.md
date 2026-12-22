@@ -1,6 +1,6 @@
 # ZHR Okręg — WordPress theme for ZHR districts
 
-Version: 0.14.2
+Version: 0.15.0
 
 > The slug `zhr-okreg` (theme directory, plugin `zhr-okreg-ustawienia`, prefixes) is **final**. The display name and the palette are **provisional** — to be agreed with ZHR headquarters before sharing with other districts.
 
@@ -23,7 +23,7 @@ WordPress 7.2+, PHP 8.3+. No other plugins.
 | Path | Contents |
 |---|---|
 | `theme/zhr-okreg/` | theme: `theme.json` (tokens), `templates/`, `parts/`, `patterns/` (sections and starter pages), `styles/` (colour variants), `assets/` (CSS, copy JS, fonts, contour lines) |
-| `plugin/zhr-okreg-ustawienia/` | `inc/dane.php` (data model, `zhr_okreg_wartosc()`), `ekran.php` (settings), `powiazania.php` (binding source `zhr-okreg/ustawienia`), `bloki.php` + `blocks/` (sheet, calendar, subpages, contacts), `strony.php` (starter kit), `seo.php`, `aktualizacje.php`, `bezpieczenstwo.php` |
+| `plugin/zhr-okreg-ustawienia/` | `inc/dane.php` (data model, `zhr_okreg_wartosc()`), `ekran.php` (settings), `powiazania.php` (binding source `zhr-okreg/ustawienia`), `bloki.php` + `blocks/` (sheet, calendar, unit map, subpages, contacts), `strony.php` (starter kit), `seo.php`, `aktualizacje.php`, `bezpieczenstwo.php` |
 | `zhr-okreg.conf` | slug, name, text domain, prefix, version, update identifier — a single place |
 | `bin/wydanie.sh` | release: version → headers → gates → `dist/*.zip`, `SHA256SUMS`, note, `manifest.json` |
 | `bin/zmien-slug.sh` | technical name change — unused (the slug is final) |

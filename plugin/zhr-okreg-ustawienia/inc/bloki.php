@@ -18,7 +18,7 @@ add_action(
 			(string) filemtime( $dir . 'edytor.js' ),
 			true
 		);
-		foreach ( array( 'arkusz', 'jednostki', 'kalendarz', 'podstrony', 'kontakty', 'na-tej-stronie', 'w-tej-sekcji' ) as $b ) {
+		foreach ( array( 'arkusz', 'jednostki', 'unit-map', 'kalendarz', 'podstrony', 'kontakty', 'na-tej-stronie', 'w-tej-sekcji' ) as $b ) {
 			register_block_type( $dir . $b );
 		}
 	}
@@ -511,6 +511,7 @@ add_filter(
 			'core/pattern',
 			'zhr-okreg/arkusz',
 			'zhr-okreg/jednostki',
+			'zhr-okreg/unit-map',
 			'zhr-okreg/kalendarz',
 			'zhr-okreg/podstrony',
 			'zhr-okreg/kontakty',

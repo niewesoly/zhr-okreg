@@ -27,6 +27,7 @@
 <h2 class="wp-block-heading" id="kroki"><?php esc_html_e( 'Trzy kroki', 'zhr-okreg' ); ?></h2>
 <!-- /wp:heading -->
 <!-- wp:pattern {"slug":"zhr-okreg/kroki"} /-->
+<!-- wp:zhr-okreg/unit-map {"field":true} /-->
 <!-- wp:heading {"anchor":"koszty"} -->
 <h2 class="wp-block-heading" id="koszty"><?php esc_html_e( 'Ile to kosztuje?', 'zhr-okreg' ); ?></h2>
 <!-- /wp:heading -->

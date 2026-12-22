@@ -1,5 +1,5 @@
-/* Unit list: search while typing (also a town: units there or the three nearest ones) and a type filter; on phones a group
-   starts with three cards. Without JS a list with links to groups remains. */
+/* Unit list: search while typing (also a town: units there or the three nearest ones), a type filter and a map; the address
+   may name a town (?miejscowosc=…). On phones a group starts with three cards. Without JS a list with links to groups remains. */
 ( () => {
 	const norm = ( s ) => s.toLowerCase().replace( /ł/g, 'l' ).normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' );
 	const plural = ( n ) => {
@@ -22,7 +22,9 @@
 		const cards = [ ...block.querySelectorAll( ':is(.zo-unit, .zo-jednostka)' ) ].map( ( li ) => [ li, norm( li.dataset.szukaj || '' ), li.closest( ':is(.zo-units__group, .zo-jednostki__grupa)' ).dataset.typ ] );
 		const byId = new Map( cards.map( ( card ) => [ card[ 0 ].dataset.id, card ] ) );
 		const towns = Object.entries( JSON.parse( block.dataset.nearest || '{}' ) ).map( ( [ town, near ] ) => [ norm( town ), town, near ] );
+		const pins = [ ...bar.querySelectorAll( '.zo-map button' ) ];
 		let kind = '';
+		let exact = ''; // Town chosen on the map or in the address: only its units, not every unit with the word in its name.
 		let timer;
 
 		const filter = ( announce ) => {
@@ -31,7 +33,7 @@
 			const matching = {};
 			let visible = 0;
 			for ( const [ li, text, unitType ] of cards ) {
-				const matches = words.every( ( s ) => text.includes( s ) );
+				const matches = exact ? li.dataset.town === exact : words.every( ( s ) => text.includes( s ) );
 				matching[ unitType ] = ( matching[ unitType ] || 0 ) + matches;
 				li.hidden = ! matches || ( '' !== kind && kind !== unitType );
 				visible += ! li.hidden;
@@ -58,6 +60,7 @@
 			for ( const b of buttons ) {
 				b.querySelector( ':is(.zo-units__count, .zo-jednostki__ile)' ).textContent = b.dataset.typ ? matching[ b.dataset.typ ] || 0 : Object.values( matching ).reduce( ( a, n ) => a + n, 0 );
 			}
+			pins.forEach( ( pin ) => pin.setAttribute( 'aria-pressed', String( pin.dataset.town === exact ) ) );
 			clear.hidden = '' === q.value;
 			emptyNote.hidden = visible > 0;
 			clearTimeout( timer );
@@ -69,11 +72,23 @@
 			}
 		};
 
-		q.addEventListener( 'input', () => filter( true ) );
+		const search = ( text ) => {
+			q.value = text;
+			exact = cards.find( ( [ li ] ) => '' !== text && norm( li.dataset.town || '' ) === norm( text.trim() ) )?.[ 0 ].dataset.town || '';
+			filter( true );
+		};
+
+		q.addEventListener( 'input', () => {
+			exact = '';
+			filter( true );
+		} );
+		pins.forEach( ( pin ) => pin.addEventListener( 'click', () => {
+			search( pin.dataset.town );
+			result.scrollIntoView( { block: 'nearest' } );
+		} ) );
 		q.addEventListener( 'keydown', ( e ) => {
 			if ( 'Escape' === e.key && '' !== q.value ) {
-				q.value = '';
-				filter( true );
+				search( '' );
 			}
 		} );
 		const setKind = ( value ) => {
@@ -81,14 +96,12 @@
 			buttons.forEach( ( x ) => x.setAttribute( 'aria-pressed', String( x.dataset.typ === value ) ) );
 		};
 		clear.addEventListener( 'click', () => {
-			q.value = '';
-			filter( true );
+			search( '' );
 			q.focus();
 		} );
 		block.querySelector( '.zo-units__reset' )?.addEventListener( 'click', () => {
-			q.value = '';
 			setKind( '' );
-			filter( true );
+			search( '' );
 			q.focus();
 		} );
 		for ( const g of groups ) {
@@ -115,6 +128,11 @@
 		}
 		block.querySelector( ':is(.zo-units__type-nav, .zo-jednostki__rodzaje)' )?.setAttribute( 'hidden', '' );
 		bar.hidden = false;
-		filter( false );
+		const asked = new URLSearchParams( location.search ).get( 'miejscowosc' );
+		if ( asked ) {
+			search( asked );
+		} else {
+			filter( false );
+		}
 	} );
 } )();

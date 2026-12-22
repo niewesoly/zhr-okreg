@@ -33,6 +33,7 @@ $zhr_emails      = array_column( array_filter( zhr_okreg_role(), static fn( $r )
 $zhr_voivodeship = array_intersect_key( zhr_okreg_voivodeships(), array_flip( $zhr_codes ) );
 $zhr_count       = array_sum( array_map( 'count', $zhr_groups ) );
 $zhr_id          = wp_unique_id( 'zo-jednostki-' );
+$zhr_map         = zhr_okreg_map_html( $zhr_groups, $zhr_codes );
 ?>
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'zo-jednostki zo-units' ) + ( $zhr_nearest ? array( 'data-nearest' => wp_json_encode( $zhr_nearest ) ) : array() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- funkcja rdzenia zwraca bezpieczne atrybuty. ?>>
 	<?php if ( ! $zhr_data ) : ?>
@@ -69,6 +70,12 @@ $zhr_id          = wp_unique_id( 'zo-jednostki-' );
 					<?php endforeach; ?>
 				</div>
 			<?php endif; ?>
+			<?php if ( $zhr_map ) : ?>
+				<details class="zo-units__map">
+					<summary>Wybierz na mapie</summary>
+					<?php echo $zhr_map; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML zbudowany z esc_*. ?>
+				</details>
+			<?php endif; ?>
 		</div>
 		<p class="zo-jednostki__wynik zo-units__result" id="<?php echo esc_attr( $zhr_id . '-wynik' ); ?>" role="status"></p>
 		<?php if ( count( $zhr_groups ) > 1 ) : ?>
@@ -93,7 +100,7 @@ $zhr_id          = wp_unique_id( 'zo-jednostki-' );
 						);
 						$zhr_number = preg_match( '/^(\d{1,3})\.?\s+(.+)$/u', $zhr_j['nazwa'], $zhr_m ) ? $zhr_m : array( '', '', $zhr_j['nazwa'] );
 						?>
-						<li class="zo-jednostka zo-unit" data-id="<?php echo esc_attr( $zhr_j['id'] ); ?>" data-szukaj="<?php echo esc_attr( implode( ' ', array( $zhr_j['nazwa'], $zhr_k['hufiec'], $zhr_j['miasto'] ?? '', $zhr_short[ $zhr_type ][1] ) ) ); ?>">
+						<li class="zo-jednostka zo-unit" data-id="<?php echo esc_attr( $zhr_j['id'] ); ?>" data-town="<?php echo esc_attr( $zhr_j['miasto'] ?? '' ); ?>" data-szukaj="<?php echo esc_attr( implode( ' ', array( $zhr_j['nazwa'], $zhr_k['hufiec'], $zhr_j['miasto'] ?? '', $zhr_short[ $zhr_type ][1] ) ) ); ?>">
 							<?php if ( '' !== $zhr_short[ $zhr_type ][0] ) : ?>
 								<p class="zo-jednostka__rodzaj zo-unit__type"><?php echo esc_html( $zhr_short[ $zhr_type ][0] ); ?></p>
 							<?php endif; ?>

@@ -1,11 +1,11 @@
 <?php
 /**
- * Title: Kim jesteśmy (pas oliwkowy z konturem regionu)
+ * Title: Kim jesteśmy (pas oliwkowy z mapą)
  * Slug: zhr-okreg/kim-jestesmy
  * Categories: zhr-okreg
  * Keywords: o nas, liczby, kontur
  * Viewport Width: 1440
- * Description: Pas oliwkowy: opis okręgu, liczby, przyciski. Kontur regionu z Ustawień okręgu jako ozdoba (bez konturu — bez ozdoby).
+ * Description: Pas oliwkowy: opis okręgu, liczby, przyciski. Obok mapa gromad i drużyn, a bez danych ze spisu kontur regionu z Ustawień okręgu jako ozdoba.
  *
  * @package zhr-okreg
  */
@@ -44,5 +44,6 @@
 <div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( home_url( '/choragwie/' ) ); ?>"><?php esc_html_e( 'Chorągwie', 'zhr-okreg' ); ?></a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
-<!-- /wp:group --></section>
+<!-- /wp:group -->
+<!-- wp:zhr-okreg/unit-map {"dark":true} /--></section>
 <!-- /wp:group -->

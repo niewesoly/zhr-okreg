@@ -4,6 +4,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Nieopublikowane]
 
+## [0.15.0] – 2026-12-22
+
+Mapa gromad i drużyn. Wygląd strony bez zmian, dochodzą cztery akcenty (decyzja CEO 22.12, zadanie T466).
+
+### Dodane
+- **Nowy blok „Mapa gromad i drużyn”**: mapa okręgu z liczbą gromad i drużyn w miejscowościach i pole „Twoja miejscowość”.
+  Dane pochodzą ze Spisu jednostek ZHR i odświeżają się razem z listą. Znaczniki nie nakładają się, także na wąskim telefonie;
+  cienka kreska pokazuje prawdziwe położenie miejscowości.
+- Wzorce „Kim jesteśmy” (mapa zamiast pustego konturu), „Jak dołączyć” (pole) i strona „Jak dołączyć” (pole i mapa) mają
+  nowy blok. **Na istniejących stronach trzeba go wstawić ręcznie** (blok „Mapa gromad i drużyn”).
+- **Gromady i drużyny: „Wybierz na mapie”** pod wyszukiwarką. Klik w miejscowość pokazuje tylko jednostki z tej miejscowości.
+- Adres strony z miejscowością, np. `/jednostki/?miejscowosc=…`, od razu pokazuje jej jednostki.
+
 ## [0.14.2] – 2026-12-22
 
 ### Poprawione
