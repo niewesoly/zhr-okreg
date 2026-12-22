@@ -218,10 +218,10 @@ try {
 	$map_data = get_option( 'zhr_okreg_spis' );
 	$towns    = zhr_okreg_map_towns( zhr_okreg_district_units( $map_data, array( '14' ) ) );
 	$ok( 4 === array_sum( array_column( $towns, 'n' ) ), 'map: every group and troop counted once' );
-	$parent             = $map_data['jednostki'][0];
-	$parent['nazwa']    = 'Przykładowy Hufiec Harcerek';
-	$parent['typ']      = 'inne';
-	$with_parent        = $map_data;
+	$parent                     = $map_data['jednostki'][0];
+	$parent['nazwa']            = 'Przykładowy Hufiec Harcerek';
+	$parent['typ']              = 'inne';
+	$with_parent                = $map_data;
 	$with_parent['jednostki'][] = $parent;
 	$ok( zhr_okreg_map_towns( zhr_okreg_district_units( $with_parent, array( '14' ) ) ) === $towns, 'map: a hufiec is not counted' );
 	$saved_layout = get_option( 'zhr_okreg_unit_map' );
@@ -236,12 +236,12 @@ try {
 	);
 	$with_pages = static fn( $o ) => array( 'strony' => array( 'jednostki' => $map_page ) ) + (array) $o;
 	add_filter( 'option_' . ZHR_OKREG_OPTION, $with_pages );
-	$m      = do_blocks( '<!-- wp:zhr-okreg/unit-map {"field":true,"dark":true} /-->' );
-	$m_only = do_blocks( '<!-- wp:zhr-okreg/unit-map {"field":true,"map":false} /-->' );
+	$block      = do_blocks( '<!-- wp:zhr-okreg/unit-map {"field":true,"dark":true} /-->' );
+	$m_only     = do_blocks( '<!-- wp:zhr-okreg/unit-map {"field":true,"map":false} /-->' );
 	remove_filter( 'option_' . ZHR_OKREG_OPTION, $with_pages );
 	wp_delete_post( $map_page, true );
 	$first = (string) array_key_first( $towns );
-	$ok( str_contains( $m, 'miejscowosc=' . rawurlencode( $first ) ) && str_contains( $m, 'is-dark is-boxed' ) && str_contains( $m, '4 gromady i drużyny w ' ) && ! str_contains( $m, '<button type="button"' ), 'block: links to the directory, note with declension' );
+	$ok( str_contains( $block, 'miejscowosc=' . rawurlencode( $first ) ) && str_contains( $block, 'is-dark is-boxed' ) && str_contains( $block, '4 gromady i drużyny w ' ) && ! str_contains( $block, '<button type="button"' ), 'block: links to the directory, note with declension' );
 	$ok( str_contains( $m_only, 'name="miejscowosc"' ) && ! str_contains( $m_only, '<svg' ) && ( get_option( 'permalink_structure' ) || str_contains( $m_only, 'name="page_id"' ) ), 'field only: GET form, keeps the query of a plain permalink' );
 	$ok( 1 === $queries, 'map: no request to the registry' );
 	// Marker rule: at least 44 px between centres and no label on another marker or label, on the narrowest phone.
@@ -261,7 +261,21 @@ try {
 		}
 	};
 	// A tight row (two towns 11 px apart, like neighbours on a phone) and a crowd of 25 towns.
-	$check_layout( array( 'Przykładów Małopolski' => array( 65, 135 ), 'Przykładowice' => array( 54, 138 ), 'Przykładów' => array( 97, 140 ), 'Wzorów' => array( 126, 136 ), 'Wzorowice' => array( 156, 137 ), 'Próbna' => array( 178, 144 ), 'Próbno' => array( 34, 96 ), 'Testowo' => array( 105, 43 ), 'Testów' => array( 148, 102 ) ), 326, true );
+	$check_layout(
+		array(
+			'Przykładów Małopolski' => array( 65, 135 ),
+			'Przykładowice'         => array( 54, 138 ),
+			'Przykładów'            => array( 97, 140 ),
+			'Wzorów'                => array( 126, 136 ),
+			'Wzorowice'             => array( 156, 137 ),
+			'Próbna'                => array( 178, 144 ),
+			'Próbno'                => array( 34, 96 ),
+			'Testowo'               => array( 105, 43 ),
+			'Testów'                => array( 148, 102 ),
+		),
+		326,
+		true
+	);
 	$crowd = array();
 	for ( $i = 0; $i < 25; $i++ ) {
 		$crowd[ 'Miasto ' . chr( 65 + $i ) ] = array( 60 + ( $i * 37 ) % 160, 60 + ( $i * 53 ) % 190 );

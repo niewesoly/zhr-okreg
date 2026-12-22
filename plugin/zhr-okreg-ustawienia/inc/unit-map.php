@@ -156,12 +156,12 @@ function zhr_okreg_map_place( array $points, $height ) {
 				$dy   = $p[ $o ][1] - $p[ $i ][1];
 				$away = hypot( $dx, $dy );
 				if ( $away < 45 ) {
-					$push         = $away > 0 ? ( 45.5 - $away ) / $away / 2 : 0;
-					$p[ $i ][0]  -= $dx * $push;
-					$p[ $i ][1]  -= $dy * $push;
-					$p[ $o ][0]  += $dx * $push + ( $away > 0 ? 0 : 1 );
-					$p[ $o ][1]  += $dy * $push;
-					$moved        = true;
+					$push        = $away > 0 ? ( 45.5 - $away ) / $away / 2 : 0;
+					$p[ $i ][0] -= $dx * $push;
+					$p[ $i ][1] -= $dy * $push;
+					$p[ $o ][0] += $dx * $push + ( $away > 0 ? 0 : 1 );
+					$p[ $o ][1] += $dy * $push;
+					$moved       = true;
 				}
 			}
 			$p[ $i ][0] = max( 18, min( ZHR_OKREG_MAP_WIDTH - 18, $p[ $i ][0] ) );
@@ -247,13 +247,13 @@ function zhr_okreg_map_html( array $groups, array $codes, $url = '' ) {
 	$leads = '';
 	$items = '';
 	foreach ( $towns as $town => $t ) {
-		$town                       = (string) $town;
+		$town                        = (string) $town;
 		list( $x, $y, $side, $fits ) = $layout[ $town ];
-		list( $hx, $hy )            = array_map( static fn( $v ) => round( $v / $small ), $points[ $town ] );
-		$leads                     .= sprintf( '<path d="M%d %dL%d %d"/><circle cx="%1$d" cy="%2$d" r="8"/>', $hx, $hy, round( $x / $small ), round( $y / $small ) );
-		$label                      = zhr_okreg_map_label( $town );
-		$inside                     = '<b aria-hidden="true">' . (int) $t['n'] . '</b><span class="zo-map__town' . ( $fits ? '' : ' is-tight' ) . '">' . esc_html( $label ) . '</span><span class="screen-reader-text">' . esc_html( ( $label === $town ? '' : ' (' . $town . ')' ) . ': ' . $t['n'] . ' ' . zhr_okreg_plural( $t['n'], 'gromada albo drużyna', 'gromady i drużyny', 'gromad i drużyn' ) ) . '</span>';
-		$items                     .= sprintf( '<li class="is-%s" style="left:%s%%;top:%s%%">', $side, round( $x / ZHR_OKREG_MAP_WIDTH * 100, 2 ), round( $y / ( $tall * $small ) * 100, 2 ) )
+		list( $hx, $hy )             = array_map( static fn( $v ) => round( $v / $small ), $points[ $town ] );
+		$leads                      .= sprintf( '<path d="M%d %dL%d %d"/><circle cx="%1$d" cy="%2$d" r="8"/>', $hx, $hy, round( $x / $small ), round( $y / $small ) );
+		$label                       = zhr_okreg_map_label( $town );
+		$inside                      = '<b aria-hidden="true">' . (int) $t['n'] . '</b><span class="zo-map__town' . ( $fits ? '' : ' is-tight' ) . '">' . esc_html( $label ) . '</span><span class="screen-reader-text">' . esc_html( ( $label === $town ? '' : ' (' . $town . ')' ) . ': ' . $t['n'] . ' ' . zhr_okreg_plural( $t['n'], 'gromada albo drużyna', 'gromady i drużyny', 'gromad i drużyn' ) ) . '</span>';
+		$items                      .= sprintf( '<li class="is-%s" style="left:%s%%;top:%s%%">', $side, round( $x / ZHR_OKREG_MAP_WIDTH * 100, 2 ), round( $y / ( $tall * $small ) * 100, 2 ) )
 			. ( '' === $url ? '<button type="button" data-town="' . esc_attr( $town ) . '" aria-pressed="false">' . $inside . '</button>' : '<a href="' . esc_url( add_query_arg( 'miejscowosc', rawurlencode( $town ), $url ) ) . '">' . $inside . '</a>' ) . '</li>';
 	}
 
