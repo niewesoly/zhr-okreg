@@ -32,7 +32,7 @@ body { -webkit-font-smoothing: antialiased; }
 .zo-header__join .wp-block-button__link { min-height: var(--zo-tap); padding: 0 18px; }
 .zo-header .zo-header__join { display: none; }
 @media (min-width: 36em) { .zo-header .zo-header__join { display: flex; } }
-/* Mobile/tablet: magnifier, Dołącz, Menu (naglowek.js puts them in the same order in the DOM, so Tab follows — N4) */
+/* Mobile/tablet: magnifier, Dołącz, Menu (header.js puts them in the same order in the DOM, so Tab follows — N4) */
 @media (max-width: 68.74em) { .zo-header__actions > .zo-nav { order: 3; margin-right: 0; } }
 @media (min-width: 68.75em) {
 	.zo-brand__org { display: block; max-width: 14em; } /* N10: organization name on two lines as in the mockup */
@@ -229,7 +229,7 @@ html { scroll-padding-top: calc(var(--zo-header-h, var(--zo-naglowek)) + 1rem); 
    Two-column layouts from 1200 px as in the mockups. Decorations: pseudo-elements (outside the accessibility tree) or empty groups.
    ===================================================================== */
 :root {
-	--zo-topo: url(../img/poziomice.svg);
+	--zo-topo: url(../img/contours.svg);
 	--zo-gutter: var(--zo-margines);
 }
 .screen-reader-text { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

@@ -65,7 +65,7 @@ Screenshot paths are relative to `~/zhr-audyt/t465/` on fedora-1. They contain l
 - **Page, width:** home step 1, join step 1, units; all widths.
 - **Screenshot:** `evidence/dir-1280-none.png`, `evidence/dir-1280-city.png`
 - **Why:** The steps say: "W tabeli … wybierz miejscowość". There is no table and no town field. City searches work only if the unit name contains a similar word. The name of one of the larger towns (two words, in see `ia-dir.log`), "zuchy" and "harcerki" all return 0, although such units exist. Finding a unit nearby is the main parent task.
-- **Fix (plugin):** Add a town to each unit, from the registry if it has one, otherwise from an editable map, and show it on the card. Match on town, type and synonyms (zuchy, harcerki, wędrownicy). **(Theme)** Correct the text in `patterns/kroki.php` and `patterns/jak-dolaczyc.php`; existing pages hold copies, so those need a content edit.
+- **Fix (plugin):** Add a town to each unit, from the registry if it has one, otherwise from an editable map, and show it on the card. Match on town, type and synonyms (zuchy, harcerki, wędrownicy). **(Theme)** Correct the text in `patterns/steps.php` and `patterns/how-to-join.php`; existing pages hold copies, so those need a content edit.
 
 ### M3. "No results" is a dead end
 - **Page, width:** units, all widths.

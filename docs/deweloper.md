@@ -78,7 +78,7 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   Recurrence: DAILY/WEEKLY/MONTHLY/YEARLY with INTERVAL, COUNT, UNTIL, WKST, BYDAY, BYMONTHDAY, BYMONTH, plus EXDATE and RECURRENCE-ID;
   any other rule is skipped and counted for the administrator. At most 10 dates per title are stored; a title is listed once.
 - 1,5% codes: `zhr_okreg_codes_table()` recognises the columns by heading; unknown headings → `zhr_okreg_sheet_table()` as before.
-  Search in `blocks/arkusz/view.js`, copying by the theme script `kopiuj.js`.
+  Search in `blocks/arkusz/view.js`, copying by the theme script `copy.js`.
 - Validation on save: `zhr_okreg_google_blad( $klucz, $adres )` (the same parsers as the blocks; secret iCal
   `/calendar/ical/…/private…` rejected). `zhr_okreg_oczysc()` then keeps the previous value and adds
   `add_settings_error` (only when the screen exists — a save from WP-CLI/migration silently keeps the previous value).
@@ -180,7 +180,7 @@ is a grid (right column 16rem, from 1440 px 19rem, `position: sticky`), below th
   disabled, so `var()` in `theme.json` is safe.
 - **Header** (`parts/header.html`) is sticky (`.zo-header-wrap`, height `--zo-naglowek`; `scroll-padding-top`,
   the `top` of the table of contents and of the section navigation account for this height). The search is a **Details** block (`core/details`, class
-  `zo-szukaj`) with the Search block: without JS `<details>` works, `assets/js/naglowek.js` adds focus in the field, Esc and closing
+  `zo-szukaj`) with the Search block: without JS `<details>` works, `assets/js/header.js` adds focus in the field, Esc and closing
   with a click outside. The open bar makes the header taller (`:has(.zo-szukaj[open])`), it does not cover the content. The FAQ styles
   (`.wp-block-details`) exclude `.zo-szukaj`.
 - **Menu panel** (`parts/menu-mobilne.html`): logo from the binding `logo_ciemne_url`, Search, „Jak dołączyć”, menu
