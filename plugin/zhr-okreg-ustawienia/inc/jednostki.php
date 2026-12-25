@@ -374,13 +374,13 @@ function zhr_okreg_registry_fetch() {
 
 /**
  * Registry data for display: only the saved copy, no queries to the registry. A copy older than ZHR_OKREG_REGISTRY_COPY_MAX_AGE
- * is not shown. No copy (e.g. first visit before WP-Cron) → fetch scheduled in the background.
+ * is not shown. No copy (e.g. first visit before WP-Cron) → fetch scheduled in the background; after an error the retry in an hour is enough.
  *
  * @return array|null
  */
 function zhr_okreg_registry_data() {
 	$data = get_option( 'zhr_okreg_spis', null );
-	if ( ! is_array( $data ) || ! isset( $data['jednostki'][0]['miasto'] ) ) { // Also a copy from before 0.14.0, without towns.
+	if ( '' === zhr_okreg_registry_error() && ! isset( $data['jednostki'][0]['miasto'] ) ) { // Also a copy from before 0.14.0, without towns.
 		zhr_okreg_registry_schedule();
 	}
 	return ( is_array( $data ) && (int) ( $data['czas'] ?? 0 ) + ZHR_OKREG_REGISTRY_COPY_MAX_AGE > time() ) ? $data : null;

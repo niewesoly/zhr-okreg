@@ -318,6 +318,13 @@ try {
 		$ok( $before + 1 === $queries && get_option( 'zhr_okreg_spis' ) === $backup && zhr_okreg_registry_data() === $backup && str_contains( zhr_okreg_registry_error(), trim( $description ) ), "error ($description) → previous copy, reason stored" );
 		$ok( 1 === count( $retry ) && abs( $retry[0] - time() - HOUR_IN_SECONDS ) < 60 && $before + 1 === $queries, "error ($description) → retry in an hour, view without a request" );
 	}
+	delete_option( 'zhr_okreg_spis' );
+	wp_clear_scheduled_hook( ZHR_OKREG_REGISTRY_CRON );
+	$response_body = new WP_Error( 'http_request_failed', 'timeout' );
+	$cron();
+	$render();
+	$ok( 1 === count( $singles() ) && $singles()[0] > time() + 50 * MINUTE_IN_SECONDS, 'no copy and an error: a view does not bring the retry forward' );
+	update_option( 'zhr_okreg_spis', $backup, false );
 	wp_set_current_user( $admin );
 	$ok( str_contains( $render(), 'zhr-okreg-brak' ) && str_contains( $render(), 'Razem: 4 jednostki' ), 'administrator: list from the copy + error reason' );
 	wp_set_current_user( 0 );

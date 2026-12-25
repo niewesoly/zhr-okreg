@@ -115,7 +115,7 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   `harcerek`; harcerzy/DH ⇒ `harcerzy`; the rest `inne`).
 - **Synchronisation in the background only:** WP-Cron event `zhr_okreg_spis_sync` (`ZHR_OKREG_SPIS_CRON`) — recurring `twicedaily`
   (scheduled on `init`, removed on plugin deactivation) + a single "right now" one on a change of `wojewodztwa`
-  (`update_option_`/`add_option_` of the option), when there is no copy at display time and on „Pobierz spis teraz”
+  (`update_option_`/`add_option_` of the option), when there is no copy at display time (after an error only the retry in 1 h) and on „Pobierz spis teraz”
   (`admin_post_zhr_okreg_odswiez_spis`, nonce + `manage_options`: clears the scheduled ones, schedules now, `spawn_cron()`).
   **Displaying a page never queries the registry** — `zhr_okreg_spis_dane()` reads the option `zhr_okreg_spis` (no autoload).
   `zhr_okreg_spis_pobierz()`: `wp_safe_remote_get` (10 s, limit 2 MB). Error (WP_Error/0/5xx, other HTTP code, unknown
