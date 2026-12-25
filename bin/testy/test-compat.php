@@ -161,4 +161,11 @@ foreach ( json_decode( (string) file_get_contents( __DIR__ . '/dane/compat-0.12.
 	$ok( $result === $expected, "same result as 0.12.9: $old_function" );
 }
 
+// The theme's script handles are public names (a site may dequeue them), so they do not follow the file names.
+do_action( 'wp_enqueue_scripts' );
+foreach ( array( 'zhr-okreg-kopiuj', 'zhr-okreg-naglowek' ) as $handle ) {
+	$script = wp_scripts()->query( $handle, 'enqueued' ) ? wp_scripts()->registered[ $handle ] : null;
+	$ok( $script && is_file( get_theme_file_path( strstr( (string) $script->src, 'assets/js/' ) ) ), "script handle $handle kept, its file exists" );
+}
+
 WP_CLI::success( "OK $n" );
