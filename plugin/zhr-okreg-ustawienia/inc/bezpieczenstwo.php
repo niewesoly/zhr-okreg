@@ -1,6 +1,6 @@
 <?php
 /**
- * Simple hardening without extra plugins: headers, XML-RPC, user list in REST.
+ * Simple hardening without extra plugins: headers, XML-RPC, user list in REST and in the sitemap.
  *
  * @package zhr-okreg-ustawienia
  */
@@ -30,3 +30,4 @@ add_filter(
 		return $endpoints;
 	}
 );
+add_filter( 'wp_sitemaps_add_provider', static fn( $provider, $name ) => 'users' === $name ? false : $provider, 10, 2 );

@@ -24,7 +24,7 @@ and `WebSocket`), Google Chrome (CDP tests), python3.
 | ├ `inc/kalendarz.php` | next events from the public Google calendar: iCal parser, recurrence, hourly WP-Cron copy, list HTML |
 | ├ `inc/strony.php` | starter kit (page drafts from theme patterns, synced patterns, menu, privacy page, untouched WordPress sample content to the trash) |
 | ├ `inc/okruszki.php` + `assets/okruszki.js` | "breadcrumb parent" (page meta, field in the document panel) for the Breadcrumbs block and Yoast SEO |
-| ├ `inc/seo.php`, `bezpieczenstwo.php` | meta/JSON-LD; security headers, disabled XML-RPC, REST user list for guests |
+| ├ `inc/seo.php`, `bezpieczenstwo.php` | meta/JSON-LD; security headers, disabled XML-RPC, no user list for guests (REST, sitemap) |
 | ├ `uninstall.php` | plugin deletion: removes the downloaded copies (registry, profiles, map, calendar, sheets); the settings option stays |
 | ├ `inc/aktualizacje.php` | theme and plugin updates from the manifest (Update URI) |
 | └ `inc/cloudflare.php` | `data-cfasync="false"` on scripts (Rocket Loader) |

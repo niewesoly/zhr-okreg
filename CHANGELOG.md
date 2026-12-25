@@ -20,6 +20,8 @@ Poprawki po przeglądzie kodu. Wygląd strony bez zmian (poza mapą z bardzo du�
 - Kalendarz: gdy pod adresem z ustawień nie ma kalendarza, administrator widzi to wprost, a nie „chwilowo nie odpowiada”.
 - Gdy Spis jednostek ZHR nie działa, a strona nie ma jeszcze kopii, następna próba jest po godzinie, a nie przy każdej wizycie.
 
+### Bezpieczeństwo i prywatność
+- Mapa witryny (`wp-sitemap.xml`) nie zawiera listy kont.
 - Usunięcie wtyczki kasuje pobrane kopie: listę jednostek z e-mailami, wydarzenia i tabele z arkuszy. Ustawienia okręgu zostają.
   Kopia arkusza znika też po usunięciu albo zmianie jego adresu w ustawieniach.
 

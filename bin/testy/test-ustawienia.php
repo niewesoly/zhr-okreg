@@ -284,6 +284,7 @@ try {
 	$ok( 1 === preg_match( '/<option[^>]* value="' . $pending_page . '" selected/', $form ), 'form: chosen page waiting for review listed' );
 	$ok( str_contains( $form, 'value="Funkcja 12"' ), 'form: a row for every saved role' );
 
+	$ok( ! isset( wp_get_sitemap_providers()['users'] ), 'sitemap: no list of accounts' );
 } finally {
 	null === $previous ? delete_option( ZHR_OKREG_OPTION ) : update_option( ZHR_OKREG_OPTION, $previous );
 }
