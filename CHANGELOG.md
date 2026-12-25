@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Nieopublikowane]
 
+## [0.15.1] – 2026-12-25
+
 Poprawki po przeglądzie kodu. Wygląd strony bez zmian (poza mapą z bardzo dużą liczbą miejscowości).
 
 ### Poprawione
