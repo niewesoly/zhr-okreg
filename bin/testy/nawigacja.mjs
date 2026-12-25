@@ -58,4 +58,9 @@ if (AXE) { await ev(`new Promise((r,j)=>{const s=document.createElement('script'
   out.axe = await ev(`axe.run({runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}).then(x=>JSON.stringify(x.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].html.slice(0,120)])))`); }
 console.log(JSON.stringify(out, null, 1));
 await close();
-if (out.hiddenFocus?.length) { console.error('FAIL: focus on hidden menu items: ' + out.hiddenFocus.join(', ')); process.exitCode = 1; }
+const failures = [
+  out.hiddenFocus?.length && 'focus on hidden menu items: ' + out.hiddenFocus.join(', '),
+  out.tabTrap?.escaped && 'Tab leaves the open menu',
+  AXE && out.axe !== '[]' && 'axe: ' + out.axe,
+].filter(Boolean);
+for (const failure of failures) { console.error('FAIL: ' + failure); process.exitCode = 1; }
