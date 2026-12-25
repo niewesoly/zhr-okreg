@@ -20,18 +20,18 @@ const ZHR_OKREG_OPCJA   = 'zhr_okreg_ustawienia';
 const ZHR_OKREG_OPTION  = ZHR_OKREG_OPCJA;
 const ZHR_OKREG_KRS_ZHR = '0000057720';
 
-require __DIR__ . '/inc/dane.php';
-require __DIR__ . '/inc/ekran.php';
-require __DIR__ . '/inc/powiazania.php';
-require __DIR__ . '/inc/bezpieczenstwo.php';
-require __DIR__ . '/inc/bloki.php';
-require __DIR__ . '/inc/jednostki.php';
+require __DIR__ . '/inc/data.php';
+require __DIR__ . '/inc/settings-screen.php';
+require __DIR__ . '/inc/bindings.php';
+require __DIR__ . '/inc/security.php';
+require __DIR__ . '/inc/blocks.php';
+require __DIR__ . '/inc/units.php';
 require __DIR__ . '/inc/unit-map.php';
-require __DIR__ . '/inc/kalendarz.php';
-require __DIR__ . '/inc/strony.php';
-require __DIR__ . '/inc/okruszki.php';
+require __DIR__ . '/inc/calendar.php';
+require __DIR__ . '/inc/pages.php';
+require __DIR__ . '/inc/breadcrumbs.php';
 require __DIR__ . '/inc/seo.php';
-require __DIR__ . '/inc/aktualizacje.php';
+require __DIR__ . '/inc/updates.php';
 require __DIR__ . '/inc/cloudflare.php';
 require __DIR__ . '/inc/deprecated.php';
 

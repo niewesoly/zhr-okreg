@@ -135,10 +135,10 @@ foreach (
 ) {
 	$ok( has_filter( $hook, $callback ) === $priority, "hook $hook keeps callback $callback at $priority" );
 }
-// register_setting runs on admin_init; call only the plugin's own admin_init closure from inc/ekran.php.
+// register_setting runs on admin_init; call only the plugin's own admin_init closure from inc/settings-screen.php.
 foreach ( $GLOBALS['wp_filter']['admin_init']->callbacks as $callbacks ) {
 	foreach ( $callbacks as $callback ) {
-		if ( $callback['function'] instanceof Closure && str_ends_with( ( new ReflectionFunction( $callback['function'] ) )->getFileName(), '/inc/ekran.php' ) ) {
+		if ( $callback['function'] instanceof Closure && str_ends_with( ( new ReflectionFunction( $callback['function'] ) )->getFileName(), '/inc/settings-screen.php' ) ) {
 			( $callback['function'] )();
 		}
 	}

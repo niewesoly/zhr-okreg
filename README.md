@@ -23,7 +23,7 @@ WordPress 7.2+, PHP 8.3+. No other plugins.
 | Path | Contents |
 |---|---|
 | `theme/zhr-okreg/` | theme: `theme.json` (tokens), `templates/`, `parts/`, `patterns/` (sections and starter pages), `styles/` (colour variants), `assets/` (CSS, copy JS, fonts, contour lines) |
-| `plugin/zhr-okreg-ustawienia/` | `inc/dane.php` (data model, `zhr_okreg_wartosc()`), `ekran.php` (settings), `powiazania.php` (binding source `zhr-okreg/ustawienia`), `bloki.php` + `blocks/` (sheet, calendar, unit map, subpages, contacts), `strony.php` (starter kit), `seo.php`, `aktualizacje.php`, `bezpieczenstwo.php` |
+| `plugin/zhr-okreg-ustawienia/` | `inc/data.php` (data model, `zhr_okreg_wartosc()`), `settings-screen.php` (settings), `bindings.php` (binding source `zhr-okreg/ustawienia`), `blocks.php` + `blocks/` (sheet, calendar, unit map, subpages, contacts), `pages.php` (starter kit), `seo.php`, `updates.php`, `security.php` |
 | `zhr-okreg.conf` | slug, name, version, update identifier — a single place |
 | `bin/wydanie.sh` | release: version → headers → gates → `dist/*.zip`, `SHA256SUMS`, note, `manifest.json` |
 | `bin/testy/` | tests (described below) |

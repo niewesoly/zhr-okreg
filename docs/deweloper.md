@@ -15,18 +15,18 @@ and `WebSocket`), Google Chrome (CDP tests), python3.
 | `zhr-okreg.conf` | slug, name, plugin slug, **version**, `UPDATE_URI` — single source for the scripts |
 | `theme/zhr-okreg/` | `theme.json` (tokens: colours, typefaces, scale, spacing), `templates/`, `parts/` (header, footer), `patterns/` (sections and starter pages, category „ZHR Okręg”), `styles/` (variants: jezioro, wrzos, ognisko; „Las” is the default `theme.json`), `assets/` (CSS, copy JS, fonts, contour lines), `functions.php` |
 | `plugin/zhr-okreg-ustawienia/` | `zhr-okreg-ustawienia.php` (headers, constants `ZHR_OKREG_OPCJA`, `ZHR_OKREG_KRS_ZHR`, `require` of the modules) and `inc/`: |
-| ├ `inc/dane.php` | data model: fields (`zhr_okreg_pola()`, `_tak_nie()`, `_obrazy()`), roles with masculine/feminine form, `zhr_okreg_wartosc( $klucz, $args )` — the **only** place that turns settings into text/HTML |
-| ├ `inc/ekran.php` | screen Settings → „Ustawienia okręgu” (Settings API, no JS), sanitisation `zhr_okreg_oczysc()`, checklist |
-| ├ `inc/powiazania.php` | block binding source `zhr-okreg/ustawienia`, hiding blocks with an empty binding, values in the editor |
-| ├ `inc/jednostki.php` + `dane/` | unit list from the ZHR unit registry (Spis jednostek): voivodeships (TERYT), PRG boundaries `dane/wojewodztwa.json` (source and licence: `dane/ZRODLO.md`), towns `dane/miasta.json` (PRNG, built by `bin/miasta.py`), point in polygon, mapping and validation, WP-Cron synchronisation |
+| ├ `inc/data.php` | data model: fields (`zhr_okreg_pola()`, `_tak_nie()`, `_obrazy()`), roles with masculine/feminine form, `zhr_okreg_wartosc( $klucz, $args )` — the **only** place that turns settings into text/HTML |
+| ├ `inc/settings-screen.php` | screen Settings → „Ustawienia okręgu” (Settings API, no JS), sanitisation `zhr_okreg_oczysc()`, checklist |
+| ├ `inc/bindings.php` | block binding source `zhr-okreg/ustawienia`, hiding blocks with an empty binding, values in the editor |
+| ├ `inc/units.php` + `dane/` | unit list from the ZHR unit registry (Spis jednostek): voivodeships (TERYT), PRG boundaries `dane/wojewodztwa.json` (source and licence: `dane/ZRODLO.md`), towns `dane/miasta.json` (PRNG, built by `bin/miasta.py`), point in polygon, mapping and validation, WP-Cron synchronisation |
 | ├ `inc/unit-map.php` + `dane/relief.json` | district map: towns with units, outline, marker placement (decorative relief, invented) |
-| ├ `inc/bloki.php` + `blocks/` | dynamic blocks `zhr-okreg/arkusz`, `/jednostki`, `/unit-map`, `/kalendarz`, `/podstrony`, `/kontakty`, `/na-tej-stronie` (rendered in PHP, editor in `blocks/edytor.js` with `ServerSideRender`), block list for the Editor role |
-| ├ `inc/kalendarz.php` | next events from the public Google calendar: iCal parser, recurrence, hourly WP-Cron copy, list HTML |
-| ├ `inc/strony.php` | starter kit (page drafts from theme patterns, synced patterns, menu, privacy page, untouched WordPress sample content to the trash) |
-| ├ `inc/okruszki.php` + `assets/okruszki.js` | "breadcrumb parent" (page meta, field in the document panel) for the Breadcrumbs block and Yoast SEO |
-| ├ `inc/seo.php`, `bezpieczenstwo.php` | meta/JSON-LD; security headers, disabled XML-RPC, no user list for guests (REST, sitemap) |
+| ├ `inc/blocks.php` + `blocks/` | dynamic blocks `zhr-okreg/arkusz`, `/jednostki`, `/unit-map`, `/kalendarz`, `/podstrony`, `/kontakty`, `/na-tej-stronie` (rendered in PHP, editor in `blocks/edytor.js` with `ServerSideRender`), block list for the Editor role |
+| ├ `inc/calendar.php` | next events from the public Google calendar: iCal parser, recurrence, hourly WP-Cron copy, list HTML |
+| ├ `inc/pages.php` | starter kit (page drafts from theme patterns, synced patterns, menu, privacy page, untouched WordPress sample content to the trash) |
+| ├ `inc/breadcrumbs.php` + `assets/okruszki.js` | "breadcrumb parent" (page meta, field in the document panel) for the Breadcrumbs block and Yoast SEO |
+| ├ `inc/seo.php`, `security.php` | meta/JSON-LD; security headers, disabled XML-RPC, no user list for guests (REST, sitemap) |
 | ├ `uninstall.php` | plugin deletion: removes the downloaded copies (registry, profiles, map, calendar, sheets); the settings option stays |
-| ├ `inc/aktualizacje.php` | theme and plugin updates from the manifest (Update URI) |
+| ├ `inc/updates.php` | theme and plugin updates from the manifest (Update URI) |
 | └ `inc/cloudflare.php` | `data-cfasync="false"` on scripts (Rocket Loader) |
 | `bin/wydanie.sh` | release: version headers → gates → `dist/` |
 | `bin/granice-wojewodztw.py` | rebuilds `dane/wojewodztwa.json` from PRG (GUGiK), Python standard library only |
@@ -36,11 +36,11 @@ and `WebSocket`), Google Chrome (CDP tests), python3.
 
 ## How it fits together
 ```
-Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_okreg_ustawienia` (array)
+Ustawienia → Ustawienia okręgu (settings-screen.php) ──save──▶ option `zhr_okreg_ustawienia` (array)
                                                          │
-                                  zhr_okreg_wartosc( key ) (dane.php)
+                                  zhr_okreg_wartosc( key ) (data.php)
                        ┌─────────────────────┼──────────────────────────┐
-  block bindings (powiazania.php)      dynamic blocks (blocks/*/render.php)     seo.php
+  block bindings (bindings.php)      dynamic blocks (blocks/*/render.php)     seo.php
   "metadata":{"bindings":{"content":     arkusz: CSV from Google, cached       JSON-LD
    {"source":"zhr-okreg/ustawienia",     kalendarz: iframe after a click
     "args":{"key":"adres"}}}}            kontakty, podstrony
@@ -56,7 +56,7 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
 - Without the plugin the theme works, but without data (empty places disappear). Theme updates are handled by the plugin too.
 
 ### Google blocks
-- `zhr-okreg/arkusz` (`render.php`, `zhr_okreg_arkusz_*` in `bloki.php`): address from the settings (`arkusz_jednostki` /
+- `zhr-okreg/arkusz` (`render.php`, `zhr_okreg_arkusz_*` in `blocks.php`): address from the settings (`arkusz_jednostki` /
   `arkusz_kody`) → `zhr_okreg_arkusz_csv_url()` — only `https://docs.google.com`; `/d/e/ID/pub…` → `pub?output=csv`,
   `/d/ID/edit` → `export?format=csv`, `gid` from the query or `#gid=`. Fetch with `wp_remote_get` (5 s, 3 redirects),
   an HTML response (login page) = error. RFC 4180 CSV parser, header row = the fullest of the first 5, no
@@ -72,7 +72,7 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   `cid=` (base64) or `/calendar/ical/ID/…`, validated with a regular expression; result `embed?src=…&ctz=Europe/Warsaw&mode=AGENDA&hl=pl`.
   HTML without an iframe; `view.js` creates the iframe (with `title`) only after a click and moves focus. 0 requests to Google before the click.
   Attributes: `ile` (1–20, default 5), `tylkoLista` (list without the Google calendar).
-- Next events (`inc/kalendarz.php`): `ZHR_OKREG_CALENDAR_CRON` (hourly) reads the public iCal and saves the option `zhr_okreg_events`
+- Next events (`inc/calendar.php`): `ZHR_OKREG_CALENDAR_CRON` (hourly) reads the public iCal and saves the option `zhr_okreg_events`
   (`wydarzenia`, `pominiete`, `czas`, `blad` — a different reason for a private calendar, no calendar at the address and an outage). Views only read it (at most 7 days old). Stored per event: title, start, end, all-day,
   place — never descriptions, call links or attendees; links are cut out of titles and places. Private and cancelled events are skipped.
   Recurrence: DAILY/WEEKLY/MONTHLY/YEARLY with INTERVAL, COUNT, UNTIL, WKST, BYDAY, BYMONTHDAY, BYMONTH, plus EXDATE and RECURRENCE-ID;
@@ -83,7 +83,7 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   `/calendar/ical/…/private…` rejected). `zhr_okreg_oczysc()` then keeps the previous value and adds
   `add_settings_error` (only when the screen exists — a save from WP-CLI/migration silently keeps the previous value).
 
-### Unit list from the ZHR unit registry (`zhr-okreg/jednostki`, `inc/jednostki.php`)
+### Unit list from the ZHR unit registry (`zhr-okreg/jednostki`, `inc/units.php`)
 - **API:** `GET https://spis-jednostek.zhr.pl/api/index.php/scoutGroup` → `{"status":"OK","list":[…]}` (as of 20.12.2026:
   approx. 1000 units, approx. 230 KB, everything in one response — no pagination; Cloudflare, `cache-control: no-store`,
   no ETag, no CORS headers and no rate limits). Fields (all as text): `id_scout_group`, `sg_url`, `sg_url_qty`, `sg_name`,
@@ -187,7 +187,7 @@ is a grid (right column 16rem, from 1440 px 19rem, `position: sticky`), below th
   (`overlayMenu: never`; submenus hidden, shown by `aria-expanded="true"` of the core button), contact from the bindings
   `adres`, `email_link`, `telefon_link`. No `ariaLabel` on the menu in the panel — core renders it as a `<div>`.
 - **Section navigation** — block `zhr-okreg/w-tej-sekcji` (not insertable, in `templates/page.html` and `template-about.html`),
-  data from `zhr_okreg_sekcja( $post_id )` (`inc/bloki.php`): the newest published `wp_navigation` (the one the
+  data from `zhr_okreg_sekcja( $post_id )` (`inc/blocks.php`): the newest published `wp_navigation` (the one the
   header without `ref` uses), a `core/navigation-submenu` with a link to the page (id or URL path) or one leading to it;
   without a link to the page of the group itself; groups in a submenu (submenu in a submenu) give a flat list of their links. Fallback: the page
   tree. `null` when there is no link to another page. From 992 px `.zo-page:has(> .zo-sekcja-nav)` is a grid (column 17rem,
@@ -205,7 +205,7 @@ is a grid (right column 16rem, from 1440 px 19rem, `position: sticky`), below th
   display time).
 - **Display-time changes for content from before 0.12.0** (page patterns are copied into the content on creation, so
   pattern changes alone do not reach existing pages): `render_block_data` attaches the bindings `telefon_przycisk` /
-  `email_przycisk` to the kit's buttons „Zadzwoń”/„Napisz e-mail” (`inc/powiazania.php`); `functions.php`: bold title of a
+  `email_przycisk` to the kit's buttons „Zadzwoń”/„Napisz e-mail” (`inc/bindings.php`); `functions.php`: bold title of a
   list item of `is-style-kroki` → `<h3 class="zo-krok__t">` (level 1 only), „NIP”/„REGON” in `.zo-dl__dt` → „… Okręgu”,
   the link title of `zo-arkusz-link` in `<span class="zo-arkusz-link__t">` (underline without the subtitle), the columns
   `zo-footer__links` as `<nav aria-label="Stopka: …">`, the description „(otwiera się w nowej karcie)” for every
@@ -246,7 +246,7 @@ with the parent's trail (its ancestors + itself) in `block_core_breadcrumbs_item
 `parts/footer.html`: data column (bindings `logo_ciemne_url`, `adres`, `telefony_linki` — office phone + role
 phones without duplicates, `email_link`, `profile_linki` — Facebook/Instagram/YouTube) and three lists of links to the starter
 pages. CSS grid: 1 / 3 / 4 columns (< 600, ≥ 600, ≥ 1200 px).
-The theme's links to kit pages (`href="/{slug}/"`, also with an anchor) are replaced by the `render_block` filter in `inc/strony.php` with
+The theme's links to kit pages (`href="/{slug}/"`, also with an anchor) are replaced by the `render_block` filter in `inc/pages.php` with
 the address from `zhr_okreg_strona_okregu( $slug )`: the page chosen in the setting `strony` (slug ⇒ ID, screen „Strony okręgu”),
 otherwise the published page with the kit slug, for the privacy policy `wp_page_for_privacy_policy`. Works in every block
 (also in the header, the menu panel and the content of kit pages). In the `zo-footer__list` list an item without a page disappears, and a
@@ -301,7 +301,7 @@ Do not use real sheets of any district, neither in tests nor in screenshots.
 | `node bin/testy/regresja.mjs --adresy … --baza … --wyniki …` | visual regression + axe, `--widths` (default 390,1440; keep a baseline with district data outside the repository) |
 | `node bin/testy/okruszki.mjs` | editor panel „Rodzic w okruszkach” with stand-ins for the WordPress packages (no browser): shown for a page, absent for a post |
 | `bin/testy/bramki.sh` | release gates with a stand-in for podman: no packages without the PHP check or the WP-CLI tests |
-| `bin/testy/wyciek.sh ADRES\|- LISTA` | no forbidden strings in published pages, files and the **whole git history**; PATH+term exceptions in `bin/testy/wyciek-dozwolone.txt` (the names of the 16 voivodeships only in `inc/jednostki.php` and `test-jednostki.php`) |
+| `bin/testy/wyciek.sh ADRES\|- LISTA` | no forbidden strings in published pages, files and the **whole git history**; PATH+term exceptions in `bin/testy/wyciek-dozwolone.txt` (the names of the 16 voivodeships only in `inc/units.php` and `test-jednostki.php`) |
 
 The browser tests share `bin/testy/chrome.mjs` (starting Chrome, commands, removing its profile).
 Every PHP test ends with `Success: …` or `Error: …`. In addition: PHPCS WordPress-Extra 0 issues, axe 0 and Nu validator 0
@@ -320,7 +320,7 @@ from CHANGELOG + checksums), `manifest.json` (package addresses from `ZHR_URL_WY
 
 ## Updates (Update URI + manifest)
 - The theme and the plugin have the header `Update URI: https://aktualizacje.zhr-okreg.invalid/`. WordPress then does not query
-  wordpress.org, it only calls the filters `update_plugins_{host}` / `update_themes_{host}` — `inc/aktualizacje.php` handles them
+  wordpress.org, it only calls the filters `update_plugins_{host}` / `update_themes_{host}` — `inc/updates.php` handles them
   (nobody visits the Update URI address; only the host counts).
 - The filters read the **manifest** from the constant `ZHR_OKREG_MANIFEST` (in `wp-config.php`, takes precedence; empty = no
   checking) or `ZHR_OKREG_MANIFEST_DOMYSLNY` = `https://github.com/niewesoly/zhr-okreg/releases/latest/download/manifest.json`
