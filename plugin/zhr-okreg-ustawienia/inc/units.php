@@ -1,7 +1,7 @@
 <?php
 /**
  * List of units from the ZHR unit registry (Spis jednostek, spis-jednostek.zhr.pl): fetched on the server in the background
- * (WP-Cron), assigned to voivodeships by coordinates (PRG boundaries, dane/wojewodztwa.json), last good copy, „Pobierz spis teraz”.
+ * (WP-Cron), assigned to voivodeships by coordinates (PRG boundaries, data/voivodeships.json), last good copy, „Pobierz spis teraz”.
  * Displaying a page never queries the registry; it only reads the saved copy.
  * From the list: name, registry page URL, coordinates. From the public profile of the district units (separate event, in
  * batches): parent unit, contact e-mail (when „Pokazuj kontakt e-mail” is enabled) and links. The public profile has no
@@ -154,7 +154,7 @@ function zhr_okreg_unit_type( $name_value ) {
 function zhr_okreg_boundaries() {
 	static $boundaries = null;
 	if ( null === $boundaries ) {
-		$file       = plugin_dir_path( __DIR__ ) . 'dane/wojewodztwa.json';
+		$file       = plugin_dir_path( __DIR__ ) . 'data/voivodeships.json';
 		$data       = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik lokalny wtyczki.
 		$boundaries = is_array( $data['woj'] ?? null ) ? $data['woj'] : array();
 	}
@@ -202,11 +202,11 @@ function zhr_okreg_point_voivodeships( $lat, $lng ) {
 	return $codes;
 }
 
-/** Polish towns: [[name, latitude, longitude, voivodeship code], …] (PRNG, see dane/ZRODLO.md). */
+/** Polish towns: [[name, latitude, longitude, voivodeship code], …] (PRNG, see data/SOURCES.md). */
 function zhr_okreg_towns() {
 	static $towns = null;
 	if ( null === $towns ) {
-		$data  = json_decode( (string) file_get_contents( plugin_dir_path( __DIR__ ) . 'dane/miasta.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik lokalny wtyczki.
+		$data  = json_decode( (string) file_get_contents( plugin_dir_path( __DIR__ ) . 'data/towns.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik lokalny wtyczki.
 		$towns = is_array( $data['miasta'] ?? null ) ? $data['miasta'] : array();
 	}
 	return $towns;

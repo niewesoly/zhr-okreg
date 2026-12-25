@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Polish towns for the plugin: PRNG (GUGiK) → plugin/zhr-okreg-ustawienia/dane/miasta.json, [[name, lat, lng, voivodeship TERYT code], …].
+"""Polish towns for the plugin: PRNG (GUGiK) → plugin/zhr-okreg-ustawienia/data/towns.json, [[name, lat, lng, voivodeship TERYT code], …].
 
 Source: Państwowy Rejestr Nazw Geograficznych, GUGiK WFS (layer M1_UrzedoweNazwyMiejscowosci, object type „miasto”).
 Data is free of charge. Coordinates rounded to 3 decimal places (approx. 100 m). Standard library only.
@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 SERVICE = 'https://mapy.geoportal.gov.pl/wss/service/PZGiK/PRNG/WFS/GeographicalNames'
 FILTER = ('<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:PropertyIsEqualTo><fes:ValueReference>RODZAJOBIEKTU'
           '</fes:ValueReference><fes:Literal>miasto</fes:Literal></fes:PropertyIsEqualTo></fes:Filter>')
-TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'plugin', 'zhr-okreg-ustawienia', 'dane', 'miasta.json')
+TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'plugin', 'zhr-okreg-ustawienia', 'data', 'towns.json')
 
 
 def local(tag):

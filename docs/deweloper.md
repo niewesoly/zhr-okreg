@@ -18,8 +18,8 @@ and `WebSocket`), Google Chrome (CDP tests), python3.
 | ├ `inc/data.php` | data model: fields (`zhr_okreg_pola()`, `_tak_nie()`, `_obrazy()`), roles with masculine/feminine form, `zhr_okreg_wartosc( $klucz, $args )` — the **only** place that turns settings into text/HTML |
 | ├ `inc/settings-screen.php` | screen Settings → „Ustawienia okręgu” (Settings API, no JS), sanitisation `zhr_okreg_oczysc()`, checklist |
 | ├ `inc/bindings.php` | block binding source `zhr-okreg/ustawienia`, hiding blocks with an empty binding, values in the editor |
-| ├ `inc/units.php` + `dane/` | unit list from the ZHR unit registry (Spis jednostek): voivodeships (TERYT), PRG boundaries `dane/wojewodztwa.json` (source and licence: `dane/ZRODLO.md`), towns `dane/miasta.json` (PRNG, built by `bin/miasta.py`), point in polygon, mapping and validation, WP-Cron synchronisation |
-| ├ `inc/unit-map.php` + `dane/relief.json` | district map: towns with units, outline, marker placement (decorative relief, invented) |
+| ├ `inc/units.php` + `data/` | unit list from the ZHR unit registry (Spis jednostek): voivodeships (TERYT), PRG boundaries `data/voivodeships.json` (source and licence: `data/SOURCES.md`), towns `data/towns.json` (PRNG, built by `bin/miasta.py`), point in polygon, mapping and validation, WP-Cron synchronisation |
+| ├ `inc/unit-map.php` + `data/relief.json` | district map: towns with units, outline, marker placement (decorative relief, invented) |
 | ├ `inc/blocks.php` + `blocks/` | dynamic blocks `zhr-okreg/arkusz`, `/jednostki`, `/unit-map`, `/kalendarz`, `/podstrony`, `/kontakty`, `/na-tej-stronie` (rendered in PHP, editor in `blocks/editor.js` with `ServerSideRender`), block list for the Editor role |
 | ├ `inc/calendar.php` | next events from the public Google calendar: iCal parser, recurrence, hourly WP-Cron copy, list HTML |
 | ├ `inc/pages.php` | starter kit (page drafts from theme patterns, synced patterns, menu, privacy page, untouched WordPress sample content to the trash) |
@@ -29,7 +29,7 @@ and `WebSocket`), Google Chrome (CDP tests), python3.
 | ├ `inc/updates.php` | theme and plugin updates from the manifest (Update URI) |
 | └ `inc/cloudflare.php` | `data-cfasync="false"` on scripts (Rocket Loader) |
 | `bin/wydanie.sh` | release: version headers → gates → `dist/` |
-| `bin/granice-wojewodztw.py` | rebuilds `dane/wojewodztwa.json` from PRG (GUGiK), Python standard library only |
+| `bin/granice-wojewodztw.py` | rebuilds `data/voivodeships.json` from PRG (GUGiK), Python standard library only |
 | `bin/testy/` | tests (below) |
 | `docs/` | guides (PL), `docs/img/` — screenshots only from the fictional „Okręgu Przykładowego” |
 | `dist/` | output of `wydanie.sh` (in `.gitignore`) |
@@ -103,7 +103,7 @@ Ustawienia → Ustawienia okręgu (settings-screen.php) ──save──▶ opti
   to assign the voivodeship and the nearest town (`zhr_okreg_nearest_town()`: ≤ 5 km = the town itself); coordinates are never printed. The privacy policy pattern has the paragraph „Lista gromad i drużyn (Spis jednostek ZHR)”.
   The server queries the registry, not the visitor's browser.
 - **Voivodeships:** `zhr_okreg_wojewodztwa()` (TERYT code ⇒ name), setting `wojewodztwa` (list of codes; `zhr_okreg_oczysc()`
-  lets through only known codes). Boundaries: `dane/wojewodztwa.json` from PRG (GUGiK, „bezpłatnie i do dowolnego
+  lets through only known codes). Boundaries: `data/voivodeships.json` from PRG (GUGiK, „bezpłatnie i do dowolnego
   wykorzystania”), Douglas–Peucker 0.003° (approx. 250 m), 4 decimal places, approx. 180 KB, `bbox` per voivodeship; the file is
   read during synchronisation and when a page with the map is shown (outline). `zhr_okreg_wojewodztwa_punktu()` — `bbox`, then crossing parity over all
   rings (`zhr_okreg_punkt_w_pierscieniach()`). PHP turns the JSON keys "10"… into numbers — codes always go through

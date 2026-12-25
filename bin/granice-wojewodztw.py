@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Voivodeship boundaries for the plugin: PRG (GUGiK) → simplified polygons → plugin/zhr-okreg-ustawienia/dane/wojewodztwa.json.
+"""Voivodeship boundaries for the plugin: PRG (GUGiK) → simplified polygons → plugin/zhr-okreg-ustawienia/data/voivodeships.json.
 
 Source: Państwowy Rejestr Granic, GUGiK OGC API Features service (collection GranicaWojewodztwa, WGS84 lon/lat).
 PRG data is free of charge and may be used for any purpose (geoportal.gov.pl). Simplification: Douglas–Peucker
@@ -16,7 +16,7 @@ import urllib.request
 
 SOURCE = 'https://ogcapi.geoportal.gov.pl/res/ims/maps/PRG/apiFeatures/collections/GranicaWojewodztwa/items?f=json&limit=20'
 TOLERANCE = 0.003
-TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'plugin', 'zhr-okreg-ustawienia', 'dane', 'wojewodztwa.json')
+TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'plugin', 'zhr-okreg-ustawienia', 'data', 'voivodeships.json')
 
 
 def dp(pts, eps):

@@ -1,4 +1,4 @@
-# Granice województw (`wojewodztwa.json`)
+# Granice województw (`voivodeships.json`)
 
 - **Źródło:** Państwowy Rejestr Granic (PRG), Główny Urząd Geodezji i Kartografii — usługa OGC API Features, kolekcja
   `GranicaWojewodztwa`: <https://ogcapi.geoportal.gov.pl/res/ims/maps/PRG/apiFeatures/collections/GranicaWojewodztwa/items?f=json&limit=20>
@@ -11,7 +11,7 @@
   Sprawdzone 20.12.2026 na Spisie jednostek ZHR: przypisanie jednostek do województw takie samo jak na pełnych granicach.
 - **Odtworzenie:** `python3 -I bin/granice-wojewodztw.py` (pobiera z GUGiK; ok. 13 MB, kilkadziesiąt sekund).
 
-# Miasta (`miasta.json`)
+# Miasta (`towns.json`)
 
 - **Źródło:** Państwowy Rejestr Nazw Geograficznych (PRNG), Główny Urząd Geodezji i Kartografii — usługa WFS, warstwa
   `M1_UrzedoweNazwyMiejscowosci`, rodzaj obiektu „miasto”: <https://mapy.geoportal.gov.pl/wss/service/PZGiK/PRNG/WFS/GeographicalNames>.
