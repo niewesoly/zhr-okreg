@@ -12,7 +12,7 @@ and `WebSocket`), Google Chrome (CDP tests), python3.
 ## Repository layout
 | Path | Contents |
 |---|---|
-| `zhr-okreg.conf` | slug, name, plugin slug, text domain, prefix, **version**, `UPDATE_URI` — single source for the scripts |
+| `zhr-okreg.conf` | slug, name, plugin slug, **version**, `UPDATE_URI` — single source for the scripts |
 | `theme/zhr-okreg/` | `theme.json` (tokens: colours, typefaces, scale, spacing), `templates/`, `parts/` (header, footer), `patterns/` (sections and starter pages, category „ZHR Okręg”), `styles/` (variants: jezioro, wrzos, ognisko; „Las” is the default `theme.json`), `assets/` (CSS, copy JS, fonts, contour lines), `functions.php` |
 | `plugin/zhr-okreg-ustawienia/` | `zhr-okreg-ustawienia.php` (headers, constants `ZHR_OKREG_OPCJA`, `ZHR_OKREG_KRS_ZHR`, `require` of the modules) and `inc/`: |
 | ├ `inc/dane.php` | data model: fields (`zhr_okreg_pola()`, `_tak_nie()`, `_obrazy()`), roles with masculine/feminine form, `zhr_okreg_wartosc( $klucz, $args )` — the **only** place that turns settings into text/HTML |
@@ -30,7 +30,6 @@ and `WebSocket`), Google Chrome (CDP tests), python3.
 | └ `inc/cloudflare.php` | `data-cfasync="false"` on scripts (Rocket Loader) |
 | `bin/wydanie.sh` | release: version headers → gates → `dist/` |
 | `bin/granice-wojewodztw.py` | rebuilds `dane/wojewodztwa.json` from PRG (GUGiK), Python standard library only |
-| `bin/zmien-slug.sh` | technical name change — **unused**: the slug is final |
 | `bin/testy/` | tests (below) |
 | `docs/` | guides (PL), `docs/img/` — screenshots only from the fictional „Okręgu Przykładowego” |
 | `dist/` | output of `wydanie.sh` (in `.gitignore`) |
@@ -355,8 +354,8 @@ their own entity encoding (`antispambot()`). Without Cloudflare the markers are 
 
 ## Slug
 `zhr-okreg` (theme directory, `zhr-okreg-ustawienia`, text domain, prefix `zhr_okreg_`, block namespace, binding
-source) is **final** (CEO decision 19.12.2026). `bin/zmien-slug.sh` is not needed and must not be run
-after deployment (it orphans the option and the editor customisations). The display name (`NAME`) and the palette are provisional.
+source) is **final** (CEO decision 19.12.2026). Do not change it after deployment (it orphans the option and the editor
+customisations). The display name (`NAME`) and the palette are provisional.
 
 ## New district — no code
 A district installs two ZIP packages and configures everything in wp-admin: „Ustawienia okręgu” (data, roles, sheets, calendar,
