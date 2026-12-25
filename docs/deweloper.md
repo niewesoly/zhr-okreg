@@ -74,7 +74,7 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   HTML without an iframe; `view.js` creates the iframe (with `title`) only after a click and moves focus. 0 requests to Google before the click.
   Attributes: `ile` (1–20, default 5), `tylkoLista` (list without the Google calendar).
 - Next events (`inc/kalendarz.php`): `ZHR_OKREG_CALENDAR_CRON` (hourly) reads the public iCal and saves the option `zhr_okreg_events`
-  (`wydarzenia`, `pominiete`, `czas`, `blad`). Views only read it (at most 7 days old). Stored per event: title, start, end, all-day,
+  (`wydarzenia`, `pominiete`, `czas`, `blad` — a different reason for a private calendar, no calendar at the address and an outage). Views only read it (at most 7 days old). Stored per event: title, start, end, all-day,
   place — never descriptions, call links or attendees; links are cut out of titles and places. Private and cancelled events are skipped.
   Recurrence: DAILY/WEEKLY/MONTHLY/YEARLY with INTERVAL, COUNT, UNTIL, WKST, BYDAY, BYMONTHDAY, BYMONTH, plus EXDATE and RECURRENCE-ID;
   any other rule is skipped and counted for the administrator. At most 10 dates per title are stored; a title is listed once.

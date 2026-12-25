@@ -17,6 +17,7 @@ Poprawki po przeglądzie kodu. Wygląd strony bez zmian (poza mapą z bardzo du�
   a nie przy pierwszej wizycie. Zapis ustawień po zmianie województw może przez to potrwać kilka sekund.
 - Mapa przy dużej liczbie miejscowości (np. 30 w dwóch szerokich województwach): jest wyższa, więc znaczniki mają odstęp
   potrzebny do trafienia palcem, a strona nie przesuwa się w bok na telefonie. Mniejsze mapy bez zmian.
+- Kalendarz: gdy pod adresem z ustawień nie ma kalendarza, administrator widzi to wprost, a nie „chwilowo nie odpowiada”.
 - Gdy Spis jednostek ZHR nie działa, a strona nie ma jeszcze kopii, następna próba jest po godzinie, a nie przy każdej wizycie.
 
 - Usunięcie wtyczki kasuje pobrane kopie: listę jednostek z e-mailami, wydarzenia i tabele z arkuszy. Ustawienia okręgu zostają.

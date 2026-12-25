@@ -288,7 +288,8 @@ function zhr_okreg_calendar_fetch() {
 		)
 	);
 	$code     = (int) wp_remote_retrieve_response_code( $response );
-	$events   = 200 === $code ? zhr_okreg_ical_events( (string) wp_remote_retrieve_body( $response ), time() ) : null;
+	$ical     = (string) wp_remote_retrieve_body( $response );
+	$events   = 200 === $code ? zhr_okreg_ical_events( $ical, time() ) : null;
 	$saved    = (array) get_option( 'zhr_okreg_events', array() );
 	if ( $events ) {
 		$saved = $events + array(
@@ -296,7 +297,12 @@ function zhr_okreg_calendar_fetch() {
 			'blad' => $events['pominiete'] ? sprintf( 'Kalendarz: pominięte wydarzenia z regułą powtarzania, której strona nie obsługuje: %d.', $events['pominiete'] ) : '',
 		);
 	} else {
-		$saved['blad'] = 404 === $code ? 'Kalendarz Google nie jest publiczny. W Kalendarzu Google: Ustawienia kalendarza → Uprawnienia dostępu → „Udostępnij publicznie”.' : 'Kalendarz Google chwilowo nie odpowiada. Lista wydarzeń pochodzi z ostatniej kopii.';
+		$no_calendar   = 200 === $code ? ! str_starts_with( ltrim( $ical ), 'BEGIN:VCALENDAR' ) : ( $code >= 400 && $code < 500 && 429 !== $code );
+		$saved['blad'] = match ( true ) {
+			404 === $code => 'Kalendarz Google nie jest publiczny. W Kalendarzu Google: Ustawienia kalendarza → Uprawnienia dostępu → „Udostępnij publicznie”.',
+			$no_calendar => 'Pod adresem z Ustawień okręgu nie ma kalendarza Google. Sprawdź adres kalendarza i czy kalendarz jest udostępniony publicznie.',
+			default => 'Kalendarz Google chwilowo nie odpowiada albo oddał tylko część danych. Lista wydarzeń pochodzi z ostatniej kopii.',
+		};
 	}
 	update_option( 'zhr_okreg_events', $saved, false );
 }
