@@ -130,6 +130,20 @@ try {
 	$ok( $before + 1 === $queries && 'Y-2' === $d3['wiersze'][1][1] && str_contains( implode( ' ', $result ), 'wierszy: 2' ), '„Odśwież teraz”: cache cleared, new data' );
 	$cleanup();
 
+	// A newer draft with the same slug does not hide the published page.
+	foreach ( array( array( 'publish', '2026-01-01 10:00:00' ), array( 'draft', '2026-01-02 10:00:00' ) ) as list( $page_status, $page_date ) ) {
+		$page_list[] = wp_insert_post(
+			array(
+				'post_type'   => 'page',
+				'post_status' => $page_status,
+				'post_title'  => 'Okr ten sam adres',
+				'post_name'   => 'okr-ten-sam-adres',
+				'post_date'   => $page_date,
+			)
+		);
+	}
+	$ok( zhr_okreg_district_page( 'okr-ten-sam-adres' ) === $page_list[ count( $page_list ) - 2 ], 'district page: published one, not the newer draft' );
+
 	// Google URL validation on save: a bad URL does not overwrite the previous one, secret iCal rejected.
 	$ical_secret = 'https://calendar.google.com/calendar/ical/abc%40group.calendar.google.com/private-0123456789abcdef/basic.ics';
 	$ok( str_contains( zhr_okreg_google_error( 'kalendarz_url', $ical_secret ), 'Tajny adres' ), 'secret iCal URL detected' );

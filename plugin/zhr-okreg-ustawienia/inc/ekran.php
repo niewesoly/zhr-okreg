@@ -152,12 +152,13 @@ function zhr_okreg_page_state( $slug, $chosen = true ) {
 			'post_type'     => 'page',
 			'post_name__in' => array( $slug ), // Not 'name': a single-page query hides drafts when nobody is logged in (WP-CLI).
 			'post_status'   => array( 'publish', 'draft', 'pending', 'private' ),
-			'numberposts'   => 1,
+			'numberposts'   => -1,
 		)
 	);
 	if ( ! $p ) {
 		return array( 'brak', 0 );
 	}
+	usort( $p, static fn( $a, $b ) => ( 'publish' === $b->post_status ) <=> ( 'publish' === $a->post_status ) ); // Published first: a newer draft must not hide it.
 	return array( 'publish' === $p[0]->post_status ? 'opublikowana' : 'nieopublikowana', $p[0]->ID );
 }
 
