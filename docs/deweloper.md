@@ -146,8 +146,9 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   form lead to the directory with `?miejscowosc=…`. In the directory the same map has buttons. A town from the map or the
   address filters by the exact town (`data-town`), because a parent unit's name can contain another town.
   **Marker rule:** centres at least 44 px apart on a 278 px wide map (a 320 px phone), labels clear of markers and labels; a
-  line leads to the real place. A label that does not fit appears with the pointer or the focus. The layout is counted
-  after a registry fetch (0.5 s for 9 towns, 1 s for 25) and saved in the option `zhr_okreg_unit_map`; the same towns
+  line leads to the real place. A label that does not fit appears with the pointer or the focus. The layout is counted before a
+  fetched list is saved and when the voivodeships change in the settings (0.5 s for 9 towns, 1 s for 25), and saved in
+  the option `zhr_okreg_unit_map`; the same towns
   always give the same map. After changing the rule, change the number in `zhr_okreg_map_layout()`.
 - **Search** (`blocks/jednostki/view.js`, `viewScript` — only on pages with the block, approx. 3 KB, no dependencies):
   the `role="search"` bar is in the HTML with `hidden` (label, `input type=search`, button „Wyczyść”, group of type

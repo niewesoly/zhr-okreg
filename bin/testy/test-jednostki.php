@@ -188,7 +188,14 @@ try {
 	$ok( 0 === $queries && str_contains( $h0, 'chwilowo niedostępna' ) && 1 === count( $singles() ), 'no copy: view without a request, fetch scheduled in the background' );
 	$render();
 	$ok( 0 === $queries && 1 === count( $singles() ), 'next view: no request, no duplicate event' );
+	$layout_first = false;
+	$watch        = static function () use ( &$layout_first ) {
+		$layout_first = is_array( get_option( 'zhr_okreg_unit_map' ) );
+	};
+	add_action( 'add_option_zhr_okreg_spis', $watch );
 	$cron();
+	remove_action( 'add_option_zhr_okreg_spis', $watch );
+	$ok( $layout_first, 'map: layout ready before visitors get the new units' );
 	$ok( 1 === $queries && is_array( get_option( 'zhr_okreg_spis' ) ) && '' === zhr_okreg_registry_error(), 'WP-Cron fetches and stores the copy' );
 	wp_clear_scheduled_hook( ZHR_OKREG_REGISTRY_CRON );
 	$h = $render();
@@ -290,7 +297,9 @@ try {
 	$ok( ! str_contains( $h, '<script' ) && str_contains( $h, 'Zuchów &amp; Spółka</span>' ) && 3 === substr_count( $h, 'Profil w spisie ZHR' ) && str_contains( $h, 'href="https://spis-jednostek.zhr.pl/druzyna/2-przykladowa-druzyna-harcerek-zorza-2"' ), 'escaping; unit without a link as text' );
 	$ok( ! str_contains( $h, 'target=' ) && str_contains( $h, 'Stan na: <time datetime=' ) && ! str_contains( $h, 'zhr-okreg-brak' ), 'links in the same tab, „Stan na”, guest without hints' );
 	update_option( ZHR_OKREG_OPTION, zhr_okreg_sanitize( array( 'wojewodztwa' => array( '12' ) ) ) );
-	$h12 = $render();
+	$saved_layout = get_option( 'zhr_okreg_unit_map' );
+	$h12          = $render();
+	$ok( get_option( 'zhr_okreg_unit_map' ) === $saved_layout, 'map: layout of other voivodeships counted when the settings are saved, not on a view' );
 	$ok( ! str_contains( $h12, '<nav' ) && str_contains( $h12, 'Razem: 1 jednostka' ), 'one group → no navigation' );
 	update_option( ZHR_OKREG_OPTION, zhr_okreg_sanitize( array( 'wojewodztwa' => array( '12', '14' ) ) ) );
 	$ok( str_contains( $render(), 'Razem: 5 jednostek (województwa: małopolskie, mazowieckie).' ), 'several voivodeships' );

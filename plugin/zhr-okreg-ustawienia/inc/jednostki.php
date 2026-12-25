@@ -58,6 +58,10 @@ add_action(
 	static function ( $old_value, $new_items ) {
 		if ( ( (array) ( $old_value['wojewodztwa'] ?? array() ) ) !== ( (array) ( $new_items['wojewodztwa'] ?? array() ) ) ) {
 			zhr_okreg_registry_schedule();
+			$data = zhr_okreg_registry_data();
+			if ( $data ) {
+				zhr_okreg_map_html( zhr_okreg_district_units( $data, zhr_okreg_selected_voivodeships() ), zhr_okreg_selected_voivodeships() ); // Places the markers now, not during a visit.
+			}
 		}
 		$was_on = ! array_key_exists( 'spis_email', (array) $old_value ) || ! empty( $old_value['spis_email'] );
 		if ( $was_on && empty( $new_items['spis_email'] ) ) {
@@ -347,11 +351,11 @@ function zhr_okreg_registry_fetch() {
 	$before    = is_array( $backup ) ? count( $backup['jednostki'] ) : 0;
 	$how_many  = $new_items ? count( $new_items['jednostki'] ) : 0;
 	if ( $how_many > 0 && $how_many * 2 >= $before ) {
+		zhr_okreg_map_html( zhr_okreg_district_units( $new_items, zhr_okreg_selected_voivodeships() ), zhr_okreg_selected_voivodeships() ); // Places the markers before visitors get the new units.
 		$new_items['czas'] = time();
 		update_option( 'zhr_okreg_spis', $new_items, false );
 		update_option( 'zhr_okreg_spis_stan', array( 'blad' => '' ), false );
 		wp_schedule_single_event( time(), ZHR_OKREG_PROFILES_CRON );
-		zhr_okreg_map_html( zhr_okreg_district_units( $new_items, zhr_okreg_selected_voivodeships() ), zhr_okreg_selected_voivodeships() ); // Places the markers now, not during a visit.
 		return $new_items;
 	}
 	$error_text = match ( true ) {

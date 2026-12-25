@@ -13,6 +13,8 @@ Poprawki po przeglądzie kodu. Wygląd strony bez zmian (poza mapą z bardzo du�
 - Szkic o tym samym adresie co opublikowana strona nie usuwa już odnośnika do niej ze stopki i menu.
 - Po wyłączeniu „Pokazuj kontakt e-mail jednostek” adresy nie wracają do bazy, także gdy pobieranie trwało w chwili zapisu.
 - Gdy Google odpowiada wolno, na nową wersję tabeli czeka jedna osoba, a pozostałe od razu widzą zapisaną kopię.
+- Mapa gromad i drużyn: znaczniki są rozmieszczane przed pokazaniem nowych danych i przy zmianie województw w ustawieniach,
+  a nie przy pierwszej wizycie. Zapis ustawień po zmianie województw może przez to potrwać kilka sekund.
 - Gdy Spis jednostek ZHR nie działa, a strona nie ma jeszcze kopii, następna próba jest po godzinie, a nie przy każdej wizycie.
 
 - Usunięcie wtyczki kasuje pobrane kopie: listę jednostek z e-mailami, wydarzenia i tabele z arkuszy. Ustawienia okręgu zostają.
