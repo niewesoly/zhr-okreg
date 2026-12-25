@@ -1,5 +1,5 @@
 // Editor panel „Rodzic w okruszkach” (assets/breadcrumbs.js) with stand-ins for the WordPress packages: shown for a page, absent for a post.
-// Usage: node bin/testy/okruszki.mjs
+// Usage: node bin/tests/breadcrumbs.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 

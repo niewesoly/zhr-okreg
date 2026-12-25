@@ -5,7 +5,7 @@ Source: Państwowy Rejestr Granic, GUGiK OGC API Features service (collection Gr
 PRG data is free of charge and may be used for any purpose (geoportal.gov.pl). Simplification: Douglas–Peucker
 with a tolerance of 0,003° (approx. 250 m), coordinates rounded to 4 decimal places. Standard library only.
 
-Usage: python3 -I bin/granice-wojewodztw.py [plik_geojson]   (without an argument it downloads from GUGiK)
+Usage: python3 -I bin/voivodeship-boundaries.py [plik_geojson]   (without an argument it downloads from GUGiK)
 """
 import datetime
 import json

@@ -1,5 +1,5 @@
 // Performance budget (CDP, no dependencies): cold load, 390 px, CPU ×4, „Slow 4G” network, N runs, median.
-// Usage: node bin/testy/budzet.mjs [--przebiegi 3] URL...   Output: Markdown table on stdout, exit code 1 when a target is exceeded.
+// Usage: node bin/tests/budget.mjs [--przebiegi 3] URL...   Output: Markdown table on stdout, exit code 1 when a target is exceeded.
 // Targets: LCP ≤ 2500 ms, CLS 0 (≤ 0,001), home page transfer ≤ 500 KB, JS ≤ 30 KB, 0 third-party domains, no jQuery.
 import { openChrome, sleep } from './chrome.mjs';
 

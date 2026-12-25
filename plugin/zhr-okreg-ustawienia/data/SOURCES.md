@@ -9,7 +9,7 @@
 - **Przetworzenie:** uproszczenie Douglasa–Peuckera z tolerancją 0,003° (ok. 250 m), współrzędne zaokrąglone do 4 miejsc,
   prostokąt otaczający (`bbox`) każdego województwa. Klucze = kody TERYT; nazwy są w `inc/units.php`.
   Sprawdzone 20.12.2026 na Spisie jednostek ZHR: przypisanie jednostek do województw takie samo jak na pełnych granicach.
-- **Odtworzenie:** `python3 -I bin/granice-wojewodztw.py` (pobiera z GUGiK; ok. 13 MB, kilkadziesiąt sekund).
+- **Odtworzenie:** `python3 -I bin/voivodeship-boundaries.py` (pobiera z GUGiK; ok. 13 MB, kilkadziesiąt sekund).
 
 # Miasta (`towns.json`)
 
@@ -19,7 +19,7 @@
 - **Przetworzenie:** nazwa, współrzędne zaokrąglone do 3 miejsc (ok. 100 m), kod TERYT województwa.
 - **Użycie:** Spis jednostek podaje położenie, ale nie miejscowość. Jednostka dostaje najbliższe miasto (do 5 km — sama nazwa,
   dalej — z odległością). Wsi nie ma na liście.
-- **Odtworzenie:** `python3 -I bin/miasta.py`.
+- **Odtworzenie:** `python3 -I bin/towns.py`.
 
 # Poziomice (`relief.json`)
 

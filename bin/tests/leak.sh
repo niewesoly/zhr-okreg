@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Leak test for data of another district: published site pages (WP sitemap) and repository files must not contain
 # forbidden strings. The forbidden-strings list is kept OUTSIDE the repository (data of a specific district must not reach the product).
-# Usage: bin/testy/wyciek.sh ADRES_WITRYNY PLIK_Z_CIĄGAMI   (file: one ERE per line, case-insensitive)
+# Usage: bin/tests/leak.sh ADRES_WITRYNY PLIK_Z_CIĄGAMI   (file: one ERE per line, case-insensitive)
 #         ADRES_WITRYNY „-” = repository and history only (release gate without a site).
-# Exceptions (bin/testy/wyciek-dozwolone.txt, ŚCIEŻKA<TAB>ERE): in the given file — also in history — before searching only
+# Exceptions (bin/tests/leak-allowed.txt, ŚCIEŻKA<TAB>ERE): in the given file — also in history — before searching only
 # the given generic terms are removed (e.g. names of the 16 voivodeships); the rest of the file is checked normally.
 set -euo pipefail
 export LC_ALL=C.UTF-8
@@ -13,7 +13,7 @@ list_file=$2
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-allow_file="$repo/bin/testy/wyciek-dozwolone.txt"
+allow_file="$repo/bin/tests/leak-allowed.txt"
 allowed_paths() { [ -f "$allow_file" ] && awk -F'\t' '!/^#/ && NF == 2 { print $1 }' "$allow_file" | sort -u || true; }
 filter_hits() { # path; stdin → stdout without the allowed terms of this path
 	local t

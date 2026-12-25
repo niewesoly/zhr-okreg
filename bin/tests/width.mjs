@@ -1,7 +1,7 @@
 // No page is wider than the window (no horizontal page scrolling) at 320 / 390 / 768 / 820 / 1024 / 1280 / 1440 px
 // plus mockup dimensions (T434 v7): collapsed FAQ question 56 px (longer: text + 20 px), welcome buttons on mobile ≥ 48 px.
-// (headless Chrome via CDP, no dependencies). Data: dane/szeroka-tabela.php (wide tables in columns).
-// Usage: node szerokosc.mjs <page URL> [<page URL> …]   — exit code 1 at the first wider page.
+// (headless Chrome via CDP, no dependencies). Data: data/wide-table.php (wide tables in columns).
+// Usage: node width.mjs <page URL> [<page URL> …]   — exit code 1 at the first wider page.
 import { openChrome, sleep } from './chrome.mjs';
 
 const urls = process.argv.slice(2);

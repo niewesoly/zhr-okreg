@@ -1,4 +1,4 @@
-// Header and menu test with keyboard and mouse (overlay, focus trap, submenu, Esc) + optionally axe. Usage: node nawigacja.mjs <URL> <width> [axe.min.js]
+// Header and menu test with keyboard and mouse (overlay, focus trap, submenu, Esc) + optionally axe. Usage: node navigation.mjs <URL> <width> [axe.min.js]
 import { openChrome, sleep } from './chrome.mjs';
 
 const [URL_, W, AXE] = process.argv.slice(2);

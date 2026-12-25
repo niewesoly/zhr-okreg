@@ -1,5 +1,5 @@
 // Visual regression + axe (CDP, no dependencies). Each URL × 390/1440: full-page screenshot, pixel diff against the baseline, axe.
-// Usage: node bin/testy/regresja.mjs --adresy PLIK --baza KATALOG --wyniki KATALOG [--ustal-baze] [--prog 0.5] [--axe axe.min.js]
+// Usage: node bin/tests/regression.mjs --adresy PLIK --baza KATALOG --wyniki KATALOG [--ustal-baze] [--prog 0.5] [--axe axe.min.js]
 //   --ustal-baze  saves the screenshots as a new baseline (no comparison);  --prog  allowed % of differing pixels (default 0,5).
 //   --widths 390,768,1024  viewport widths in px (default 390,1440).
 // Output: KATALOG/raport.md; exit code 1 when the threshold is exceeded, the baseline is missing or axe > 0.

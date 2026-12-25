@@ -1,10 +1,10 @@
 <?php
 /**
  * Update test N−1 → N (wp eval-file, on an install from packages, not on a working copy):
- *   1. wp eval-file test-aktualizacji.php przygotuj   — customizations: template „page” changed in the site editor,
+ *   1. wp eval-file test-update.php przygotuj   — customizations: template „page” changed in the site editor,
  *      district settings, synced pattern „Kontakt – skrót”; stores their checksums and versions.
  *   2. wp plugin update zhr-okreg-ustawienia && wp theme update zhr-okreg   (from the manifest: ZHR_OKREG_MANIFEST)
- *   3. wp eval-file test-aktualizacji.php sprawdz     — versions went up, customizations unchanged and still working.
+ *   3. wp eval-file test-update.php sprawdz     — versions went up, customizations unchanged and still working.
  * Result: „OK n” or an exception.
  *
  * @package zhr-okreg-ustawienia

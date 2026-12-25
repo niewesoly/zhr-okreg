@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Theme and plugin release: version and names from zhr-okreg.conf → headers → gates → dist/*.zip, SHA256SUMS, note, manifest.
 #
-# Usage: bin/wydanie.sh [--bez-bramek]
+# Usage: bin/release.sh [--bez-bramek]
 # Environment variables:
 #   ZHR_LISTA_ZAKAZANYCH  file with forbidden strings (data of a specific district; kept OUTSIDE the repository) — required for the leak gate
 #   ZHR_URL_WYDAN         URL of the package directory in the manifest (default https://example.invalid/wydania)
@@ -31,14 +31,14 @@ if [ "$GATES" = 1 ]; then
 	podman run --rm -v zhr-phpcs:/tools -v "$PWD:/src:ro,z" docker.io/library/composer:2 /tools/vendor/bin/phpcs --standard=WordPress-Extra --extensions=php -q /src/theme /src/plugin /src/bin
 	echo "-- leak check (repository with history)"
 	[ -s "${ZHR_LISTA_ZAKAZANYCH:-}" ] || { echo "ERROR: set ZHR_LISTA_ZAKAZANYCH (a file outside the repository)"; exit 1; }
-	bin/testy/wyciek.sh - "$ZHR_LISTA_ZAKAZANYCH" | tail -2
+	bin/tests/leak.sh - "$ZHR_LISTA_ZAKAZANYCH" | tail -2
 	echo "-- editor panel test"
-	node bin/testy/okruszki.mjs
+	node bin/tests/breadcrumbs.mjs
 	echo "-- WP-CLI tests"
 	{ [ -n "${ZHR_TEST_POD:-}" ] && podman pod exists "$ZHR_TEST_POD"; } || { echo "ERROR: set ZHR_TEST_POD (a running pod with WordPress)"; exit 1; }
-	for t in test-ustawienia test-bloki test-jednostki test-kalendarz test-compat test-strony; do
+	for t in test-settings test-blocks test-units test-calendar test-compat test-pages; do
 		# shellcheck disable=SC2086
-		podman run --rm --pod "$ZHR_TEST_POD" --env-file "$ZHR_TEST_ENV" $ZHR_TEST_MOUNTS -v "$PWD/bin:/bin-zo:ro,z" docker.io/library/wordpress:cli-php8.3 wp eval-file "/bin-zo/testy/$t.php" 2>&1 | grep -E '^(Success|Error)' | tee /dev/stderr | grep -q '^Success' || { echo "ERROR: $t"; exit 1; }
+		podman run --rm --pod "$ZHR_TEST_POD" --env-file "$ZHR_TEST_ENV" $ZHR_TEST_MOUNTS -v "$PWD/bin:/bin-zo:ro,z" docker.io/library/wordpress:cli-php8.3 wp eval-file "/bin-zo/tests/$t.php" 2>&1 | grep -E '^(Success|Error)' | tee /dev/stderr | grep -q '^Success' || { echo "ERROR: $t"; exit 1; }
 	done
 fi
 

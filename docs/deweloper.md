@@ -18,7 +18,7 @@ and `WebSocket`), Google Chrome (CDP tests), python3.
 | ├ `inc/data.php` | data model: fields (`zhr_okreg_pola()`, `_tak_nie()`, `_obrazy()`), roles with masculine/feminine form, `zhr_okreg_wartosc( $klucz, $args )` — the **only** place that turns settings into text/HTML |
 | ├ `inc/settings-screen.php` | screen Settings → „Ustawienia okręgu” (Settings API, no JS), sanitisation `zhr_okreg_oczysc()`, checklist |
 | ├ `inc/bindings.php` | block binding source `zhr-okreg/ustawienia`, hiding blocks with an empty binding, values in the editor |
-| ├ `inc/units.php` + `data/` | unit list from the ZHR unit registry (Spis jednostek): voivodeships (TERYT), PRG boundaries `data/voivodeships.json` (source and licence: `data/SOURCES.md`), towns `data/towns.json` (PRNG, built by `bin/miasta.py`), point in polygon, mapping and validation, WP-Cron synchronisation |
+| ├ `inc/units.php` + `data/` | unit list from the ZHR unit registry (Spis jednostek): voivodeships (TERYT), PRG boundaries `data/voivodeships.json` (source and licence: `data/SOURCES.md`), towns `data/towns.json` (PRNG, built by `bin/towns.py`), point in polygon, mapping and validation, WP-Cron synchronisation |
 | ├ `inc/unit-map.php` + `data/relief.json` | district map: towns with units, outline, marker placement (decorative relief, invented) |
 | ├ `inc/blocks.php` + `blocks/` | dynamic blocks `zhr-okreg/arkusz`, `/jednostki`, `/unit-map`, `/kalendarz`, `/podstrony`, `/kontakty`, `/na-tej-stronie` (rendered in PHP, editor in `blocks/editor.js` with `ServerSideRender`), block list for the Editor role |
 | ├ `inc/calendar.php` | next events from the public Google calendar: iCal parser, recurrence, hourly WP-Cron copy, list HTML |
@@ -28,11 +28,11 @@ and `WebSocket`), Google Chrome (CDP tests), python3.
 | ├ `uninstall.php` | plugin deletion: removes the downloaded copies (registry, profiles, map, calendar, sheets); the settings option stays |
 | ├ `inc/updates.php` | theme and plugin updates from the manifest (Update URI) |
 | └ `inc/cloudflare.php` | `data-cfasync="false"` on scripts (Rocket Loader) |
-| `bin/wydanie.sh` | release: version headers → gates → `dist/` |
-| `bin/granice-wojewodztw.py` | rebuilds `data/voivodeships.json` from PRG (GUGiK), Python standard library only |
-| `bin/testy/` | tests (below) |
+| `bin/release.sh` | release: version headers → gates → `dist/` |
+| `bin/voivodeship-boundaries.py` | rebuilds `data/voivodeships.json` from PRG (GUGiK), Python standard library only |
+| `bin/tests/` | tests (below) |
 | `docs/` | guides (PL), `docs/img/` — screenshots only from the fictional „Okręgu Przykładowego” |
-| `dist/` | output of `wydanie.sh` (in `.gitignore`) |
+| `dist/` | output of `release.sh` (in `.gitignore`) |
 
 ## How it fits together
 ```
@@ -162,7 +162,7 @@ Ustawienia → Ustawienia okręgu (settings-screen.php) ──save──▶ opti
   and the parent unit without breaks inside a word (`hyphens: auto` — only Polish hyphenation, the page `lang`);
   an e-mail address may break anywhere (it is not a word); link labels on one line with an ellipsis; type buttons
   `white-space: nowrap` (they wrap whole, like chips). The pattern „Gromady i drużyny” inserts the block as wide.
-- **Rebuilding the boundaries:** `python3 -I bin/granice-wojewodztw.py` (or with a downloaded GeoJSON as an argument).
+- **Rebuilding the boundaries:** `python3 -I bin/voivodeship-boundaries.py` (or with a downloaded GeoJSON as an argument).
 
 ### Block „Na tej stronie” (`zhr-okreg/na-tej-stronie`)
 `zhr_okreg_naglowki_h2( $post_id )` — from the page content (only when it contains this block) collects `core/heading` blocks of level 2,
@@ -284,32 +284,32 @@ wp plugin activate zhr-okreg-ustawienia && wp theme activate zhr-okreg
 with a fictional identifier returns a fictional CSV, and for another one — HTML (the "not published" state) or `WP_Error` (outage).
 Do not use real sheets of any district, neither in tests nor in screenshots.
 
-## Tests (`bin/testy/`)
+## Tests (`bin/tests/`)
 | Command | What it checks |
 |---|---|
-| `wp eval-file /bin-zo/testy/test-ustawienia.php` | data model and bindings (KRS, data controller, role forms, hiding empty ones, Rocket Loader, phones and profiles in the footer, manifest 404/200) |
-| `wp eval-file /bin-zo/testy/test-bloki.php` | CSV from the Sheet, Google addresses and validation on save (secret iCal), escaping, fallback copy (7 days), „Odśwież teraz”, administrator hints, calendar, contacts, „Na tej stronie”, SEO, gaps `zo-luka`, breadcrumb parent (core and Yoast) |
-| `wp eval-file /bin-zo/testy/test-kalendarz.php` | calendar: recurrence, exceptions, moved events, daylight saving, no private fields, saved copy and errors, 0 requests on view (fictional feed) |
-| `wp eval-file /bin-zo/testy/test-jednostki.php` | unit list: point in polygon, PRG boundaries (known points), mapping of the fictional recording `testy/dane/spis-jednostek.json` (no coordinates, longitude −338, bad slug, HTML in the name), types, synchronisation only in WP-Cron (display = 0 requests), last copy on errors and retry in 1 h, 30 days, „Pobierz spis teraz”, settings, render and screen; unit profiles (`testy/dane/spis-karty.json`: tags, bad e-mail, `javascript:`, `ftp:`, duplicates, > 4 links, troop leader data in the response — not stored), error 500 and an old copy, 30 days, e-mail switch (database cleanup, refetch), voivodeship change |
-| `node bin/testy/jednostki.mjs URL SZER [axe.js]` | layout by block width (number of columns, nothing overflows, names without word breaks, buttons on one line — run it for a wide block and in the content column); the block's search in the browser: without JS the list and navigation, with JS the bar with a label, search without Polish diacritics, counts on the buttons and in the headings, live region with inflection, no results, Esc, type from the keyboard, axe; works on any data |
-| `wp eval-file /bin-zo/testy/test-compat.php` | old names after T449: all 0.12.9 functions and constants exist with the same values, hooks keep the old callback names and priorities, old names return the results recorded on 0.12.9 (`testy/dane/compat-0.12.9.json`; the English classes added in 0.13.1 are removed before comparing) |
-| `wp eval-file /bin-zo/testy/test-strony.php` | starter kit: creation, idempotency, no overwriting, privacy page, `a11y-*` statement, trash only for untouched sample content (IDs 1–3 restored), breadcrumb parent |
-| `wp eval-file …/test-aktualizacji.php przygotuj\|sprawdz` | update N−1 → N from the manifest keeps customisations (install from packages, `ZHR_OKREG_MANIFEST`) |
-| `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | header and menu overlay from the keyboard; exit code 1 when a hidden element gets the focus, Tab leaves the open menu or axe reports anything |
-| `node bin/testy/szerokosc.mjs URL…` | no page is wider than the window at 320 / 390 / 768 / 820 / 1024 / 1280 / 1440 px, the KRS number fits its card, a collapsed FAQ question is 56 px (longer ones: text + 20 px), welcome buttons on mobile ≥ 48 px; data: `wp eval-file /bin-zo/testy/dane/szeroka-tabela.php` (kit, codes sheet with 5 columns without Google, page `/test-szeroka-tabela/` with wide tables in columns; `… usun` cleans up) — run it for all kit pages and this page |
-| `node bin/testy/budzet.mjs URL…` | LCP ≤ 2.5 s, CLS 0, transfer ≤ 500 KB, JS ≤ 30 KB, 0 third-party domains |
-| `node bin/testy/regresja.mjs --adresy … --baza … --wyniki …` | visual regression + axe, `--widths` (default 390,1440; keep a baseline with district data outside the repository) |
-| `node bin/testy/okruszki.mjs` | editor panel „Rodzic w okruszkach” with stand-ins for the WordPress packages (no browser): shown for a page, absent for a post |
-| `bin/testy/bramki.sh` | release gates with a stand-in for podman: no packages without the PHP check or the WP-CLI tests |
-| `bin/testy/wyciek.sh ADRES\|- LISTA` | no forbidden strings in published pages, files and the **whole git history**; PATH+term exceptions in `bin/testy/wyciek-dozwolone.txt` (the names of the 16 voivodeships only in `inc/units.php` and `test-jednostki.php`) |
+| `wp eval-file /bin-zo/tests/test-settings.php` | data model and bindings (KRS, data controller, role forms, hiding empty ones, Rocket Loader, phones and profiles in the footer, manifest 404/200) |
+| `wp eval-file /bin-zo/tests/test-blocks.php` | CSV from the Sheet, Google addresses and validation on save (secret iCal), escaping, fallback copy (7 days), „Odśwież teraz”, administrator hints, calendar, contacts, „Na tej stronie”, SEO, gaps `zo-luka`, breadcrumb parent (core and Yoast) |
+| `wp eval-file /bin-zo/tests/test-calendar.php` | calendar: recurrence, exceptions, moved events, daylight saving, no private fields, saved copy and errors, 0 requests on view (fictional feed) |
+| `wp eval-file /bin-zo/tests/test-units.php` | unit list: point in polygon, PRG boundaries (known points), mapping of the fictional recording `tests/data/unit-registry.json` (no coordinates, longitude −338, bad slug, HTML in the name), types, synchronisation only in WP-Cron (display = 0 requests), last copy on errors and retry in 1 h, 30 days, „Pobierz spis teraz”, settings, render and screen; unit profiles (`tests/data/unit-profiles.json`: tags, bad e-mail, `javascript:`, `ftp:`, duplicates, > 4 links, troop leader data in the response — not stored), error 500 and an old copy, 30 days, e-mail switch (database cleanup, refetch), voivodeship change |
+| `node bin/tests/units.mjs URL SZER [axe.js]` | layout by block width (number of columns, nothing overflows, names without word breaks, buttons on one line — run it for a wide block and in the content column); the block's search in the browser: without JS the list and navigation, with JS the bar with a label, search without Polish diacritics, counts on the buttons and in the headings, live region with inflection, no results, Esc, type from the keyboard, axe; works on any data |
+| `wp eval-file /bin-zo/tests/test-compat.php` | old names after T449: all 0.12.9 functions and constants exist with the same values, hooks keep the old callback names and priorities, old names return the results recorded on 0.12.9 (`tests/data/compat-0.12.9.json`; the English classes added in 0.13.1 are removed before comparing) |
+| `wp eval-file /bin-zo/tests/test-pages.php` | starter kit: creation, idempotency, no overwriting, privacy page, `a11y-*` statement, trash only for untouched sample content (IDs 1–3 restored), breadcrumb parent |
+| `wp eval-file …/test-update.php przygotuj\|sprawdz` | update N−1 → N from the manifest keeps customisations (install from packages, `ZHR_OKREG_MANIFEST`) |
+| `node bin/tests/navigation.mjs URL SZER [axe.js]` | header and menu overlay from the keyboard; exit code 1 when a hidden element gets the focus, Tab leaves the open menu or axe reports anything |
+| `node bin/tests/width.mjs URL…` | no page is wider than the window at 320 / 390 / 768 / 820 / 1024 / 1280 / 1440 px, the KRS number fits its card, a collapsed FAQ question is 56 px (longer ones: text + 20 px), welcome buttons on mobile ≥ 48 px; data: `wp eval-file /bin-zo/tests/data/wide-table.php` (kit, codes sheet with 5 columns without Google, page `/test-szeroka-tabela/` with wide tables in columns; `… usun` cleans up) — run it for all kit pages and this page |
+| `node bin/tests/budget.mjs URL…` | LCP ≤ 2.5 s, CLS 0, transfer ≤ 500 KB, JS ≤ 30 KB, 0 third-party domains |
+| `node bin/tests/regression.mjs --adresy … --baza … --wyniki …` | visual regression + axe, `--widths` (default 390,1440; keep a baseline with district data outside the repository) |
+| `node bin/tests/breadcrumbs.mjs` | editor panel „Rodzic w okruszkach” with stand-ins for the WordPress packages (no browser): shown for a page, absent for a post |
+| `bin/tests/gates.sh` | release gates with a stand-in for podman: no packages without the PHP check or the WP-CLI tests |
+| `bin/tests/leak.sh ADRES\|- LISTA` | no forbidden strings in published pages, files and the **whole git history**; PATH+term exceptions in `bin/tests/leak-allowed.txt` (the names of the 16 voivodeships only in `inc/units.php` and `test-units.php`) |
 
-The browser tests share `bin/testy/chrome.mjs` (starting Chrome, commands, removing its profile).
+The browser tests share `bin/tests/chrome.mjs` (starting Chrome, commands, removing its profile).
 Every PHP test ends with `Success: …` or `Error: …`. In addition: PHPCS WordPress-Extra 0 issues, axe 0 and Nu validator 0
 on the changed templates (390 and 1440 px).
 
-## Release (`bin/wydanie.sh`)
+## Release (`bin/release.sh`)
 1. Change `VERSION` in `zhr-okreg.conf`, move the entries from `## [Nieopublikowane]` in `CHANGELOG.md` to the version section.
-2. `ZHR_LISTA_ZAKAZANYCH=/poza/repo/zakazane.txt ZHR_TEST_POD=… ZHR_TEST_ENV=… ZHR_TEST_MOUNTS="-v …" [ZHR_URL_WYDAN=https://…/wydania] bin/wydanie.sh`
+2. `ZHR_LISTA_ZAKAZANYCH=/poza/repo/zakazane.txt ZHR_TEST_POD=… ZHR_TEST_ENV=… ZHR_TEST_MOUNTS="-v …" [ZHR_URL_WYDAN=https://…/wydania] bin/release.sh`
 
 The script: writes the version and `Update URI` into `style.css`, the plugin header, `README.md` and `*.asset.php` → **gates**:
 `php -l`, PHPCS WordPress-Extra (image `composer:2`, volume `zhr-phpcs` with the standard installed), leak test
@@ -329,7 +329,7 @@ from CHANGELOG + checksums), `manifest.json` (package addresses from `ZHR_URL_WY
   no update, no messages. „Sprawdź ponownie” (`update-core.php?force-check=1`) clears this cache:
   `zhr_okreg_manifest_wymus()` on `load-update-core.php` with priority 9 (before core's `wp_update_plugins/themes`, 10),
   only for `update_plugins`/`update_themes`. On this screen core checks at most once a minute.
-- Release on GitHub: `ZHR_URL_WYDAN=https://github.com/niewesoly/zhr-okreg/releases/download/v<wersja> bin/wydanie.sh`,
+- Release on GitHub: `ZHR_URL_WYDAN=https://github.com/niewesoly/zhr-okreg/releases/download/v<wersja> bin/release.sh`,
   then the tag `v<wersja>` and a release with the files from `dist/` (both ZIPs, `manifest.json`, `SHA256SUMS`, `NOTKA-<wersja>.md`).
 - Format: `{"wersja","wymaga_wp","testowano_wp","wymaga_php","notka","motyw":{"paczka"},"wtyczka":{"paczka"}}`; an update when
   `wersja` > the installed one.
@@ -371,7 +371,7 @@ alias (no deprecation notice) in `plugin/…/inc/deprecated.php` (theme: end of 
 constant is still defined with the same value; the new constant is defined from the old one. Hooks stay registered
 under the old callback names, so `remove_action()`/`remove_filter()` with an old name keeps working. In 0.13.0 the
 theme still calls the plugin's old names. The aliases are removed in a later, announced release.
-`bin/testy/test-compat.php` checks the old names against 0.12.9.
+`bin/tests/test-compat.php` checks the old names against 0.12.9.
 
 Not renamed (contracts): option, meta, transient, cron hook and filter names, nonces and admin-post actions, block,
 pattern and template names and attributes, gettext strings, manifest keys, env vars and CLI flags, file names.
@@ -542,7 +542,7 @@ The old names are removed in a later, announced release.
 - **Data of any district**: names, addresses, phones, e-mails, the district's NIP/REGON/KRS, surnames, unit names, sheet
   and calendar identifiers, logos, region outlines, photos — also in tests, screenshots, commit messages and **history**.
   Fictional examples only („Okręg Przykładowy”, `*.invalid`). The forbidden-strings list lives outside the repository;
-  `bin/testy/wyciek.sh - LISTA` before every commit.
+  `bin/tests/leak.sh - LISTA` before every commit.
 - Passwords, env files, database copies, login cookies, regression baselines from district sites.
 - `dist/` and ZIPs (release output).
 - Commit author: the project's neutral identity (`ZHR Okręg`), not private data.

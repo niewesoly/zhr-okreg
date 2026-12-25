@@ -2,7 +2,7 @@
 /**
  * Compatibility test for the T449 renames (wp eval-file). Independent of the rename maps: the old public
  * names, values and hook priorities below come from the 0.12.9 release zips, and the expected results in
- * dane/compat-0.12.9.json were recorded on 0.12.9. Old names are used only as strings on purpose.
+ * data/compat-0.12.9.json were recorded on 0.12.9. Old names are used only as strings on purpose.
  * Result: „OK n” or an exception with a description.
  *
  * @package zhr-okreg-ustawienia
@@ -153,7 +153,7 @@ $added_classes = array(
 	'zo-luka zo-placeholder'      => 'zo-luka',
 );
 wp_set_current_user( 0 );
-foreach ( json_decode( (string) file_get_contents( __DIR__ . '/dane/compat-0.12.9.json' ), true ) as [ $old_function, $args, $expected ] ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local test file.
+foreach ( json_decode( (string) file_get_contents( __DIR__ . '/data/compat-0.12.9.json' ), true ) as [ $old_function, $args, $expected ] ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local test file.
 	$result = call_user_func_array( $old_function, $args );
 	if ( is_string( $result ) ) {
 		$result = strtr( $result, $added_classes );

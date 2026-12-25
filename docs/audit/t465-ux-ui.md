@@ -38,7 +38,7 @@ Screenshot paths are relative to `~/zhr-audyt/t465/` on fedora-1. They contain l
 - **Screenshot:** `evidence/closed-submenu-focus-11.png` (focus is on a link, nothing is visible); compare `evidence/submenu-enter-instr.png`
 - **Why:** With "Dla instruktorów" closed, Tab still goes through its 7 links. The focused link sits in a container with `visibility: hidden; opacity: 0`, so focus disappears 7 times on every page. Fails WCAG 2.4.7 (AA). axe cannot detect this, which is why earlier checks were green.
 - **Cause:** `theme.css`, the two-column submenu rule sets `visibility: visible !important` on the nested groups, which overrides the closed parent.
-- **Fix (theme):** `visibility: inherit !important` on that rule. Add a check to `bin/testy/nawigacja.mjs`: tab through the closed header and require that every focused element is visible.
+- **Fix (theme):** `visibility: inherit !important` on that rule. Add a check to `bin/tests/navigation.mjs`: tab through the closed header and require that every focused element is visible.
 
 ### B3. The KRS number runs out of its card and off the screen
 - **Page, width:** 1.5 % tax. Overflows the card at 820 px (46 px), 900 px (29 px), 1000 px (15 px) and 1024 px (8 px). Breaks the inner margin from 1099 to 1366 px (2 to 18 px).

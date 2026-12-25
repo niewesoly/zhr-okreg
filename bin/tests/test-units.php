@@ -3,7 +3,7 @@
  * Test of the unit list from the ZHR unit registry (Spis jednostek) (wp eval-file): point in polygon, voivodeship borders (PRG),
  * response mapping and validation, unit types, background sync (WP-Cron; a page view never
  * queries the registry), last good copy, „Pobierz spis teraz”, settings, block render, unit profiles (parent
- * unit, e-mail, links; dane/spis-karty.json), the „Pokazuj kontakt e-mail” switch. No network: the registry response is substituted by a filter from a fictional recording (dane/spis-jednostek.json —
+ * unit, e-mail, links; data/unit-profiles.json), the „Pokazuj kontakt e-mail” switch. No network: the registry response is substituted by a filter from a fictional recording (data/unit-registry.json —
  * field shape as in the real response of 20.12.2026, fictional names). Result: „OK n” or an exception.
  *
  * @package zhr-okreg-ustawienia
@@ -20,7 +20,7 @@ $ok                = static function ( $condition, $description ) use ( &$n ) {
 	}
 	++$n;
 };
-$recording         = (string) file_get_contents( __DIR__ . '/dane/spis-jednostek.json' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik testu.
+$recording         = (string) file_get_contents( __DIR__ . '/data/unit-registry.json' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik testu.
 $json              = static fn( $body, $code = 200 ) => array(
 	'response' => array( 'code' => $code ),
 	'headers'  => array( 'content-type' => 'application/json' ),
@@ -29,7 +29,7 @@ $json              = static fn( $body, $code = 200 ) => array(
 $response_body     = $json( $recording );
 $queries           = 0;
 $spawned           = 0;
-$profiles_response = json_decode( (string) file_get_contents( __DIR__ . '/dane/spis-karty.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik testu.
+$profiles_response = json_decode( (string) file_get_contents( __DIR__ . '/data/unit-profiles.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik testu.
 $profiles_url      = array();
 $http_filter       = static function ( $pre, $args, $url ) use ( &$response_body, &$queries, &$spawned, &$profiles_response, &$profiles_url, $json ) {
 	if ( str_starts_with( (string) $url, ZHR_OKREG_REGISTRY_URL . '/get/' ) ) {
@@ -411,7 +411,7 @@ try {
 	$profiles_response['1-przykladowa-gromada-zuchow-lesne-ludki'] = new WP_Error( 'http_request_failed', 'timeout' );
 	do_action( ZHR_OKREG_PROFILES_CRON );
 	$ok( array( '1-przykladowa-gromada-zuchow-lesne-ludki' ) === $profiles_url && 'Stary Hufiec' === zhr_okreg_profiles()['901']['hufiec'] && zhr_okreg_profiles_saved()['901']['proba'] > time() - 60, 'profile error: previous one stays, next attempt in a day' );
-	$profiles_response    = json_decode( (string) file_get_contents( __DIR__ . '/dane/spis-karty.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik testu.
+	$profiles_response    = json_decode( (string) file_get_contents( __DIR__ . '/data/unit-profiles.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik testu.
 	$saved                = zhr_okreg_profiles_saved();
 	$saved['901']['czas'] = time() - 31 * DAY_IN_SECONDS;
 	update_option( 'zhr_okreg_spis_karty', $saved, false );

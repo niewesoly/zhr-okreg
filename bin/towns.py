@@ -4,7 +4,7 @@
 Source: Państwowy Rejestr Nazw Geograficznych, GUGiK WFS (layer M1_UrzedoweNazwyMiejscowosci, object type „miasto”).
 Data is free of charge. Coordinates rounded to 3 decimal places (approx. 100 m). Standard library only.
 
-Usage: python3 -I bin/miasta.py [response.gml]   (without an argument it downloads from GUGiK)
+Usage: python3 -I bin/towns.py [response.gml]   (without an argument it downloads from GUGiK)
 """
 import datetime
 import json

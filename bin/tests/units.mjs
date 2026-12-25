@@ -2,7 +2,7 @@
 // with JS a bar with a label, text filter (without Polish diacritics), counts on buttons, live region, Esc, type filter;
 // layout by block width (columns, nothing overflows, no mid-word breaks), optionally axe. Works on any data
 // (a page with the block, at least 2 unit types) — check the block both wide and in a normal content column.
-// Usage: node jednostki.mjs <URL of a page with the block> <width> [axe.min.js]
+// Usage: node units.mjs <URL of a page with the block> <width> [axe.min.js]
 import { readFileSync } from 'node:fs';
 import { openChrome, sleep } from './chrome.mjs';
 
