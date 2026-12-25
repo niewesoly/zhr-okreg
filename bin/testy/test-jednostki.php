@@ -393,10 +393,17 @@ try {
 		)
 	);
 	$hk = $render();
-	$ok( ! zhr_okreg_show_email() && ! str_contains( wp_json_encode( zhr_okreg_profiles_saved() ), 'gromada.lesne@' ) && '' === zhr_okreg_profiles_saved()['901']['email'] && ! str_contains( $hk, 'mailto:' ) && str_contains( $hk, 'nazwy i linki podały' ) && ! $profiles_event(), 'off: addresses removed from the database, no mailto, links stay' );
+	$ok( ! zhr_okreg_show_email() && ! str_contains( wp_json_encode( zhr_okreg_profiles_saved() ), 'gromada.lesne@' ) && '' === zhr_okreg_profiles_saved()['901']['email'] && ! str_contains( $hk, 'mailto:' ) && str_contains( $hk, 'nazwy i linki podały' ), 'off: addresses removed from the database, no mailto, links stay' );
+	$ok( 1 === count( $profiles_event() ) && abs( current( $profiles_event() ) - time() - MINUTE_IN_SECONDS ) < 10, 'off: one more run in a minute' );
 	$ok( 0 === zhr_okreg_sanitize( array( 'wojewodztwa' => array( '14' ) ) )['spis_email'], 'save without the field (e.g. from code) keeps it off' );
 	do_action( ZHR_OKREG_PROFILES_CRON );
 	$ok( '' === zhr_okreg_profiles_saved()['901']['email'], 'off: fetching does not store addresses' );
+	$saved                 = zhr_okreg_profiles_saved();
+	$saved['901']['email'] = 'gromada.lesne@example.invalid'; // Written by a run that began before the switch was turned off.
+	update_option( 'zhr_okreg_spis_karty', $saved, false );
+	do_action( ZHR_OKREG_PROFILES_CRON );
+	$ok( '' === zhr_okreg_profiles_saved()['901']['email'], 'off: the next run removes addresses written back by an earlier one' );
+	wp_clear_scheduled_hook( ZHR_OKREG_PROFILES_CRON );
 	$profiles_url = array();
 	update_option(
 		ZHR_OKREG_OPTION,

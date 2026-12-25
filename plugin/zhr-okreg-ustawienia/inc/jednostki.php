@@ -62,6 +62,7 @@ add_action(
 		$was_on = ! array_key_exists( 'spis_email', (array) $old_value ) || ! empty( $old_value['spis_email'] );
 		if ( $was_on && empty( $new_items['spis_email'] ) ) {
 			zhr_okreg_profiles_clear( 'email' ); // Disabled: addresses are deleted from the database immediately, not only hidden.
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, ZHR_OKREG_PROFILES_CRON ); // A run in progress may still write them back.
 		} elseif ( ! $was_on && ! empty( $new_items['spis_email'] ) ) {
 			zhr_okreg_profiles_clear( 'proba' ); // Enabled: all profiles are fetched again (with addresses).
 			wp_schedule_single_event( time(), ZHR_OKREG_PROFILES_CRON );
@@ -529,6 +530,9 @@ function zhr_okreg_unit_list() {
  * the district are deleted.
  */
 function zhr_okreg_profiles_fetch() {
+	if ( ! zhr_okreg_show_email() ) {
+		zhr_okreg_profiles_clear( 'email' ); // Addresses written back by a run that began before the switch was turned off.
+	}
 	$start    = time();
 	$list     = zhr_okreg_unit_list();
 	$profiles = array_intersect_key( zhr_okreg_profiles_saved(), array_flip( array_column( $list, 'id' ) ) );

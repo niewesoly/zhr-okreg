@@ -11,6 +11,7 @@ Poprawki po przeglądzie kodu. Wygląd strony bez zmian (poza mapą z bardzo du�
 - **Ustawienia okręgu: zapis nie kasuje już wybranych rzeczy, których formularz nie pokazywał**: logo i konturu, gdy
   w Mediach jest ponad 200 nowszych obrazów, strony czekającej na przegląd oraz funkcji powyżej dziesiątej.
 - Szkic o tym samym adresie co opublikowana strona nie usuwa już odnośnika do niej ze stopki i menu.
+- Po wyłączeniu „Pokazuj kontakt e-mail jednostek” adresy nie wracają do bazy, także gdy pobieranie trwało w chwili zapisu.
 ## [0.15.0] – 2026-12-22
 
 Mapa gromad i drużyn. Wygląd strony bez zmian, dochodzą cztery akcenty (decyzja CEO 22.12, zadanie T466).

@@ -97,7 +97,8 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   controller and decides with the switch `spis_email` („Pokazuj kontakt e-mail jednostek”, on by default;
   `zhr_okreg_pokaz_email()`). We store only: the name (`sanitize_text_field`, ≤ 200 characters), the profile address in the registry (slug
   `^[a-z0-9-]+$`, otherwise no link), the type (from the name), the parent unit, the e-mail (`is_email`, only with the switch
-  on — turning it off immediately clears the addresses in the database, turning it on fetches the profiles again) and links. The location is used
+  on — turning it off immediately clears the addresses in the database, and again at the start of the next run (a run in progress
+  could write them back), turning it on fetches the profiles again) and links. The location is used
   to assign the voivodeship and the nearest town (`zhr_okreg_nearest_town()`: ≤ 5 km = the town itself); coordinates are never printed. The privacy policy pattern has the paragraph „Lista gromad i drużyn (Spis jednostek ZHR)”.
   The server queries the registry, not the visitor's browser.
 - **Voivodeships:** `zhr_okreg_wojewodztwa()` (TERYT code ⇒ name), setting `wojewodztwa` (list of codes; `zhr_okreg_oczysc()`
