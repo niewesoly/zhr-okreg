@@ -8,6 +8,8 @@ Poprawki po przeglądzie kodu. Wygląd strony bez zmian (poza mapą z bardzo du�
 
 ### Poprawione
 - **Edytor strony: wrócił panel „Okruszki”** (wybór rodzica w okruszkach). Nie było go od wersji 0.13.0.
+- **Ustawienia okręgu: zapis nie kasuje już wybranych rzeczy, których formularz nie pokazywał**: logo i konturu, gdy
+  w Mediach jest ponad 200 nowszych obrazów, strony czekającej na przegląd oraz funkcji powyżej dziesiątej.
 ## [0.15.0] – 2026-12-22
 
 Mapa gromad i drużyn. Wygląd strony bez zmian, dochodzą cztery akcenty (decyzja CEO 22.12, zadanie T466).
