@@ -125,6 +125,20 @@ function zhr_okreg_csv_rows( $csv ) {
 const ZHR_OKREG_ARKUSZ_KOPIA       = 7 * DAY_IN_SECONDS;
 const ZHR_OKREG_SHEET_COPY_MAX_AGE = ZHR_OKREG_ARKUSZ_KOPIA;
 
+/** A sheet no longer in the settings → its saved copy is deleted. */
+add_action(
+	'update_option_' . ZHR_OKREG_OPTION,
+	static function ( $old_value, $new_value ) {
+		$sheets = static fn( $o ) => array_filter( array_map( static fn( $k ) => zhr_okreg_sheet_csv_url( (string) ( $o[ $k ] ?? '' ) ), array( 'arkusz_jednostki', 'arkusz_kody' ) ) );
+		foreach ( array_diff( $sheets( $old_value ), $sheets( $new_value ) ) as $csv_url ) {
+			delete_option( 'zhr_okreg_arkusz_' . md5( $csv_url ) );
+			delete_transient( 'zhr_okreg_arkusz_' . md5( $csv_url ) );
+		}
+	},
+	10,
+	2
+);
+
 /**
  * Description of the last sheet problem in this request (for the administrator hint); with an argument — stores it.
  *

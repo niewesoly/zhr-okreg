@@ -441,6 +441,19 @@ try {
 	$ok( 16 === substr_count( $e, 'name="' . ZHR_OKREG_OPTION . '[wojewodztwa][]"' ) && str_contains( $e, 'id="zhr-okreg-woj-14" name="' . ZHR_OKREG_OPTION . '[wojewodztwa][]" value="14" checked' ) && str_contains( $e, '<label for="zhr-okreg-woj-02">dolnośląskie</label>' ), 'screen: 16 fields with labels, selected ones checked' );
 	$ok( str_contains( $e, 'id="zhr-okreg-spis-email" name="' . ZHR_OKREG_OPTION . '[spis_email]" value="1" aria-describedby="zhr-okreg-spis-email-opis" checked' ) && str_contains( $e, 'Profile jednostek (jednostka nadrzędna, e-mail, linki): pobrane 2 z 4' ), 'screen: e-mail switch (on), profile status' );
 	wp_set_current_user( 0 );
+
+	// Plugin deletion: downloaded copies go, the district settings stay.
+	$uninstall = WP_PLUGIN_DIR . '/zhr-okreg-ustawienia/uninstall.php';
+	$ok( is_readable( $uninstall ), 'uninstall.php exists' );
+	update_option( 'zhr_okreg_events', array( 'czas' => time() ), false );
+	update_option( 'zhr_okreg_arkusz_test', array( 'czas' => time() ), false );
+	set_transient( 'zhr_okreg_arkusz_test', array( 'czas' => time() ), HOUR_IN_SECONDS );
+	define( 'WP_UNINSTALL_PLUGIN', 'zhr-okreg-ustawienia/zhr-okreg-ustawienia.php' );
+	require $uninstall;
+	foreach ( array( 'zhr_okreg_spis', 'zhr_okreg_spis_stan', 'zhr_okreg_spis_karty', 'zhr_okreg_unit_map', 'zhr_okreg_events', 'zhr_okreg_arkusz_test' ) as $copy ) {
+		$ok( false === get_option( $copy ), "uninstall: $copy deleted" );
+	}
+	$ok( false === get_transient( 'zhr_okreg_arkusz_test' ) && array( '14' ) === zhr_okreg_selected_voivodeships(), 'uninstall: sheet cache deleted, settings stay' );
 } finally {
 	remove_filter( 'pre_http_request', $http_filter, 10 );
 	$cleanup();

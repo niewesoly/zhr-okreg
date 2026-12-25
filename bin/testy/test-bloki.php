@@ -139,6 +139,10 @@ try {
 	$before = $queries;
 	zhr_okreg_sheet_data( $address );
 	$ok( $before + 1 === $queries && 'Y-2' === ( $second['wiersze'][1][1] ?? '' ), 'refresh in progress: another visitor gets the saved copy, no second request' );
+	update_option( ZHR_OKREG_OPTION, zhr_okreg_sanitize( array( 'arkusz_kody' => $address ) ) );
+	$ok( is_array( get_option( $key ) ), 'the same sheet in the other field: copy stays' );
+	update_option( ZHR_OKREG_OPTION, zhr_okreg_sanitize( array() ) );
+	$ok( false === get_option( $key ) && false === get_transient( $key ), 'sheet no longer in the settings: its copy is deleted' );
 	$cleanup();
 
 	// A newer draft with the same slug does not hide the published page.

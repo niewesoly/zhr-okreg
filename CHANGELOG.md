@@ -15,6 +15,9 @@ Poprawki po przeglądzie kodu. Wygląd strony bez zmian (poza mapą z bardzo du�
 - Gdy Google odpowiada wolno, na nową wersję tabeli czeka jedna osoba, a pozostałe od razu widzą zapisaną kopię.
 - Gdy Spis jednostek ZHR nie działa, a strona nie ma jeszcze kopii, następna próba jest po godzinie, a nie przy każdej wizycie.
 
+- Usunięcie wtyczki kasuje pobrane kopie: listę jednostek z e-mailami, wydarzenia i tabele z arkuszy. Ustawienia okręgu zostają.
+  Kopia arkusza znika też po usunięciu albo zmianie jego adresu w ustawieniach.
+
 ## [0.15.0] – 2026-12-22
 
 Mapa gromad i drużyn. Wygląd strony bez zmian, dochodzą cztery akcenty (decyzja CEO 22.12, zadanie T466).
