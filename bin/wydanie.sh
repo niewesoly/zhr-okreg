@@ -5,7 +5,7 @@
 # Environment variables:
 #   ZHR_LISTA_ZAKAZANYCH  file with forbidden strings (data of a specific district; kept OUTSIDE the repository) — required for the leak gate
 #   ZHR_URL_WYDAN         URL of the package directory in the manifest (default https://example.invalid/wydania)
-#   ZHR_TEST_POD, ZHR_TEST_ENV, ZHR_TEST_MOUNTS  podman pod with WordPress and repository mounts — WP-CLI tests (optional)
+#   ZHR_TEST_POD, ZHR_TEST_ENV, ZHR_TEST_MOUNTS  podman pod with WordPress and repository mounts — required for the WP-CLI tests
 # Publishes nothing: the output is only in dist/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -26,21 +26,20 @@ find "$PLUGIN_DIR/blocks" -name '*.asset.php' -exec sed -i -E "s/'version'(\s*)=
 # 2. Gates.
 if [ "$GATES" = 1 ]; then
 	echo "-- php -l"
-	podman run --rm -v "$PWD:/src:ro,z" docker.io/library/wordpress:cli-php8.3 sh -c 'find /src/theme /src/plugin /src/bin -name "*.php" -print0 | xargs -0 -n1 php -l | grep -v "^No syntax errors"' && { echo "ERROR: php -l"; exit 1; } || true
+	podman run --rm -v "$PWD:/src:ro,z" docker.io/library/wordpress:cli-php8.3 sh -c 'find /src/theme /src/plugin /src/bin -name "*.php" -print0 | xargs -0 -n1 php -l > /dev/null' || { echo "ERROR: php -l"; exit 1; }
 	echo "-- PHPCS WordPress-Extra"
 	podman run --rm -v zhr-phpcs:/tools -v "$PWD:/src:ro,z" docker.io/library/composer:2 /tools/vendor/bin/phpcs --standard=WordPress-Extra --extensions=php -q /src/theme /src/plugin /src/bin
 	echo "-- leak check (repository with history)"
 	[ -s "${ZHR_LISTA_ZAKAZANYCH:-}" ] || { echo "ERROR: set ZHR_LISTA_ZAKAZANYCH (a file outside the repository)"; exit 1; }
 	bin/testy/wyciek.sh - "$ZHR_LISTA_ZAKAZANYCH" | tail -2
-	if [ -n "${ZHR_TEST_POD:-}" ] && podman pod exists "$ZHR_TEST_POD"; then
-		echo "-- WP-CLI tests ($ZHR_TEST_POD)"
-		for t in test-ustawienia test-bloki test-jednostki test-kalendarz test-compat test-strony; do
-			# shellcheck disable=SC2086
-			podman run --rm --pod "$ZHR_TEST_POD" --env-file "$ZHR_TEST_ENV" $ZHR_TEST_MOUNTS -v "$PWD/bin:/bin-zo:ro,z" docker.io/library/wordpress:cli-php8.3 wp eval-file "/bin-zo/testy/$t.php" 2>&1 | grep -E '^(Success|Error)' | tee /dev/stderr | grep -q '^Success' || { echo "ERROR: $t"; exit 1; }
-		done
-	else
-		echo "-- WP-CLI tests skipped (no ZHR_TEST_POD)"
-	fi
+	echo "-- editor panel test"
+	node bin/testy/okruszki.mjs
+	echo "-- WP-CLI tests"
+	{ [ -n "${ZHR_TEST_POD:-}" ] && podman pod exists "$ZHR_TEST_POD"; } || { echo "ERROR: set ZHR_TEST_POD (a running pod with WordPress)"; exit 1; }
+	for t in test-ustawienia test-bloki test-jednostki test-kalendarz test-compat test-strony; do
+		# shellcheck disable=SC2086
+		podman run --rm --pod "$ZHR_TEST_POD" --env-file "$ZHR_TEST_ENV" $ZHR_TEST_MOUNTS -v "$PWD/bin:/bin-zo:ro,z" docker.io/library/wordpress:cli-php8.3 wp eval-file "/bin-zo/testy/$t.php" 2>&1 | grep -E '^(Success|Error)' | tee /dev/stderr | grep -q '^Success' || { echo "ERROR: $t"; exit 1; }
+	done
 fi
 
 # 3. Packages (reproducible: sorted files, fixed date; no hidden files).

@@ -4,6 +4,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Nieopublikowane]
 
+## [0.15.1] – 2026-12-25
+
+Poprawki po przeglądzie kodu. Wygląd strony bez zmian (poza mapą z bardzo dużą liczbą miejscowości).
+
+### Poprawione
+- **Edytor strony: wrócił panel „Okruszki”** (wybór rodzica w okruszkach). Nie było go od wersji 0.13.0.
+- **Ustawienia okręgu: zapis nie kasuje już wybranych rzeczy, których formularz nie pokazywał**: logo i konturu, gdy
+  w Mediach jest ponad 200 nowszych obrazów, strony czekającej na przegląd oraz funkcji powyżej dziesiątej.
+- Szkic o tym samym adresie co opublikowana strona nie usuwa już odnośnika do niej ze stopki i menu.
+- Po wyłączeniu „Pokazuj kontakt e-mail jednostek” adresy nie wracają do bazy, także gdy pobieranie trwało w chwili zapisu.
+- Gdy Google odpowiada wolno, na nową wersję tabeli czeka jedna osoba, a pozostałe od razu widzą zapisaną kopię.
+- Mapa gromad i drużyn: znaczniki są rozmieszczane przed pokazaniem nowych danych i przy zmianie województw w ustawieniach,
+  a nie przy pierwszej wizycie. Zapis ustawień po zmianie województw może przez to potrwać kilka sekund.
+- Mapa przy dużej liczbie miejscowości (np. 30 w dwóch szerokich województwach): jest wyższa, więc znaczniki mają odstęp
+  potrzebny do trafienia palcem, a strona nie przesuwa się w bok na telefonie. Mniejsze mapy bez zmian.
+- Kalendarz: gdy pod adresem z ustawień nie ma kalendarza, administrator widzi to wprost, a nie „chwilowo nie odpowiada”.
+- Gdy Spis jednostek ZHR nie działa, a strona nie ma jeszcze kopii, następna próba jest po godzinie, a nie przy każdej wizycie.
+
+### Bezpieczeństwo i prywatność
+- Mapa witryny (`wp-sitemap.xml`) nie zawiera listy kont.
+- Usunięcie wtyczki kasuje pobrane kopie: listę jednostek z e-mailami, wydarzenia i tabele z arkuszy. Ustawienia okręgu zostają.
+  Kopia arkusza znika też po usunięciu albo zmianie jego adresu w ustawieniach.
+
 ## [0.15.0] – 2026-12-22
 
 Mapa gromad i drużyn. Wygląd strony bez zmian, dochodzą cztery akcenty (decyzja CEO 22.12, zadanie T466).

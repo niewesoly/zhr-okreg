@@ -188,7 +188,14 @@ try {
 	$ok( 0 === $queries && str_contains( $h0, 'chwilowo niedostępna' ) && 1 === count( $singles() ), 'no copy: view without a request, fetch scheduled in the background' );
 	$render();
 	$ok( 0 === $queries && 1 === count( $singles() ), 'next view: no request, no duplicate event' );
+	$layout_first = false;
+	$watch        = static function () use ( &$layout_first ) {
+		$layout_first = is_array( get_option( 'zhr_okreg_unit_map' ) );
+	};
+	add_action( 'add_option_zhr_okreg_spis', $watch );
 	$cron();
+	remove_action( 'add_option_zhr_okreg_spis', $watch );
+	$ok( $layout_first, 'map: layout ready before visitors get the new units' );
 	$ok( 1 === $queries && is_array( get_option( 'zhr_okreg_spis' ) ) && '' === zhr_okreg_registry_error(), 'WP-Cron fetches and stores the copy' );
 	wp_clear_scheduled_hook( ZHR_OKREG_REGISTRY_CRON );
 	$h = $render();
@@ -250,6 +257,8 @@ try {
 		$ok( zhr_okreg_map_place( $points, $height ) === $placed, 'placement: the same towns give the same map' );
 		foreach ( $placed as $a => $p ) {
 			$ok( ! $all_labels || $p[3], "placement: label of $a fits" );
+			$box = zhr_okreg_map_label_box( $p, mb_strlen( zhr_okreg_map_label( $a ) ) * 7.4 + 2 );
+			$ok( $box[0] >= -8.1 && $box[2] <= ZHR_OKREG_MAP_WIDTH + 8.1, "placement: label of $a does not widen the page, also when hidden" );
 			foreach ( $placed as $b => $q ) {
 				if ( $a === $b ) {
 					continue;
@@ -278,9 +287,29 @@ try {
 	);
 	$crowd = array();
 	for ( $i = 0; $i < 25; $i++ ) {
-		$crowd[ 'Miasto ' . chr( 65 + $i ) ] = array( 60 + ( $i * 37 ) % 160, 60 + ( $i * 53 ) % 190 );
+		$crowd[ 'Przykładowice Wielkie ' . chr( 65 + $i ) ] = array( 60 + ( $i * 37 ) % 160, 60 + ( $i * 53 ) % 190 );
 	}
 	$check_layout( $crowd, 326, false );
+	// Two wide voivodeships make a low map: with 30 towns it must grow, 30 markers do not fit in 175 px.
+	$many = array();
+	for ( $i = 0; $i < 30; $i++ ) {
+		$many[] = array(
+			'miasto' => 'Osada ' . ( $i + 1 ),
+			'km'     => 0,
+			'lat'    => 49.4 + ( $i * 7 % 30 ) / 25,
+			'lng'    => 19.4 + $i * .11,
+		);
+	}
+	zhr_okreg_map_html( array( 'gromady' => $many ), array( '12', '18' ) );
+	$placed = array_values( get_option( 'zhr_okreg_unit_map' )['layout'] );
+	$gap    = INF;
+	foreach ( $placed as $a => $p ) {
+		foreach ( array_slice( $placed, $a + 1 ) as $q ) {
+			$gap = min( $gap, hypot( $p[0] - $q[0], $p[1] - $q[1] ) );
+		}
+	}
+	update_option( 'zhr_okreg_unit_map', $saved_layout, false );
+	$ok( 30 === count( $placed ) && $gap >= 44, 'map: 30 towns on a low map at least 44 px apart, not ' . round( $gap, 1 ) );
 	$old_copy = get_option( 'zhr_okreg_spis' );
 	update_option( 'zhr_okreg_spis', array_merge( $old_copy, array( 'jednostki' => array_map( static fn( $j ) => array_diff_key( $j, array_flip( array( 'lat', 'lng', 'miasto', 'km' ) ) ), $old_copy['jednostki'] ) ) ), false );
 	$ok( str_contains( $render(), 'Razem: 4' ) && 1 === count( $singles() ) && 1 === $queries, 'copy from before 0.14.0: shown without towns, new fetch scheduled' );
@@ -290,7 +319,9 @@ try {
 	$ok( ! str_contains( $h, '<script' ) && str_contains( $h, 'Zuchów &amp; Spółka</span>' ) && 3 === substr_count( $h, 'Profil w spisie ZHR' ) && str_contains( $h, 'href="https://spis-jednostek.zhr.pl/druzyna/2-przykladowa-druzyna-harcerek-zorza-2"' ), 'escaping; unit without a link as text' );
 	$ok( ! str_contains( $h, 'target=' ) && str_contains( $h, 'Stan na: <time datetime=' ) && ! str_contains( $h, 'zhr-okreg-brak' ), 'links in the same tab, „Stan na”, guest without hints' );
 	update_option( ZHR_OKREG_OPTION, zhr_okreg_sanitize( array( 'wojewodztwa' => array( '12' ) ) ) );
-	$h12 = $render();
+	$saved_layout = get_option( 'zhr_okreg_unit_map' );
+	$h12          = $render();
+	$ok( get_option( 'zhr_okreg_unit_map' ) === $saved_layout, 'map: layout of other voivodeships counted when the settings are saved, not on a view' );
 	$ok( ! str_contains( $h12, '<nav' ) && str_contains( $h12, 'Razem: 1 jednostka' ), 'one group → no navigation' );
 	update_option( ZHR_OKREG_OPTION, zhr_okreg_sanitize( array( 'wojewodztwa' => array( '12', '14' ) ) ) );
 	$ok( str_contains( $render(), 'Razem: 5 jednostek (województwa: małopolskie, mazowieckie).' ), 'several voivodeships' );
@@ -318,6 +349,13 @@ try {
 		$ok( $before + 1 === $queries && get_option( 'zhr_okreg_spis' ) === $backup && zhr_okreg_registry_data() === $backup && str_contains( zhr_okreg_registry_error(), trim( $description ) ), "error ($description) → previous copy, reason stored" );
 		$ok( 1 === count( $retry ) && abs( $retry[0] - time() - HOUR_IN_SECONDS ) < 60 && $before + 1 === $queries, "error ($description) → retry in an hour, view without a request" );
 	}
+	delete_option( 'zhr_okreg_spis' );
+	wp_clear_scheduled_hook( ZHR_OKREG_REGISTRY_CRON );
+	$response_body = new WP_Error( 'http_request_failed', 'timeout' );
+	$cron();
+	$render();
+	$ok( 1 === count( $singles() ) && $singles()[0] > time() + 50 * MINUTE_IN_SECONDS, 'no copy and an error: a view does not bring the retry forward' );
+	update_option( 'zhr_okreg_spis', $backup, false );
 	wp_set_current_user( $admin );
 	$ok( str_contains( $render(), 'zhr-okreg-brak' ) && str_contains( $render(), 'Razem: 4 jednostki' ), 'administrator: list from the copy + error reason' );
 	wp_set_current_user( 0 );
@@ -393,10 +431,17 @@ try {
 		)
 	);
 	$hk = $render();
-	$ok( ! zhr_okreg_show_email() && ! str_contains( wp_json_encode( zhr_okreg_profiles_saved() ), 'gromada.lesne@' ) && '' === zhr_okreg_profiles_saved()['901']['email'] && ! str_contains( $hk, 'mailto:' ) && str_contains( $hk, 'nazwy i linki podały' ) && ! $profiles_event(), 'off: addresses removed from the database, no mailto, links stay' );
+	$ok( ! zhr_okreg_show_email() && ! str_contains( wp_json_encode( zhr_okreg_profiles_saved() ), 'gromada.lesne@' ) && '' === zhr_okreg_profiles_saved()['901']['email'] && ! str_contains( $hk, 'mailto:' ) && str_contains( $hk, 'nazwy i linki podały' ), 'off: addresses removed from the database, no mailto, links stay' );
+	$ok( 1 === count( $profiles_event() ) && abs( current( $profiles_event() ) - time() - MINUTE_IN_SECONDS ) < 10, 'off: one more run in a minute' );
 	$ok( 0 === zhr_okreg_sanitize( array( 'wojewodztwa' => array( '14' ) ) )['spis_email'], 'save without the field (e.g. from code) keeps it off' );
 	do_action( ZHR_OKREG_PROFILES_CRON );
 	$ok( '' === zhr_okreg_profiles_saved()['901']['email'], 'off: fetching does not store addresses' );
+	$saved                 = zhr_okreg_profiles_saved();
+	$saved['901']['email'] = 'gromada.lesne@example.invalid'; // Written by a run that began before the switch was turned off.
+	update_option( 'zhr_okreg_spis_karty', $saved, false );
+	do_action( ZHR_OKREG_PROFILES_CRON );
+	$ok( '' === zhr_okreg_profiles_saved()['901']['email'], 'off: the next run removes addresses written back by an earlier one' );
+	wp_clear_scheduled_hook( ZHR_OKREG_PROFILES_CRON );
 	$profiles_url = array();
 	update_option(
 		ZHR_OKREG_OPTION,
@@ -427,6 +472,19 @@ try {
 	$ok( 16 === substr_count( $e, 'name="' . ZHR_OKREG_OPTION . '[wojewodztwa][]"' ) && str_contains( $e, 'id="zhr-okreg-woj-14" name="' . ZHR_OKREG_OPTION . '[wojewodztwa][]" value="14" checked' ) && str_contains( $e, '<label for="zhr-okreg-woj-02">dolnośląskie</label>' ), 'screen: 16 fields with labels, selected ones checked' );
 	$ok( str_contains( $e, 'id="zhr-okreg-spis-email" name="' . ZHR_OKREG_OPTION . '[spis_email]" value="1" aria-describedby="zhr-okreg-spis-email-opis" checked' ) && str_contains( $e, 'Profile jednostek (jednostka nadrzędna, e-mail, linki): pobrane 2 z 4' ), 'screen: e-mail switch (on), profile status' );
 	wp_set_current_user( 0 );
+
+	// Plugin deletion: downloaded copies go, the district settings stay.
+	$uninstall = WP_PLUGIN_DIR . '/zhr-okreg-ustawienia/uninstall.php';
+	$ok( is_readable( $uninstall ), 'uninstall.php exists' );
+	update_option( 'zhr_okreg_events', array( 'czas' => time() ), false );
+	update_option( 'zhr_okreg_arkusz_test', array( 'czas' => time() ), false );
+	set_transient( 'zhr_okreg_arkusz_test', array( 'czas' => time() ), HOUR_IN_SECONDS );
+	define( 'WP_UNINSTALL_PLUGIN', 'zhr-okreg-ustawienia/zhr-okreg-ustawienia.php' );
+	require $uninstall;
+	foreach ( array( 'zhr_okreg_spis', 'zhr_okreg_spis_stan', 'zhr_okreg_spis_karty', 'zhr_okreg_unit_map', 'zhr_okreg_events', 'zhr_okreg_arkusz_test' ) as $copy ) {
+		$ok( false === get_option( $copy ), "uninstall: $copy deleted" );
+	}
+	$ok( false === get_transient( 'zhr_okreg_arkusz_test' ) && array( '14' ) === zhr_okreg_selected_voivodeships(), 'uninstall: sheet cache deleted, settings stay' );
 } finally {
 	remove_filter( 'pre_http_request', $http_filter, 10 );
 	$cleanup();

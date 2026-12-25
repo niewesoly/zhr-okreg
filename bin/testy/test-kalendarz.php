@@ -99,6 +99,17 @@ try {
 	do_action( ZHR_OKREG_CALENDAR_CRON );
 	$ok( str_contains( $render(), 'Drugie' ) && ! str_contains( $render(), 'zhr-okreg-brak' ), 'error: previous copy, visitor sees no hint' );
 	$ok( str_contains( get_option( 'zhr_okreg_events' )['blad'], 'nie odpowiada' ), 'error recorded for the administrator' );
+	$bad_answers = array(
+		'nie odpowiada'                  => $reply( '', 429 ),
+		'nie jest publiczny'             => $reply( '', 404 ),
+		'nie ma kalendarza Google'       => $reply( '<!DOCTYPE html><html>Zaloguj się</html>' ),
+		'nie ma kalendarza Google '      => $reply( '', 400 ),
+		'nie odpowiada albo oddał tylko' => $reply( "BEGIN:VCALENDAR\r\n" . $weekly ),
+	);
+	foreach ( $bad_answers as $reason => $response ) {
+		do_action( ZHR_OKREG_CALENDAR_CRON );
+		$ok( str_contains( get_option( 'zhr_okreg_events' )['blad'], trim( $reason ) ) && str_contains( $render(), 'Drugie' ), "error reason: $reason, previous copy stays" );
+	}
 	update_option( 'zhr_okreg_events', array_merge( get_option( 'zhr_okreg_events' ), array( 'czas' => time() - 8 * DAY_IN_SECONDS ) ), false );
 	$ok( ! str_contains( $render(), 'zo-events' ), 'copy older than 7 days is not shown' );
 	update_option( ZHR_OKREG_OPTION, zhr_okreg_sanitize( array() ) );

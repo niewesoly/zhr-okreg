@@ -174,7 +174,13 @@ function zhr_okreg_map_place( array $points, $height ) {
 	$boxes = array();
 	$out   = array();
 	foreach ( $names as $i => $name ) {
-		$box  = zhr_okreg_map_label_box( $p[ $i ], $widths[ $i ] );
+		foreach ( array( $p[ $i ][2], 'r', 'l', 't' ) as $side ) { // Never past the map edge: even a hidden label would widen the page on a phone.
+			$p[ $i ][2] = $side;
+			$box        = zhr_okreg_map_label_box( $p[ $i ], $widths[ $i ] );
+			if ( $box[0] >= -8 && $box[2] <= ZHR_OKREG_MAP_WIDTH + 8 ) {
+				break;
+			}
+		}
 		$fits = $box[0] >= -8 && $box[2] <= ZHR_OKREG_MAP_WIDTH + 8;
 		foreach ( $p as $o => $other ) {
 			$fits = $fits && ( $o === $i || zhr_okreg_map_overlap( $box, $pin( $other ) ) < 12 );
@@ -198,7 +204,7 @@ function zhr_okreg_map_place( array $points, $height ) {
  * @return array
  */
 function zhr_okreg_map_layout( array $points, $height ) {
-	$key   = md5( '1' . wp_json_encode( array( $points, $height ) ) ); // Change the number together with the placement rule.
+	$key   = md5( '2' . wp_json_encode( array( $points, $height ) ) ); // Change the number together with the placement rule.
 	$saved = get_option( 'zhr_okreg_unit_map', array() );
 	if ( ( $saved['key'] ?? '' ) !== $key ) {
 		$saved = array(
@@ -231,9 +237,11 @@ function zhr_okreg_map_html( array $groups, array $codes, $url = '' ) {
 	$north = max( array_column( $boxes, 3 ) );
 	$scale = 1000 / ( $east - $west ); // Drawing 1000 units wide.
 	$ratio = $scale / cos( deg2rad( ( $south + $north ) / 2 ) );
-	$tall  = (int) round( ( $north - $south ) * $ratio );
-	$xy    = static fn( $lng, $lat ) => array( ( $lng - $west ) * $scale, ( $north - $lat ) * $ratio );
 	$small = ZHR_OKREG_MAP_WIDTH / 1000;
+	$tall  = (int) round( ( $north - $south ) * $ratio );
+	$pad   = (int) ceil( max( 0, ( 8 * count( $towns ) - 10 ) / $small - $tall ) / 2 ); // A low map with many towns gets room above and below: the marker spacing needs about 8 px of height per town.
+	$tall += 2 * $pad;
+	$xy    = static fn( $lng, $lat ) => array( ( $lng - $west ) * $scale, ( $north - $lat ) * $ratio + $pad );
 
 	$outline = '';
 	foreach ( $areas as $area ) {

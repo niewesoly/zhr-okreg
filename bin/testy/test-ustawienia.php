@@ -224,6 +224,67 @@ try {
 		remove_filter( 'pre_http_request', $manifest_f, 10 );
 		delete_site_transient( 'zhr_okreg_manifest' );
 	}
+	// Settings form: every saved choice is in the form, because a missing one would be saved as empty.
+	$library = array();
+	foreach ( array( '2020-01-01 10:00:00', '2026-01-01 10:00:00' ) as $image_date ) {
+		$library[] = wp_insert_attachment(
+			array(
+				'post_title'     => 'Obraz testowy',
+				'post_mime_type' => 'image/png',
+				'post_date'      => $image_date,
+			),
+			'test/obraz.png'
+		);
+	}
+	$pending_page = wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'pending',
+			'post_title'  => 'Strona do przeglądu',
+		)
+	);
+	update_option(
+		ZHR_OKREG_OPTION,
+		zhr_okreg_sanitize(
+			array(
+				'logo_ciemne' => $library[0],
+				'strony'      => array( 'kontakt' => $pending_page ),
+				'role'        => array_map(
+					static fn( $i ) => array(
+						'funkcja' => 'inna',
+						'wlasna'  => "Funkcja $i",
+					),
+					range( 1, 12 )
+				),
+			)
+		)
+	);
+	// As if the library had more images than the form lists.
+	$newest_only = static function ( $query ) {
+		if ( 'attachment' === $query->get( 'post_type' ) ) {
+			$query->set( 'posts_per_page', 1 );
+		}
+	};
+	add_action( 'pre_get_posts', $newest_only );
+	$admins = get_users(
+		array(
+			'role'   => 'administrator',
+			'number' => 1,
+			'fields' => 'ID',
+		)
+	);
+	wp_set_current_user( (int) $admins[0] );
+	ob_start();
+	zhr_okreg_settings_screen();
+	$form = (string) ob_get_clean();
+	wp_set_current_user( 0 );
+	remove_action( 'pre_get_posts', $newest_only );
+	array_map( static fn( $id ) => wp_delete_post( $id, true ), array( ...$library, $pending_page ) );
+	$ok( 1 === preg_match( '/<option value="' . $library[0] . '" selected/', $form ), 'form: chosen image listed although newer images fill the list' );
+	$ok( 1 === preg_match( '/<option[^>]* value="' . $pending_page . '" selected/', $form ), 'form: chosen page waiting for review listed' );
+	$ok( str_contains( $form, 'value="Funkcja 12"' ), 'form: a row for every saved role' );
+
+	$ok( ! isset( wp_get_sitemap_providers()['users'] ), 'sitemap: no list of accounts' );
 } finally {
 	null === $previous ? delete_option( ZHR_OKREG_OPTION ) : update_option( ZHR_OKREG_OPTION, $previous );
 }

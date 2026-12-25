@@ -152,12 +152,13 @@ function zhr_okreg_page_state( $slug, $chosen = true ) {
 			'post_type'     => 'page',
 			'post_name__in' => array( $slug ), // Not 'name': a single-page query hides drafts when nobody is logged in (WP-CLI).
 			'post_status'   => array( 'publish', 'draft', 'pending', 'private' ),
-			'numberposts'   => 1,
+			'numberposts'   => -1,
 		)
 	);
 	if ( ! $p ) {
 		return array( 'brak', 0 );
 	}
+	usort( $p, static fn( $a, $b ) => ( 'publish' === $b->post_status ) <=> ( 'publish' === $a->post_status ) ); // Published first: a newer draft must not hide it.
 	return array( 'publish' === $p[0]->post_status ? 'opublikowana' : 'nieopublikowana', $p[0]->ID );
 }
 
@@ -188,6 +189,9 @@ function zhr_okreg_settings_screen() {
 			'numberposts'    => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_numberposts -- lista wyboru obrazu; okręg ma zwykle kilkadziesiąt obrazów.
 		)
 	);
+	// The chosen images are always listed: one missing from the list would be saved as „brak”.
+	$chosen_images = array_filter( array_map( static fn( $k ) => absint( $o[ $k ] ?? 0 ), array_keys( zhr_okreg_image_fields() ) ) );
+	$images        = array_column( array_merge( array_filter( array_map( 'get_post', $chosen_images ) ), $images ), null, 'ID' );
 	echo '<div class="wrap"><h1>Ustawienia okręgu</h1>';
 	echo '<p>Dane z tego ekranu pojawiają się w nagłówku, stopce i na stronach (np. Kontakt, 1,5%, polityka prywatności). Nazwę okręgu i logo ustawiasz w <a href="' . esc_url( admin_url( 'options-general.php' ) ) . '">Ustawienia → Ogólne</a> i w edytorze witryny. Wpisuj tylko adresy i telefony funkcyjne — bez prywatnych danych.</p>';
 
@@ -292,7 +296,7 @@ function zhr_okreg_settings_screen() {
 				'selected'          => (int) ( $selected_pages[ $k ] ?? 0 ),
 				'show_option_none'  => esc_html( 'opublikowana' === $auto[0] ? '— automatycznie: /' . $k . '/ —' : '— automatycznie (brak strony /' . $k . '/) —' ), // wp_dropdown_pages does not escape this label.
 				'option_none_value' => '0',
-				'post_status'       => array( 'publish', 'draft', 'private' ),
+				'post_status'       => array( 'publish', 'draft', 'pending', 'private' ),
 			)
 		);
 		echo '</td></tr>';
@@ -313,7 +317,8 @@ function zhr_okreg_settings_screen() {
 	echo '<h2>Funkcje i kontakty</h2><p>Tytuł funkcji wybierz w formie odpowiedniej dla osoby (np. Przewodnicząca / Przewodniczący). Podawaj adresy funkcyjne. Funkcje z adresem trafiają do tabeli „W jakiej sprawie piszesz?” na stronie Kontakt (kolumna „W jakich sprawach” — puste = sama nazwa funkcji).</p>';
 	echo '<table class="widefat striped"><thead><tr><th scope="col">Funkcja</th><th scope="col">Forma tytułu</th><th scope="col">Inna funkcja (nazwa)</th><th scope="col">E-mail funkcyjny</th><th scope="col">Telefon funkcyjny</th><th scope="col">W jakich sprawach (tabela na stronie Kontakt)</th></tr></thead><tbody>';
 	$role = array_values( (array) ( $o['role'] ?? array() ) );
-	for ( $i = 0; $i < ZHR_OKREG_ROLE_ROWS; $i++ ) {
+	$rows = max( ZHR_OKREG_ROLE_ROWS, count( $role ) );
+	for ( $i = 0; $i < $rows; $i++ ) {
 		$r    = $role[ $i ] ?? array();
 		$base = ZHR_OKREG_OPTION . '[role][' . $i . ']';
 		$n    = $i + 1;

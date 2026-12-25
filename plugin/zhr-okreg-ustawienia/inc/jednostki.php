@@ -58,10 +58,15 @@ add_action(
 	static function ( $old_value, $new_items ) {
 		if ( ( (array) ( $old_value['wojewodztwa'] ?? array() ) ) !== ( (array) ( $new_items['wojewodztwa'] ?? array() ) ) ) {
 			zhr_okreg_registry_schedule();
+			$data = zhr_okreg_registry_data();
+			if ( $data ) {
+				zhr_okreg_map_html( zhr_okreg_district_units( $data, zhr_okreg_selected_voivodeships() ), zhr_okreg_selected_voivodeships() ); // Places the markers now, not during a visit.
+			}
 		}
 		$was_on = ! array_key_exists( 'spis_email', (array) $old_value ) || ! empty( $old_value['spis_email'] );
 		if ( $was_on && empty( $new_items['spis_email'] ) ) {
 			zhr_okreg_profiles_clear( 'email' ); // Disabled: addresses are deleted from the database immediately, not only hidden.
+			wp_schedule_single_event( time() + MINUTE_IN_SECONDS, ZHR_OKREG_PROFILES_CRON ); // A run in progress may still write them back.
 		} elseif ( ! $was_on && ! empty( $new_items['spis_email'] ) ) {
 			zhr_okreg_profiles_clear( 'proba' ); // Enabled: all profiles are fetched again (with addresses).
 			wp_schedule_single_event( time(), ZHR_OKREG_PROFILES_CRON );
@@ -346,11 +351,11 @@ function zhr_okreg_registry_fetch() {
 	$before    = is_array( $backup ) ? count( $backup['jednostki'] ) : 0;
 	$how_many  = $new_items ? count( $new_items['jednostki'] ) : 0;
 	if ( $how_many > 0 && $how_many * 2 >= $before ) {
+		zhr_okreg_map_html( zhr_okreg_district_units( $new_items, zhr_okreg_selected_voivodeships() ), zhr_okreg_selected_voivodeships() ); // Places the markers before visitors get the new units.
 		$new_items['czas'] = time();
 		update_option( 'zhr_okreg_spis', $new_items, false );
 		update_option( 'zhr_okreg_spis_stan', array( 'blad' => '' ), false );
 		wp_schedule_single_event( time(), ZHR_OKREG_PROFILES_CRON );
-		zhr_okreg_map_html( zhr_okreg_district_units( $new_items, zhr_okreg_selected_voivodeships() ), zhr_okreg_selected_voivodeships() ); // Places the markers now, not during a visit.
 		return $new_items;
 	}
 	$error_text = match ( true ) {
@@ -373,13 +378,13 @@ function zhr_okreg_registry_fetch() {
 
 /**
  * Registry data for display: only the saved copy, no queries to the registry. A copy older than ZHR_OKREG_REGISTRY_COPY_MAX_AGE
- * is not shown. No copy (e.g. first visit before WP-Cron) → fetch scheduled in the background.
+ * is not shown. No copy (e.g. first visit before WP-Cron) → fetch scheduled in the background; after an error the retry in an hour is enough.
  *
  * @return array|null
  */
 function zhr_okreg_registry_data() {
 	$data = get_option( 'zhr_okreg_spis', null );
-	if ( ! is_array( $data ) || ! isset( $data['jednostki'][0]['miasto'] ) ) { // Also a copy from before 0.14.0, without towns.
+	if ( '' === zhr_okreg_registry_error() && ! isset( $data['jednostki'][0]['miasto'] ) ) { // Also a copy from before 0.14.0, without towns.
 		zhr_okreg_registry_schedule();
 	}
 	return ( is_array( $data ) && (int) ( $data['czas'] ?? 0 ) + ZHR_OKREG_REGISTRY_COPY_MAX_AGE > time() ) ? $data : null;
@@ -529,6 +534,9 @@ function zhr_okreg_unit_list() {
  * the district are deleted.
  */
 function zhr_okreg_profiles_fetch() {
+	if ( ! zhr_okreg_show_email() ) {
+		zhr_okreg_profiles_clear( 'email' ); // Addresses written back by a run that began before the switch was turned off.
+	}
 	$start    = time();
 	$list     = zhr_okreg_unit_list();
 	$profiles = array_intersect_key( zhr_okreg_profiles_saved(), array_flip( array_column( $list, 'id' ) ) );

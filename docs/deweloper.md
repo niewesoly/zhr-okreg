@@ -12,7 +12,7 @@ and `WebSocket`), Google Chrome (CDP tests), python3.
 ## Repository layout
 | Path | Contents |
 |---|---|
-| `zhr-okreg.conf` | slug, name, plugin slug, text domain, prefix, **version**, `UPDATE_URI` — single source for the scripts |
+| `zhr-okreg.conf` | slug, name, plugin slug, **version**, `UPDATE_URI` — single source for the scripts |
 | `theme/zhr-okreg/` | `theme.json` (tokens: colours, typefaces, scale, spacing), `templates/`, `parts/` (header, footer), `patterns/` (sections and starter pages, category „ZHR Okręg”), `styles/` (variants: jezioro, wrzos, ognisko; „Las” is the default `theme.json`), `assets/` (CSS, copy JS, fonts, contour lines), `functions.php` |
 | `plugin/zhr-okreg-ustawienia/` | `zhr-okreg-ustawienia.php` (headers, constants `ZHR_OKREG_OPCJA`, `ZHR_OKREG_KRS_ZHR`, `require` of the modules) and `inc/`: |
 | ├ `inc/dane.php` | data model: fields (`zhr_okreg_pola()`, `_tak_nie()`, `_obrazy()`), roles with masculine/feminine form, `zhr_okreg_wartosc( $klucz, $args )` — the **only** place that turns settings into text/HTML |
@@ -24,12 +24,12 @@ and `WebSocket`), Google Chrome (CDP tests), python3.
 | ├ `inc/kalendarz.php` | next events from the public Google calendar: iCal parser, recurrence, hourly WP-Cron copy, list HTML |
 | ├ `inc/strony.php` | starter kit (page drafts from theme patterns, synced patterns, menu, privacy page, untouched WordPress sample content to the trash) |
 | ├ `inc/okruszki.php` + `assets/okruszki.js` | "breadcrumb parent" (page meta, field in the document panel) for the Breadcrumbs block and Yoast SEO |
-| ├ `inc/seo.php`, `bezpieczenstwo.php` | meta/JSON-LD; security headers, disabled XML-RPC, REST user list for guests |
+| ├ `inc/seo.php`, `bezpieczenstwo.php` | meta/JSON-LD; security headers, disabled XML-RPC, no user list for guests (REST, sitemap) |
+| ├ `uninstall.php` | plugin deletion: removes the downloaded copies (registry, profiles, map, calendar, sheets); the settings option stays |
 | ├ `inc/aktualizacje.php` | theme and plugin updates from the manifest (Update URI) |
 | └ `inc/cloudflare.php` | `data-cfasync="false"` on scripts (Rocket Loader) |
 | `bin/wydanie.sh` | release: version headers → gates → `dist/` |
 | `bin/granice-wojewodztw.py` | rebuilds `dane/wojewodztwa.json` from PRG (GUGiK), Python standard library only |
-| `bin/zmien-slug.sh` | technical name change — **unused**: the slug is final |
 | `bin/testy/` | tests (below) |
 | `docs/` | guides (PL), `docs/img/` — screenshots only from the fictional „Okręgu Przykładowego” |
 | `dist/` | output of `wydanie.sh` (in `.gitignore`) |
@@ -62,7 +62,8 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   an HTML response (login page) = error. RFC 4180 CSV parser, header row = the fullest of the first 5, no
   empty rows/columns, limit 1000. Cache: 1 h transient + last good copy in an option (no autoload) under
   `zhr_okreg_arkusz_<md5(csv_url)>`; on error the copy (at most `ZHR_OKREG_ARKUSZ_KOPIA` = 7 days from its `czas`) +
-  a transient of up to 15 min; without a copy a `{"blad": …}` transient for 15 min (no requests to Google). The cause (wrong address /
+  a transient of up to 15 min; without a copy a `{"blad": …}` transient for 15 min (no requests to Google).
+  While one request waits for Google, the others get the copy (1-minute transient). A sheet removed from the settings loses its copy. The cause (wrong address /
   not published — HTML or 4xx / Google not responding — `WP_Error`, 0, 5xx) in `zhr_okreg_arkusz_blad()`; render
   shows it to the administrator only (`zhr_okreg_podpowiedz()`). „Odśwież teraz”: `admin_post_zhr_okreg_odswiez_arkusze`
   (nonce + `manage_options`) → `zhr_okreg_arkusz_odswiez()` (deletes the transient, fetches; the copy stays).
@@ -72,7 +73,7 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   HTML without an iframe; `view.js` creates the iframe (with `title`) only after a click and moves focus. 0 requests to Google before the click.
   Attributes: `ile` (1–20, default 5), `tylkoLista` (list without the Google calendar).
 - Next events (`inc/kalendarz.php`): `ZHR_OKREG_CALENDAR_CRON` (hourly) reads the public iCal and saves the option `zhr_okreg_events`
-  (`wydarzenia`, `pominiete`, `czas`, `blad`). Views only read it (at most 7 days old). Stored per event: title, start, end, all-day,
+  (`wydarzenia`, `pominiete`, `czas`, `blad` — a different reason for a private calendar, no calendar at the address and an outage). Views only read it (at most 7 days old). Stored per event: title, start, end, all-day,
   place — never descriptions, call links or attendees; links are cut out of titles and places. Private and cancelled events are skipped.
   Recurrence: DAILY/WEEKLY/MONTHLY/YEARLY with INTERVAL, COUNT, UNTIL, WKST, BYDAY, BYMONTHDAY, BYMONTH, plus EXDATE and RECURRENCE-ID;
   any other rule is skipped and counted for the administrator. At most 10 dates per title are stored; a title is listed once.
@@ -97,13 +98,14 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   controller and decides with the switch `spis_email` („Pokazuj kontakt e-mail jednostek”, on by default;
   `zhr_okreg_pokaz_email()`). We store only: the name (`sanitize_text_field`, ≤ 200 characters), the profile address in the registry (slug
   `^[a-z0-9-]+$`, otherwise no link), the type (from the name), the parent unit, the e-mail (`is_email`, only with the switch
-  on — turning it off immediately clears the addresses in the database, turning it on fetches the profiles again) and links. The location is used
+  on — turning it off immediately clears the addresses in the database, and again at the start of the next run (a run in progress
+  could write them back), turning it on fetches the profiles again) and links. The location is used
   to assign the voivodeship and the nearest town (`zhr_okreg_nearest_town()`: ≤ 5 km = the town itself); coordinates are never printed. The privacy policy pattern has the paragraph „Lista gromad i drużyn (Spis jednostek ZHR)”.
   The server queries the registry, not the visitor's browser.
 - **Voivodeships:** `zhr_okreg_wojewodztwa()` (TERYT code ⇒ name), setting `wojewodztwa` (list of codes; `zhr_okreg_oczysc()`
   lets through only known codes). Boundaries: `dane/wojewodztwa.json` from PRG (GUGiK, „bezpłatnie i do dowolnego
   wykorzystania”), Douglas–Peucker 0.003° (approx. 250 m), 4 decimal places, approx. 180 KB, `bbox` per voivodeship; the file is
-  read only during synchronisation. `zhr_okreg_wojewodztwa_punktu()` — `bbox`, then crossing parity over all
+  read during synchronisation and when a page with the map is shown (outline). `zhr_okreg_wojewodztwa_punktu()` — `bbox`, then crossing parity over all
   rings (`zhr_okreg_punkt_w_pierscieniach()`). PHP turns the JSON keys "10"… into numbers — codes always go through
   `str_pad`/`strval`.
 - **Mapping** `zhr_okreg_spis_mapuj()`: `jednostki` (`id`, `nazwa`, `url`, `typ`, `woj[]`), `bledne` (with `powod`: missing
@@ -114,7 +116,7 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   `harcerek`; harcerzy/DH ⇒ `harcerzy`; the rest `inne`).
 - **Synchronisation in the background only:** WP-Cron event `zhr_okreg_spis_sync` (`ZHR_OKREG_SPIS_CRON`) — recurring `twicedaily`
   (scheduled on `init`, removed on plugin deactivation) + a single "right now" one on a change of `wojewodztwa`
-  (`update_option_`/`add_option_` of the option), when there is no copy at display time and on „Pobierz spis teraz”
+  (`update_option_`/`add_option_` of the option), when there is no copy at display time (after an error only the retry in 1 h) and on „Pobierz spis teraz”
   (`admin_post_zhr_okreg_odswiez_spis`, nonce + `manage_options`: clears the scheduled ones, schedules now, `spawn_cron()`).
   **Displaying a page never queries the registry** — `zhr_okreg_spis_dane()` reads the option `zhr_okreg_spis` (no autoload).
   `zhr_okreg_spis_pobierz()`: `wp_safe_remote_get` (10 s, limit 2 MB). Error (WP_Error/0/5xx, other HTTP code, unknown
@@ -142,9 +144,11 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   number of its groups and troops (parent units and „Inne” are not counted). No script: links and the „Twoja miejscowość” GET
   form lead to the directory with `?miejscowosc=…`. In the directory the same map has buttons. A town from the map or the
   address filters by the exact town (`data-town`), because a parent unit's name can contain another town.
-  **Marker rule:** centres at least 44 px apart on a 278 px wide map (a 320 px phone), labels clear of markers and labels; a
-  line leads to the real place. A label that does not fit appears with the pointer or the focus. The layout is counted
-  after a registry fetch (0.5 s for 9 towns, 1 s for 25) and saved in the option `zhr_okreg_unit_map`; the same towns
+  **Marker rule:** centres at least 44 px apart on a 278 px wide map (a 320 px phone), labels clear of markers and labels and
+  never past the map edge (also hidden ones: they would widen the page); a line leads to the real place. The map is at least
+  8 px high per town, so a low map (wide voivodeships) with many towns gets room above and below. A label that does not fit
+  appears with the pointer or the focus. The layout is counted before a fetched list is saved and when the voivodeships change
+  in the settings (0.5 s for 9 towns, 1 s for 25), and saved in the option `zhr_okreg_unit_map`; the same towns
   always give the same map. After changing the rule, change the number in `zhr_okreg_map_layout()`.
 - **Search** (`blocks/jednostki/view.js`, `viewScript` — only on pages with the block, approx. 3 KB, no dependencies):
   the `role="search"` bar is in the HTML with `hidden` (label, `input type=search`, button „Wyczyść”, group of type
@@ -291,22 +295,25 @@ Do not use real sheets of any district, neither in tests nor in screenshots.
 | `wp eval-file /bin-zo/testy/test-compat.php` | old names after T449: all 0.12.9 functions and constants exist with the same values, hooks keep the old callback names and priorities, old names return the results recorded on 0.12.9 (`testy/dane/compat-0.12.9.json`; the English classes added in 0.13.1 are removed before comparing) |
 | `wp eval-file /bin-zo/testy/test-strony.php` | starter kit: creation, idempotency, no overwriting, privacy page, `a11y-*` statement, trash only for untouched sample content (IDs 1–3 restored), breadcrumb parent |
 | `wp eval-file …/test-aktualizacji.php przygotuj\|sprawdz` | update N−1 → N from the manifest keeps customisations (install from packages, `ZHR_OKREG_MANIFEST`) |
-| `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | header and menu overlay from the keyboard (every focused element is visible), axe |
+| `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | header and menu overlay from the keyboard; exit code 1 when a hidden element gets the focus, Tab leaves the open menu or axe reports anything |
 | `node bin/testy/szerokosc.mjs URL…` | no page is wider than the window at 320 / 390 / 768 / 820 / 1024 / 1280 / 1440 px, the KRS number fits its card, a collapsed FAQ question is 56 px (longer ones: text + 20 px), welcome buttons on mobile ≥ 48 px; data: `wp eval-file /bin-zo/testy/dane/szeroka-tabela.php` (kit, codes sheet with 5 columns without Google, page `/test-szeroka-tabela/` with wide tables in columns; `… usun` cleans up) — run it for all kit pages and this page |
 | `node bin/testy/budzet.mjs URL…` | LCP ≤ 2.5 s, CLS 0, transfer ≤ 500 KB, JS ≤ 30 KB, 0 third-party domains |
 | `node bin/testy/regresja.mjs --adresy … --baza … --wyniki …` | visual regression + axe, `--widths` (default 390,1440; keep a baseline with district data outside the repository) |
+| `node bin/testy/okruszki.mjs` | editor panel „Rodzic w okruszkach” with stand-ins for the WordPress packages (no browser): shown for a page, absent for a post |
+| `bin/testy/bramki.sh` | release gates with a stand-in for podman: no packages without the PHP check or the WP-CLI tests |
 | `bin/testy/wyciek.sh ADRES\|- LISTA` | no forbidden strings in published pages, files and the **whole git history**; PATH+term exceptions in `bin/testy/wyciek-dozwolone.txt` (the names of the 16 voivodeships only in `inc/jednostki.php` and `test-jednostki.php`) |
 
+The browser tests share `bin/testy/chrome.mjs` (starting Chrome, commands, removing its profile).
 Every PHP test ends with `Success: …` or `Error: …`. In addition: PHPCS WordPress-Extra 0 issues, axe 0 and Nu validator 0
 on the changed templates (390 and 1440 px).
 
 ## Release (`bin/wydanie.sh`)
 1. Change `VERSION` in `zhr-okreg.conf`, move the entries from `## [Nieopublikowane]` in `CHANGELOG.md` to the version section.
-2. `ZHR_LISTA_ZAKAZANYCH=/poza/repo/zakazane.txt [ZHR_URL_WYDAN=https://…/wydania] [ZHR_TEST_POD=… ZHR_TEST_ENV=… ZHR_TEST_MOUNTS="-v …"] bin/wydanie.sh`
+2. `ZHR_LISTA_ZAKAZANYCH=/poza/repo/zakazane.txt ZHR_TEST_POD=… ZHR_TEST_ENV=… ZHR_TEST_MOUNTS="-v …" [ZHR_URL_WYDAN=https://…/wydania] bin/wydanie.sh`
 
 The script: writes the version and `Update URI` into `style.css`, the plugin header, `README.md` and `*.asset.php` → **gates**:
 `php -l`, PHPCS WordPress-Extra (image `composer:2`, volume `zhr-phpcs` with the standard installed), leak test
-(requires `ZHR_LISTA_ZAKAZANYCH`, otherwise aborts), WP-CLI tests in the pod `ZHR_TEST_POD` (skipped when absent) →
+(requires `ZHR_LISTA_ZAKAZANYCH`, otherwise aborts), editor panel test, WP-CLI tests in the pod `ZHR_TEST_POD` (aborts when absent) →
 reproducible ZIPs (sorted files, fixed date, no hidden files) → `SHA256SUMS`, `NOTKA-<wersja>.md` (section
 from CHANGELOG + checksums), `manifest.json` (package addresses from `ZHR_URL_WYDAN`, by default `https://example.invalid/wydania`).
 **It publishes nothing.** `--bez-bramek` only for local trials.
@@ -348,8 +355,8 @@ their own entity encoding (`antispambot()`). Without Cloudflare the markers are 
 
 ## Slug
 `zhr-okreg` (theme directory, `zhr-okreg-ustawienia`, text domain, prefix `zhr_okreg_`, block namespace, binding
-source) is **final** (CEO decision 19.12.2026). `bin/zmien-slug.sh` is not needed and must not be run
-after deployment (it orphans the option and the editor customisations). The display name (`NAME`) and the palette are provisional.
+source) is **final** (CEO decision 19.12.2026). Do not change it after deployment (it orphans the option and the editor
+customisations). The display name (`NAME`) and the palette are provisional.
 
 ## New district — no code
 A district installs two ZIP packages and configures everything in wp-admin: „Ustawienia okręgu” (data, roles, sheets, calendar,

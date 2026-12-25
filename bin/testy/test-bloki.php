@@ -128,7 +128,36 @@ try {
 	$result        = zhr_okreg_sheet_refresh();
 	$d3            = zhr_okreg_sheet_data( $address );
 	$ok( $before + 1 === $queries && 'Y-2' === $d3['wiersze'][1][1] && str_contains( implode( ' ', $result ), 'wierszy: 2' ), '„Odśwież teraz”: cache cleared, new data' );
+	delete_transient( $key );
+	$second    = null;
+	$meanwhile = static function ( $pre ) use ( &$meanwhile, &$second, $address ) {
+		remove_filter( 'pre_http_request', $meanwhile, 9 );
+		$second = zhr_okreg_sheet_data( $address );
+		return $pre;
+	};
+	add_filter( 'pre_http_request', $meanwhile, 9 );
+	$before = $queries;
+	zhr_okreg_sheet_data( $address );
+	$ok( $before + 1 === $queries && 'Y-2' === ( $second['wiersze'][1][1] ?? '' ), 'refresh in progress: another visitor gets the saved copy, no second request' );
+	update_option( ZHR_OKREG_OPTION, zhr_okreg_sanitize( array( 'arkusz_kody' => $address ) ) );
+	$ok( is_array( get_option( $key ) ), 'the same sheet in the other field: copy stays' );
+	update_option( ZHR_OKREG_OPTION, zhr_okreg_sanitize( array() ) );
+	$ok( false === get_option( $key ) && false === get_transient( $key ), 'sheet no longer in the settings: its copy is deleted' );
 	$cleanup();
+
+	// A newer draft with the same slug does not hide the published page.
+	foreach ( array( array( 'publish', '2026-01-01 10:00:00' ), array( 'draft', '2026-01-02 10:00:00' ) ) as list( $page_status, $page_date ) ) {
+		$page_list[] = wp_insert_post(
+			array(
+				'post_type'   => 'page',
+				'post_status' => $page_status,
+				'post_title'  => 'Okr ten sam adres',
+				'post_name'   => 'okr-ten-sam-adres',
+				'post_date'   => $page_date,
+			)
+		);
+	}
+	$ok( zhr_okreg_district_page( 'okr-ten-sam-adres' ) === $page_list[ count( $page_list ) - 2 ], 'district page: published one, not the newer draft' );
 
 	// Google URL validation on save: a bad URL does not overwrite the previous one, secret iCal rejected.
 	$ical_secret = 'https://calendar.google.com/calendar/ical/abc%40group.calendar.google.com/private-0123456789abcdef/basic.ics';

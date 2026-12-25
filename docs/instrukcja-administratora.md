@@ -426,7 +426,8 @@ i stronę Kontakt.
 - Nie wpisuj danych okręgu (telefon, adres, KRS) w treść stron ani w szablony — tylko w Ustawienia okręgu.
 - Nie wgrywaj zdjęć dzieci bez zgód; nie używaj grafik z tekstem w obrazku (niedostępne dla czytników ekranu).
 - Nie zmieniaj kolorów pojedynczych bloków — wybierz wariant stylu (kontrast jest sprawdzony tylko dla wariantów).
-- Nie wyłączaj wtyczki „ZHR Okręg – ustawienia” — bez niej znikną dane okręgu ze stopki i stron.
+- Nie wyłączaj wtyczki „ZHR Okręg – ustawienia” — bez niej znikną dane okręgu ze stopki i stron. Usunięcie wtyczki kasuje
+  też pobrane kopie (lista jednostek z e-mailami, wydarzenia, tabele z arkuszy); Ustawienia okręgu zostają w bazie.
 - Nie odznaczaj pola „Cloudflare” w Ustawieniach okręgu.
 - Nie wklejaj kodu `<iframe>` z Kalendarza Google ani map — używaj bloku „Kalendarz Google (po kliknięciu)” i linków.
 - Nie publikuj w Google arkusza z danymi prywatnymi ani „tajnego adresu iCal”.

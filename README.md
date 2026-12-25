@@ -1,6 +1,6 @@
 # ZHR Okręg — WordPress theme for ZHR districts
 
-Version: 0.15.0
+Version: 0.15.1
 
 > The slug `zhr-okreg` (theme directory, plugin `zhr-okreg-ustawienia`, prefixes) is **final**. The display name and the palette are **provisional** — to be agreed with ZHR headquarters before sharing with other districts.
 
@@ -24,9 +24,8 @@ WordPress 7.2+, PHP 8.3+. No other plugins.
 |---|---|
 | `theme/zhr-okreg/` | theme: `theme.json` (tokens), `templates/`, `parts/`, `patterns/` (sections and starter pages), `styles/` (colour variants), `assets/` (CSS, copy JS, fonts, contour lines) |
 | `plugin/zhr-okreg-ustawienia/` | `inc/dane.php` (data model, `zhr_okreg_wartosc()`), `ekran.php` (settings), `powiazania.php` (binding source `zhr-okreg/ustawienia`), `bloki.php` + `blocks/` (sheet, calendar, unit map, subpages, contacts), `strony.php` (starter kit), `seo.php`, `aktualizacje.php`, `bezpieczenstwo.php` |
-| `zhr-okreg.conf` | slug, name, text domain, prefix, version, update identifier — a single place |
+| `zhr-okreg.conf` | slug, name, version, update identifier — a single place |
 | `bin/wydanie.sh` | release: version → headers → gates → `dist/*.zip`, `SHA256SUMS`, note, `manifest.json` |
-| `bin/zmien-slug.sh` | technical name change — unused (the slug is final) |
 | `bin/testy/` | tests (described below) |
 | `docs/` | guides (PL) |
 
@@ -35,14 +34,19 @@ WordPress 7.2+, PHP 8.3+. No other plugins.
 |---|---|
 | `wp eval-file bin/testy/test-ustawienia.php` | data model and bindings (KRS, data controller, role forms, hiding empty ones) |
 | `wp eval-file bin/testy/test-bloki.php` | CSV from the Sheet, Google addresses, escaping, fallback copy, calendar, contacts, SEO |
+| `wp eval-file bin/testy/test-jednostki.php` | unit list from the ZHR registry: fetch, errors, copies, profiles, map, settings |
+| `wp eval-file bin/testy/test-kalendarz.php` | next events: iCal parsing, recurrence, saved copy, errors |
+| `wp eval-file bin/testy/test-compat.php` | old function and constant names still work as in 0.12.9 |
 | `wp eval-file bin/testy/test-strony.php` | starter kit: creation, idempotency, no overwriting, privacy page, `a11y-*` statement |
 | `wp eval-file bin/testy/test-aktualizacji.php przygotuj\|sprawdz` | update N−1 → N keeps customisations |
 | `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | header and menu overlay from the keyboard, axe |
+| `node bin/testy/okruszki.mjs` | editor panel „Rodzic w okruszkach” (no browser) |
+| `bin/testy/bramki.sh` | release gates stop the release when a check cannot run |
 | `node bin/testy/budzet.mjs URL…` | performance budget (LCP, CLS, weights, third-party domains) |
 | `node bin/testy/regresja.mjs --adresy … --baza …` | visual regression + axe (keep the baseline outside the repository if it contains district data) |
 | `bin/testy/wyciek.sh ADRES\|- LISTA` | no data of a specific district in pages, files and **git history** |
 
-PHPCS: WordPress-Extra standard, 0 issues. Release: `ZHR_LISTA_ZAKAZANYCH=… bin/wydanie.sh` (publishes nothing).
+PHPCS: WordPress-Extra standard, 0 issues. Release: `ZHR_LISTA_ZAKAZANYCH=… ZHR_TEST_POD=… ZHR_TEST_ENV=… ZHR_TEST_MOUNTS=… bin/wydanie.sh` (publishes nothing).
 
 ## Rules
 - District data only in the settings; the repository (history included) holds no data of any district — the "leak" test checks this
