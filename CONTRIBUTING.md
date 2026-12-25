@@ -1,7 +1,7 @@
 # How to contribute
 
 - Language (company rule T441): code, comments, docblocks, developer logs, test names, commit messages and developer docs
-  are in English; UI strings, gettext msgids, user-facing docs (`docs/instrukcja-administratora.md`, `docs/redakcja.md`),
+  are in English; UI strings, gettext msgids, user-facing docs (`docs/admin-guide.md`, `docs/editor-guide.md`),
   `CHANGELOG.md` and pattern content stay Polish. Existing Polish contract names (option and meta keys, hooks,
   block/pattern/template-part names, file paths, CSS classes stored in content, manifest keys) keep their names. New
   identifiers are English; existing Polish identifiers are renamed only in task T449 phase B. Function names with the

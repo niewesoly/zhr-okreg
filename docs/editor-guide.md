@@ -1,7 +1,7 @@
 # Redakcja: co można zmieniać i lista kontrolna przed publikacją
 
 Dla osób, które piszą i poprawiają treści strony okręgu (rola **Redaktor** albo Administrator). Instalację i ustawienia
-opisuje [`instrukcja-administratora.md`](instrukcja-administratora.md).
+opisuje [`admin-guide.md`](admin-guide.md).
 
 ## Co można zmieniać
 - **Sekcje z wzorców są zablokowane układem** (`templateLock: contentOnly`): powitanie, Na skróty, Kim jesteśmy, Kalendarz,

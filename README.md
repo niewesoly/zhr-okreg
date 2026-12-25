@@ -9,12 +9,12 @@ district is stored in the code: the name and logo come from the WordPress settin
 and sheet addresses — from the „Ustawienia okręgu” screen (plugin).
 
 ## For the district administrator
-Installation and configuration guide (Polish): [`docs/instrukcja-administratora.md`](docs/instrukcja-administratora.md);
-what editors may do (Polish): [`docs/redakcja.md`](docs/redakcja.md).
+Installation and configuration guide (Polish): [`docs/admin-guide.md`](docs/admin-guide.md);
+what editors may do (Polish): [`docs/editor-guide.md`](docs/editor-guide.md).
 
 ## For the developer
 Code layout, local environment (podman), bindings and blocks, tests, release, updates, Cloudflare, what not to
-keep in the repository: [`docs/deweloper.md`](docs/deweloper.md).
+keep in the repository: [`docs/developer.md`](docs/developer.md).
 
 ## Requirements
 WordPress 7.2+, PHP 8.3+. No other plugins.

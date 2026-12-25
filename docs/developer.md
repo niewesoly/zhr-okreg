@@ -2,7 +2,7 @@
 
 Block theme + settings plugin for ZHR district websites. Language follows the company rule T441 (see `CONTRIBUTING.md`):
 code, comments, docblocks, developer logs, test names, commit messages and developer docs are in English; UI strings,
-gettext msgids, user-facing docs (`docs/instrukcja-administratora.md`, `docs/redakcja.md`), `CHANGELOG.md` and pattern
+gettext msgids, user-facing docs (`docs/admin-guide.md`, `docs/editor-guide.md`), `CHANGELOG.md` and pattern
 content stay Polish; existing Polish contract names (option and meta keys, hooks, block/pattern/template-part names, file
 paths, CSS classes stored in content, manifest keys) keep their names. New identifiers are English; existing Polish
 identifiers are renamed only in task T449 phase B.
@@ -361,7 +361,7 @@ customisations). The display name (`NAME`) and the palette are provisional.
 ## New district — no code
 A district installs two ZIP packages and configures everything in wp-admin: „Ustawienia okręgu” (data, roles, sheets, calendar,
 logo for dark backgrounds, outline), Identity (name, logo), style variant, „Utwórz brakujące strony”, gaps, menu.
-Guide (Polish): [`instrukcja-administratora.md`](instrukcja-administratora.md). If a district needs something "in code"
+Guide (Polish): [`admin-guide.md`](admin-guide.md). If a district needs something "in code"
 (a different colour, its own field), that is a product change for all districts — not one district's branch.
 
 ## Old names (T449, 0.13.0)

@@ -26,15 +26,15 @@ Zanim zaczniesz na działającej stronie: **zrób kopię zapasową** (baza + pli
 ## 2. Instalacja (ok. 10 minut)
 1. **Wtyczka najpierw.** Kokpit → Wtyczki → Dodaj wtyczkę → **Wyślij wtyczkę na serwer** → wybierz plik
    `zhr-okreg-ustawienia-<wersja>.zip` → **Zainstaluj** → **Włącz wtyczkę**.
-   ![Wysyłanie wtyczki](img/01-wtyczka-wyslij.png)
-   ![Wtyczka zainstalowana](img/02-wtyczka-zainstalowana.png)
+   ![Wysyłanie wtyczki](img/01-plugin-upload.png)
+   ![Wtyczka zainstalowana](img/02-plugin-installed.png)
    Po włączeniu na liście wtyczek widać „ZHR Okręg – ustawienia, Wersja 0.9.2”, a w menu Ustawienia pojawia się
    **Ustawienia okręgu**.
-   ![Wtyczka włączona](img/03-wtyczka-wlaczona.png)
+   ![Wtyczka włączona](img/03-plugin-active.png)
 2. **Motyw.** Wygląd → Motywy → Dodaj motyw → **Wyślij motyw na serwer** → plik `zhr-okreg-<wersja>.zip` → **Zainstaluj** →
    **Włącz**.
-   ![Wysyłanie motywu](img/04-motyw-wyslij.png)
-   ![Motyw włączony](img/06-motyw-wlaczony.png)
+   ![Wysyłanie motywu](img/04-theme-upload.png)
+   ![Motyw włączony](img/06-theme-active.png)
 3. **Adresy stron.** Ustawienia → **Bezpośrednie odnośniki** → zaznacz **Nazwa wpisu** → Zapisz zmiany. Dzięki temu strony
    mają adresy w rodzaju `…/kontakt/` (u większości dostawców hostingu to ustawienie jest już włączone — wtedy nic nie zmieniaj).
 4. **Sprzątanie po świeżym WordPressie.** Usuń (przenieś do kosza) przykładowe treści WordPressa: stronę
@@ -44,7 +44,7 @@ Zanim zaczniesz na działającej stronie: **zrób kopię zapasową** (baza + pli
 ## 3. Ustawienia okręgu (krok po kroku)
 Ustawienia → **Ustawienia okręgu**. Na górze jest **lista kontrolna** — pokazuje, czego jeszcze brakuje
 (✘ = brak, ✔ = gotowe).
-![Ustawienia okręgu — pusty formularz](img/07-ustawienia-puste.png)
+![Ustawienia okręgu — pusty formularz](img/07-settings-empty.png)
 
 1. **Pełna nazwa jednostki** — np. „Związek Harcerstwa Rzeczypospolitej – Okręg …”.
 2. **Adres biura, telefon, e-mail** — tylko **funkcyjne** (biuro, sekretariat), nigdy prywatne. W polu telefonu najlepiej
@@ -70,14 +70,14 @@ Ustawienia → **Ustawienia okręgu**. Na górze jest **lista kontrolna** — po
 8. **Logo na ciemne tło** (stopka) i **Kontur regionu** (ozdoba w pasie „Kim jesteśmy” i w stopce) — najpierw wgraj obrazy
    w **Media → Dodaj plik multimedialny**, potem wybierz je z listy. Kontur: PNG z przezroczystym tłem, sam kształt regionu,
    bez napisów. Logo na ciemne tło: jasna wersja logo (biała albo jasna).
-   ![Media — wysyłanie pliku](img/17-media-wyslij.png)
-   ![Media — lista plików](img/18-media-lista.png)
+   ![Media — wysyłanie pliku](img/17-media-upload.png)
+   ![Media — lista plików](img/18-media-list.png)
 9. **Funkcje i kontakty** — wybierz funkcję i **formę tytułu** (np. Przewodnicząca / Przewodniczący), wpisz
    e-mail funkcyjny i, jeśli trzeba, telefon. W kolumnie **„W jakich sprawach”** napisz, z czym pisać do tej osoby —
    z tych wierszy powstaje tabela „W jakiej sprawie piszesz?” na stronie Kontakt. Funkcja spoza listy: „Inna funkcja…”
    i nazwa w kolumnie „Inna funkcja (nazwa)”. Wiersz z pustą funkcją jest pomijany.
 10. Kliknij **Zapisz ustawienia okręgu** (na samym dole). Na górze pojawi się „Ustawienia zostały zapisane.”
-![Ustawienia okręgu — wypełnione](img/08-ustawienia-wypelnione.png)
+![Ustawienia okręgu — wypełnione](img/08-settings-filled.png)
 
 Dane z tego ekranu pokazują się same: w stopce, na stronie Kontakt, w polityce prywatności, deklaracji dostępności, pasie 1,5%.
 Puste pole = element znika ze strony (zalogowany administrator widzi w tym miejscu link „Uzupełnij w Ustawieniach okręgu: …”;
@@ -90,14 +90,14 @@ Najprościej: Wygląd → **Edytor** → **Tożsamość**. Tam są:
 - **Logo witryny** — kliknij, wybierz **Biblioteka mediów** → logo → **Wybierz**; zmiana zapisuje się od razu,
 - **Ikonka witryny** — mały kwadratowy znak na karcie przeglądarki (min. 512 × 512 px).
 
-![Tożsamość: nazwa i logo](img/33-tozsamosc.png)
+![Tożsamość: nazwa i logo](img/33-identity.png)
 
 Przy pierwszym wejściu do Edytora WordPress pokazuje okno „Edytuj swoją witrynę” — kliknij **Rozpocznij** albo ✕.
 Logo okręgu wgrywa okręg — motyw nie zawiera znaków ZHR. Zasady używania znaku ustala ZHR.
 
 Inna droga do logo: Wygląd → Edytor → Szablony → dowolny szablon → kliknij logo w nagłówku → **Wybierz logo** /
 **Zastąp** → Biblioteka mediów.
-![Wybór logo z biblioteki](img/24-logo-biblioteka.png)
+![Wybór logo z biblioteki](img/24-logo-library.png)
 
 ## 5. Wariant kolorystyczny
 Wygląd → Edytor → **Style** → **Przeglądaj style**. Kafelki (nazwa pokazuje się po najechaniu myszą), po kolei:
@@ -105,7 +105,7 @@ Wygląd → Edytor → **Style** → **Przeglądaj style**. Kafelki (nazwa pokaz
 Nazwy kafelków pokazuje WordPress (pierwszy zawsze nazywa się „Domyślne”; tej nazwy motyw nie może zmienić).
 Zmienia się tylko kolor akcentu i pasów; kroje pisma, układ i odstępy są wspólne dla wszystkich okręgów. Każdy wariant ma
 sprawdzony kontrast (dostępność).
-![Style](img/13-warianty-stylu.png)
+![Style](img/13-style-variations.png)
 
 ## 6. Strony startowe
 W Ustawieniach okręgu kliknij **Utwórz brakujące strony (szkice)**. Powstaną szkice: Strona główna, Jak dołączyć do
@@ -118,14 +118,14 @@ Przy okazji przenosi do **kosza** przykładową treść, którą WordPress tworz
 „Przykładową stronę” i szkic „Polityka prywatności” — ale **tylko nieruszoną** (nikt jej nie edytował ani nie
 skomentował). Komunikat po kliknięciu wymienia, co trafiło do kosza; przywrócisz to w Strony / Wpisy → **Kosz** →
 „Przywróć”. Zmienionej przykładowej treści przycisk nie rusza.
-![Strony startowe utworzone](img/09-strony-startowe-utworzone.png)
-![Lista szkiców](img/10-strony-szkice.png)
+![Strony startowe utworzone](img/09-starter-pages-created.png)
+![Lista szkiców](img/10-pages-drafts.png)
 
 **Strona główna** — kolejność ma znaczenie, bo WordPress pozwala wybrać jako stronę główną tylko stronę **opublikowaną**:
 1. Strony → **Strona główna** → (uzupełnij, zob. rozdział 7) → **Opublikuj**.
 2. Ustawienia → **Czytanie** → „Strona główna wyświetla: **statyczną stronę**” → Strona główna: „Strona główna” →
    **Zapisz zmiany**. (Jeśli lista „Strona główna” jest pusta — strona nie jest jeszcze opublikowana.)
-![Ustawienia czytania](img/12-czytanie-strona-glowna.png)
+![Ustawienia czytania](img/12-reading-front-page.png)
 
 **„Na tej stronie”** — na długich stronach (*Jak dołączyć*, *Dla instruktorek i instruktorów*) na górze treści jest blok
 **„Na tej stronie (spis sekcji)”**: lista odnośników do nagłówków **H2** strony. Na komputerze stoi w prawej kolumnie
@@ -137,9 +137,9 @@ stronie” → wstaw blok **na samej górze** treści. Usuwasz go jak każdy blo
 Otwórz każdy szkic (Strony → nazwa strony). Miejsca do uzupełnienia są oznaczone **[DO UZUPEŁNIENIA …]**,
 **[DO POTWIERDZENIA …]** albo **[DO WYBORU …]**. Na stronie (podgląd i po publikacji) takie miejsca są **wyróżnione
 żółtym tłem z przerywaną ramką** — łatwo je znaleźć i nie da się ich przeoczyć. Popraw tekst, usuń nawiasy (wyróżnienie
-zniknie samo), kliknij **Opublikuj**, a w panelu po prawej jeszcze raz **Opublikuj**. Przed publikacją przejdź listę kontrolną z [`redakcja.md`](redakcja.md).
-![Edytor z lukami](img/11-edytor-luki.png)
-![Publikacja](img/22-publikacja.png)
+zniknie samo), kliknij **Opublikuj**, a w panelu po prawej jeszcze raz **Opublikuj**. Przed publikacją przejdź listę kontrolną z [`editor-guide.md`](editor-guide.md).
+![Edytor z lukami](img/11-editor-gaps.png)
+![Publikacja](img/22-publishing.png)
 - Przy pierwszym otwarciu edytora WordPress pokazuje okno „Witaj w edytorze” — zamknij je ✕.
 - Sekcje strony głównej są **zablokowane układem** — zmieniasz teksty, linki i zdjęcia, nie da się przypadkiem rozsypać układu.
 - Zdjęcia: tylko kadry **bez rozpoznawalnych osób** albo z potwierdzoną zgodą na wizerunek; poziome, min. 2400 px; bez napisów
@@ -147,7 +147,7 @@ zniknie samo), kliknij **Opublikuj**, a w panelu po prawej jeszcze raz **Opublik
   wysyłanego pliku (okno Mediów pokazuje „Maksymalna wielkość dodawanych plików”) — duże zdjęcie zapisz jako JPG o jakości ok. 80%.
 - Daty w deklaracji dostępności i polityce prywatności: popraw też wartość `datetime` (menu bloku → „Edytuj jako HTML”).
 - Lista kontrolna w Ustawieniach okręgu pokazuje ✔ przy stronie dopiero, gdy jest **opublikowana**.
-![Strona główna](img/15-strona-glowna-1280.png)
+![Strona główna](img/15-home-1280.png)
 
 Odwiedzający nie widzą tych miejsc ani odnośników do stron bez treści. Listę wszystkich luk masz w **Ustawienia → Ustawienia
 okręgu → Luki w treści**. Przed publikacją deklaracji dostępności i polityki prywatności uzupełnij wszystkie luki: brak nie będzie
@@ -188,14 +188,14 @@ albo **„Arkusz Google – kody jednostek do 1,5%”** → **Zapisz ustawienia 
 Google (`https://docs.google.com/spreadsheets/…` — link z „Opublikuj w internecie” albo link udostępniania). Inny adres
 **nie zostanie zapisany**: na górze ekranu pojawi się czerwony komunikat, co jest nie tak i gdzie w Google znaleźć dobry
 adres, a w polu zostaje poprzedni adres.
-![Odrzucony adres Google](img/30-ustawienia-zly-adres-google.png)
-![Pola Google w Ustawieniach okręgu](img/19-ustawienia-google.png)
+![Odrzucony adres Google](img/30-settings-wrong-google-address.png)
+![Pola Google w Ustawieniach okręgu](img/19-settings-google.png)
 
 **Gdzie się pokazuje:** blok **„Tabela z Arkusza Google”**. Jest już na stronach startowych *Gromady i drużyny*
 (arkusz jednostek) i *Przekaż 1,5% podatku* (arkusz kodów). Żeby wstawić go gdzie indziej: w edytorze strony **+** →
 wpisz „arkusz” → **Tabela z Arkusza Google** → w panelu po prawej (zakładka **Blok**) wybierz **Który arkusz** i ewentualnie
 **Podpis tabeli** (puste = domyślny, np. „Gromady i drużyny – Okręg …”). W edytorze od razu widać prawdziwą tabelę.
-![Ustawienia bloku tabeli](img/34-blok-arkusz-ustawienia.png)
+![Ustawienia bloku tabeli](img/34-sheet-block-settings.png)
 
 **Co widzi odwiedzający:** tabelę z podpisem, pod nią „**Stan na:** data, godzina · **Otwórz w Arkuszu Google**”.
 Na telefonie każdy wiersz jest kartą (bez przewijania w bok).
@@ -204,8 +204,8 @@ Na telefonie każdy wiersz jest kartą (bez przewijania w bok).
 przy każdym kodzie. Strona rozpoznaje kolumny po nagłówkach: nazwa („Jednostka” albo „Nazwa”), kod („Kod…”) i — jeśli jest —
 kod alternatywny („Kod… alternatywny”). Wiersze bez nazwy albo bez kodu są pomijane. Przy innych nagłówkach strona pokazuje
 zwykłą tabelę.
-![Tabela na stronie](img/26-arkusz-strona.png)
-![Tabela na telefonie](img/27-arkusz-telefon.png)
+![Tabela na stronie](img/26-sheet-page.png)
+![Tabela na telefonie](img/27-sheet-phone.png)
 
 **Odświeżanie:** strona pobiera arkusz z Google **najwyżej raz na godzinę** i pokazuje zapamiętaną kopię. Zmiana w arkuszu
 pojawia się na stronie **do godziny** później (plus czas, w którym Google ponownie publikuje arkusz — zwykle kilka minut).
@@ -223,7 +223,7 @@ Nowy adres w ustawieniach działa od razu. **Odśwież teraz:** Ustawienia okrę
 Zalogowany administrator widzi pod komunikatem dla odwiedzających **przyczynę** (np. „Google chwilowo nie odpowiada” albo
 „arkusz nie jest opublikowany w internecie…”) i link do Ustawień okręgu. Odwiedzający tego nie widzą.
 
-![Tabela niedostępna](img/29-arkusz-blad.png)
+![Tabela niedostępna](img/29-sheet-error.png)
 
 **Uwaga przy wycofaniu arkusza:** jeśli zakończysz publikowanie w Google (Plik → Udostępnij → Opublikuj w internecie →
 Opublikowane materiały i ustawienia → **Zakończ publikowanie**), strona nadal pokazuje **ostatnią pobraną kopię**.
@@ -249,7 +249,7 @@ Outlooku); strona tworzy go sama z adresu w ustawieniach.
 **Gdzie się pokazuje:** blok **„Kalendarz okręgu”** — jest już na stronie startowej *Kalendarz*
 (strona główna ma przycisk „Kalendarz okręgu”, który do niej prowadzi). Gdzie indziej wstawisz go tak: **+** → wpisz
 „kalendarz” → **Kalendarz okręgu**. Nie myl go z blokiem WordPressa „Kalendarz” (to kalendarz wpisów).
-![Wstawianie bloku kalendarza](img/35-wstawianie-kalendarza.png)
+![Wstawianie bloku kalendarza](img/35-inserting-calendar.png)
 
 **Co widzi odwiedzający:**
 - **Najbliższe wydarzenia:** lista 5 najbliższych wydarzeń (na nowej stronie głównej 3): nazwa, data, godzina i miejsce.
@@ -266,7 +266,7 @@ Outlooku); strona tworzy go sama z adresu w ustawieniach.
 - Kalendarz po kliknięciu jest pokazywany na żywo z Google. **Listę wydarzeń** serwer strony pobiera w tle raz na godzinę
   (przeglądarka odwiedzającego nie łączy się przy tym z Google); „Odśwież teraz” w Ustawieniach okręgu robi to od razu. Gdy
   Google nie odpowiada, strona pokazuje ostatnią kopię najwyżej 7 dni.
-![Kalendarz przed kliknięciem](img/28-kalendarz-przed.png)
+![Kalendarz przed kliknięciem](img/28-calendar-before.png)
 
 **Gdy coś nie działa:**
 - Zły adres nie da się zapisać (komunikat na ekranie ustawień). Jeśli w polu jest adres zapisany przed wersją 0.9.3,
@@ -391,7 +391,7 @@ Wygląd → Edytor → **Wzorce** → Części szablonu → **Nagłówek** / **S
 ## 11. Deklaracja dostępności — coroczny przegląd
 Ustawa o dostępności cyfrowej wymaga aktualnej deklaracji. **Do 31 marca każdego roku**:
 1. Przejrzyj stronę, zwłaszcza to, co doszło w ciągu roku: nowe dokumenty PDF, zdjęcia z tekstem, wklejone mapy i filmy,
-   tabele (lista kontrolna w [`redakcja.md`](redakcja.md)).
+   tabele (lista kontrolna w [`editor-guide.md`](editor-guide.md)).
 2. W treści deklaracji popraw opis niedostępnych elementów, jeśli się zmienił.
 3. Uzupełnij „Data ostatniego przeglądu deklaracji” (tekst **i** `datetime`, zob. rozdział 7) → **Zaktualizuj**.
 4. Sprawdź stronę walidatorem deklaracji (deklaracja-dostepnosci.info/walidator).
@@ -405,7 +405,7 @@ w Ustawieniach, nie w treści. Wpisz przypomnienie w kalendarz okręgu.
 2. Wtyczki → Dodaj wtyczkę → Wyślij wtyczkę na serwer → nowy `zhr-okreg-ustawienia-<wersja>.zip` → Zainstaluj.
    WordPress pokaże porównanie „Obecnie / Wysłano” → **Zastąp aktualny dodawanym**.
 3. To samo dla motywu: Wygląd → Motywy → Dodaj motyw → Wyślij motyw na serwer → **Zastąp aktualny dodawanym**.
-![Aktualizacja ręczna](img/32-aktualizacja-reczna.png)
+![Aktualizacja ręczna](img/32-manual-update.png)
 
 **Od wersji 0.9.3: automatycznie.** Wtyczka sprawdza wydania w GitHub Releases projektu
 (`https://github.com/niewesoly/zhr-okreg/releases`). Nowa wersja pojawia się w Kokpit → **Aktualizacje** jak zwykła
@@ -416,7 +416,7 @@ prostu nie widzi aktualizacji (bez komunikatów). Inny adres manifestu może wpi
 WordPress sprawdza aktualizacje sam **mniej więcej co 12 godzin** — nowa wersja może się pojawić dopiero następnego dnia.
 Żeby sprawdzić od razu: Kokpit → **Aktualizacje** → **Sprawdź ponownie** (pyta GitHub o nowe wydanie motywu i wtyczki
 od razu; jeśli klikniesz drugi raz w ciągu minuty, WordPress poczeka z ponownym sprawdzeniem do upływu minuty).
-![Aktualizacje w kokpicie](img/31-aktualizacje.png)
+![Aktualizacje w kokpicie](img/31-updates.png)
 
 Aktualizacja (ręczna i automatyczna) **nie zmienia** Twoich ustawień okręgu, treści stron, logo, szablonów zmienionych
 w edytorze witryny ani wzorców synchronizowanych. Wtyczka zostaje włączona. Po aktualizacji obejrzyj stronę główną
@@ -437,4 +437,4 @@ i stronę Kontakt.
 ## Konta dla redakcji
 Osobom, które tylko piszą treści, załóż konto z rolą **Redaktor** (Użytkownicy → Dodaj nowego użytkownika). Redaktor nie
 zmieni ustawień okręgu ani wyglądu, a w edytorze ma tylko bloki, które dobrze działają z motywem.
-Co wolno redakcji i lista kontrolna przed publikacją: [`redakcja.md`](redakcja.md).
+Co wolno redakcji i lista kontrolna przed publikacją: [`editor-guide.md`](editor-guide.md).
