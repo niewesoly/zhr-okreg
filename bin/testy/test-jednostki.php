@@ -257,6 +257,8 @@ try {
 		$ok( zhr_okreg_map_place( $points, $height ) === $placed, 'placement: the same towns give the same map' );
 		foreach ( $placed as $a => $p ) {
 			$ok( ! $all_labels || $p[3], "placement: label of $a fits" );
+			$box = zhr_okreg_map_label_box( $p, mb_strlen( zhr_okreg_map_label( $a ) ) * 7.4 + 2 );
+			$ok( $box[0] >= -8.1 && $box[2] <= ZHR_OKREG_MAP_WIDTH + 8.1, "placement: label of $a does not widen the page, also when hidden" );
 			foreach ( $placed as $b => $q ) {
 				if ( $a === $b ) {
 					continue;
@@ -285,9 +287,29 @@ try {
 	);
 	$crowd = array();
 	for ( $i = 0; $i < 25; $i++ ) {
-		$crowd[ 'Miasto ' . chr( 65 + $i ) ] = array( 60 + ( $i * 37 ) % 160, 60 + ( $i * 53 ) % 190 );
+		$crowd[ 'Przykładowice Wielkie ' . chr( 65 + $i ) ] = array( 60 + ( $i * 37 ) % 160, 60 + ( $i * 53 ) % 190 );
 	}
 	$check_layout( $crowd, 326, false );
+	// Two wide voivodeships make a low map: with 30 towns it must grow, 30 markers do not fit in 175 px.
+	$many = array();
+	for ( $i = 0; $i < 30; $i++ ) {
+		$many[] = array(
+			'miasto' => 'Osada ' . ( $i + 1 ),
+			'km'     => 0,
+			'lat'    => 49.4 + ( $i * 7 % 30 ) / 25,
+			'lng'    => 19.4 + $i * .11,
+		);
+	}
+	zhr_okreg_map_html( array( 'gromady' => $many ), array( '12', '18' ) );
+	$placed = array_values( get_option( 'zhr_okreg_unit_map' )['layout'] );
+	$gap    = INF;
+	foreach ( $placed as $a => $p ) {
+		foreach ( array_slice( $placed, $a + 1 ) as $q ) {
+			$gap = min( $gap, hypot( $p[0] - $q[0], $p[1] - $q[1] ) );
+		}
+	}
+	update_option( 'zhr_okreg_unit_map', $saved_layout, false );
+	$ok( 30 === count( $placed ) && $gap >= 44, 'map: 30 towns on a low map at least 44 px apart, not ' . round( $gap, 1 ) );
 	$old_copy = get_option( 'zhr_okreg_spis' );
 	update_option( 'zhr_okreg_spis', array_merge( $old_copy, array( 'jednostki' => array_map( static fn( $j ) => array_diff_key( $j, array_flip( array( 'lat', 'lng', 'miasto', 'km' ) ) ), $old_copy['jednostki'] ) ) ), false );
 	$ok( str_contains( $render(), 'Razem: 4' ) && 1 === count( $singles() ) && 1 === $queries, 'copy from before 0.14.0: shown without towns, new fetch scheduled' );
