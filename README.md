@@ -39,11 +39,12 @@ WordPress 7.2+, PHP 8.3+. No other plugins.
 | `wp eval-file bin/testy/test-aktualizacji.php przygotuj\|sprawdz` | update N−1 → N keeps customisations |
 | `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | header and menu overlay from the keyboard, axe |
 | `node bin/testy/okruszki.mjs` | editor panel „Rodzic w okruszkach” (no browser) |
+| `bin/testy/bramki.sh` | release gates stop the release when a check cannot run |
 | `node bin/testy/budzet.mjs URL…` | performance budget (LCP, CLS, weights, third-party domains) |
 | `node bin/testy/regresja.mjs --adresy … --baza …` | visual regression + axe (keep the baseline outside the repository if it contains district data) |
 | `bin/testy/wyciek.sh ADRES\|- LISTA` | no data of a specific district in pages, files and **git history** |
 
-PHPCS: WordPress-Extra standard, 0 issues. Release: `ZHR_LISTA_ZAKAZANYCH=… bin/wydanie.sh` (publishes nothing).
+PHPCS: WordPress-Extra standard, 0 issues. Release: `ZHR_LISTA_ZAKAZANYCH=… ZHR_TEST_POD=… ZHR_TEST_ENV=… ZHR_TEST_MOUNTS=… bin/wydanie.sh` (publishes nothing).
 
 ## Rules
 - District data only in the settings; the repository (history included) holds no data of any district — the "leak" test checks this

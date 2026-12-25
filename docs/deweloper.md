@@ -301,6 +301,7 @@ Do not use real sheets of any district, neither in tests nor in screenshots.
 | `node bin/testy/budzet.mjs URL…` | LCP ≤ 2.5 s, CLS 0, transfer ≤ 500 KB, JS ≤ 30 KB, 0 third-party domains |
 | `node bin/testy/regresja.mjs --adresy … --baza … --wyniki …` | visual regression + axe, `--widths` (default 390,1440; keep a baseline with district data outside the repository) |
 | `node bin/testy/okruszki.mjs` | editor panel „Rodzic w okruszkach” with stand-ins for the WordPress packages (no browser): shown for a page, absent for a post |
+| `bin/testy/bramki.sh` | release gates with a stand-in for podman: no packages without the PHP check or the WP-CLI tests |
 | `bin/testy/wyciek.sh ADRES\|- LISTA` | no forbidden strings in published pages, files and the **whole git history**; PATH+term exceptions in `bin/testy/wyciek-dozwolone.txt` (the names of the 16 voivodeships only in `inc/jednostki.php` and `test-jednostki.php`) |
 
 Every PHP test ends with `Success: …` or `Error: …`. In addition: PHPCS WordPress-Extra 0 issues, axe 0 and Nu validator 0
@@ -308,11 +309,11 @@ on the changed templates (390 and 1440 px).
 
 ## Release (`bin/wydanie.sh`)
 1. Change `VERSION` in `zhr-okreg.conf`, move the entries from `## [Nieopublikowane]` in `CHANGELOG.md` to the version section.
-2. `ZHR_LISTA_ZAKAZANYCH=/poza/repo/zakazane.txt [ZHR_URL_WYDAN=https://…/wydania] [ZHR_TEST_POD=… ZHR_TEST_ENV=… ZHR_TEST_MOUNTS="-v …"] bin/wydanie.sh`
+2. `ZHR_LISTA_ZAKAZANYCH=/poza/repo/zakazane.txt ZHR_TEST_POD=… ZHR_TEST_ENV=… ZHR_TEST_MOUNTS="-v …" [ZHR_URL_WYDAN=https://…/wydania] bin/wydanie.sh`
 
 The script: writes the version and `Update URI` into `style.css`, the plugin header, `README.md` and `*.asset.php` → **gates**:
 `php -l`, PHPCS WordPress-Extra (image `composer:2`, volume `zhr-phpcs` with the standard installed), leak test
-(requires `ZHR_LISTA_ZAKAZANYCH`, otherwise aborts), WP-CLI tests in the pod `ZHR_TEST_POD` (skipped when absent) →
+(requires `ZHR_LISTA_ZAKAZANYCH`, otherwise aborts), editor panel test, WP-CLI tests in the pod `ZHR_TEST_POD` (aborts when absent) →
 reproducible ZIPs (sorted files, fixed date, no hidden files) → `SHA256SUMS`, `NOTKA-<wersja>.md` (section
 from CHANGELOG + checksums), `manifest.json` (package addresses from `ZHR_URL_WYDAN`, by default `https://example.invalid/wydania`).
 **It publishes nothing.** `--bez-bramek` only for local trials.
