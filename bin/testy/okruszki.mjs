@@ -1,9 +1,9 @@
-// Editor panel „Rodzic w okruszkach” (assets/okruszki.js) with stand-ins for the WordPress packages: shown for a page, absent for a post.
+// Editor panel „Rodzic w okruszkach” (assets/breadcrumbs.js) with stand-ins for the WordPress packages: shown for a page, absent for a post.
 // Usage: node bin/testy/okruszki.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const source = readFileSync(new URL('../../plugin/zhr-okreg-ustawienia/assets/okruszki.js', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../../plugin/zhr-okreg-ustawienia/assets/breadcrumbs.js', import.meta.url), 'utf8');
 function panel(postType) {
   let plugin;
   const store = { getCurrentPostType: () => postType, getCurrentPostId: () => 7, getEntityRecords: () => [{ id: 7, title: { rendered: 'Ta strona' } }, { id: 8, title: { rendered: 'Dla rodziców' } }] };

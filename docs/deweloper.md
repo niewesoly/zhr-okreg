@@ -20,10 +20,10 @@ and `WebSocket`), Google Chrome (CDP tests), python3.
 | ├ `inc/bindings.php` | block binding source `zhr-okreg/ustawienia`, hiding blocks with an empty binding, values in the editor |
 | ├ `inc/units.php` + `dane/` | unit list from the ZHR unit registry (Spis jednostek): voivodeships (TERYT), PRG boundaries `dane/wojewodztwa.json` (source and licence: `dane/ZRODLO.md`), towns `dane/miasta.json` (PRNG, built by `bin/miasta.py`), point in polygon, mapping and validation, WP-Cron synchronisation |
 | ├ `inc/unit-map.php` + `dane/relief.json` | district map: towns with units, outline, marker placement (decorative relief, invented) |
-| ├ `inc/blocks.php` + `blocks/` | dynamic blocks `zhr-okreg/arkusz`, `/jednostki`, `/unit-map`, `/kalendarz`, `/podstrony`, `/kontakty`, `/na-tej-stronie` (rendered in PHP, editor in `blocks/edytor.js` with `ServerSideRender`), block list for the Editor role |
+| ├ `inc/blocks.php` + `blocks/` | dynamic blocks `zhr-okreg/arkusz`, `/jednostki`, `/unit-map`, `/kalendarz`, `/podstrony`, `/kontakty`, `/na-tej-stronie` (rendered in PHP, editor in `blocks/editor.js` with `ServerSideRender`), block list for the Editor role |
 | ├ `inc/calendar.php` | next events from the public Google calendar: iCal parser, recurrence, hourly WP-Cron copy, list HTML |
 | ├ `inc/pages.php` | starter kit (page drafts from theme patterns, synced patterns, menu, privacy page, untouched WordPress sample content to the trash) |
-| ├ `inc/breadcrumbs.php` + `assets/okruszki.js` | "breadcrumb parent" (page meta, field in the document panel) for the Breadcrumbs block and Yoast SEO |
+| ├ `inc/breadcrumbs.php` + `assets/breadcrumbs.js` | "breadcrumb parent" (page meta, field in the document panel) for the Breadcrumbs block and Yoast SEO |
 | ├ `inc/seo.php`, `security.php` | meta/JSON-LD; security headers, disabled XML-RPC, no user list for guests (REST, sitemap) |
 | ├ `uninstall.php` | plugin deletion: removes the downloaded copies (registry, profiles, map, calendar, sheets); the settings option stays |
 | ├ `inc/updates.php` | theme and plugin updates from the manifest (Update URI) |
@@ -78,7 +78,7 @@ Ustawienia → Ustawienia okręgu (settings-screen.php) ──save──▶ opti
   Recurrence: DAILY/WEEKLY/MONTHLY/YEARLY with INTERVAL, COUNT, UNTIL, WKST, BYDAY, BYMONTHDAY, BYMONTH, plus EXDATE and RECURRENCE-ID;
   any other rule is skipped and counted for the administrator. At most 10 dates per title are stored; a title is listed once.
 - 1,5% codes: `zhr_okreg_codes_table()` recognises the columns by heading; unknown headings → `zhr_okreg_sheet_table()` as before.
-  Search in `blocks/arkusz/view.js`, copying by the theme script `copy.js`.
+  Search in `blocks/sheet/view.js`, copying by the theme script `copy.js`.
 - Validation on save: `zhr_okreg_google_blad( $klucz, $adres )` (the same parsers as the blocks; secret iCal
   `/calendar/ical/…/private…` rejected). `zhr_okreg_oczysc()` then keeps the previous value and adds
   `add_settings_error` (only when the screen exists — a save from WP-CLI/migration silently keeps the previous value).
@@ -150,7 +150,7 @@ Ustawienia → Ustawienia okręgu (settings-screen.php) ──save──▶ opti
   appears with the pointer or the focus. The layout is counted before a fetched list is saved and when the voivodeships change
   in the settings (0.5 s for 9 towns, 1 s for 25), and saved in the option `zhr_okreg_unit_map`; the same towns
   always give the same map. After changing the rule, change the number in `zhr_okreg_map_layout()`.
-- **Search** (`blocks/jednostki/view.js`, `viewScript` — only on pages with the block, approx. 3 KB, no dependencies):
+- **Search** (`blocks/units/view.js`, `viewScript` — only on pages with the block, approx. 3 KB, no dependencies):
   the `role="search"` bar is in the HTML with `hidden` (label, `input type=search`, button „Wyczyść”, group of type
   buttons with `aria-pressed`); the script shows it and hides the `<nav>`. Search over `data-szukaj` (name + parent
   unit), ignoring Polish diacritics („l” = „ł”), all words; the counts in the headings and on the type buttons show the
@@ -236,7 +236,7 @@ and an existing `<mark>`; attributes (e.g. `href`, `title`, `data-label`) unchan
 ### Breadcrumb parent
 Without the meta below, the parent is the page of the menu group (`zhr_okreg_section()['strona']`), otherwise the real parent.
 Page meta `_zhr_okreg_rodzic_okruszkow` (page ID; `show_in_rest`, write = `edit_post`), the field „Rodzic w okruszkach”
-in the document panel (`assets/okruszki.js`). `zhr_okreg_rodzic_okruszkow()` accepts only a published page, not the page
+in the document panel (`assets/breadcrumbs.js`). `zhr_okreg_rodzic_okruszkow()` accepts only a published page, not the page
 itself, not a descendant, not the front page (otherwise 0 = the real parent). `zhr_okreg_okruszki_podmien()` replaces the ancestors
 with the parent's trail (its ancestors + itself) in `block_core_breadcrumbs_items` (core block) and `wpseo_breadcrumb_links`
 (Yoast: breadcrumbs and `BreadcrumbList` in JSON-LD from one generator). The page URL is unchanged. The kit sets it for

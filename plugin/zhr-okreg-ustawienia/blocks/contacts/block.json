@@ -9,6 +9,6 @@
 	"textdomain": "zhr-okreg",
 	"supports": { "html": false },
 	"editorScript": "zhr-okreg-bloki-edytor",
-	"style": "file:../tabela.css",
+	"style": "file:../table.css",
 	"render": "file:./render.php"
 }

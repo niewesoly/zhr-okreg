@@ -13,12 +13,12 @@ add_action(
 		$dir = plugin_dir_path( __DIR__ ) . 'blocks/';
 		wp_register_script(
 			'zhr-okreg-bloki-edytor',
-			plugins_url( 'blocks/edytor.js', __DIR__ ),
+			plugins_url( 'blocks/editor.js', __DIR__ ),
 			array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-server-side-render', 'wp-i18n' ),
-			(string) filemtime( $dir . 'edytor.js' ),
+			(string) filemtime( $dir . 'editor.js' ),
 			true
 		);
-		foreach ( array( 'arkusz', 'jednostki', 'unit-map', 'kalendarz', 'podstrony', 'kontakty', 'na-tej-stronie', 'w-tej-sekcji' ) as $b ) {
+		foreach ( array( 'sheet', 'units', 'unit-map', 'calendar', 'subpages', 'contacts', 'on-this-page', 'in-this-section' ) as $b ) {
 			register_block_type( $dir . $b );
 		}
 	}

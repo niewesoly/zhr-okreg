@@ -93,8 +93,8 @@ add_action(
 			$values[ 'rola_email:' . $r['klucz'] ]   = $r['email'];
 			$values[ 'rola_telefon:' . $r['klucz'] ] = $r['telefon'];
 		}
-		$file = plugin_dir_path( __DIR__ ) . 'assets/edytor.js';
-		wp_enqueue_script( 'zhr-okreg-edytor', plugins_url( 'assets/edytor.js', __DIR__ ), array( 'wp-blocks' ), (string) filemtime( $file ), true );
+		$file = plugin_dir_path( __DIR__ ) . 'assets/editor.js';
+		wp_enqueue_script( 'zhr-okreg-edytor', plugins_url( 'assets/editor.js', __DIR__ ), array( 'wp-blocks' ), (string) filemtime( $file ), true );
 		wp_add_inline_script(
 			'zhr-okreg-edytor',
 			'window.zhrOkreg = ' . wp_json_encode(

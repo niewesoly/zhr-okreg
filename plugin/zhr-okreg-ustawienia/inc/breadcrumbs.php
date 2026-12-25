@@ -144,7 +144,7 @@ add_filter(
 add_action(
 	'enqueue_block_editor_assets',
 	static function () {
-		$file = plugin_dir_path( __DIR__ ) . 'assets/okruszki.js';
-		wp_enqueue_script( 'zhr-okreg-okruszki', plugins_url( 'assets/okruszki.js', __DIR__ ), array( 'wp-plugins', 'wp-editor', 'wp-components', 'wp-data', 'wp-core-data', 'wp-element', 'wp-html-entities' ), (string) filemtime( $file ), true );
+		$file = plugin_dir_path( __DIR__ ) . 'assets/breadcrumbs.js';
+		wp_enqueue_script( 'zhr-okreg-okruszki', plugins_url( 'assets/breadcrumbs.js', __DIR__ ), array( 'wp-plugins', 'wp-editor', 'wp-components', 'wp-data', 'wp-core-data', 'wp-element', 'wp-html-entities' ), (string) filemtime( $file ), true );
 	}
 );
