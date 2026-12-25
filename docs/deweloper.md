@@ -303,6 +303,7 @@ Do not use real sheets of any district, neither in tests nor in screenshots.
 | `bin/testy/bramki.sh` | release gates with a stand-in for podman: no packages without the PHP check or the WP-CLI tests |
 | `bin/testy/wyciek.sh ADRES\|- LISTA` | no forbidden strings in published pages, files and the **whole git history**; PATH+term exceptions in `bin/testy/wyciek-dozwolone.txt` (the names of the 16 voivodeships only in `inc/jednostki.php` and `test-jednostki.php`) |
 
+The browser tests share `bin/testy/chrome.mjs` (starting Chrome, commands, removing its profile).
 Every PHP test ends with `Success: …` or `Error: …`. In addition: PHPCS WordPress-Extra 0 issues, axe 0 and Nu validator 0
 on the changed templates (390 and 1440 px).
 

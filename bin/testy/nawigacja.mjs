@@ -1,24 +1,11 @@
 // Header and menu test with keyboard and mouse (overlay, focus trap, submenu, Esc) + optionally axe. Usage: node nawigacja.mjs <URL> <width> [axe.min.js]
-import { spawn } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { openChrome, sleep } from './chrome.mjs';
 
 const [URL_, W, AXE] = process.argv.slice(2);
-const PORT = 9900 + Math.floor(Math.random() * 90);
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', `--remote-debugging-port=${PORT}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'zhr-ev-'))}`, 'about:blank'], { stdio: 'ignore' });
-let wsUrl;
-for (let i = 0; i < 80 && !wsUrl; i++) { try { wsUrl = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find(t => t.type === 'page')?.webSocketDebuggerUrl; } catch { /* start */ } if (!wsUrl) await sleep(200); }
-const ws = new WebSocket(wsUrl); await new Promise(r => ws.addEventListener('open', r, { once: true }));
-let id = 0; const pending = new Map(); let onLoad = null;
-ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); } else if (m.method === 'Page.loadEventFired' && onLoad) onLoad(); });
-const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
-await send('Page.enable');
+const { send, ev, load, close } = await openChrome();
 await send('Emulation.setDeviceMetricsOverride', { width: +W, height: 900, deviceScaleFactor: 1, mobile: +W < 992 });
-await new Promise(r => { onLoad = r; send('Page.navigate', { url: URL_ }); });
+await load(URL_);
 // Spike T421: keyboard/mouse behaviour of core/navigation with a custom overlay (navigation-overlay template part).
-const ev = async e => (await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true })).result.value;
 const key = async (k, shift = false) => { const code = { Tab: 9, Escape: 27, Enter: 13 }[k]; for (const type of ['rawKeyDown', ...(k === 'Enter' ? ['char'] : []), 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: code, modifiers: shift ? 8 : 0, ...(type === 'char' ? { text: '\r' } : {}) }); await sleep(120); };
 const act = () => ev(`(()=>{const a=document.activeElement;return (a.tagName+'.'+(a.className||'').toString().split(' ')[0]+' "'+(a.getAttribute('aria-label')||a.textContent||a.value||'').trim().slice(0,30)+'"')})()`);
 const out = { width: +W };
@@ -70,5 +57,5 @@ if (mobileMode) {
 if (AXE) { await ev(`new Promise((r,j)=>{const s=document.createElement('script');s.textContent=${JSON.stringify((await import('node:fs')).readFileSync(AXE, 'utf8'))};document.head.append(s);r(true)})`);
   out.axe = await ev(`axe.run({runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}).then(x=>JSON.stringify(x.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].html.slice(0,120)])))`); }
 console.log(JSON.stringify(out, null, 1));
-ws.close(); chrome.kill();
+await close();
 if (out.hiddenFocus?.length) { console.error('FAIL: focus on hidden menu items: ' + out.hiddenFocus.join(', ')); process.exitCode = 1; }

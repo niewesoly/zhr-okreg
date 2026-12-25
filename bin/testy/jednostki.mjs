@@ -3,39 +3,26 @@
 // layout by block width (columns, nothing overflows, no mid-word breaks), optionally axe. Works on any data
 // (a page with the block, at least 2 unit types) — check the block both wide and in a normal content column.
 // Usage: node jednostki.mjs <URL of a page with the block> <width> [axe.min.js]
-import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { openChrome, sleep } from './chrome.mjs';
 
 const [URL_, W, AXE] = process.argv.slice(2);
-const PORT = 9900 + Math.floor(Math.random() * 90);
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', `--remote-debugging-port=${PORT}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'zhr-ev-'))}`, 'about:blank'], { stdio: 'ignore' });
-let wsUrl;
-for (let i = 0; i < 80 && !wsUrl; i++) { try { wsUrl = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find(t => t.type === 'page')?.webSocketDebuggerUrl; } catch { /* start */ } if (!wsUrl) await sleep(200); }
-const ws = new WebSocket(wsUrl); await new Promise(r => ws.addEventListener('open', r, { once: true }));
-let id = 0; const pending = new Map(); let onLoad = null;
-ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); } else if (m.method === 'Page.loadEventFired' && onLoad) onLoad(); });
-const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
-const ev = async e => (await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true })).result.value;
-const load = () => new Promise(r => { onLoad = r; send('Page.navigate', { url: URL_ }); });
+const { send, ev, load, close } = await openChrome();
 const key = async (k, code, vk, text) => { for (const type of text ? ['rawKeyDown', 'char', 'keyUp'] : ['rawKeyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: k, code, windowsVirtualKeyCode: vk, ...(type === 'char' ? { text } : {}) }); };
 let n = 0;
-const ok = (c, description) => { if (!c) { console.error('FAIL: ' + description); chrome.kill(); process.exit(1); } n++; };
+const ok = (c, description) => { if (!c) { console.error('FAIL: ' + description); process.exit(1); } n++; };
 
-await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: +W, height: 900, deviceScaleFactor: 1, mobile: +W < 992 });
 
 // Without JS: bar hidden, type navigation visible, all cards visible.
 await send('Emulation.setScriptExecutionDisabled', { value: true });
-await load(); await sleep(300);
+await load(URL_); await sleep(300);
 const noJs = await ev(`(() => { const b = document.querySelector('.zo-jednostki'); const vis = el => !!el && el.getClientRects().length > 0; return { pasek: vis(b.querySelector('.zo-jednostki__pasek')), nav: vis(b.querySelector('.zo-jednostki__rodzaje')), karty: [...b.querySelectorAll('.zo-jednostka')].filter(vis).length, wszystkie: b.querySelectorAll('.zo-jednostka').length }; })()`);
 ok(!noJs.pasek && noJs.nav && noJs.karty === noJs.wszystkie && noJs.wszystkie > 1, 'without JS: list and navigation, no bar');
 await send('Emulation.setScriptExecutionDisabled', { value: false });
 
 // With JS.
-await load(); await sleep(500);
+await load(URL_); await sleep(500);
 const state = () => ev(`(() => { const b = document.querySelector('.zo-jednostki'); return {
   widoczne: b.querySelectorAll('.zo-jednostka:not([hidden])').length, wszystkie: b.querySelectorAll('.zo-jednostka').length,
   przyciski: [...b.querySelectorAll('.zo-jednostki__typy button')].map(x => [x.dataset.typ, +x.querySelector('.zo-jednostki__ile').textContent, x.getAttribute('aria-pressed')]),
@@ -103,14 +90,14 @@ ok(onMap.length > 0 && onMap.every(t => t.own && t.join === t.count && t.pressed
 ok(await ev(`(() => { const b = document.querySelector('.zo-units'); const q = b.querySelector('input'); q.dispatchEvent(new Event('input')); return b.querySelectorAll('.zo-map [aria-pressed="true"]').length; })()`) === 0, 'map: typing clears the chosen town');
 // A town in the address (links of the map block, „Twoja miejscowość” field), without Polish diacritics.
 const asked = onMap[onMap.length - 1];
-await new Promise(r => { onLoad = r; send('Page.navigate', { url: URL_ + (URL_.includes('?') ? '&' : '?') + 'miejscowosc=' + encodeURIComponent(asked.town.toLowerCase()) }); }); await sleep(500);
+await load(URL_ + (URL_.includes('?') ? '&' : '?') + 'miejscowosc=' + encodeURIComponent(asked.town.toLowerCase())); await sleep(500);
 ok(await ev(`(() => { const v = [...document.querySelectorAll('.zo-unit:not([hidden])')]; return v.length > 0 && v.every(li => li.dataset.town === ${JSON.stringify(asked.town)}); })()`), `address with a town: only units of „${asked.town}”`);
 
 if (AXE) {
-  await load(); await sleep(500);
+  await load(URL_); await sleep(500);
   await send('Runtime.evaluate', { expression: readFileSync(AXE, 'utf8') });
   const v = await ev(`axe.run(document.querySelector('.zo-jednostki'), { runOnly: ['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice'] }).then(x => x.violations.map(v => v.id + ' (' + v.nodes.length + ')'))`);
   ok(v.length === 0, 'block axe: ' + JSON.stringify(v));
 }
 console.log(`OK ${n} (${W} px)`);
-ws.close(); chrome.kill();
+await close();

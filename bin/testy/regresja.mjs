@@ -3,10 +3,9 @@
 //   --ustal-baze  saves the screenshots as a new baseline (no comparison);  --prog  allowed % of differing pixels (default 0,5).
 //   --widths 390,768,1024  viewport widths in px (default 390,1440).
 // Output: KATALOG/raport.md; exit code 1 when the threshold is exceeded, the baseline is missing or axe > 0.
-import { spawn } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { openChrome, sleep } from './chrome.mjs';
 
 const a = process.argv.slice(2);
 const opt = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
@@ -15,20 +14,9 @@ const baseDir = opt('--baza'); const results = opt('--wyniki'); const threshold 
 const settle = a.includes('--ustal-baze'); const axeFile = opt('--axe');
 const widths = (opt('--widths') ?? '390,1440').split(',').map(Number);
 mkdirSync(settle ? baseDir : results, { recursive: true });
-const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fileName = (u, w) => ((new URL(u).pathname + new URL(u).search).replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'glowna') + `-${w}.png`;
 
-const port = 9500 + Math.floor(Math.random() * 300);
-const dir = mkdtempSync(join(tmpdir(), 'zo-regression-'));
-const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, 'about:blank'], { stdio: 'ignore' });
-let wsUrl;
-for (let i = 0; i < 80 && !wsUrl; i++) { try { wsUrl = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page')?.webSocketDebuggerUrl; } catch { /* start */ } if (!wsUrl) await sleep(150); }
-const ws = new WebSocket(wsUrl); await new Promise(r => ws.addEventListener('open', r, { once: true }));
-let id = 0; const pending = new Map(); let onLoad = null;
-ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(m.error.message)) : p.res(m.result); } else if (m.method === 'Page.loadEventFired' && onLoad) onLoad(); });
-const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
-const ev = async e => (await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true })).result.value;
-await send('Page.enable');
+const { send, ev, load, close } = await openChrome(['--hide-scrollbars']);
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 const axeSrc = axeFile ? readFileSync(axeFile, 'utf8') : null;
 
@@ -45,7 +33,7 @@ const rows = []; let error = false;
 for (const u of urls) for (const w of widths) {
   await send('Page.navigate', { url: 'about:blank' }); await sleep(200); // the same sequence in baseline and comparison mode
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 992 });
-  await new Promise(r => { onLoad = r; send('Page.navigate', { url: u }); });
+  await load(u);
   await ev('(async()=>{scrollTo(0,document.body.scrollHeight);await new Promise(r=>setTimeout(r,1200));scrollTo(0,0);await document.fonts.ready;return 1})()');
   let axe = '—';
   if (axeSrc) {
@@ -56,7 +44,7 @@ for (const u of urls) for (const w of widths) {
   // Second load in a window as tall as the whole page: no resize after load (stable fractional layouts).
   const h = await ev('document.documentElement.scrollHeight');
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 992 });
-  await new Promise(r => { onLoad = r; send('Page.navigate', { url: u }); });
+  await load(u);
   await ev('(async()=>{await document.fonts.ready;await Promise.race([Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))),new Promise(r=>setTimeout(r,3000))]);return 1})()');
   await sleep(600);
   const png = Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64');
@@ -71,5 +59,5 @@ for (const u of urls) for (const w of widths) {
 const report = `# Regresja wizualna + axe\n\n${new Date().toISOString()} · próg ${threshold} % · ${settle ? 'ustalenie bazy' : 'porównanie z bazą ' + baseDir}\n\n| Adres | Szer. | Różnica | axe |\n|---|---|---|---|\n${rows.join('\n')}\n`;
 writeFileSync(join(settle ? baseDir : results, 'raport.md'), report);
 console.log(report);
-ws.close(); chrome.kill(); await sleep(300); rmSync(dir, { recursive: true, force: true });
+await close();
 process.exit(error ? 1 : 0);
