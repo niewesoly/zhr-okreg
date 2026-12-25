@@ -4,6 +4,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje: [SemVe
 
 ## [Nieopublikowane]
 
+## [0.15.2] – 2026-12-25
+
+Wygląd i działanie strony bez zmian (zadanie T518).
+
+### Zmienione
+- Pliki motywu, wtyczki, narzędzi i dokumentacji mają angielskie nazwy. Bloki, wzorce, szablony, ustawienia i adresy stron
+  zachowują dotychczasowe nazwy, więc na stronie nic nie trzeba poprawiać. Na liście wzorców w edytorze może zmienić się kolejność.
+- Dla programistów: uchwyty skryptów (`zhr-okreg-kopiuj`, `zhr-okreg-naglowek`) bez zmian; nowe są tylko nazwy plików.
+
 ## [0.15.1] – 2026-12-25
 
 Poprawki po przeglądzie kodu. Wygląd strony bez zmian (poza mapą z bardzo dużą liczbą miejscowości).

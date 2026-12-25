@@ -371,6 +371,12 @@ alias (no deprecation notice) in `plugin/…/inc/deprecated.php` (theme: end of 
 constant is still defined with the same value; the new constant is defined from the old one. Hooks stay registered
 under the old callback names, so `remove_action()`/`remove_filter()` with an old name keeps working. In 0.13.0 the
 theme still calls the plugin's old names. The aliases are removed in a later, announced release.
+
+**File names (T518, 0.15.2):** the files have English names too. These keep the old names, because sites store them: the
+plugin and theme directories, the template parts `menu-mobilne`, `naglowek-dokumentu`, `naglowek-strony` and `pomoc`, the
+template `page-dokument`, block names, pattern slugs and script handles. No other file gets a name from the WordPress template
+hierarchy (`page-*`, `single-*`, `archive-*`, …): a pattern is `join-page.php`, not `page-join.php`. `bin/tests/leak-allowed.txt`
+lists the old paths as well, because the leak check reads the git history.
 `bin/tests/test-compat.php` checks the old names against 0.12.9.
 
 Not renamed (contracts): option, meta, transient, cron hook and filter names, nonces and admin-post actions, block,
