@@ -38,7 +38,7 @@ Screenshot paths are relative to `~/zhr-audyt/t465/` on fedora-1. They contain l
 - **Screenshot:** `evidence/closed-submenu-focus-11.png` (focus is on a link, nothing is visible); compare `evidence/submenu-enter-instr.png`
 - **Why:** With "Dla instruktorów" closed, Tab still goes through its 7 links. The focused link sits in a container with `visibility: hidden; opacity: 0`, so focus disappears 7 times on every page. Fails WCAG 2.4.7 (AA). axe cannot detect this, which is why earlier checks were green.
 - **Cause:** `theme.css`, the two-column submenu rule sets `visibility: visible !important` on the nested groups, which overrides the closed parent.
-- **Fix (theme):** `visibility: inherit !important` on that rule. Add a check to `bin/testy/nawigacja.mjs`: tab through the closed header and require that every focused element is visible.
+- **Fix (theme):** `visibility: inherit !important` on that rule. Add a check to `bin/tests/navigation.mjs`: tab through the closed header and require that every focused element is visible.
 
 ### B3. The KRS number runs out of its card and off the screen
 - **Page, width:** 1.5 % tax. Overflows the card at 820 px (46 px), 900 px (29 px), 1000 px (15 px) and 1024 px (8 px). Breaks the inner margin from 1099 to 1366 px (2 to 18 px).
@@ -65,7 +65,7 @@ Screenshot paths are relative to `~/zhr-audyt/t465/` on fedora-1. They contain l
 - **Page, width:** home step 1, join step 1, units; all widths.
 - **Screenshot:** `evidence/dir-1280-none.png`, `evidence/dir-1280-city.png`
 - **Why:** The steps say: "W tabeli … wybierz miejscowość". There is no table and no town field. City searches work only if the unit name contains a similar word. The name of one of the larger towns (two words, in see `ia-dir.log`), "zuchy" and "harcerki" all return 0, although such units exist. Finding a unit nearby is the main parent task.
-- **Fix (plugin):** Add a town to each unit, from the registry if it has one, otherwise from an editable map, and show it on the card. Match on town, type and synonyms (zuchy, harcerki, wędrownicy). **(Theme)** Correct the text in `patterns/kroki.php` and `patterns/jak-dolaczyc.php`; existing pages hold copies, so those need a content edit.
+- **Fix (plugin):** Add a town to each unit, from the registry if it has one, otherwise from an editable map, and show it on the card. Match on town, type and synonyms (zuchy, harcerki, wędrownicy). **(Theme)** Correct the text in `patterns/steps.php` and `patterns/how-to-join.php`; existing pages hold copies, so those need a content edit.
 
 ### M3. "No results" is a dead end
 - **Page, width:** units, all widths.

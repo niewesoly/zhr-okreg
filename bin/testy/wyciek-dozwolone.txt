@@ -1,8 +1,0 @@
-# Wyjątki testu wycieku: ŚCIEŻKA<TAB>ERE. W tym jednym pliku usuwamy z treści tylko te ogólne, publiczne terminy przed
-# szukaniem zakazanych ciągów. Wszystko inne w pliku (np. nazwa konkretnego okręgu, adres) dalej łamie bramkę.
-# Nazwy 16 województw — etykiety wyboru województw (lista jednostek ze spisu ZHR) i jej test.
-plugin/zhr-okreg-ustawienia/inc/jednostki.php	(dolnośląskie|kujawsko-pomorskie|lubelskie|lubuskie|łódzkie|małopolskie|mazowieckie|opolskie|podkarpackie|podlaskie|pomorskie|śląskie|świętokrzyskie|warmińsko-mazurskie|wielkopolskie|zachodniopomorskie)
-bin/testy/test-jednostki.php	(dolnośląskie|kujawsko-pomorskie|lubelskie|lubuskie|łódzkie|małopolskie|mazowieckie|opolskie|podkarpackie|podlaskie|pomorskie|śląskie|świętokrzyskie|warmińsko-mazurskie|wielkopolskie|zachodniopomorskie)
-bin/testy/wyciek-dozwolone.txt	(dolnośląskie|kujawsko-pomorskie|lubelskie|lubuskie|łódzkie|małopolskie|mazowieckie|opolskie|podkarpackie|podlaskie|pomorskie|śląskie|świętokrzyskie|warmińsko-mazurskie|wielkopolskie|zachodniopomorskie)
-# Lista wszystkich polskich miast (PRNG, GUGiK): tylko wpisy ["Nazwa",szerokość,długość,"TERYT"].
-plugin/zhr-okreg-ustawienia/dane/miasta.json	\["[[:alpha:] -]+",[0-9.]+,[0-9.]+,"[0-9]{2}"\]

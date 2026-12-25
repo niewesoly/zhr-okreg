@@ -1,0 +1,19 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "zhr-okreg/arkusz",
+	"title": "Tabela z Arkusza Google",
+	"category": "widgets",
+	"description": "Tabela z arkusza podanego w Ustawieniach okręgu (gromady i drużyny albo kody do 1,5%). Odświeża się co godzinę.",
+	"keywords": [ "arkusz", "tabela", "jednostki", "kody" ],
+	"textdomain": "zhr-okreg",
+	"attributes": {
+		"zrodlo": { "type": "string", "enum": [ "arkusz_jednostki", "arkusz_kody" ], "default": "arkusz_jednostki" },
+		"podpis": { "type": "string", "default": "" }
+	},
+	"supports": { "html": false, "align": [ "wide" ] },
+	"editorScript": "zhr-okreg-bloki-edytor",
+	"style": "file:../table.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

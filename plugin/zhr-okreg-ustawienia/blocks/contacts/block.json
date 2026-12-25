@@ -1,0 +1,14 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "zhr-okreg/kontakty",
+	"title": "Kontakty do spraw (tabela)",
+	"category": "widgets",
+	"description": "Tabela „W jakiej sprawie piszesz?”: sprawa, funkcja (forma ż/m) i kontakt z Ustawień okręgu, plus Okręgowy Zespół Kryzysowy i biuro.",
+	"keywords": [ "kontakt", "funkcje", "e-mail" ],
+	"textdomain": "zhr-okreg",
+	"supports": { "html": false },
+	"editorScript": "zhr-okreg-bloki-edytor",
+	"style": "file:../table.css",
+	"render": "file:./render.php"
+}

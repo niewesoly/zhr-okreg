@@ -22,10 +22,14 @@ add_action(
 		$version = static fn( $file ) => wp_get_theme( 'zhr-okreg' )->get( 'Version' ) . '-' . filemtime( get_theme_file_path( $file ) );
 		$rel     = 'assets/css/theme.css';
 		wp_enqueue_style( 'zhr-okreg', get_theme_file_uri( $rel ), array(), $version( $rel ) );
-		foreach ( array( 'kopiuj', 'naglowek' ) as $name_value ) {
-			$js = 'assets/js/' . $name_value . '.js';
+		// Script handles keep their old names (a site may dequeue them); only the files are in English.
+		foreach ( array(
+			'kopiuj'   => 'copy',
+			'naglowek' => 'header',
+		) as $handle => $file ) {
+			$js = 'assets/js/' . $file . '.js';
 			wp_enqueue_script(
-				'zhr-okreg-' . $name_value,
+				'zhr-okreg-' . $handle,
 				get_theme_file_uri( $js ),
 				array(),
 				$version( $js ),

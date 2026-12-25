@@ -265,7 +265,7 @@ function zhr_okreg_map_html( array $groups, array $codes, $url = '' ) {
 			. ( '' === $url ? '<button type="button" data-town="' . esc_attr( $town ) . '" aria-pressed="false">' . $inside . '</button>' : '<a href="' . esc_url( add_query_arg( 'miejscowosc', rawurlencode( $town ), $url ) ) . '">' . $inside . '</a>' ) . '</li>';
 	}
 
-	$relief = json_decode( (string) file_get_contents( plugin_dir_path( __DIR__ ) . 'dane/relief.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik lokalny wtyczki.
+	$relief = json_decode( (string) file_get_contents( plugin_dir_path( __DIR__ ) . 'data/relief.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- plik lokalny wtyczki.
 	$clip   = wp_unique_id( 'zo-map-' );
 	return '<div class="zo-map"><svg viewBox="-4 -4 1008 ' . ( $tall + 8 ) . '" aria-hidden="true" focusable="false"><defs><clipPath id="' . $clip . '"><path d="' . $outline . '"/></clipPath></defs><path class="zo-map__land" d="' . $outline . '"/>'
 		. '<g clip-path="url(#' . $clip . ')"><path class="zo-map__relief" transform="scale(' . round( 1000 / $relief['w'], 4 ) . ' ' . round( $tall / $relief['h'], 4 ) . ')" d="' . esc_attr( implode( '', $relief['paths'] ) ) . '"/></g>'
