@@ -7,7 +7,7 @@
 	const META_KEY = '_zhr_okreg_rodzic_okruszkow';
 	wp.plugins.registerPlugin( 'zhr-okreg-okruszki', {
 		render() {
-			const { postType, id } = wp.data.useSelect( ( s ) => ( { typ: s( 'core/editor' ).getCurrentPostType(), id: s( 'core/editor' ).getCurrentPostId() } ), [] );
+			const { postType, id } = wp.data.useSelect( ( s ) => ( { postType: s( 'core/editor' ).getCurrentPostType(), id: s( 'core/editor' ).getCurrentPostId() } ), [] );
 			const [ meta, setMeta ] = wp.coreData.useEntityProp( 'postType', 'page', 'meta', 'page' === postType ? id : undefined );
 			const pages = wp.data.useSelect( ( s ) => ( 'page' === postType ? s( 'core' ).getEntityRecords( 'postType', 'page', { per_page: -1, status: 'publish', orderby: 'title', order: 'asc', _fields: 'id,title' } ) : null ), [ postType ] );
 			if ( 'page' !== postType || ! meta ) {

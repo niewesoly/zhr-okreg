@@ -295,6 +295,7 @@ Do not use real sheets of any district, neither in tests nor in screenshots.
 | `node bin/testy/szerokosc.mjs URL…` | no page is wider than the window at 320 / 390 / 768 / 820 / 1024 / 1280 / 1440 px, the KRS number fits its card, a collapsed FAQ question is 56 px (longer ones: text + 20 px), welcome buttons on mobile ≥ 48 px; data: `wp eval-file /bin-zo/testy/dane/szeroka-tabela.php` (kit, codes sheet with 5 columns without Google, page `/test-szeroka-tabela/` with wide tables in columns; `… usun` cleans up) — run it for all kit pages and this page |
 | `node bin/testy/budzet.mjs URL…` | LCP ≤ 2.5 s, CLS 0, transfer ≤ 500 KB, JS ≤ 30 KB, 0 third-party domains |
 | `node bin/testy/regresja.mjs --adresy … --baza … --wyniki …` | visual regression + axe, `--widths` (default 390,1440; keep a baseline with district data outside the repository) |
+| `node bin/testy/okruszki.mjs` | editor panel „Rodzic w okruszkach” with stand-ins for the WordPress packages (no browser): shown for a page, absent for a post |
 | `bin/testy/wyciek.sh ADRES\|- LISTA` | no forbidden strings in published pages, files and the **whole git history**; PATH+term exceptions in `bin/testy/wyciek-dozwolone.txt` (the names of the 16 voivodeships only in `inc/jednostki.php` and `test-jednostki.php`) |
 
 Every PHP test ends with `Success: …` or `Error: …`. In addition: PHPCS WordPress-Extra 0 issues, axe 0 and Nu validator 0

@@ -38,6 +38,7 @@ WordPress 7.2+, PHP 8.3+. No other plugins.
 | `wp eval-file bin/testy/test-strony.php` | starter kit: creation, idempotency, no overwriting, privacy page, `a11y-*` statement |
 | `wp eval-file bin/testy/test-aktualizacji.php przygotuj\|sprawdz` | update N−1 → N keeps customisations |
 | `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | header and menu overlay from the keyboard, axe |
+| `node bin/testy/okruszki.mjs` | editor panel „Rodzic w okruszkach” (no browser) |
 | `node bin/testy/budzet.mjs URL…` | performance budget (LCP, CLS, weights, third-party domains) |
 | `node bin/testy/regresja.mjs --adresy … --baza …` | visual regression + axe (keep the baseline outside the repository if it contains district data) |
 | `bin/testy/wyciek.sh ADRES\|- LISTA` | no data of a specific district in pages, files and **git history** |
