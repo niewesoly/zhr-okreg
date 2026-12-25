@@ -34,6 +34,9 @@ WordPress 7.2+, PHP 8.3+. No other plugins.
 |---|---|
 | `wp eval-file bin/testy/test-ustawienia.php` | data model and bindings (KRS, data controller, role forms, hiding empty ones) |
 | `wp eval-file bin/testy/test-bloki.php` | CSV from the Sheet, Google addresses, escaping, fallback copy, calendar, contacts, SEO |
+| `wp eval-file bin/testy/test-jednostki.php` | unit list from the ZHR registry: fetch, errors, copies, profiles, map, settings |
+| `wp eval-file bin/testy/test-kalendarz.php` | next events: iCal parsing, recurrence, saved copy, errors |
+| `wp eval-file bin/testy/test-compat.php` | old function and constant names still work as in 0.12.9 |
 | `wp eval-file bin/testy/test-strony.php` | starter kit: creation, idempotency, no overwriting, privacy page, `a11y-*` statement |
 | `wp eval-file bin/testy/test-aktualizacji.php przygotuj\|sprawdz` | update N−1 → N keeps customisations |
 | `node bin/testy/nawigacja.mjs URL SZER [axe.js]` | header and menu overlay from the keyboard, axe |

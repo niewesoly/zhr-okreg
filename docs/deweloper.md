@@ -105,7 +105,7 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
 - **Voivodeships:** `zhr_okreg_wojewodztwa()` (TERYT code ⇒ name), setting `wojewodztwa` (list of codes; `zhr_okreg_oczysc()`
   lets through only known codes). Boundaries: `dane/wojewodztwa.json` from PRG (GUGiK, „bezpłatnie i do dowolnego
   wykorzystania”), Douglas–Peucker 0.003° (approx. 250 m), 4 decimal places, approx. 180 KB, `bbox` per voivodeship; the file is
-  read only during synchronisation. `zhr_okreg_wojewodztwa_punktu()` — `bbox`, then crossing parity over all
+  read during synchronisation and when a page with the map is shown (outline). `zhr_okreg_wojewodztwa_punktu()` — `bbox`, then crossing parity over all
   rings (`zhr_okreg_punkt_w_pierscieniach()`). PHP turns the JSON keys "10"… into numbers — codes always go through
   `str_pad`/`strval`.
 - **Mapping** `zhr_okreg_spis_mapuj()`: `jednostki` (`id`, `nazwa`, `url`, `typ`, `woj[]`), `bledne` (with `powod`: missing
