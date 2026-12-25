@@ -162,6 +162,11 @@ function zhr_okreg_sheet_data( $address ) {
 		}
 		return $data;
 	}
+	$backup    = get_option( $key, null );
+	$remaining = is_array( $backup ) ? (int) ( $backup['czas'] ?? 0 ) + ZHR_OKREG_SHEET_COPY_MAX_AGE - time() : 0;
+	if ( $remaining > 0 ) {
+		set_transient( $key, $backup, min( MINUTE_IN_SECONDS, $remaining ) ); // Other visitors get the copy while this request waits for Google.
+	}
 	$response     = wp_remote_get(
 		$csv_url,
 		array(
@@ -188,8 +193,6 @@ function zhr_okreg_sheet_data( $address ) {
 		? 'Google chwilowo nie odpowiada (albo serwer strony nie może się z nim połączyć). Tabela wróci sama, gdy Google odpowie; możesz też kliknąć „Odśwież teraz” w Ustawieniach okręgu.'
 		: 'Google nie oddał danych CSV: arkusz nie jest opublikowany w internecie albo opublikowana karta jest pusta. W Arkuszu Google: Plik → Udostępnij → Opublikuj w internecie → jedna karta → CSV → Opublikuj.';
 	zhr_okreg_sheet_error( $error_text );
-	$backup    = get_option( $key, null );
-	$remaining = is_array( $backup ) ? (int) ( $backup['czas'] ?? 0 ) + ZHR_OKREG_SHEET_COPY_MAX_AGE - time() : 0;
 	if ( $remaining > 0 ) {
 		set_transient( $key, $backup, min( 15 * MINUTE_IN_SECONDS, $remaining ) ); // We do not query Google on every view while it is not responding.
 		return $backup;

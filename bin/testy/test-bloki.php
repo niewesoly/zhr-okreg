@@ -128,6 +128,17 @@ try {
 	$result        = zhr_okreg_sheet_refresh();
 	$d3            = zhr_okreg_sheet_data( $address );
 	$ok( $before + 1 === $queries && 'Y-2' === $d3['wiersze'][1][1] && str_contains( implode( ' ', $result ), 'wierszy: 2' ), '„Odśwież teraz”: cache cleared, new data' );
+	delete_transient( $key );
+	$second    = null;
+	$meanwhile = static function ( $pre ) use ( &$meanwhile, &$second, $address ) {
+		remove_filter( 'pre_http_request', $meanwhile, 9 );
+		$second = zhr_okreg_sheet_data( $address );
+		return $pre;
+	};
+	add_filter( 'pre_http_request', $meanwhile, 9 );
+	$before = $queries;
+	zhr_okreg_sheet_data( $address );
+	$ok( $before + 1 === $queries && 'Y-2' === ( $second['wiersze'][1][1] ?? '' ), 'refresh in progress: another visitor gets the saved copy, no second request' );
 	$cleanup();
 
 	// A newer draft with the same slug does not hide the published page.

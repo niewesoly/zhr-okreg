@@ -62,7 +62,8 @@ Ustawienia → Ustawienia okręgu (ekran.php) ──save──▶ option `zhr_ok
   an HTML response (login page) = error. RFC 4180 CSV parser, header row = the fullest of the first 5, no
   empty rows/columns, limit 1000. Cache: 1 h transient + last good copy in an option (no autoload) under
   `zhr_okreg_arkusz_<md5(csv_url)>`; on error the copy (at most `ZHR_OKREG_ARKUSZ_KOPIA` = 7 days from its `czas`) +
-  a transient of up to 15 min; without a copy a `{"blad": …}` transient for 15 min (no requests to Google). The cause (wrong address /
+  a transient of up to 15 min; without a copy a `{"blad": …}` transient for 15 min (no requests to Google).
+  While one request waits for Google, the others get the copy (1-minute transient). The cause (wrong address /
   not published — HTML or 4xx / Google not responding — `WP_Error`, 0, 5xx) in `zhr_okreg_arkusz_blad()`; render
   shows it to the administrator only (`zhr_okreg_podpowiedz()`). „Odśwież teraz”: `admin_post_zhr_okreg_odswiez_arkusze`
   (nonce + `manage_options`) → `zhr_okreg_arkusz_odswiez()` (deletes the transient, fetches; the copy stays).
